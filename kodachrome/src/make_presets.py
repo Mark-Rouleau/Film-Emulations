@@ -1,4 +1,5 @@
 """make_presets.py OUT_DIR - writes the KC develop presets (Release 1.32 = make_presets 1.31; 1.30 kept as make_presets_v1.30.py).
+1.31 also: KC Grain K64 / K25 in 12MP / 24MP / 42MP versions (Mark: "1" = file-size tiers, as T-MAX).
 1.31 (2026-11-26): the print presets, KC Reset Print and the recipes no longer set the highlight color-grade wheel or Blending
 (they set the defaults 0 / 0 / 50, unused since KC Gallery Print's paper-white tint was removed) - Mark: "That's the default state so
 those presets shouldn't need to set it to anything." KC Reset All still clears them (older versions set them). New FADE layer: KC Projector Fading 20 min (renamed from KC Projected 20 min before release; projector fading, Wilhelm 1993 Table 6.3;
@@ -35,6 +36,24 @@ OPTIC = {"LensManualDistortionAmount": "0", "VignetteAmount": "0", "VignetteMidp
 # .29 vs .27); Amount scales linearly (K64 21, K25 19). Global only - Lightroom grain stays nearly flat across tones,
 # film grain fades in the highlights (to ~45% at Y .90); a highlight mask needs a Lightroom-saved example first.
 GRAIN = {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"}
+# 1.31 (Release 1.32): grain in file-size tiers, as T-MAX (Mark chose tiers over Amount guidance). Lightroom scales grain with image
+# size only partly: at the same viewing size a setting looks x1.36 stronger at 12 MP and x0.84 at 42 MP than at 24 MP (T-MAX's
+# measurement of Lightroom, tmax100/grain/mp_grain_measured.json; factors as tmax100/grain.py _tier_factor: 12 MP x0.7328,
+# 42 MP x1.1905). Amount and the highlight mask's LocalGrain (which adds to Amount) scale together; Size stays as matched.
+# The 24 MP tier keeps the old preset's internal ID (hash of the old name), so upgrading replaces it in place.
+MP_TIERS = [("12MP", 0.7328, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"), ("42MP", 1.1905, "files of about 33 MP and up")]
+GRAIN_FILMS = [("K64", 21, -0.09, "Kodachrome 64", 10), ("K25", 19, -0.08, "Kodachrome 25", 9)]
+LEGACY_UUID_NAME = {f"KC Grain {f} 24MP": f"KC Grain {f}" for f, *_ in GRAIN_FILMS}
+GRAIN_TIERS = {}
+for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
+    for _t, _k, _range in MP_TIERS:
+        _a, _l = round(_amt * _k), round(_loc * _k, 2)
+        GRAIN_TIERS[f"KC Grain {_f} {_t}"] = ("Kodachrome (KC)",
+            f"{_film} grain for {_range}, measured: matches Kodak's RMS granularity {_rms} (E-55) at mid-gray. Lightroom's grain looks "
+            f"stronger on small files and weaker on large ones at the same setting (measured: x1.36 at 12 MP, x0.84 at 42 MP against "
+            f"24 MP), so this file-size version uses Amount {_a}. A luminance-range mask fades the grain in the highlights as film "
+            f"does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.",
+            {"GrainAmount": str(_a), "GrainSize": "14", "GrainFrequency": "50", "_rangemask": ("0.660000 0.950000 1.000000 1.000000", f"{_l:.2f}")})
 # 1.29: GLOW layer (LrC 16). Off = amount 0; other values inert at amount 0.
 GLOW = {"Glow": "0", "GlowRange": "50", "GlowSpread": "50", "GlowWarmth": "0", "GlowStyle": "0", "GlowDirection": "0", "GlowDirectionalSoftness": "50"}
 LOCAL0 = ["LocalExposure2012", "LocalContrast2012", "LocalHighlights2012", "LocalShadows2012", "LocalWhites2012",
@@ -151,10 +170,7 @@ P = {
       layer(SLIDE, Exposure2012="-0.33", Texture="+10", Clarity2012="+5")),
   "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). KC Reset All undoes it.",
       {**layer(OPTIC, LensManualDistortionAmount="-4", VignetteAmount="-15"), **layer(GLOW, Glow="30", GlowRange="25", GlowSpread="75"), "Texture": "+5", "Clarity2012": "0"}),
-  "KC Grain K64": (G, "Kodachrome 64 grain, measured: matches Kodak's RMS granularity 10 (E-55) at mid-gray on a 24 MP image. A luminance-range mask fades the grain in the highlights as film does (to about half in the brightest tones); applying the preset twice adds a second mask. On 42 MP use Amount ~27, on 12 MP ~14 (Effects panel). Grain layer.",
-      {**layer(GRAIN, GrainAmount="21", GrainSize="14"), "_rangemask": ("0.660000 0.950000 1.000000 1.000000", "-0.09")}),
-  "KC Grain K25": (G, "Kodachrome 25 grain, measured: matches Kodak's RMS granularity 9 (E-55) at mid-gray on a 24 MP image. A luminance-range mask fades the grain in the highlights as film does; applying the preset twice adds a second mask. On 42 MP use Amount ~24, on 12 MP ~13. Grain layer.",
-      {**layer(GRAIN, GrainAmount="19", GrainSize="14"), "_rangemask": ("0.660000 0.950000 1.000000 1.000000", "-0.08")}),
+  **GRAIN_TIERS,
   "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
@@ -233,7 +249,7 @@ for name, (grp, desc, s) in P.items():
 import re as _re
 def _from_template(name, grp, desc, st, rm):
     t = (Path(__file__).parent / "data/lrc_grain_mask_template.xmp").read_text(encoding="utf-8")
-    h = lambda k: hashlib.md5((name + k + "1.18").encode()).hexdigest().upper()
+    h = lambda k: hashlib.md5((LEGACY_UUID_NAME.get(name, name) + k + "1.18").encode()).hexdigest().upper()   # 1.31: 24 MP tiers keep the old IDs
     t = _re.sub(r'crs:UUID="[0-9A-F]{32}"', f'crs:UUID="{h("u")}"', t, count=1)
     for k in ("GrainAmount", "GrainSize", "GrainFrequency"): t = _re.sub(rf'crs:{k}="[^"]*"', f'crs:{k}="{st[k]}"', t)
     t = t.replace('<rdf:li xml:lang="x-default">Grain Mask Test</rdf:li>', f'<rdf:li xml:lang="x-default">{name}</rdf:li>')

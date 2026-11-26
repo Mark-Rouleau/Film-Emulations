@@ -13,6 +13,12 @@ Changes per release, newest first. Each release's README.txt has the install and
    fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide (fitted and checked at 1
    hour, shipped at one third). Optional: the profiles still show unfaded slides (fading explains at most a third to a
    half of the teal in pale archive skies and none of the profiles' sky drift, which comes from Kodak's film data).
+ * Grain by file size (as T-MAX): KC Grain K64 / K25 now come in 12MP (files up to about 16 MP), 24MP (about 16-33 MP)
+   and 42MP (above) versions. Lightroom's grain looks x1.36 stronger at 12 MP and x0.84 at 42 MP than at 24 MP at the
+   same setting (T-MAX's measurement of Lightroom), so Amount and the highlight mask's grain are scaled x0.73 / x1.19:
+   K64 Amount 15 / 21 / 25, K25 14 / 19 / 23; Size unchanged. The 24MP versions are the previous presets renamed (same
+   settings and internal IDs). The old descriptions' rough advice (42 MP ~27 / 24, 12 MP ~14 / 13) is replaced. The K25
+   recipe keeps the 24 MP grain (description names KC Grain K25 24MP).
  * KC Reset All also clears the new Color Grading settings.
  * Print presets (KC Gallery Print, KC Type R Print, KC Internegative Print), KC Reset Print and the eight recipes no
    longer set the highlight color-grading wheel or Blending. They only ever set the defaults (hue 0, saturation 0,

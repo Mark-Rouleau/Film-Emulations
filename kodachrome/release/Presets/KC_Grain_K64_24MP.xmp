@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="6B1E5A200D7C89110511CD5F7DA65C6D"
+   crs:UUID="E523F772AB519EC57C5A78723C4A69BD"
    crs:SupportsAmount2="True"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
@@ -22,7 +22,7 @@
    crs:Version="18.7"
    crs:CompatibleVersion="251920384"
    crs:ProcessVersion="15.4"
-   crs:GrainAmount="19"
+   crs:GrainAmount="21"
    crs:GrainSize="14"
    crs:GrainFrequency="50"
    crs:PostCropVignetteAmount="0"
@@ -30,7 +30,7 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">KC Grain K25</rdf:li>
+     <rdf:li xml:lang="x-default">KC Grain K64 24MP</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
@@ -50,7 +50,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Kodachrome 25 grain, measured: matches Kodak's RMS granularity 9 (E-55) at mid-gray on a 24 MP image. A luminance-range mask fades the grain in the highlights as film does; applying the preset twice adds a second mask. On 42 MP use Amount ~24, on 12 MP ~13. Grain layer.</rdf:li>
+     <rdf:li xml:lang="x-default">Kodachrome 64 grain for files of about 16-33 MP, measured: matches Kodak's RMS granularity 10 (E-55) at mid-gray. Lightroom's grain looks stronger on small files and weaker on large ones at the same setting (measured: x1.36 at 12 MP, x0.84 at 42 MP against 24 MP), so this file-size version uses Amount 21. A luminance-range mask fades the grain in the highlights as film does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>
@@ -61,7 +61,7 @@
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
        crs:CorrectionName="Mask 1"
-       crs:CorrectionSyncID="2ACE81A2F1C4626EC60088F5E70F15A2"
+       crs:CorrectionSyncID="263F8A618A73CCB34FCD00A42832B21E"
        crs:LocalExposure="0"
        crs:LocalHue="0"
        crs:LocalSaturation="0"
@@ -85,7 +85,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="-0.08"
+       crs:LocalGrain="-0.09"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
@@ -96,7 +96,7 @@
           crs:MaskName="Luminance Range 1"
           crs:MaskBlendMode="0"
           crs:MaskInverted="false"
-          crs:MaskSyncID="869D5170502BCF1CC17B1F4795CFFDFD"
+          crs:MaskSyncID="D5E197BAFD7ECD387CF81B3F87813C32"
           crs:MaskValue="1">
          <crs:CorrectionRangeMask
           crs:Version="3"

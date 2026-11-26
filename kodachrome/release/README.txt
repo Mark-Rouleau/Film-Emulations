@@ -6,8 +6,8 @@ CONTENTS
             1939-1955 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain K64, KC Grain K25, KC Projector Fading 20 min,
-                                    KC Reset All
+ Presets\   "Kodachrome (KC)" (10): KC Classic Slide, KC Old Lens, KC Grain K64 / K25 in 12MP, 24MP and 42MP
+                                    versions, KC Projector Fading 20 min, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (8): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
@@ -21,14 +21,20 @@ CHANGED SINCE 1.31.2
    teal and light skin yellow-green while shadows barely change. The default is 20 minutes of total projection. The
    effect is linear in projection time, so the Amount slider sets other times: 50 = about 10 minutes, 150 = about 30,
    200 = about 40. Optional - the profiles show unfaded slides.
- * KC Reset All also clears it. The print presets, KC Reset Print and the recipes no longer set the highlight
+ * Grain by file size: KC Grain K64 and K25 now come in 12MP (files up to about 16 MP), 24MP (about 16-33 MP) and
+   42MP (above) versions. Lightroom's grain looks stronger on small files and weaker on large ones at the same setting
+   (measured: x1.36 at 12 MP, x0.84 at 42 MP), so each version has its own Amount (K64 15 / 21 / 25, K25 14 / 19 / 23).
+   The 24MP versions are the previous KC Grain K64 / K25, renamed.
+ * KC Reset All also clears the fading preset. The print presets, KC Reset Print and the recipes no longer set the highlight
    color-grading wheel or Blending (they only set the defaults, so nothing looks different).
  * Guide 1.48: the new preset in the Presets table and a note on fading. Profiles and LUTs unchanged.
 
 UPGRADING FROM 1.31 / 1.31.x
  1. Close Lightroom. In your Camera Raw Settings folder DELETE KC Gallery Print, KC Type R Print, KC Internegative Print,
-    KC Reset Print and KC Reset All (they have new internal IDs).
- 2. Start Lightroom. Import those five and KC Projector Fading 20 min from Presets\. Delete the group
+    KC Reset Print, KC Reset All (new internal IDs) and KC Grain K64, KC Grain K25 (renamed - the new 24MP versions
+    share their internal IDs).
+ 2. Start Lightroom. Import those presets, the four new grain versions and KC Projector Fading 20 min from Presets\
+    (or simply all of Presets\). Delete the group
     "Kodachrome Recipes (KC)" and import all eight files in Recipes\.
  3. Replace your copy of the guide. Profiles and LUTs: nothing to do.
  FROM OLDER RELEASES: also follow the upgrade steps of the releases in between (below), using this release's files.
