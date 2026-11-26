@@ -2,6 +2,16 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 1.32 (in progress - not released)
+
+```
+ * Print presets (KC Gallery Print, KC Type R Print, KC Internegative Print), KC Reset Print and the eight recipes no
+   longer set the highlight color-grading wheel or Blending. They only ever set the defaults (hue 0, saturation 0,
+   Blending 50), so nothing looks different, but now they leave those controls alone for your own grading. KC Reset All
+   still clears them. Presets with a removed setting get a new internal ID; settings otherwise identical.
+ * src/make_presets.py 1.31 (1.30 kept as src/make_presets_v1.30.py).
+```
+
 ## 1.31.2 (November 26, 2026)
 
 ```

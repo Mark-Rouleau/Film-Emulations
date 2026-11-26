@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="F4DEECAC9859BE41C0D795C8502D0628"
+   crs:UUID="8CD5848629DF36856C7EB0DA9E55B5E5"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
@@ -27,9 +27,6 @@
    crs:HueAdjustmentYellow="0"
    crs:SaturationAdjustmentGreen="0"
    crs:HueAdjustmentRed="0"
-   crs:SplitToningHighlightHue="0"
-   crs:SplitToningHighlightSaturation="0"
-   crs:ColorGradeBlending="50"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
@@ -43,7 +40,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used, highlight color grade. Also clears your own edits to these. Profile untouched.</rdf:li>
+     <rdf:li xml:lang="x-default">Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used. Also clears your own edits to these. Profile untouched.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>

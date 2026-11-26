@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="5368365D116764D448EC52B66C88EF78"
+   crs:UUID="A596CC35EEBCE84302EAC2D763D1429C"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
@@ -27,9 +27,6 @@
    crs:HueAdjustmentYellow="-6"
    crs:SaturationAdjustmentGreen="-10"
    crs:HueAdjustmentRed="0"
-   crs:SplitToningHighlightHue="0"
-   crs:SplitToningHighlightSaturation="0"
-   crs:ColorGradeBlending="50"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>

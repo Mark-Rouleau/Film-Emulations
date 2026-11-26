@@ -14,6 +14,11 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 1.31.2 (1.32 in progress)
+ * The print presets, KC Reset Print and the recipes no longer set the highlight color-grading wheel or Blending (they
+   only set the defaults, so nothing looks different). Re-import the presets and recipes.
+
+---- Release 1.31.2 notes ----
 CHANGED SINCE 1.31.1 - text only
  * Wording updates in LICENSING.md and in the guide's section on using the LUTs in other apps, which is now
    shorter and more general. Guide 1.47.
