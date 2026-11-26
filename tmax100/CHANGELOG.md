@@ -1,0 +1,287 @@
+# Changelog
+
+## 0.17.2 - 2026-11-26
+- Text only. Wording updates in the guide's provenance note (guide 1.11), LICENSING.md, the README, build.py's and
+  package.py's comments, the header comment of data/adobe_standard_grayscale_measured.csv (values unchanged) and two
+  older entries below.
+- Profiles, presets, cubes: version stamp only. Tables, UUIDs, cube values and settings identical to 0.17.1;
+  all tests pass. Nothing to reinstall.
+
+## 0.17.1 - 2026-11-25
+- First version in the GitHub repository Mark-Rouleau/Film-Emulations (folder tmax100/; one repo, folder per film).
+- Fix: the six presets shipped in 0.17.0 still carried "v0.16.0" in their descriptions (presets were not
+  regenerated for 0.17.0). Rebuilt from source they now read "v0.17.1". Settings identical.
+- Profiles, cubes and guide: version stamp only (profile descriptions, cube headers, guide text). Tables, UUIDs,
+  cube values and all other text identical to 0.17.0 (compared file by file); all tests pass; package.py passes.
+- Guide 1.10 (version number only).
+- Not in the repository: grain/target_mp24.tif and target_mp42.tif (large; regenerate with
+  grain/make_mp_targets.py; only needed to re-measure grain) and dist/ (built by package.py).
+- Nothing to reinstall: the look is identical to 0.17.0.
+
+## 0.17.0 - 2026-11-13
+- Licensing (Mark): build code MIT (LICENSE); profiles, presets, .cube LUTs and the guide CC BY-NC 4.0
+  (LICENSE-CONTENT, full text from SPDX). LICENSING.md explains the split; all three files ship in both zips.
+- "Inspired by" wording (Mark, for this and the Kodachrome project): profile descriptions start with
+  "Inspired by Kodak T-MAX 100 film"; profiles carry a copyright line; cubes and guide carry the trademark
+  notice, now naming both Eastman Kodak and Kodak Alaris (T-MAX was renamed Ektapan in March 2026 amid
+  their split, so "trademarks of their respective owners").
+- Source zip no longer includes previews/: it held third-party comparison renders and a third-party test chart. package.py
+  now fails if previews/ or the license files are wrong.
+- Guide 1.9: subtitle and license note. Profile names, groups, UUIDs and tables unchanged (regression
+  tests); presets unchanged. Umbrella brand name and GitHub layout (one repo, folder per film) still to do.
+
+## 0.16.0 - 2026-11-11
+- New: TMax100 D76 Soft profiles (5, with filters): the Normal negative (D-76 6.5 min, EI 100)
+  printed on grade-1 paper (same paper model, ISO range 1.30 vs grade 2's 1.10). Opens shadows and
+  lower midtones (e.g. 57 -> 46 vs Normal's 39), calms highlights (185 -> 192 vs 199), same middle gray.
+- Considered and rejected (Mark asked for EI 64 and Pull-1/EI 50 previews): on T-MAX's straight-line
+  curve they differ from Normal by only 1-3 levels, because the printer re-anchors middle gray and black.
+- Profiles now in one group per set (Mark): "TMax 100 Normal", "TMax 100 Push+1", "TMax 100 Push+2",
+  "TMax 100 Soft" (Lightroom's alphabetical group order matches). Names and UUIDs of the 15 existing
+  profiles unchanged; tables bit-identical to 0.3.0/0.4.0.
+- tone.Tone(curve, ei, paper_iso_range): default (None) is exactly the previous grade-2 computation.
+  build.tone_for() picks the paper per set; used by build, cubes, grain and the guide.
+- Grain presets unchanged: Soft is covered without refitting (GRAIN_ALSO_COVERS). Soft's grain target
+  differs from the shared preset by at most 1.35 levels (24 MP-equivalent view), above the 1.25 limit for
+  fitted members but under the 1.47 Mark measured as invisible; covered-only variants are tested against
+  1.47. Refitting with Soft included was evaluated and rejected: it would move the presets by 0.34 levels
+  and push Push+2 to 1.41 (from 1.10). 20 profiles, 20 cubes, 6 presets.
+- Tests: Soft opens shadows, calms highlights, keeps middle gray; the four groups. Guide 1.8.
+- Guide: headings kept with their section (no headings stranded at the foot of a page); date corrected.
+
+## 0.15.0 - 2026-11-11
+- New presets in the "TMax 100" group (extras.py):
+  * TMax100 Edge Burn: Post-Crop Vignette -15, midpoint 30, feather 80, roundness 0, Color Priority.
+    Darkroom edge burning; taste, not film data (labeled so); Amount slider.
+  * TMax100 Reset: Texture 0, Grain 0 (Size 25, Roughness 50), Post-Crop Vignette defaults; no Amount
+    slider. Cannot delete masks: in Mark's Kodachrome project a same-ID mask was added as a second
+    mask, not matched, so grain masks must be deleted by hand (guide and description say so).
+- Group order: Acutance, Edge Burn, Grain 12MP/24MP/42MP, Reset.
+- Tests: edge burn sets only Post-Crop Vignette; no masks on edge burn/reset; reset covers every
+  setting the other presets set; group order. package.py expects 6 presets.
+- Guide 1.7: "Edge burn and reset" section; limits note on masks when switching grain presets.
+- Profiles, grain/acutance presets and cubes unchanged.
+
+## 0.14.0 - 2026-11-11
+- Grain and acutance presets now share one preset group, "TMax 100" (Mark). Order in the group:
+  TMax100 Acutance, TMax100 Grain 12MP / 24MP / 42MP. Preset names, settings and UUIDs unchanged.
+- Tests: all presets in one group; group order. Guide 1.6. Profiles and cubes unchanged.
+- Build note: a first attempt aborted midway and re-packaged under 0.13.1 with the new group names;
+  those local zips were replaced by this release and never delivered. The delivered 0.13.1 zip is
+  unaffected.
+
+## 0.13.1 - 2026-11-10
+- Packaging: the .cube LUTs moved into the main zip (cubes/ folder). Mark confirmed Lightroom's
+  importer ignores .cube files; the separate TMax100_LUTs zip is gone. package.py checks the main
+  zip holds 15 profiles, 4 presets, 15 cubes, cubes/README.txt and the guide, nothing else.
+- Guide 1.5: LUT section and quick start point to the cubes folder in the release zip.
+- Profiles, presets and cubes unchanged (version string only).
+
+## 0.13.0 - 2026-11-10
+- New: .cube LUTs, one per profile (15), in TMax100_LUTs_v0.13.0.zip (separate from the Lightroom
+  zip so its importer never sees them). cube.py: same full-precision fits and tone model as
+  build.py; input/output sRGB-encoded (sRGB D65 -> linear ProPhoto D50, Bradford, inside the LUT);
+  33 points, red fastest.
+- test_cubes.py: one cube per profile, header/size, pure-gray 0..1 output, agreement with the
+  shipped profile on 4,000 sRGB colors (max 0.3 levels of 255), grays follow the tone curve. 91 checks.
+- Profiles and presets unchanged (version string in descriptions only). Guide 1.4: LUT section.
+
+## 0.12.0 - 2026-11-09
+- New: "TMax100 Acutance" preset (group "TMax 100 Acutance"): global Texture +15, no mask (Mark),
+  no other settings. Reproduces T-MAX 100's development edge effect (Kodak MTF up to +13% for
+  medium-fine detail) within ~4-5% at any resolution.
+- Measured: whole-frame masked local Sharpness -50 = no change (cancels sharpening only); -75 =
+  gentle Gaussian softening (sigma ~0.22 px; -15% at 0.45 cycles/px); -100 = heavy blur (sigma
+  ~3.2 px). Texture + a -73..-80 blur mask would fit Kodak's whole curve within 3-4%, but on raw
+  files the mask also cancels capture sharpening, so it was not used (Mark chose option A).
+- Texture-only fits per tier: +13.5 (12 MP), +15.2 (24 MP), +16.1 (42 MP): spread ~1% of detail
+  contrast, so one preset (+15) instead of tiers.
+- ONE install zip (Mark): TMax100_for_Lightroom_v0.12.0.zip = profiles/ (15) + presets/ (3 grain
+  tiers + acutance) + the guide PDF. Install: File > Import Develop Profiles and Presets.
+  Source zip unchanged in role (no .xmp).
+- Grain presets and profiles unchanged. Tests: acutance preset sets only Texture, has no mask;
+  grain presets don't touch Texture. package.py verifies the combined zip contents.
+- Guide 1.3: one-step install, acutance section, build table row, limits.
+
+## 0.11.0 - 2026-11-09
+- Grain presets by file size (3 tiers; names sort in order): "TMax100 Grain 12MP" (files up to
+  ~16 MP), "TMax100 Grain 24MP" (~16-33 MP), "TMax100 Grain 42MP" (~33 MP and up).
+- Measured (Mark's exports of target_mp12/mp42, Grain 50/25/50, vs the 24 MP grain export):
+  Lightroom grain scales with image size only partly. At equal viewing size, grain is x1.36 at
+  12 MP and x0.84 at 42 MP relative to 24 MP (same ratios at 1500 and 3000 px viewing width).
+  Tier amounts are scaled x0.73 / x1.00 / x1.19 so grain looks the same relative to the frame,
+  as film grain does. Size stays 25 (Lightroom already scales grain size with the image).
+- Texture is pixel-fixed (identical response per cycle/px at 12, 24, 42 MP), so acutance will need
+  its own per-resolution presets; per Mark, acutance stays separate from the grain presets.
+- "TMax100 Grain 24MP" keeps the UUID of "TMax100 Grain" (0.9/0.10) and replaces it; its masks and
+  amounts are unchanged from 0.10.0.
+- Tests: tier order, frame-relative equality within 5% (measured), tolerances expressed at the
+  24 MP-equivalent viewing scale. Profiles unchanged.
+- Guide 1.2: grain tiers.
+- Measured: a whole-frame mask with local Sharpness -50 changes nothing measurable (<= -0.8% at
+  0.40-0.45 cycles/px): -1..-50 only cancels sharpening. Blur range (-75, -100) to be measured.
+
+## 0.10.0 - 2026-11-09
+- RETIRED: the T-MAX Developer profiles (TMDev Normal, TMDev Push+2; 10 profiles). Mark: in use they
+  are indistinguishable from the D-76 profiles. Now 15 profiles, one group ("TMax 100 D-76").
+  Definitions kept as build.RETIRED_DEVS; tests check they are not shipped. Delete
+  tmax100_tmd-*.xmp from the Settings folder (a clean install removes them).
+- D-76 profiles unchanged: tables + UUIDs bit-identical to 0.3.0 / 0.4.0 (20 regression checks).
+- Grain preset refit to the three remaining developments: max change 0.32 levels (invisible); same
+  name and UUID, so it replaces 0.9.0's.
+- Guide 1.1: T-MAX Developer rows, figure curves and text removed.
+- User guide 1.0 (guide/make_guide.py -> TMax100_for_Lightroom_Guide.pdf, 5 pages, reportlab): quick
+  start, how the pieces fit, choosing a development and a filter, grain, about T-MAX 100, how the
+  profiles were built, known limits, sources, trademark note. Figures drawn from project data only
+  (tone curves, spectral sensitivity + filters, grain vs tone). Included in the source zip.
+- Kodak MTF digitized (data/tmax100_mtf.csv): +4% at 2.5 c/mm, +13% at 10-25, 100% at ~50,
+  71% at 90, 39% at 150 c/mm (D-76; adjacency/edge effect, no low-frequency loss = no glow).
+- Lightroom response measured (LR exports of grain/acutance_target.tif, 24 MP): baseline identical;
+  Texture +50 = broad boost (+4% at 0.005, +29% at 0.02, +35-49% from 0.06 to 0.45 cycles/px);
+  Sharpening 50/1.0/25 = fine-detail boost only (+8% at 0.06, +92% at 0.30). Sharpening is the
+  wrong shape for film; Texture fits at 12 MP (+13.5, max miss 4%) but not at 42 MP, where the film
+  softens the finest detail (-35% at 0.45 c/px). Next: measure masked negative Sharpness, and
+  whether LR grain Size and Texture scale with image resolution (12/42 MP targets).
+
+## 0.9.0 - 2026-11-08
+- Validation of 0.8.0 (Mark's exports, test target, no profile): both grain presets matched
+  predictions (mean error 0.28 levels, max 0.62; no constant offset). Measured difference between
+  them: max 1.47 levels (highlights), which Mark could not see.
+- So: ONE grain preset, "TMax100 Grain", for all profiles; fit to the mean of all five developments.
+  Each development is within 1.07 levels of it (below the measured-invisible 1.47).
+- Simplified to 2 luminance masks (midtone peak L* 6-94, highlight roll-off L* 61-99.5) + global 1.
+  Fit error vs mask count: 3 masks 0.47, 9 masks 0.18 levels; the shadow mask fit to ~0 and was
+  dropped. Final fit: max 0.46 levels from target.
+- Tests: <= 3 masks; members within 1.25 levels; any future second preset must differ by > 1.5.
+- "TMax100 Grain" keeps 0.8.0's name and UUID, so it replaces that preset; delete the 0.8.0
+  "TMax100 Grain Push+2" preset, which is retired.
+- Profiles unchanged.
+
+## 0.8.0 - 2026-11-08
+- Grain presets consolidated from 5 to 2 (Mark: don't offer indistinguishable choices):
+    "TMax100 Grain"        for D76 Normal, D76 Push+1, TMDev Normal (members within 0.56 levels)
+    "TMax100 Grain Push+2" for D76 Push+2, TMDev Push+2 (members within 0.26 levels)
+  The two differ by up to ~1.5 levels (mostly highlights). Each is fit to its members' mean.
+- FIX: 0.7.1 validation (D76 Normal on the test target) matched the predicted shape but added a
+  constant ~1.9 levels everywhere. Cause: the end mask (L* 0.97-1.0, plateau 0.009) was applied to
+  the whole image. End masks now stop at L* 0.005 / 0.995 and all plateaus are >= 0.02.
+- Tests: LumRange inside 0.005..0.995 with plateau >= 0.02; every development has exactly one
+  grain preset; members within 0.75 levels of their preset; the two presets differ by > 1 level.
+- New preset UUIDs (new names): delete the 0.7.x grain presets before importing.
+- Profiles unchanged.
+
+## 0.7.1 - 2026-11-08
+- FIX: grain presets. 0.7.0 presets did not work (all ~Amount 100 flat; indistinguishable).
+  Cause, found with a diagnostic preset: Lightroom applies a luminance mask whose two middle
+  LumRange values are equal (a "triangle", no plateau) to the WHOLE image. All ten 0.7.0 masks were
+  triangles, so all applied everywhere and stacked (+106..+153) into Lightroom's saturation.
+- Masks are now trapezoids with a 0.02 plateau that cross-fade with their neighbors (sum = 1).
+- Measured and applied: masks add linearly (two +0.2 == one +0.4); local grain = 1.25 x global per
+  unit in the linear range (was 1.17 from one saturated point); grain saturates near a combined ~100.
+- New tests: every LumRange strictly increasing; combined amount <= 55 everywhere. 83 grain checks.
+- Profiles unchanged.
+
+## 0.7.0 - 2026-11-08
+- New: 5 grain presets ("TMax 100 Grain" group), one per development, e.g. "TMax100 Grain D76 Normal".
+  Use with the matching profile. Separate zip for Presets > Import Presets.
+- Grain strength follows print graininess: Kodak RMS granularity 8 (D-76, net D 1.0), sigma ~ sqrt(D),
+  times the print's tone slope from the tone model. Peaks in light midtones, fades in shadows/white.
+- Overall strength: D-76 Normal peak = Amount 35 (Mark's choice, "moderate"; a strict per-pixel
+  scaling gives ~130, beyond Lightroom's range). Size 25, Roughness 50 (Lightroom defaults).
+- Pushes: data-only (Mark's choice); no extra development-clumping factor. Result: pushes peak
+  slightly lower but carry relatively more grain in shadows.
+- Lightroom behavior measured from Mark's exports (LR Classic 15.6): grain std constant across
+  levels and linear in Amount (0.169 levels/unit); range masks read pre-profile L*; local grain
+  counts ~1.17x global (one data point). Masks: 10 overlapping luminance ranges, least-squares fit,
+  predicted within 1.6 Amount units of target. Assumes masks add and feathers are linear: to verify.
+- Global grain kept >= 1 (Size/Roughness are global settings).
+- Profiles unchanged (tables + UUIDs identical to 0.6.0). Tests: 371 profile + 78 grain checks.
+- Sample preset from Lightroom stored as .xmp.sample so the source zip stays non-importable.
+
+## 0.6.0 - 2026-11-08
+- Names simplified: numbers removed. Format: TMax100 <D76|TMDev> <Normal|Push+1|Push+2> [Filter],
+  e.g. "TMax100 D76 Push+1 Red". Sort order: development, then unfiltered first, then filters A-Z
+  (Blue, Green, Red, Yellow).
+- UUIDs, groups and tables unchanged; regression suite checks table + UUID against 0.3.0 and 0.4.0.
+
+## 0.5.1 - 2026-11-08
+- Packaging fix: Lightroom's Import Profiles imports every .xmp in a zip, so 0.5.0's zip also
+  installed the regression baselines (old names, old "Film B&W" group, duplicate UUIDs).
+  Now two zips: *_LIGHTROOM.zip holds only the 25 profiles; *_source.zip holds everything else
+  and contains no .xmp files. Baselines renamed to *.xmp.baseline.
+- Install zip is made with the standard zip tool, profiles inside a profiles/ folder (same layout
+  as 0.5.0). A first 0.5.1 build made with Python's zipfile and top-level files was rejected by
+  Lightroom ("there are no items to be imported").
+- package.py builds both zips and fails if the install zip holds anything but the expected
+  profiles or the source zip holds any .xmp.
+- Profiles: tables and UUIDs unchanged (description text carries the new version number).
+  371 checks, 0 failures.
+
+## 0.5.0 - 2026-11-08
+- Renamed profiles so Lightroom's alphabetical order is the logical order:
+    TMax100 <developer> <Normal | Push+1 | Push+2> [1 Yellow | 2 Red | 3 Green | 4 Blue]
+  e.g. "TMax100 D76 Push+2 2 Red". EI 200 is Push+1 and EI 400 is Push+2. No pull variants:
+  Kodak publishes no pull times for T-MAX 100.
+- UUIDs are now derived from each profile's original name, so all 25 profiles keep the UUID they
+  had in 0.3.0/0.4.0; Lightroom should treat the renamed profiles as the same ones.
+- Rendering unchanged: tables bit-identical to 0.4.0 (and the D-76 Normal set to 0.3.0).
+- Tests: alphabetical-order check per group; regression now checks table + UUID against both
+  0.3.0 and 0.4.0. 371 checks, 0 failures.
+
+## 0.4.0 - 2026-11-08
+- Added development variants (each with all 5 filters; 25 profiles total), using Kodak F-4016
+  small-tank times at 20 C and characteristic curves digitized from the PDF:
+    D-76 6.5 min at EI 100 (unchanged from 0.3.0) and EI 200 (Kodak gives the same time)
+    D-76 8.25 min push, EI 400 (interpolated 7.5/10 min curves)
+    T-MAX Developer 1:4 7.5 min, EI 100 (interpolated 7/10 min curves)
+    T-MAX Developer 12.25 min push, EI 400 (12 min curve + 0.25 min trend; the 12 min curve is
+      clipped at D=3.0 by the graph frame and was extended at its last slope)
+- Exposure now follows the EI: each doubling gives 0.301 log less exposure, referenced to the
+  D-76 EI 100 placement, so shadow loss on pushes comes from Kodak's curves.
+- Implied shadow speed vs EI used: D-76 EI100 -0.14 stop, EI200 -1.14, EI400 push -1.80;
+  T-MAX Dev EI100 +0.52, EI400 push -0.46.
+- Groups: "TMax 100 D-76" and "TMax 100 T-MAX Dev" (were "Film B&W"). File names now include the
+  development (tmax100_d76-ei100_red.xmp). Profile names and tables of the 0.3.0 set are unchanged;
+  verified bit-identical by the regression suite.
+- Tone model refactored into tone.Tone(curve, ei); default reproduces 0.3.0 exactly.
+- Tests: per-profile tone check against its own curve, variant behavior checks (pushes add
+  contrast, T-MAX Dev holds shadows), unique names, v0.3.0 regression. 294 checks, 0 failures.
+- Paper toning dropped from the roadmap (Lightroom's own toning presets cover it).
+
+## 0.3.0 - 2026-11-08
+- Added film tone (all 5 profiles). Chain: Adobe Standard display value -> scene exposure (inverse of
+  Adobe Standard's curve, measured on the Kodak Gray Scale in a published studio test-chart raw, Olympus) ->
+  T-MAX 100 negative density (F-4016 D-76 small-tank curves, digitized from vector paths,
+  interpolated to Kodak's 6.5 min / 20 C starting time) -> print on a generic grade-2 paper model.
+- Exposure placement: 18% gray at 1.1 log above the ISO speed point (digitized curve gives ISO 91).
+- Printing choices (own model, documented in tone.py): normal grade 2 (ISO range 1.10); film
+  base+fog prints as maximum black (min-time-for-max-black); Lightroom white prints as white;
+  print exposure keeps 18% gray at display middle gray.
+- Result: midtones unchanged, highlights open up (160->170, 185->199), deep shadows go to black
+  about 4 stops under middle gray (Zone I), as T-MAX at box speed does.
+- Behavior change vs 0.2.0: 0.2.0 kept Adobe Standard tone exactly.
+- Tests: neutral ramp now checked against the tone curve, plus middle gray / white / black anchors
+  and monotonicity (tolerance 1/2 level; red shows a 0.001-level dip at black from interpolation).
+  58 checks, 0 failures.
+
+## 0.2.0 - 2026-11-08
+- Film data: T-MAX 100 spectral sensitivity digitized from Kodak F-4016 (2018), "0.3 greater than
+  D-min" curve, extracted from the PDF's vector path (no hand tracing). Replaces placeholder.
+- TMax 400 removed from the build until its data sheet (F-4043) is digitized; placeholder kept unused.
+- Filters recalibrated to Kodak's published daylight filter factors for T-MAX 100:
+  red 3.00 stops (Kodak 3), green 2.59 (Kodak 2 2/3), blue 3.00 (Kodak 3), yellow 0.92 (Kodak 2/3;
+  kept at a realistic 465 nm cut-on instead of forcing the rounded factor - documented deviation).
+  The red model independently lands at a 598 nm cut-on, consistent with a No. 25 filter.
+- Group renamed "Film B&W". New regression checks on filter factors. 43 checks, 0 failures.
+- Behavior change vs 0.1.0: unfiltered mix is bluer (R .32 / G .12 / B .56) because the real curve
+  is ~0.4-0.5 log more sensitive at 400-450 nm than at 500-600 nm.
+
+## 0.1.0 - 2026-11-08
+- First build: TMax 100 and TMax 400, each with No filter / Yellow / Red / Green / Blue (10 profiles).
+- Spectral method: least-squares fit of film x filter x 5003 K illuminant response to linear ProPhoto RGB
+  over 4,000 synthetic reflectance spectra; weights normalized so neutrals are unchanged.
+- Encoded as 33-point 3D RGBTable, ProPhoto primaries, sRGB-curve encoding, Amount 0-200%.
+- Film sensitivity curves are PROVISIONAL placeholders (not yet digitized from Kodak F-4016).
+- Tone: none added; profiles change only how colors map to gray (base tone = Adobe Standard).
+- Regression suite (test_profiles.py): 82 checks; 0 failures. Known limit: up to 0.07 lifted black
+  where a strong filter drives a saturated color to zero (interpolation across the clip).

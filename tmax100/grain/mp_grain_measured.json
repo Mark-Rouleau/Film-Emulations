@@ -1,0 +1,8 @@
+{
+ "source": "LR Classic exports, Grain 50/25/50: grain_test_target.tif (24 MP, patch 127.5), target_mp12.tif and target_mp42.tif (flat area 0.47), 2026-11-09",
+ "per_pixel_std": {"12mp": 10.45, "24mp": 8.47, "42mp": 7.43},
+ "lag1_corr": {"12mp": 0.375, "24mp": 0.576, "42mp": 0.703},
+ "view_std_1500px": {"12mp": 5.33, "24mp": 3.92, "42mp": 3.31},
+ "view_std_3000px": {"12mp": 9.08, "24mp": 6.63, "42mp": 5.54},
+ "texture_note": "Texture +50 response in cycles/px identical at 12, 24, 42 MP (pixel-fixed)"
+}

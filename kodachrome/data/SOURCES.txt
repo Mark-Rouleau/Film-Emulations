@@ -1,0 +1,9 @@
+kodachrome_e55.json    Kodachrome 25/64/200 Professional (PKM/PKR/PKL): Status A characteristic curves, spectral
+                       sensitivities, spectral dye densities, MTF and RMS granularity; Kodak publication E-55 (June 2009),
+                       traced from the PDF's vector paths with PyMuPDF. Numbers only.
+kodachrome64_e55pkr.json  Kodachrome 64 Professional (PKR) Status A curves + dye densities from Kodak E-55 (same trace),
+                       resampled to the E-88 wavelength grid.
+kodachrome64_e88_sensitivity.json  Kodachrome 64 spectral-sensitivity curves, Kodak publication E-88 (June 2009) p.4,
+                       traced from the PDF's vector paths with PyMuPDF.
+The Kodak publications themselves are not included. Kodak's Q-60 K3 target reference data were used during development
+(gamut limit) but are not redistributed here.

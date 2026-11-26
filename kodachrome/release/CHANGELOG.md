@@ -1,0 +1,502 @@
+# Changelog
+
+Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
+
+## 1.31.2 (November 26, 2026)
+
+```
+ * Text only. Wording updates in LICENSING.md and in the guide's section on using the LUTs in other apps, which is
+   now shorter and more general; the 1.31.1 entry below matches it. Guide 1.47 (also the new release number).
+ * src/hald_cube.py: its usage notes now describe this project's own pipeline (profiles and LUTs written from the
+   measured tables), with the HALD commands documented as a general tool for turning your own grade into a LUT.
+   No code change; its version stays 1.5.0 because it is written into the wide-color profile.
+ * Profiles, LUTs, presets and recipes are byte-identical to 1.31.1 - nothing to reinstall.
+```
+
+## 1.31.1 (November 24, 2026)
+
+```
+ * Guide 1.46: a warning at the top of the LUT section - results depend on the app. A LUT changes whatever picture the
+   app hands it, and every raw editor renders raw files its own way; the LUTs were built on Lightroom's rendering, so
+   other apps can give different - sometimes interesting - results. Nothing else changed - nothing to reinstall.
+```
+
+## 1.31 (November 24, 2026)
+
+```
+ * LUTs in three color spaces. A .cube file cannot say which color space it is in - the app feeds it the document's
+   numbers - so each look now comes as sRGB (top of LUTs (cube), also right for Rec.709 video, unchanged), Display P3
+   (LUTs (cube)\Display P3, 33 points) and ProPhoto (LUTs (cube)\ProPhoto, 65 points). Use the one that matches the
+   document: the sRGB LUT in a ProPhoto document is clearly off. The Display P3 and ProPhoto LUTs of 1956-2010 KC Slide
+   carry its wide colors. Accuracy against the profiles: median 0.04-0.06, 99% of pixels under 0.5 (Oklab x100).
+ * Guide 1.45: the LUT section says which version to use. Profiles, presets and recipes unchanged.
+ * src/lut_spaces.py 1.1 (new); build.py and check.py extended (check.py compares the computed LUTs by value).
+```
+
+## 1.30.3 (November 24, 2026)
+
+```
+ * Guide 1.44: cleaner layout (contents list with page numbers, numbered quick start, indented bullets, headings kept
+   with their text) and a new section "Using the LUTs in other apps": what the LUTs expect (a neutral sRGB rendering,
+   correct white balance, lens correction first), how to apply them in Photoshop, Affinity Photo, raw editors and video
+   tools, and what they leave out. 9 pages. Profiles, presets, recipes and LUTs unchanged - nothing to reinstall.
+```
+
+## 1.30.2 (November 24, 2026)
+
+```
+ * Guide 1.43: quick start corrected - set the white balance so that grays are neutral (the profiles assume a properly
+   balanced slide); there is no need to choose Adobe Standard first, Lightroom sets the base rendering when you pick a
+   Kodachrome profile. Nothing else changed - nothing to reinstall.
+```
+
+## 1.30.1 (November 24, 2026)
+
+```
+ * Guide 1.42 reorganized into two parts. Part 1 "Using it": quick start, how profile / presets / recipes fit
+   together, profiles, presets, era recipes, print presets, tips and known limits. Part 2 "Background": Kodachrome
+   history, how the profiles were made, printing in depth, sources. The text is the same, moved; new are the headings
+   and one short "how the pieces fit together" paragraph. 8 pages.
+ * Profiles, presets, recipes and LUTs are unchanged - nothing to reinstall.
+ * README: "see guide page 5" -> "see the guide's Era recipes section" (page numbers moved).
+```
+
+## 1.30 (November 23, 2026)
+
+```
+ * Wide color: 1956-2010 KC Slide is now a Display P3 table. Inside sRGB it renders as before (differences far below
+   what the eye can see); colors that reach the edge of sRGB may go further, as far as Kodak's own Kodachrome data
+   reach (the Q-60 K3 target made on the film and our film model built from Kodak's datasheets), never past Display P3.
+   On typical photos this is a fraction of a percent of the pixels (painted metal, flowers, signs) and shows only on
+   wide-gamut displays and in Display P3 / ProPhoto exports. 1939-1955 KC Slide and 1938-1951 KC Sheet stay sRGB (no
+   measurements of the earlier dyes) and are unchanged.
+ * The four recipes built on 1956-2010 KC Slide regenerated (they embed the profile); settings unchanged. Presets and
+   LUTs unchanged.
+ * Guide 1.41: "Wide color" paragraph; LUT note: the LUTs are sRGB and other apps must correct lens vignetting first.
+ * hald_cube.py 1.5.0: RGB-table color space (primaries / gamma, DNG SDK codes); sRGB files unchanged byte for byte.
+```
+
+## 1.29.1 (November 23, 2026)
+
+```
+ * Licensing and credit, wording only. Profile tables, UUIDs, LUT values, presets and recipes are unchanged - no
+   reinstall needed; the look is identical.
+ * License (Mark, matching the T-MAX project): build code MIT (LICENSE); profiles, presets, recipes, LUTs, tables and
+   the guide CC BY-NC 4.0 (LICENSE-CONTENT, official text). LICENSING.md explains the split. Replaces the draft that
+   proposed CC BY 4.0, which would have allowed resale. All three files now ship in release/.
+ * Profiles: descriptions start "Inspired by Kodak Kodachrome film."; copyright line "(c) 2026 Mark Rouleau. Profiles
+   licensed CC BY-NC 4.0" (presets and recipes leave the field empty, as in T-MAX). LUT headers carry the same line and
+   the trademark notice.
+ * Guide 1.40: subtitle "Inspired by Kodak Kodachrome film"; trademark notice and license line after Sources. Still 7
+   pages; no other text changed.
+ * check.py: .xmp files are compared by content (decoded tables value for value, all other text exactly) instead of
+   byte for byte. The byte comparison failed on machines whose zlib (e.g. zlib-ng) compresses the same table
+   differently, although nothing had changed. It now also checks that the license files ship in release/.
+ * tools/compare_release.py: the check used for this release (only wording may differ from 1.29).
+ * src/hald_cube.py 1.4.1: optional copyright (profiles) and comment lines (LUTs); notice.py holds the shared wording.
+```
+
+## 1.29 (November 22, 2026)
+
+```
+ * Deeper reds: strong reds in 1939-1955 KC Slide and 1956-2010 KC Slide are darker at the same saturation and hue (Oklab
+   lightness -0.01 / -0.03). Releases 1.11 and 1.19 had left them lighter than the camera records them; Kodak's film data,
+   the Spektrafilm model and red-against-white on flags and stop signs in slides all render them darker. Saturation is
+   unchanged (a version cut to the pooled archive average was tested and looked washed out). Lips, skin, pink / brick reds
+   and every other color are unchanged. 1938-1951 KC Sheet is unchanged (its reds were already there).
+ * Recipes regenerated (they embed the profiles); settings unchanged. Presets unchanged.
+ * Guide 1.39: new paragraph "Reds a little deeper".
+```
+
+## 1.28.1 (November 22, 2026)
+
+```
+ * Wording only: the guide and the descriptions of 1939-1955 KC Slide and 1938-1951 KC Sheet now refer to "a private
+   collection of family slides"; guide 1.38 (also: "Known limits" no longer describes the KC Old Lens mask removed in
+   1.28; revision history now CHANGELOG.md). Profile tables, LUTs, presets and recipes unchanged - no reinstall needed.
+```
+
+## 1.28 (November 22, 2026)
+
+```
+ * KC Old Lens: adds Effects > Glow (Diffusion, Amount 30, Range 25, Spread 75, Warmth 0) - the soft veiling glow of an
+   uncoated 1940s lens around bright areas. Needs Lightroom Classic 16.
+ * KC Old Lens no longer uses a mask: it sets Texture +5 and Clarity 0 (= KC Classic Slide minus 5). Apply it AFTER
+   KC Classic Slide. KC Reset All now removes it completely, glow included.
+ * Recipes: KC 1940s Slide carries the glow and the new Old Lens settings; the other seven set Glow to 0, so switching
+   recipes clears it. Profiles unchanged (same as 1.27 / 1.27.1). Other presets unchanged.
+ * Guide 1.37: KC Old Lens and KC Reset All rows, how-to step 3, recipe note.
+ * KC Old Lens, KC Reset All and the eight recipes now need Lightroom Classic 16 (they carry Glow settings); the other
+   presets are unchanged.
+```
+
+## 1.27.1 (November 22, 2026)
+
+```
+ * Recipe descriptions and the guide's recipe table showed the profile names with their last letter cut off.
+   Fixed. Profiles, presets and recipe settings are unchanged - if you installed 1.27, just
+   re-import the eight recipes and replace the guide.
+```
+
+## 1.27 (November 21, 2026)
+
+```
+ * THREE PROFILES INSTEAD OF SIX: 1939-1955 KC Slide, 1938-1951 KC Sheet, 1956-2010 KC Slide (group still "Kodachrome").
+   The v.1 / v.2 pairs are retired.
+ * Skies now behave like the film: a blue sky drifts toward teal as it gets brighter (more exposure) and leans slightly
+   violet when darker (Kodak's film data; 2,463 Cushman slides). Typical skies keep their v.1 color.
+ * Oranges and yellows turn more golden when lighter and redder when darker, as on Cushman's slides (confirmed by the
+   Spektrafilm Kodachrome 64 model). Reds, greens and grays are unchanged (blues change only as
+   described for skies); lip color and skin saturation unchanged.
+   (A foliage shift was tested and dropped - harsh sunlit / shade edges, weak evidence.)
+ * Presets byte-identical to 1.26 (the Old Lens glow is on hold). Recipes: same names and settings, pointing to the
+   new profiles.
+ * Guide 1.35: new profile table, sky / warm-color section, "about 1953-57 may suit either profile".
+```
+
+## 1.26 (November 17, 2026)
+
+```
+ * PROFILE NAMES (your request): "Kodachrome" shortened to "KC" and the dates normalized. The group is still
+   "Kodachrome".
+     1939-1950s Kodachrome Slide v.1/v.2  ->  1939-1955 KC Slide v.1/v.2
+     1938-1951 Kodachrome Sheet v.1/v.2   ->  1938-1951 KC Sheet v.1/v.2   (dates unchanged)
+     1960-2010 Kodachrome Slide v.1/v.2   ->  1956-2010 KC Slide v.1/v.2   (table byte-identical to 1.25)
+   Why 1955: Kodak's K-11 process arrived in 1955. Cushman's slides show greens about 5 % richer from the mid 1950s
+   on, but there are too few rolls per year to confirm the exact year, so 1954-57 slides may suit either profile.
+ * Skin E in the four early profiles (replaces 1.25's skin C). The early fit stretched small differences in warm
+   colors (that caused the red stripe beside the nose); warm-color saturation now follows the camera in proportion,
+   with face skin at the level measured on early slides (same as 1.25). Portrait stripe: x1.42 of skin, as in 1.24 and
+   below 1.25. Stop sign and jacket are 2-7 % stronger than 1.24; lips stay within the slide range (worst lip hue shift
+   about 2 degrees); grays, lightness and all non-warm colors unchanged.
+ * Presets byte-identical to 1.25. Recipes: same names and settings, pointing to the new profile names; the four
+   early ones carry the new table.
+ * Guide 1.34: new names throughout, 1955 explained, skin paragraph and era comparison numbers updated.
+```
+
+## 1.25 (November 16, 2026)
+
+```
+ * The four early profiles (1939-1950s Kodachrome Slide v.1 / v.2, 1938-1951 Kodachrome Sheet v.1 / v.2): skin is
+   paler, matching skin measured on faces in early slides (it was about a third richer). Light skin-like colors go with
+   it: pink and salmon fabric, blond and light-brown hair, tan and light wood lose some saturation (about 10-15 %).
+   Darker and vivid reds, the red hue, lightness, grays and all other colors are unchanged. Lips come out a little paler.
+ * The two 1960-2010 profiles and all nine presets are byte-identical to 1.24. Recipes regenerated: the four built on
+   an early profile carry the new table, the other four are byte-identical.
+ * Guide 1.33: the era section's skin sentence is corrected (1.24's guide said the early skin had been checked against
+   the slides; it was a third too rich) and the era comparison numbers are updated.
+```
+
+## 1.24 (November 15, 2026)
+
+```
+ * The four early profiles (1939-1950s Kodachrome Slide v.1 / v.2, 1938-1951 Kodachrome Sheet v.1 / v.2): muted reds -
+   browns, brick, earth, flushed skin - are up to 17 % less saturated, which brings them to within a few percent of the
+   1960-2010 profile. Vivid reds (signs, flags, a red jacket), the red hue, lightness, grays and every other color are
+   unchanged. Lips and flushed cheeks come out slightly paler.
+ * The two 1960-2010 profiles and all nine presets are byte-identical to 1.23. Recipes regenerated: the four built on
+   an early profile carry the new table, the other four are byte-identical.
+ * Guide 1.32: the era section is corrected (1.23's guide wrongly called the difference in reds between the eras a
+   choice about vivid reds; it sat in muted reds and came from the fit) and mentions the ColorChecker-on-K64 check.
+```
+
+## 1.23 (November 15, 2026)
+
+```
+ * Guide only (1.31, now 7 pages): the section on the two eras is rewritten - why there are two profiles, how the two
+   looks differ (measured), which of those differences the slides support, and why the film probably changed (marked
+   as conjecture). The old text wrongly said reds are stronger after 1960; in the profiles reds and skin tones are
+   stronger in 1939-1950s, and the guide now says that this is a choice, not a measured change in the film.
+ * Every profile, LUT, preset and recipe is byte-identical to 1.22.
+```
+
+## 1.22 (November 15, 2026)
+
+```
+ * KC Gallery Print: the slight yellow tint in the paper white is removed (highlight color grade hue 50 / saturation 3
+   -> 0 / 0). It is not known whether the prints' paper was off-white when new or has yellowed with age. Whites are
+   now neutral. Tone curve and saturation +5 are unchanged; blue saturation stays 0 as in 1.21.
+ * Recipe KC 1970s Gallery Print carries the same change. The other seven recipes, the other eight presets, all
+   profiles and LUTs are byte-identical to 1.21.
+ * Guide 1.30.
+```
+
+## 1.21 (November 15, 2026)
+
+```
+ * KC Gallery Print no longer reduces blue saturation (was -15, now 0): skies and other blues in the print now match
+   the slide. The cut came from museum dye transfers only and from comparing different subjects; Cibachromes did not
+   show it. Tone curve, saturation +5 and the slightly warm paper white are unchanged.
+ * Recipe KC 1970s Gallery Print carries the same change. The other seven recipes, the other eight presets, all
+   profiles and LUTs are byte-identical to 1.20.
+ * Guide 1.29: wording corrected (it had said the blue difference held for both print types).
+```
+
+## 1.20 (November 15, 2026)
+
+```
+ * KC Gallery Print: description only. It now says what it is - a generic exhibition-print look fitted to museum print
+   scans, not a measured Ilfochrome (Cibachrome). Its curve, settings and look are unchanged.
+ * Guide 1.28: the same clarification, with what Ilford's Ilfochrome data showed.
+ * Profiles, LUTs, the other eight presets and all recipes are byte-identical to 1.19.
+```
+
+## 1.19 (November 15, 2026)
+
+```
+ * All six profiles: saturated crimson (bluish) reds - a red fleece jacket, a flag - no longer turn toward magenta and
+   come out slightly lighter and richer. They move up to 6 degrees toward scarlet; reds that are already scarlet do not
+   move, so nothing turns orange. Lips and skin are unchanged (checked on every face in the test photos). Everything
+   outside the red hues, the gray scale and the shadow toe of 1.18 are unchanged.
+ * In the 1939-1950s and 1938-1951 profiles the same reds stay a little denser than in 1960-2010 (their tone is denser).
+ * Presets: all nine identical to 1.18. Recipes regenerated (they embed the updated profiles).
+ * Guide 1.27: paragraph "Crimson reds stay red".
+```
+
+## 1.18 (November 15, 2026)
+
+```
+ * The shadow lift of Releases 1.16 / 1.17 is withdrawn: it left a flat, low-contrast step just above black.
+ * 1960-2010 Kodachrome Slide v.1 / v.2: the shadow toe now follows Kodak's published Kodachrome 64 curve smoothly
+   down to pure black (dense, film-like shadows; contrast falls gradually toward black). Midtones, highlights, vivid
+   reds and vivid greens are as in 1.17.
+ * 1939-1950s Kodachrome Slide v.1 / v.2 and 1938-1951 Kodachrome Sheet v.1 / v.2: back to the Release 1.15 tone
+   (the color tables are identical to 1.15).
+ * Presets: all nine are identical to Release 1.15 (the three print curves return to their 1.15 values).
+   Prints from the 1960-2010 profiles have slightly deeper shadows than in 1.15, following the slide.
+ * Recipes regenerated (the four built on a 1960-2010 profile embed the new table; the other four equal 1.15).
+ * Guide 1.26: shadow note rewritten.
+ Shadows are heavier than in 1.16 / 1.17. For more open shadows on a photo, use Lightroom's Shadows slider.
+```
+
+## 1.17 (November 14, 2026)
+
+```
+ * 1960-2010 Kodachrome Slide v.1 / v.2: vivid greens restored (sunlit grass and foliage are richer; typical greens,
+   green hue and lightness, and every other color are unchanged). Based on two samples of post-1961 Kodachrome scans.
+ * The four 1939-1950s / 1938-1951 profiles and all nine presets are identical to 1.16.
+ * Recipes: the four built on a 1960-2010 profile (KC 1960s-2000s Slide, KC 1960s-70s Lab Print, KC 1970s Gallery
+   Print, KC 1974-2010 K25) embed the updated profile; the other four are identical to 1.16.
+ * Guide 1.25: note on greens rewritten.
+```
+
+## 1.16 (November 14, 2026)
+
+```
+ * Shadows opened in all six profiles: dark tones are lighter, as slide scans show them; the black point, midtones,
+   highlights, hue and saturation are unchanged. (Kodak's curve gives denser shadows than any scan shows.)
+ * Print presets: the three print curves were recomputed so prints look as in 1.15 on the opened profiles (within
+   about one just-noticeable step; a little more in the deepest shadows of KC Gallery Print on 1960-2010).
+   The other six presets are unchanged.
+ * Recipes: same eight; they embed the updated profiles and print curves.
+ * Greens: checked again and left as they are (they match the slides). Guide 1.24.
+```
+
+## 1.15 (November 14, 2026)
+
+```
+ * Profiles RENAMED, colors unchanged (same tables, same internal IDs): "Slide 1" -> "Slide v.1", "Slide 2" ->
+   "Slide v.2", "Sheet 1" -> "Sheet v.1", "Sheet 2" -> "Sheet v.2" (all three eras), to show they are variations.
+ * Recipes: same eight, same settings; only the embedded profile name changed. Presets: unchanged.
+ * Guide 1.23: new names.
+```
+
+## 1.14.2 (November 14, 2026)
+
+```
+ * Guide 1.22 only: the K3 note is made exact - in yellows and greens the profiles sit below Kodak's limit, in blues
+   and violets they pass it in places as the slides do; only vivid reds were held below the slides. From 1.14 or
+   1.14.1: replace Kodachrome_for_Lightroom_Guide.pdf; nothing to reinstall in Lightroom.
+```
+
+## 1.14.1 (November 14, 2026)
+
+```
+ * Guide 1.21 only: the note on Kodak's K3 gamut data is corrected. Real slides pass that data's edge in several
+   hues, not only reds; the limit just never held the profiles back anywhere else. Profiles, presets, recipes
+   unchanged. From 1.14: replace Kodachrome_for_Lightroom_Guide.pdf; nothing to reinstall in Lightroom.
+```
+
+## 1.14 (November 14, 2026)
+
+```
+ * Vivid reds: in all six profiles the most vivid reds can now go further than Kodak's K3 target limit, as they do
+   in real slides (1939-1950s / 1938-1951 x1.25, from copies of slides from a private family collection; 1960-2010 x1.15, from the Margolies and
+   Cushman 1956-61 archives). Only the most vivid reds change (about 5% of red pixels); ordinary reds, skin,
+   sunsets and every other color are unchanged. Profile names are unchanged.
+ * Recipes: same eight, same settings; they embed the updated profiles. Presets: unchanged.
+ * Guide 1.20: new note on reds, corrected note on the copies of slides from a private family collection.
+```
+
+## 1.13 (November 13, 2026)
+
+```
+ * Profiles RENAMED, colors unchanged (same tables, same internal IDs):
+      1939-1950s Kodachrome Std    -> 1939-1950s Kodachrome Slide 1
+      1939-1950s Kodachrome Teal   -> 1939-1950s Kodachrome Slide 2
+      1939-1950s Kodachrome Dense  -> 1938-1951 Kodachrome Sheet 1   (named for the film it emulates)
+      1960-2010 Kodachrome Slide   -> 1960-2010 Kodachrome Slide 1
+      1960-2010 Kodachrome Teal    -> 1960-2010 Kodachrome Slide 2
+ * NEW: 1938-1951 Kodachrome Sheet 2 = Sheet 1 with the pale-sky variation (the "Dense Teal test" you approved).
+ * Reds: tested against classic-era flags and left as they were (kept vivid by choice; see the guide).
+ * Recipes: same eight and same settings; only the embedded profile name changed. Presets: unchanged.
+ * Guide 1.19 (new names, Sheet 2, a note on reds). Hue reversals: none in any profile.
+```
+
+## 1.12 (November 12, 2026)
+
+```
+ * Profiles Std / Dense / Slide = the v27 versions you tested: wherever the slide archives agree, the measured
+   signatures (sky hue, foliage saturation and lightness, face saturation) are set to the median archive instead of
+   whatever the statistical fit gave (the fit was shown to deliver only about a third of real hue differences).
+   Visible: greens darker, skies a touch more violet, faces slightly richer.
+ * NEW: 1939-1950s Kodachrome Teal and 1960-2010 Kodachrome Teal = the Teal tests you approved. In 27-63% of the
+   archive slides the lighter parts of the sky turn teal (-7 deg at mid lightness to -32 deg near white) while deep
+   skies stay blue; all five archives agree. Cause unknown, so it is its own profile; grays stay neutral.
+ * Print presets: curves refitted for the order in which Lightroom really applies them (Point Curve, Color Mixer and
+   Saturation BEFORE the profile, Color Grading after - measured with your test exports). Type R's and the
+   Internegative's lifted print blacks now actually appear. KC Gallery Print's slight highlight warmth now applies
+   (it was written under setting names Lightroom ignores), and the reset presets now clear it.
+ * Recipes: same eight, re-embedded with the new profiles and print curves. Teal profiles are not in recipes.
+ * Hue reversals: none in any profile. Guide 1.18.
+```
+
+## 1.11 (November 11, 2026)
+
+```
+ * All three profiles refitted. Color now comes from 161 of your photos (12 cameras) against every slide archive of
+   the era, each archive's scan cast removed. Every hand-set color adjustment was removed unless a like-for-like
+   measurement on the slides (skies, foliage, faces) supported it. Two adjustments remain: foliage saturation x0.70,
+   and even saturation across the blues.
+ * What you will see: skies no longer pulled toward cyan (about 3-4 degrees more violet-blue than before on deep
+   skies); deep blues stay blue instead of turning cyan; grass and teals more muted; reds slightly less crimson;
+   1939-1950s yellows and magentas no longer shifted by 10 degrees. Tone (grays) is unchanged.
+ * 1939-1950s Std / Dense: color fitted to Library of Congress FSA/OWI and Indiana University Cushman 1946-55 slides.
+   Slides from the private family collection are camera scans whose blues follow the scanning camera, so they are used for skin tones only.
+ * 1939-41 Kodachrome Early and the recipe KC 1939-41 Slide are REMOVED: the early cyan sky was an overall cast of the
+   surviving slides, and nothing left after removing it can be attributed to the film. Use 1939-1950s Kodachrome Std /
+   KC 1940s Slide.
+ * The profile simulation was checked against a Lightroom export for the first time (they agree).
+ * Hue reversals: none in any profile. Presets identical to 1.10. Guide 1.17.
+ (1.10: KC Gallery Print. 1.9: Kodak Data extras removed. 1.8: scan casts removed.)
+```
+
+## 1.10 (November 11, 2026)
+
+```
+ * KC Dye Transfer Print, KC Dye Transfer Rich, KC Cibachrome and KC Cibachrome Masked are replaced by one preset,
+   KC Gallery Print: what a professional printer would have made from the slide. Real dye transfers and Cibachromes
+   differ mainly in shadow depth, and separate presets fitted to each differed too little to be worth choosing
+   between. Tone curve fitted to 203 museum prints (161 dye transfers, 42 Cibachromes), between the two; blues -15;
+   slightly warm paper white.
+ * Recipe KC 1970s Gallery Print uses KC Gallery Print. KC Reset Print / KC Reset All still clear the old presets.
+ * Guide 1.16. Profiles and all other presets and recipes identical to 1.9.
+ (1.9: Kodak Data extras removed. 1.8: scan casts removed, skies reshaped. 1.7: Cibachrome Masked blacks.)
+```
+
+## 1.9 (November 10, 2026)
+
+```
+ * Removed: the four Kodak Data extras (K25 / K64, Neutral / Crossover). Built from Kodak's data sheets alone, they did
+   not look like Kodachrome, and neither of two attempted fixes (modeled layer interactions; spectra from measured
+   real surfaces) closed the gap. Kodak's data still sets the 1960-2010 tone curve and the grain.
+ * KC 1974-2010 K25 recipe now uses 1960-2010 Kodachrome Slide + KC Classic Slide + KC Grain K25.
+ * Guide 1.15. Profiles and presets byte-identical to 1.8; the other 8 recipes identical.
+ (1.8: scan casts removed, skies reshaped. 1.7: Cibachrome Masked blacks. 1.6: 1939-1950s skies. 1.5: extras
+  gamut-limited. 1.4: Proj removed. 1.3: 1960-2010 refit, gamut limit.)
+```
+
+## 1.8 (November 10, 2026)
+
+```
+ * 1960-2010 Kodachrome Slide: refitted with each slide archive's overall scan cast removed (a slight purple-magenta
+   in the Cushman and Margolies scans, from scanning rather than the film). Skies 1-3 degrees less violet, greens and
+   cyans a little less saturated. Very small change.
+ * 1939-1950s Std / Dense and 1939-41 Early: the 1.6 sky shift reshaped to the same cast-free evidence: about +4
+   degrees for mid-sky blues, +2 to +3 for pale and deeper blues, none for violet-blues (1.6 gave +4 across the board).
+ * Every sky still less violet than the camera records it. Grays identical. See sky_swatches_1.8.png.
+ * Recipes re-embed the updated profiles (K25 recipe unchanged). Extras and presets identical to 1.7. Guide 1.14.
+ (1.7: Cibachrome Masked blacks. 1.6: 1939-1950s skies. 1.5: extras gamut-limited. 1.4: Proj removed.
+  1.3: 1960-2010 refit, gamut limit.)
+```
+
+## 1.7 (November 7, 2026)
+
+```
+ * KC Cibachrome Masked: deeper blacks (now as deep as the straight KC Cibachrome), gentler mid-tones and highlights
+   unchanged. Measured on 42 museum Cibachrome prints by 32 photographers (Art Institute of Chicago, Minneapolis
+   Institute of Art): exhibition Cibachromes print to full black even when masked. Colors unchanged (evidence too
+   mixed). Guide 1.13. Everything else byte-identical to 1.6.
+ (1.6: 1939-1950s skies +4 deg. 1.5: extras gamut-limited. 1.4: Proj removed. 1.3: 1960-2010 refit, gamut limit.)
+```
+
+## 1.6 (November 7, 2026)
+
+```
+ * 1939-41 Kodachrome Early, 1939-1950s Kodachrome Std / Dense: skies turned about 3-4 degrees back toward violet
+   (from the Indiana University Cushman archive). Still less violet than the camera for blue and violet skies - no
+   purple skies; cyan-leaning skies end up plain blue. Nothing else changes (grays identical).
+ * Recipes that use those profiles embed the new versions. 1960-2010 Slide, extras, presets: identical to 1.5.
+ (1.5: Kodak Data extras gamut-limited. 1.4: Proj profiles removed. 1.3: 1960-2010 refitted, gamut limit added.)
+```
+
+## 1.5 (November 7, 2026)
+
+```
+ * Kodak Data K25 / K64 Neutral / Crossover (Extras): limited to Kodachrome's real gamut (Kodak Q-60 K3 data), like
+   the main profiles since 1.3. Only very saturated colors change; grays unchanged.
+ * Recipe KC 1974-2010 K25 embeds the updated K25 Neutral. Guide 1.12. Everything else byte-identical to 1.4.
+ (1.4 removed the Proj profiles and Slide Show recipes; 1.3 refitted 1960-2010 and added the gamut limit.)
+```
+
+## 1.4 (November 7, 2026)
+
+```
+ * Removed: 1939-1950s Kodachrome Proj and 1960-2010 Kodachrome Proj, and the recipes KC 1940s Slide Show and
+   KC 1960s-2000s Slide Show. Their extra contrast and color were set by hand, not measured, and a published
+   color-appearance model (CAM16) predicts the opposite (a projected slide on a monitor looks slightly flatter and
+   paler). Everything else is byte-identical to 1.3.
+ * Guide 1.11.
+```
+
+## 1.3 (November 7, 2026)
+
+```
+ * 1960-2010 Slide / Proj: colors refitted on three slide archives with equal weight (Creative Commons scans +
+   Indiana University Cushman 1956-61 + Library of Congress Margolies 1974-2008) instead of the Creative Commons
+   scans alone, which held colors Kodachrome cannot produce. Slightly less saturated cyans, greens and magentas;
+   skies a touch more violet. Typical change small (see preview).
+ * All six profiles: limited to Kodachrome's real color gamut (Kodak Q-60 K3 Kodachrome target data). Only the most
+   saturated colors change (3-6% of pixels in typical photos, barely visible). Grays unchanged.
+ * Presets: KC Grain K64 / K25 with a working highlight mask; KC Classic Slide without Highlights/Shadows;
+   print presets without the red shift (it came from museum lighting); recipes embed the 1.3 profiles.
+ * Guide updated (1.10).
+```
+
+## 1.2 (November 6, 2026)
+
+```
+ * New profile: 1939-41 Kodachrome Early.
+ * Kodak Data K64 rebuilt from our own trace of Kodak's E-55 datasheet (difference invisible: max 0.4 dE).
+ * Print presets adjusted from 571 real prints (Art Institute of Chicago): reds toward orange; dye-transfer blues weaker.
+ * Era recipes (new). Guide updated.
+```
+
+## 1.1 (November 5, 2026)
+
+```
+ * Profiles renamed (colors unchanged; same internal IDs, so photos you already edited keep their look):
+     1939-55 Kodachrome Std/Dense/Proj  ->  1939-1950s Kodachrome Std/Dense/Proj
+     1960-80 Kodachrome Slide/Proj      ->  1960-2010 Kodachrome Slide/Proj
+ * New extras: Kodak Data K25 Neutral / Crossover (from Kodak's E-55 datasheet).
+ * Presets: the current set (Presets 1.7): KC Classic Slide, KC Old Lens, KC Reset All, and the print group
+   (Dye Transfer Print/Rich, Cibachrome, Cibachrome Masked, Type R Print, Internegative Print, KC Reset Print).
+ * Guide PDF: Kodachrome_for_Lightroom_Guide.pdf.
+```
+
+## 1.0 (2026-11-03)
+
+```
+First release (2026-11-03). Profiles built from a private collection of family slides (1939-55), Library of Congress
+FSA/OWI slides, Creative Commons 1960s-80s scans and Kodak's Kodachrome 64 datasheet (E-88); KC presets and the guide.
+```

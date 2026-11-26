@@ -1,0 +1,49 @@
+# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v0.17.2
+
+## Where the files are (repository)
+- profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
+  source. Build: python3 build.py; python3 grain.py; python3 acutance.py; python3 extras.py; python3 cube.py;
+  (cd guide; python3 make_guide.py). Test: test_profiles.py, test_grain.py, test_cubes.py (non-zero exit on failure).
+  Package: python3 package.py -> dist/ (install zip and source zip).
+
+## Install
+Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
+TMax100_for_Lightroom_v0.17.2.zip. That installs the 20 profiles (groups "TMax 100 Normal", "Push+1", "Push+2", "Soft"), the three
+grain presets, the acutance, edge burn and reset presets (all in the preset group "TMax 100"). The guide PDF is in
+the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder.
+
+## LUTs for other software
+The cubes/ folder in the release zip: every profile as a 33-point .cube (sRGB in/out), same model; see the guide.
+Lightroom ignores the .cube files when importing the zip.
+
+## Grain and acutance presets (optional)
+Grain by file size: "TMax100 Grain 12MP" (up to ~16 MP), "24MP" (~16-33 MP), "42MP" (~33 MP and up);
+strength varies with tone via two luminance-range masks. "TMax100 Acutance" sets global Texture +15
+(T-MAX's edge effect). Both work with every profile and with each other.
+
+## What they are
+Camera-independent Look profiles (no per-camera base profile). Each one turns the image to gray using
+weights derived from the film's spectral sensitivity times a filter's transmission, under daylight.
+Filters keep exposure (as if you compensated for the filter factor). Tone follows a T-MAX 100
+negative (D-76) printed on normal grade-2 paper; middle gray, white and black stay anchored.
+
+## Provenance (for licensing)
+- CIE observer: Wyman/Sloan/Shirley 2013 analytic fit (published math). Illuminant: Planck 5003 K.
+- Reflectances: synthetic, generated in build.py. Filters: parametric models defined in build.py.
+- Table format: own encoder; format cross-checked against the MIT-licensed mini-film decoder.
+- Film data: Kodak F-4016 spectral sensitivity curve (T-MAX 100), digitized; filter factors from the
+  same sheet used only as calibration targets. No data from other film-emulation products.
+- Tone: F-4016 D-76 characteristic curves (digitized); Adobe Standard tone measured from your own
+  chart; paper model and printing choices are original (tone.py).
+- data/film_tmax400.csv is still a placeholder and is not built.
+- Wording: "Inspired by Kodak T-MAX 100 film" (the film is named only to describe what is emulated);
+  trademark notice in the guide, profiles' descriptions, cubes and LICENSING.md. Umbrella brand name: pending (Mark).
+- previews/ (third-party comparison renders and test chart) is private and not in the source zip.
+
+## License
+Code MIT (LICENSE); profiles, presets, LUTs and guide CC BY-NC 4.0 (LICENSE-CONTENT). See LICENSING.md.
+
+## Rebuild / test
+    python3 build.py
+    python3 test_profiles.py path/to/chart.png   # non-zero exit on any regression
+    python3 package.py                           # builds and verifies both zips

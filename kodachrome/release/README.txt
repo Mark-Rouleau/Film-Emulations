@@ -1,0 +1,113 @@
+Kodachrome for Lightroom - Release 1.31.2 (November 26, 2026). Inspired by Kodak Kodachrome film.
+Everything current in one package.
+
+CONTENTS
+ Profiles\  (group "Kodachrome", 3)
+            1939-1955 KC Slide                       35 mm slide, original Kodachrome era
+            1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
+            1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
+ Presets\   "Kodachrome (KC)" (5): KC Classic Slide, KC Old Lens, KC Grain K64, KC Grain K25, KC Reset All
+            "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
+ Recipes\   "Kodachrome Recipes (KC)" (8): one-click era looks (profile + presets), see the guide's Era recipes section
+ Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
+ in subfolders - see the guide's section on the LUTs),
+ CHANGELOG.md (changes per release)
+ LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
+
+CHANGED SINCE 1.31.1 - text only
+ * Wording updates in LICENSING.md and in the guide's section on using the LUTs in other apps, which is now
+   shorter and more general. Guide 1.47.
+ * Profiles, LUTs, presets and recipes are unchanged - nothing to reinstall. Replace your copy of the guide if you like.
+
+---- Release 1.31.1 notes ----
+CHANGED SINCE 1.31 - guide only
+ * Guide 1.46: a warning at the top of the LUT section - results depend on the app. A LUT changes whatever picture the
+   app hands it, and every raw editor renders raw files its own way; the LUTs were built on Lightroom's rendering, so
+   other apps can give different - sometimes interesting - results. Nothing else changed - nothing to reinstall.
+
+---- Release 1.31 notes ----
+CHANGED SINCE 1.30.3
+ * LUTs in three color spaces. A .cube file cannot say which color space it is in - the app feeds it the document's
+   numbers - so each look now comes as sRGB (top of LUTs (cube), also right for Rec.709 video, unchanged), Display P3
+   (LUTs (cube)\Display P3, 33 points) and ProPhoto (LUTs (cube)\ProPhoto, 65 points). Use the one that matches the
+   document: the sRGB LUT in a ProPhoto document is clearly off. The Display P3 and ProPhoto LUTs of 1956-2010 KC Slide
+   carry its wide colors. Accuracy against the profiles: median 0.04-0.06, 99% of pixels under 0.5 (Oklab x100).
+ * Guide 1.45: the LUT section says which version to use. Profiles, presets and recipes unchanged.
+
+---- Release 1.30.3 notes ----
+CHANGED SINCE 1.30.2 - guide only
+ * Guide 1.44: cleaner layout (contents list with page numbers, numbered quick start, indented bullets, headings kept
+   with their text) and a new section "Using the LUTs in other apps": what the LUTs expect (a neutral sRGB rendering,
+   correct white balance, lens correction first), how to apply them in Photoshop, Affinity Photo, raw editors and video
+   tools, and what they leave out. 9 pages. Profiles, presets, recipes and LUTs unchanged - nothing to reinstall.
+
+---- Release 1.30.2 notes ----
+CHANGED SINCE 1.30.1 - guide only
+ * Guide 1.43: quick start corrected - set the white balance so that grays are neutral (the profiles assume a properly
+   balanced slide); there is no need to choose Adobe Standard first, Lightroom sets the base rendering when you pick a
+   Kodachrome profile. Nothing else changed - nothing to reinstall.
+
+---- Release 1.30.1 notes ----
+CHANGED SINCE 1.30 - guide only
+ * Guide 1.42 reorganized into two parts. Part 1 "Using it": quick start, how profile / presets / recipes fit
+   together, profiles, presets, era recipes, print presets, tips and known limits. Part 2 "Background": Kodachrome
+   history, how the profiles were made, printing in depth, sources. The text is the same, moved; new are the headings
+   and one short "how the pieces fit together" paragraph. 8 pages.
+ * Profiles, presets, recipes and LUTs are unchanged - nothing to reinstall.
+
+---- Release 1.30 notes ----
+CHANGED SINCE 1.29.1
+ * Wide color: 1956-2010 KC Slide is now a Display P3 table. Inside sRGB it renders as before (differences far below
+   what the eye can see); colors that reach the edge of sRGB may go further, as far as Kodak's own Kodachrome data
+   reach (the Q-60 K3 target made on the film and our film model built from Kodak's datasheets), never past Display P3.
+   On typical photos this is a fraction of a percent of the pixels (painted metal, flowers, signs) and shows only on
+   wide-gamut displays and in Display P3 / ProPhoto exports. 1939-1955 KC Slide and 1938-1951 KC Sheet stay sRGB (no
+   measurements of the earlier dyes) and are unchanged.
+ * The four recipes built on 1956-2010 KC Slide regenerated (they embed the profile); settings unchanged. Presets and
+   LUTs unchanged.
+ * Guide 1.41: "Wide color" paragraph; LUT note: the LUTs are sRGB and other apps must correct lens vignetting first.
+
+UPGRADING FROM 1.29 / 1.29.1
+ 1. Close Lightroom. In your Camera Raw Settings folder DELETE the profile 1956-2010 KC Slide and the test profile
+    "1956-2010 KC Slide wide P3" (group "Kodachrome wide gamut test" - it shares the new profile's internal ID). Then ADD
+    1956-2010_KC_Slide.xmp from Profiles\. The other two profiles: nothing to do.
+ 2. Start Lightroom. Delete the group "Kodachrome Recipes (KC)" and import all eight files in Recipes\.
+ 3. Replace your copy of the guide.
+ Photos you already edited with 1956-2010 KC Slide may show the profile as missing - pick 1956-2010 KC Slide again.
+ FROM OLDER RELEASES: follow the 1.29 steps below, using this release's files.
+
+---- Release 1.29.1 notes ----
+CHANGED SINCE 1.29 - wording and licensing only
+ * License: profiles, presets, recipes, LUTs and guide CC BY-NC 4.0 (free to use and share with credit, not to sell);
+   build code MIT. See LICENSING.md.
+ * Profile descriptions start "Inspired by Kodak Kodachrome film" and carry a copyright line; LUT headers too.
+ * Guide 1.40: subtitle, trademark notice and license line. No other text changed.
+ * Profile tables, internal IDs, LUT values, presets and recipes are unchanged.
+
+UPGRADING FROM 1.29
+ Nothing to do: the look is identical. To see the new descriptions in Lightroom, close it, replace the three profile
+ files in your Camera Raw Settings folder with the ones in Profiles\ (same names and internal IDs, so no duplicates),
+ and replace your copy of the guide.
+ FROM OLDER RELEASES: follow the 1.29 steps below, using this release's files.
+
+---- Release 1.29 notes ----
+CHANGED SINCE 1.28.1
+ * Deeper reds: strong reds in 1939-1955 KC Slide and 1956-2010 KC Slide are darker at the same saturation and hue (Oklab
+   lightness -0.01 / -0.03). Releases 1.11 and 1.19 had left them lighter than the camera records them; Kodak's film data,
+   the Spektrafilm model and red-against-white on flags and stop signs in slides all render them darker. Saturation is
+   unchanged (a version cut to the pooled archive average was tested and looked washed out). Lips, skin, pink / brick reds
+   and every other color are unchanged. 1938-1951 KC Sheet is unchanged (its reds were already there).
+ * Recipes regenerated (they embed the profiles); settings unchanged. Presets unchanged.
+ * Guide 1.39: new paragraph "Reds a little deeper".
+
+UPGRADING FROM 1.28 / 1.28.1
+ 1. Close Lightroom. In your Camera Raw Settings folder DELETE the profiles 1939-1955 KC Slide and 1956-2010 KC Slide
+    (the new ones have new internal IDs, so the old ones would stay as duplicates) and every test profile (group
+    "Kodachrome deep red test"). Then ADD the two files 1939-1955_KC_Slide.xmp and 1956-2010_KC_Slide.xmp from Profiles\.
+    1938-1951 KC Sheet: nothing to do.
+ 2. Start Lightroom. Delete the group "Kodachrome Recipes (KC)" and import all eight files in Recipes\.
+ 3. Replace your copy of the guide.
+ Photos you already edited keep their earlier look until you re-pick the profile (they may show the profile as
+ missing - choose the matching era profile).
+ FROM OLDER RELEASES: follow 1.28's steps (presets, recipes), then the above.
+GOING BACK: reinstall Release 1.28.1's two slide profiles and its recipes (delete the 1.29 ones first).

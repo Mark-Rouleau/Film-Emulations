@@ -1,0 +1,365 @@
+{
+ "version": "0.17.2",
+ "profiles": [
+  {
+   "file": "tmax100_d76-ei100_none.xmp",
+   "name": "TMax100 D76 Normal",
+   "legacy_name": "TMax 100",
+   "group": "TMax 100 Normal",
+   "dev": "d76-ei100",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": null,
+   "filter": "none",
+   "weights": [
+    0.3185,
+    0.1197,
+    0.5618
+   ],
+   "fit_r2": 0.9725,
+   "filter_factor_stops": 0.0
+  },
+  {
+   "file": "tmax100_d76-ei100_yellow.xmp",
+   "name": "TMax100 D76 Normal Yellow",
+   "legacy_name": "TMax 100 Yellow",
+   "group": "TMax 100 Normal",
+   "dev": "d76-ei100",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": null,
+   "filter": "yellow",
+   "weights": [
+    0.3442,
+    0.5407,
+    0.1151
+   ],
+   "fit_r2": 0.9966,
+   "filter_factor_stops": 0.92
+  },
+  {
+   "file": "tmax100_d76-ei100_red.xmp",
+   "name": "TMax100 D76 Normal Red",
+   "legacy_name": "TMax 100 Red",
+   "group": "TMax 100 Normal",
+   "dev": "d76-ei100",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": null,
+   "filter": "red",
+   "weights": [
+    1.4483,
+    -0.3119,
+    -0.1364
+   ],
+   "fit_r2": 0.9804,
+   "filter_factor_stops": 3.0
+  },
+  {
+   "file": "tmax100_d76-ei100_green.xmp",
+   "name": "TMax100 D76 Normal Green",
+   "legacy_name": "TMax 100 Green",
+   "group": "TMax 100 Normal",
+   "dev": "d76-ei100",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": null,
+   "filter": "green",
+   "weights": [
+    -0.1106,
+    0.9953,
+    0.1153
+   ],
+   "fit_r2": 0.9995,
+   "filter_factor_stops": 2.59
+  },
+  {
+   "file": "tmax100_d76-ei100_blue.xmp",
+   "name": "TMax100 D76 Normal Blue",
+   "legacy_name": "TMax 100 Blue",
+   "group": "TMax 100 Normal",
+   "dev": "d76-ei100",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": null,
+   "filter": "blue",
+   "weights": [
+    0.1425,
+    -0.2367,
+    1.0941
+   ],
+   "fit_r2": 0.9853,
+   "filter_factor_stops": 3.0
+  },
+  {
+   "file": "tmax100_d76-ei200_none.xmp",
+   "name": "TMax100 D76 Push+1",
+   "legacy_name": "TMax 100 EI200",
+   "group": "TMax 100 Push+1",
+   "dev": "d76-ei200",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 200,
+   "paper": null,
+   "filter": "none",
+   "weights": [
+    0.3185,
+    0.1197,
+    0.5618
+   ],
+   "fit_r2": 0.9725,
+   "filter_factor_stops": 0.0
+  },
+  {
+   "file": "tmax100_d76-ei200_yellow.xmp",
+   "name": "TMax100 D76 Push+1 Yellow",
+   "legacy_name": "TMax 100 EI200 Yellow",
+   "group": "TMax 100 Push+1",
+   "dev": "d76-ei200",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 200,
+   "paper": null,
+   "filter": "yellow",
+   "weights": [
+    0.3442,
+    0.5407,
+    0.1151
+   ],
+   "fit_r2": 0.9966,
+   "filter_factor_stops": 0.92
+  },
+  {
+   "file": "tmax100_d76-ei200_red.xmp",
+   "name": "TMax100 D76 Push+1 Red",
+   "legacy_name": "TMax 100 EI200 Red",
+   "group": "TMax 100 Push+1",
+   "dev": "d76-ei200",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 200,
+   "paper": null,
+   "filter": "red",
+   "weights": [
+    1.4483,
+    -0.3119,
+    -0.1364
+   ],
+   "fit_r2": 0.9804,
+   "filter_factor_stops": 3.0
+  },
+  {
+   "file": "tmax100_d76-ei200_green.xmp",
+   "name": "TMax100 D76 Push+1 Green",
+   "legacy_name": "TMax 100 EI200 Green",
+   "group": "TMax 100 Push+1",
+   "dev": "d76-ei200",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 200,
+   "paper": null,
+   "filter": "green",
+   "weights": [
+    -0.1106,
+    0.9953,
+    0.1153
+   ],
+   "fit_r2": 0.9995,
+   "filter_factor_stops": 2.59
+  },
+  {
+   "file": "tmax100_d76-ei200_blue.xmp",
+   "name": "TMax100 D76 Push+1 Blue",
+   "legacy_name": "TMax 100 EI200 Blue",
+   "group": "TMax 100 Push+1",
+   "dev": "d76-ei200",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 200,
+   "paper": null,
+   "filter": "blue",
+   "weights": [
+    0.1425,
+    -0.2367,
+    1.0941
+   ],
+   "fit_r2": 0.9853,
+   "filter_factor_stops": 3.0
+  },
+  {
+   "file": "tmax100_d76-ei400_none.xmp",
+   "name": "TMax100 D76 Push+2",
+   "legacy_name": "TMax 100 EI400",
+   "group": "TMax 100 Push+2",
+   "dev": "d76-ei400",
+   "curve": "tmax100_d76_8p25min.csv",
+   "ei": 400,
+   "paper": null,
+   "filter": "none",
+   "weights": [
+    0.3185,
+    0.1197,
+    0.5618
+   ],
+   "fit_r2": 0.9725,
+   "filter_factor_stops": 0.0
+  },
+  {
+   "file": "tmax100_d76-ei400_yellow.xmp",
+   "name": "TMax100 D76 Push+2 Yellow",
+   "legacy_name": "TMax 100 EI400 Yellow",
+   "group": "TMax 100 Push+2",
+   "dev": "d76-ei400",
+   "curve": "tmax100_d76_8p25min.csv",
+   "ei": 400,
+   "paper": null,
+   "filter": "yellow",
+   "weights": [
+    0.3442,
+    0.5407,
+    0.1151
+   ],
+   "fit_r2": 0.9966,
+   "filter_factor_stops": 0.92
+  },
+  {
+   "file": "tmax100_d76-ei400_red.xmp",
+   "name": "TMax100 D76 Push+2 Red",
+   "legacy_name": "TMax 100 EI400 Red",
+   "group": "TMax 100 Push+2",
+   "dev": "d76-ei400",
+   "curve": "tmax100_d76_8p25min.csv",
+   "ei": 400,
+   "paper": null,
+   "filter": "red",
+   "weights": [
+    1.4483,
+    -0.3119,
+    -0.1364
+   ],
+   "fit_r2": 0.9804,
+   "filter_factor_stops": 3.0
+  },
+  {
+   "file": "tmax100_d76-ei400_green.xmp",
+   "name": "TMax100 D76 Push+2 Green",
+   "legacy_name": "TMax 100 EI400 Green",
+   "group": "TMax 100 Push+2",
+   "dev": "d76-ei400",
+   "curve": "tmax100_d76_8p25min.csv",
+   "ei": 400,
+   "paper": null,
+   "filter": "green",
+   "weights": [
+    -0.1106,
+    0.9953,
+    0.1153
+   ],
+   "fit_r2": 0.9995,
+   "filter_factor_stops": 2.59
+  },
+  {
+   "file": "tmax100_d76-ei400_blue.xmp",
+   "name": "TMax100 D76 Push+2 Blue",
+   "legacy_name": "TMax 100 EI400 Blue",
+   "group": "TMax 100 Push+2",
+   "dev": "d76-ei400",
+   "curve": "tmax100_d76_8p25min.csv",
+   "ei": 400,
+   "paper": null,
+   "filter": "blue",
+   "weights": [
+    0.1425,
+    -0.2367,
+    1.0941
+   ],
+   "fit_r2": 0.9853,
+   "filter_factor_stops": 3.0
+  },
+  {
+   "file": "tmax100_d76-soft_none.xmp",
+   "name": "TMax100 D76 Soft",
+   "legacy_name": "TMax 100 Soft",
+   "group": "TMax 100 Soft",
+   "dev": "d76-soft",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": 1.3,
+   "filter": "none",
+   "weights": [
+    0.3185,
+    0.1197,
+    0.5618
+   ],
+   "fit_r2": 0.9725,
+   "filter_factor_stops": 0.0
+  },
+  {
+   "file": "tmax100_d76-soft_yellow.xmp",
+   "name": "TMax100 D76 Soft Yellow",
+   "legacy_name": "TMax 100 Soft Yellow",
+   "group": "TMax 100 Soft",
+   "dev": "d76-soft",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": 1.3,
+   "filter": "yellow",
+   "weights": [
+    0.3442,
+    0.5407,
+    0.1151
+   ],
+   "fit_r2": 0.9966,
+   "filter_factor_stops": 0.92
+  },
+  {
+   "file": "tmax100_d76-soft_red.xmp",
+   "name": "TMax100 D76 Soft Red",
+   "legacy_name": "TMax 100 Soft Red",
+   "group": "TMax 100 Soft",
+   "dev": "d76-soft",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": 1.3,
+   "filter": "red",
+   "weights": [
+    1.4483,
+    -0.3119,
+    -0.1364
+   ],
+   "fit_r2": 0.9804,
+   "filter_factor_stops": 3.0
+  },
+  {
+   "file": "tmax100_d76-soft_green.xmp",
+   "name": "TMax100 D76 Soft Green",
+   "legacy_name": "TMax 100 Soft Green",
+   "group": "TMax 100 Soft",
+   "dev": "d76-soft",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": 1.3,
+   "filter": "green",
+   "weights": [
+    -0.1106,
+    0.9953,
+    0.1153
+   ],
+   "fit_r2": 0.9995,
+   "filter_factor_stops": 2.59
+  },
+  {
+   "file": "tmax100_d76-soft_blue.xmp",
+   "name": "TMax100 D76 Soft Blue",
+   "legacy_name": "TMax 100 Soft Blue",
+   "group": "TMax 100 Soft",
+   "dev": "d76-soft",
+   "curve": "tmax100_d76_6p5min.csv",
+   "ei": 100,
+   "paper": 1.3,
+   "filter": "blue",
+   "weights": [
+    0.1425,
+    -0.2367,
+    1.0941
+   ],
+   "fit_r2": 0.9853,
+   "filter_factor_stops": 3.0
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "12mp": {
+  "texture": 13.5,
+  "max_err_boost_region": 0.040198421184634237,
+  "band_cyc_px": 0.3
+ },
+ "24mp": {
+  "texture": 15.2,
+  "max_err_boost_region": 0.0356175176114773,
+  "band_cyc_px": 0.2
+ },
+ "42mp": {
+  "texture": 16.1,
+  "max_err_boost_region": 0.03131616083374389,
+  "band_cyc_px": 0.15
+ }
+}

@@ -1,0 +1,8 @@
+dist/
+previews/
+__pycache__/
+*.pyc
+grain/target_mp24.tif
+grain/target_mp42.tif
+.DS_Store
+Thumbs.db
