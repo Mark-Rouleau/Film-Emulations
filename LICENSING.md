@@ -6,7 +6,7 @@ Copyright 2026 Mark Rouleau.
 |---|---|---|
 | Build, test and check code (*.py) in every folder | MIT | LICENSE |
 | Profiles, presets, recipes (.xmp), .cube LUTs, profile tables, the user guides (PDF and their source text and figures) | Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) | LICENSE-CONTENT |
-| Data traces (tmax100/data/, kodachrome/data/) | Curves digitized from Kodak's published data sheets, and measurements of Lightroom. Facts, offered as-is with credit to their sources. | |
+| Data traces (tmax100/data/, kodachrome/data/, gold200/data/) | Curves digitized from Kodak's published data sheets, and measurements of Lightroom. Facts, offered as-is with credit to their sources. | |
 
 CC BY-NC 4.0 lets anyone use, share and adapt the profiles for non-commercial purposes with credit.
 Using the profiles to edit your own photos, including photos you sell, is using them, not selling them.
@@ -16,7 +16,7 @@ Each film folder carries the same LICENSE and LICENSE-CONTENT files and its own 
 (sources, what is not included).
 
 ## Trademarks
-Kodak, T-MAX and Kodachrome are trademarks of their respective owners. This independent project is not affiliated with,
+Kodak, T-MAX, Kodachrome, Gold and Endura are trademarks of their respective owners. This independent project is not affiliated with,
 sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.
 
 ## Not included

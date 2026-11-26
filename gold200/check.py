@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""check.py - Gold 200 regression and sanity checks (must end "ALL CHECKS OK"). Exit code 1 on any failure.
+
+  1. Rebuild (build.py into a temporary folder) and compare with release/: profile text exactly apart from the
+     compressed table bytes (zlib builds differ), decoded tables value for value, LUTs by value (within 2e-6),
+     license files and CHANGELOG identical to the folder's own.
+  2. Kodak data: every trace names its Kodak source; the digitized film curves give an ISO 5800 speed within
+     10 % of 200, and Kodak's Log H Ref gives a red density inside Kodak's gray-card range (0.85-1.05).
+  3. Model: 18% gray prints at display middle gray; grays neutral from black to white; black -> 0, white -> 1;
+     the gray scale rises monotonically.
+  4. Shipped files agree with the model: the profile table equals the model at its nodes; the sRGB LUT gives
+     the same colors as the profile table for sRGB input (Oklab median < 0.002, 99th percentile < 0.02).
+  5. Version: build.py's VERSION heads CHANGELOG.md and appears in README.md and release/README.txt.
+  6. Privacy / data scan over gold200/: no images, PDFs (Kodak's data sheets are not redistributed) or
+     e-mail addresses.
+Informational: the gray-scale crossover before gray balance, and how many colors go past sRGB / Display P3.
+
+Revision history
+  0.1.0  2026-11-26  first version.
+"""
+import filecmp, os, re, subprocess, sys, tempfile
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent; REL = ROOT / "release"
+sys.path.insert(0, str(ROOT))
+import adobe_table as AT, build as B, model as MD
+
+bad = 0
+def ok(cond, msg):
+    global bad; bad += not cond; print(("PASS  " if cond else "FAIL  ") + msg)
+
+TABLE_RE = re.compile(r'crs:Table_([0-9A-F]+)="([^"]*)"')
+def table_of(text):
+    k, v = TABLE_RE.findall(text)[0]
+    return AT.parse(AT.decode(v.replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")))
+
+def cube_vals(p):
+    lines = p.read_text().splitlines()
+    isnum = lambda l: len(l.split()) == 3 and l[:1] in "0123456789-."
+    return [l for l in lines if not isnum(l)], np.array([l.split() for l in lines if isnum(l)], float)
+
+# ---------------------------------------------------------------- 1. rebuild
+with tempfile.TemporaryDirectory() as tmp:
+    subprocess.run([sys.executable, str(ROOT / "build.py"), tmp], check=True, capture_output=True)
+    T = Path(tmp)
+    for sub in ("Profiles", "LUTs (cube)"):
+        a = sorted(str(p.relative_to(REL / sub)) for p in (REL / sub).rglob("*") if p.is_file())
+        c = sorted(str(p.relative_to(T / sub)) for p in (T / sub).rglob("*") if p.is_file())
+        ok(a == c and len(a) > 0, f"{sub}: same {len(a)} files")
+        for n in a:
+            if n not in c: continue
+            x, y = REL / sub / n, T / sub / n
+            if x.suffix == ".xmp":
+                tx, ty = x.read_text(encoding="utf-8"), y.read_text(encoding="utf-8")
+                ok(TABLE_RE.sub(r"T\1", tx) == TABLE_RE.sub(r"T\1", ty), f"{sub}/{n}: text identical")
+                ok(table_of(tx) == table_of(ty), f"{sub}/{n}: decoded table identical")
+            else:
+                hx, vx = cube_vals(x); hy, vy = cube_vals(y)
+                ok(hx == hy and vx.shape == vy.shape and float(np.abs(vx - vy).max()) <= 2e-6, f"{sub}/{n}: identical (values within 2e-6)")
+for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
+    ok((REL / f).is_file() and filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to gold200/{f}")
+ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
+   filecmp.cmp(ROOT / "LICENSE-CONTENT", ROOT.parent / "LICENSE-CONTENT", shallow=False), "license texts identical to the repository's")
+
+# ---------------------------------------------------------------- 2. Kodak data
+for p in sorted((ROOT / "data").glob("*.csv")):
+    head = p.read_text(encoding="utf-8").splitlines()[0]
+    src = "Kodak publication E-7022" in head or "Kodak publication E-4070" in head or p.name == "adobe_standard_grayscale_measured.csv"
+    ok(src, f"data/{p.name}: source in header")
+c = MD.read_csv("gold200_characteristic.csv"); x = c["log_exposure_lux_s"]
+H = {}
+for ch in ("red", "green", "blue"):
+    D = c[f"density_{ch}"]; H[ch] = float(np.interp(D[:3].mean() + 0.15, D, x))
+Hm = 10 ** ((H["green"] + max(H.values())) / 2); iso = 2 ** 0.5 / Hm
+ok(180 <= iso <= 220, f"ISO 5800 speed from the digitized curves: {iso:.0f} (Kodak: 200)")
+dref = float(np.interp(MD.LOGH_REF, x, c["density_red"]))
+ok(0.85 <= dref <= 1.05, f"red density at Log H Ref {MD.LOGH_REF}: {dref:.3f} (Kodak gray card 0.85-1.05)")
+
+# ---------------------------------------------------------------- 3. model
+m = MD.GoldEndura()
+mid = m(np.full(3, MD.MID_DISPLAY))
+ok(np.abs(mid - MD.MID_DISPLAY).max() < 1e-4, f"middle gray -> {mid.round(4)}")
+v = np.linspace(0, 1, 256); g = m(np.repeat(v[:, None], 3, 1))
+ok(np.abs(g - g[:, 1:2]).max() < 1e-3, f"grays neutral (largest channel difference {np.abs(g - g[:, 1:2]).max():.5f})")
+ok(g[0].max() < 1e-3 and g[-1].min() > 0.999, f"black -> {g[0].round(4)}, white -> {g[-1].round(4)}")
+ok(bool(np.all(np.diff(g[:, 1]) >= -1e-9)), "gray scale monotonic")
+s = np.linspace(-3.5, 0.5, 200)
+raw = MD.srgb_encode(m.from_scene_raw(np.repeat(10 ** s[:, None], 3, 1)))
+print(f"INFO  crossover before gray balance (encoded R-G, B-G, scene -3.5..+0.5 log): "
+      f"R {np.abs(raw[:, 0] - raw[:, 1]).max():.3f}, B {np.abs(raw[:, 2] - raw[:, 1]).max():.3f}")
+print(f"INFO  film exposure matrix fit R2 (red, green, blue layer): {np.round(m.fit_r2, 4).tolist()}")
+
+# ---------------------------------------------------------------- 4. shipped files vs model
+xmp = (REL / "Profiles" / "Gold200_Print.xmp").read_text(encoding="utf-8")
+t = table_of(xmp)
+ok(t["div"] == 33 and t["primaries"] == 2 and t["gamma"] == 1, "profile table: 33 points, ProPhoto primaries, sRGB curve")
+tab = np.array(t["samples"], float).reshape(33, 33, 33, 3) / 65535
+gg = np.linspace(0, 1, 33); R, G, Bb = np.meshgrid(gg, gg, gg, indexing="ij")
+ok(np.abs(tab - m(np.stack([R, G, Bb], -1))).max() < 1 / 65535 + 1e-9, "profile table = model at every node")
+def trilinear(lut, n, rgb):              # lut indexed [r, g, b]
+    p = np.clip(rgb, 0, 1) * (n - 1); i = np.minimum(np.floor(p).astype(int), n - 2); f = p - i
+    out = 0
+    for dr in (0, 1):
+        for dg in (0, 1):
+            for db in (0, 1):
+                w = (f[:, 0] if dr else 1 - f[:, 0]) * (f[:, 1] if dg else 1 - f[:, 1]) * (f[:, 2] if db else 1 - f[:, 2])
+                out = out + w[:, None] * lut[i[:, 0] + dr, i[:, 1] + dg, i[:, 2] + db]
+    return out
+rng = np.random.default_rng(1); srgb = rng.random((20000, 3))
+M = B.TO_PROPHOTO["sRGB"]
+via_profile = MD.srgb_decode(trilinear(tab, 33, MD.srgb_encode(MD.srgb_decode(srgb) @ M.T))) @ np.linalg.inv(M).T
+_, cv = cube_vals(REL / "LUTs (cube)" / "Gold200_Print.cube")
+via_cube = MD.srgb_decode(trilinear(cv.reshape(33, 33, 33, 3).transpose(2, 1, 0, 3), 33, srgb))
+def oklab(lin_srgb):
+    xyz = lin_srgb @ B.SRGB_TO_XYZ.T
+    M1 = np.array([[0.8189330101, 0.3618667424, -0.1288597137], [0.0329845436, 0.9293118715, 0.0361456387], [0.0482003018, 0.2643662691, 0.6338517070]])
+    M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
+    return np.cbrt(np.maximum(xyz @ M1.T, 0)) @ M2.T
+d = np.linalg.norm(oklab(np.clip(via_profile, 0, 1)) - oklab(via_cube), axis=1)
+ok(np.median(d) < 0.002 and np.percentile(d, 99) < 0.02, f"sRGB LUT vs profile on sRGB colors: Oklab median {np.median(d):.4f}, p99 {np.percentile(d, 99):.4f}")
+out_pp = MD.srgb_decode(m(MD.srgb_encode(MD.srgb_decode(srgb) @ M.T)))
+xyz = out_pp @ (np.linalg.inv(B.BRADFORD_D65_D50) @ MD.PROPHOTO_TO_XYZ).T
+past = lambda P: np.mean(np.any((xyz @ np.linalg.inv(P).T < -0.002) | (xyz @ np.linalg.inv(P).T > 1.002), 1))
+print(f"INFO  sRGB inputs whose print color lies past sRGB: {past(B.SRGB_TO_XYZ):.1%}, past Display P3: {past(B.P3_TO_XYZ):.1%}")
+
+# ---------------------------------------------------------------- 5. version
+first = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)
+ok(first == B.VERSION, f"CHANGELOG.md starts with {B.VERSION} (found {first})")
+for f in ("README.md", "release/README.txt"):
+    ok(B.VERSION in (ROOT / f).read_text(encoding="utf-8"), f"{f} names version {B.VERSION}")
+ok(f"Version {B.VERSION}." in xmp, "profile description carries the version")
+
+# ---------------------------------------------------------------- 6. privacy / data scan
+EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io)\b")
+found = []
+for p in ROOT.rglob("*"):
+    if not p.is_file() or "__pycache__" in p.parts: continue
+    r = str(p.relative_to(ROOT))
+    if p.suffix.lower() in (".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".dng", ".webp"): found.append(f"binary {r}")
+    if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
+        found += [f"e-mail address in {r}" for _ in EMAIL.findall(TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace")))]
+ok(not found, f"privacy / data scan: {found or 'clean'}")
+
+print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

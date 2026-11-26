@@ -8,6 +8,7 @@ emulate classic films. Each film is built from published film data and measureme
 |---|---|---|---|
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 0.17.2 (November 26, 2026) | 20 profiles (Normal, Push+1, Push+2, Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 12 / 24 / 42 MP files, acutance, edge burn and reset presets, 20 .cube LUTs, 6-page guide |
 | Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 1.32 (November 26, 2026) | 3 era profiles (1939-1955 slide, 1938-1951 sheet film, 1956-2010 slide), 14 presets, 8 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 9-page guide |
+| Inspired by Kodak Gold 200 (color negative, printed on Endura paper) | [`gold200/`](gold200/) | 0.1.0 test build (not released) | 1 profile (wide color), .cube LUTs in sRGB, Display P3 and ProPhoto |
 
 ## Installing
 
@@ -15,19 +16,22 @@ emulate classic films. Each film is built from published film data and measureme
   `tmax100/guide/TMax100_for_Lightroom_Guide.pdf`. Install steps: [`tmax100/README.md`](tmax100/README.md).
 - **Kodachrome:** everything is in [`kodachrome/release/`](kodachrome/release/); install steps in
   [`kodachrome/release/README.txt`](kodachrome/release/README.txt).
+- **Gold 200 (test build):** the files are in [`gold200/release/`](gold200/release/); install steps in
+  [`gold200/release/README.txt`](gold200/release/README.txt).
 
 ## Repository layout
 
 ```
 tmax100/      T-MAX 100: build code, Kodak data traces, tests, shipped profiles / presets / cubes, guide
 kodachrome/   Kodachrome: build code, profile tables, data traces, check.py, release/ (shipped files)
+gold200/      Gold 200: film + print model, Kodak data traces, check.py, release/ (shipped files)
 LICENSE       MIT - all build and test code
 LICENSE-CONTENT  CC BY-NC 4.0 - profiles, presets, recipes, LUTs, tables, guides
 LICENSING.md  which license covers what, and the trademark notice
 ```
 
 Each film keeps its own version number and CHANGELOG.md. Before a change is committed, the film's own checks must
-pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`; `kodachrome/check.py` (must end "ALL CHECKS OK").
+pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`; `kodachrome/check.py` and `gold200/check.py` (each must end "ALL CHECKS OK").
 
 ## License
 
@@ -38,6 +42,6 @@ See [LICENSING.md](LICENSING.md).
 
 ## Trademarks
 
-The films are named only to say what the profiles emulate. Kodak, T-MAX and Kodachrome are trademarks of their
+The films are named only to say what the profiles emulate. Kodak, T-MAX, Kodachrome, Gold and Endura are trademarks of their
 respective owners. This independent project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or
 Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.

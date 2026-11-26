@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""build.py [OUT_DIR] - builds every shipped Gold 200 file from the Kodak traces in data/ (default OUT_DIR: release/).
+
+  model.py (film + print model)  -> Profiles/Gold200_Print.xmp     Lightroom / Camera Raw creative profile, 33x33x33
+                                                                    RGB table in ProPhoto primaries (holds every
+                                                                    color the print model makes; Endura's dyes reach
+                                                                    past sRGB and Display P3)
+                                 -> LUTs (cube)/Gold200_Print.cube                        sRGB / Rec.709, 33 points
+                                    LUTs (cube)/Display P3/Gold200_Print_DisplayP3.cube   Display P3, 33 points
+                                    LUTs (cube)/ProPhoto/Gold200_Print_ProPhoto.cube      ProPhoto, 65 points
+  LICENSE, LICENSE-CONTENT, LICENSING.md, CHANGELOG.md are copied in.
+adobe_table.py is the same file as tmax100/adobe_table.py (RGBTable encoder, own implementation).
+Requires Python 3.9+ and numpy. check.py rebuilds into a temporary folder and compares with release/.
+
+Revision history
+  0.1.0  2026-11-26  first version.
+"""
+import hashlib, os, shutil, sys, uuid
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import adobe_table as AT
+import model as MD
+
+VERSION = "0.1.0"
+INSPIRED = "Inspired by Kodak Gold 200 film"
+TM_NOTICE = ("Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not "
+             "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
+COPYRIGHT = "(c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0"
+GROUP = "Gold 200"
+PROFILES = {   # file stem: (display name, description)
+    "Gold200_Print": ("Gold 200 Print",
+                      "Color negative film printed on Endura Premier paper, built from Kodak's data sheets (E-7022 film "
+                      "curves, spectral sensitivities; E-4070 paper curves, dye spectra): the film's own color response, "
+                      "an optical print's contrast and dye colors. 18% gray at Kodak's reference exposure, printed "
+                      "neutral at middle gray; grays neutral throughout. Wide color (ProPhoto table): print colors past "
+                      "sRGB are kept."),
+}
+DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP = 33, 2, 1, 0
+
+# ---------------------------------------------------------------- color spaces for the LUTs
+SRGB_TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750],
+                        [0.0193339, 0.1191920, 0.9503041]])
+P3_TO_XYZ = np.array([[0.4865709, 0.2656677, 0.1982173], [0.2289746, 0.6917385, 0.0792869],
+                      [0.0, 0.0451134, 1.0439444]])
+BRADFORD_D65_D50 = np.array([[1.0478112, 0.0228866, -0.0501270], [0.0295424, 0.9904844, -0.0170491],
+                             [-0.0092345, 0.0150436, 0.7521316]])
+TO_PROPHOTO = {"sRGB": MD.XYZ_TO_PROPHOTO @ BRADFORD_D65_D50 @ SRGB_TO_XYZ,
+               "Display P3": MD.XYZ_TO_PROPHOTO @ BRADFORD_D65_D50 @ P3_TO_XYZ,
+               "ProPhoto": np.eye(3)}
+CUBE_SPACES = (("sRGB", 33, ""), ("Display P3", 33, "Display P3"), ("ProPhoto", 65, "ProPhoto"))
+SPACE_NOTE = {"sRGB": "Input and output: sRGB-encoded (sRGB / Rec.709 primaries). Colors past sRGB are clipped.",
+              "Display P3": "Input and output: Display P3 (P3 primaries, D65, sRGB curve). Colors past P3 are clipped.",
+              "ProPhoto": "Input and output: ProPhoto RGB primaries (D50) with the sRGB curve, as Lightroom's profile tables."}
+
+
+def xml_esc(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def table_samples(model):
+    g = np.linspace(0, 1, DIV)
+    R, G, B = np.meshgrid(g, g, g, indexing="ij")                  # r outer, b inner
+    out = model(np.stack([R, G, B], -1).reshape(-1, 3))
+    v = np.round(np.clip(out, 0, 1) * 65535).astype(int)
+    return [tuple(int(x) for x in row) for row in v], out
+
+
+def write_xmp(path, name, desc, binary, key):
+    enc = AT.encode(binary)
+    fid = hashlib.md5(binary).hexdigest().upper()
+    pid = uuid.uuid5(uuid.NAMESPACE_URL, "gold200-profile:" + key).hex.upper()   # stable across versions
+    alt = lambda t: f"""
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{xml_esc(t)}</rdf:li>
+    </rdf:Alt>
+   """
+    xmp = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00        ">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Look"
+   crs:Cluster=""
+   crs:UUID="{pid}"
+   crs:SupportsAmount="True"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="False"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:CameraModelRestriction=""
+   crs:Copyright="{xml_esc(COPYRIGHT)}"
+   crs:ContactInfo=""
+   crs:Version="14.0"
+   crs:ProcessVersion="11.0"
+   crs:ConvertToGrayscale="False"
+   crs:RGBTable="{fid}"
+   crs:Table_{fid}="{xml_esc(enc)}"
+   crs:HasSettings="True">
+   <crs:Name>{alt(name)}</crs:Name>
+   <crs:ShortName>{alt(name)}</crs:ShortName>
+   <crs:SortName>{alt(name)}</crs:SortName>
+   <crs:Group>{alt(GROUP)}</crs:Group>
+   <crs:Description>{alt(desc)}</crs:Description>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+'''
+    with open(path, "w", newline="\n", encoding="utf-8") as f:
+        f.write(xmp)
+
+
+def cube_values(model, space, n):
+    """LUT in `space`: input image in that space (sRGB curve) -> output in that space."""
+    g = np.linspace(0, 1, n)
+    B_, G_, R_ = np.meshgrid(g, g, g, indexing="ij")                # red fastest in the file
+    x = np.stack([R_.ravel(), G_.ravel(), B_.ravel()], 1)
+    M = TO_PROPHOTO[space]
+    pp = MD.srgb_decode(x) @ M.T
+    out = MD.srgb_decode(model(MD.srgb_encode(np.clip(pp, 0, 1)))) @ np.linalg.inv(M).T
+    return MD.srgb_encode(np.clip(out, 0, 1))
+
+
+def write_cube(path, title, vals, n, note):
+    lines = [f'TITLE "{title}"', f"# {INSPIRED}. {COPYRIGHT}.", f"# {TM_NOTICE}", f"# {note} Model v{VERSION}.",
+             f"LUT_3D_SIZE {n}", "DOMAIN_MIN 0.0 0.0 0.0", "DOMAIN_MAX 1.0 1.0 1.0"]
+    lines += [f"{a:.6f} {b:.6f} {c:.6f}" for a, b, c in vals]
+    with open(path, "w", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def main():
+    out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "release"))
+    for sub in ("Profiles", "LUTs (cube)"):
+        shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
+    os.makedirs(os.path.join(out, "Profiles")); os.makedirs(os.path.join(out, "LUTs (cube)"))
+    model = MD.GoldEndura()
+    for stem, (name, text) in PROFILES.items():
+        samples, _ = table_samples(model)
+        binary = AT.build_binary(samples, DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP, 0.0, 2.0)
+        write_xmp(os.path.join(out, "Profiles", f"{stem}.xmp"), name, f"{INSPIRED}. {text} Version {VERSION}.", binary, stem)
+        for space, n, sub in CUBE_SPACES:
+            d = os.path.join(out, "LUTs (cube)", sub); os.makedirs(d, exist_ok=True)
+            fn = f"{stem}.cube" if not sub else f"{stem}_{space.replace(' ', '')}.cube"
+            title = name if not sub else f"{name} ({space})"
+            write_cube(os.path.join(d, fn), title, cube_values(model, space, n), n, SPACE_NOTE[space])
+    for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
+        if os.path.exists(os.path.join(HERE, f)):
+            shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
+    print("built:", out)
+
+
+if __name__ == "__main__":
+    main()
