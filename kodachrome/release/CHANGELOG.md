@@ -5,18 +5,19 @@ Changes per release, newest first. Each release's README.txt has the install and
 ## 1.32 (in progress - not released)
 
 ```
- * NEW preset KC Projected 1 hr (group "Kodachrome (KC)"): projector fading. Projection fades Kodachrome's magenta dye
+ * NEW preset KC Projected 20 min (group "Kodachrome (KC)"): projector fading. Projection fades Kodachrome's magenta dye
    first and most in the lightest areas (Wilhelm 1993, ch. 6, Table 6.3), so light tones turn green, pale skies teal and
-   light skin yellow-green while shadows barely change. Amount 33 = about 20 minutes. Color Grading (applied after the
-   profile), fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Optional: the
+   light skin yellow-green while shadows barely change. Default 20 minutes (Wilhelm's critical limit); Amount 50 = about
+   10 minutes, 200 = about 40. Color Grading (applied after the profile), fitted to Wilhelm's numbers with test exports
+   of a raw photo through 1956-2010 KC Slide (fitted and checked at 1 hour, shipped at one third). Optional: the
    profiles still show unfaded slides (fading explains at most a third to a half of the teal in pale archive skies and
    none of the profiles' sky drift, which comes from Kodak's film data).
  * KC Reset All also clears the new Color Grading settings.
  * Print presets (KC Gallery Print, KC Type R Print, KC Internegative Print), KC Reset Print and the eight recipes no
    longer set the highlight color-grading wheel or Blending. They only ever set the defaults (hue 0, saturation 0,
    Blending 50), so nothing looks different, but now they leave those controls alone for your own grading (and for
-   KC Projected 1 hr). Presets with a removed setting get a new internal ID; settings otherwise identical.
- * Guide 1.48: KC Projected 1 hr in the Presets table; a Part 2 note on fading. Profiles and LUTs unchanged.
+   KC Projected 20 min). Presets with a removed setting get a new internal ID; settings otherwise identical.
+ * Guide 1.48: KC Projected 20 min in the Presets table; a Part 2 note on fading. Profiles and LUTs unchanged.
  * src/make_presets.py 1.31 (1.30 kept as src/make_presets_v1.30.py), src/make_guide.py 1.48 (1.47 kept).
 ```
 

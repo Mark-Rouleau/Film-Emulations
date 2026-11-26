@@ -6,7 +6,7 @@ CONTENTS
             1939-1955 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain K64, KC Grain K25, KC Projected 1 hr,
+ Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain K64, KC Grain K25, KC Projected 20 min,
                                     KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (8): one-click era looks (profile + presets), see the guide's Era recipes section
@@ -16,8 +16,9 @@ CONTENTS
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
 CHANGED SINCE 1.31.2 (1.32 in progress)
- * NEW KC Projected 1 hr: projector fading of a Kodachrome slide (light tones green, pale skies teal, shadows barely
-   change), from Wilhelm's measured dye loss. Amount 33 = about 20 minutes. Optional - the profiles show unfaded slides.
+ * NEW KC Projected 20 min: projector fading of a Kodachrome slide (light tones green, pale skies teal, shadows barely
+   change), from Wilhelm's measured dye loss. Amount 50 = about 10 minutes, 200 = about 40. Optional - the profiles show
+   unfaded slides.
  * KC Reset All also clears it. The print presets, KC Reset Print and the recipes no longer set the highlight
    color-grading wheel or Blending (they only set the defaults, so nothing looks different).
  * Guide 1.48. Re-import the presets and recipes; profiles and LUTs unchanged.
