@@ -69,7 +69,7 @@ Revision history
                        warns when the image looks unprocessed.
                      - selftest: covers all of the above.
   1.0.0  2026-10-24  Initial release: make, cube, selftest. HALD level 8
-                     (64^3 colours, 512x512) by default; LUT resampled to
+                     (64^3 colors, 512x512) by default; LUT resampled to
                      33^3 by default with trilinear interpolation.
 """
 
@@ -215,10 +215,10 @@ def _grid(n: int) -> np.ndarray:
 
 def encode_rgb_table(lattice: np.ndarray, gamut: str = "clip", primaries: int = 0, gamma: int = 1) -> bytes:
     """lattice[b, g, r, channel] (0..1, .cube order) -> RGB-table bytes (sRGB).
-    gamut "clip": colours outside sRGB are clipped before the lookup (Camera Raw's
-    Create Profile default). "extend": the table acts on the clipped colour and the
+    gamut "clip": colors outside sRGB are clipped before the lookup (Camera Raw's
+    Create Profile default). "extend": the table acts on the clipped color and the
     out-of-range part is added back afterwards (DNG SDK gamut extend), so
-    saturated raw colours beyond sRGB keep their gradation; colours inside sRGB
+    saturated raw colors beyond sRGB keep their gradation; colors inside sRGB
     are unaffected."""
     import struct
     n = lattice.shape[0]
@@ -394,7 +394,7 @@ def cmd_make(args) -> None:
     hald = make_hald(args.level)
     _write_tiff16(out, hald)
     side = hald.shape[0]
-    print(f"Wrote {out}  ({side}x{side}, 16-bit, {args.level ** 2}^3 colours)")
+    print(f"Wrote {out}  ({side}x{side}, 16-bit, {args.level ** 2}^3 colors)")
 
 
 def _cube_path(name: str) -> Path:
@@ -560,7 +560,7 @@ def main() -> None:
     m = sub.add_parser("make", help="write an identity HALD CLUT (16-bit TIFF)")
     m.add_argument("output")
     m.add_argument("--level", type=int, default=8, choices=range(4, 17), metavar="4-16",
-                   help="HALD level (default 8 = 512px, 64^3 colours; 12 = 1728px)")
+                   help="HALD level (default 8 = 512px, 64^3 colors; 12 = 1728px)")
     m.set_defaults(func=cmd_make)
 
     c = sub.add_parser("cube", help="convert a processed HALD into a .cube LUT")

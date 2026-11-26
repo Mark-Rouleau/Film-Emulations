@@ -19,6 +19,8 @@ Changes per release, newest first. Each release's README.txt has the install and
    KC Projected 20 min). Presets with a removed setting get a new internal ID; settings otherwise identical.
  * Guide 1.48: KC Projected 20 min in the Presets table; a Part 2 note on fading. Profiles and LUTs unchanged.
  * src/make_presets.py 1.31 (1.30 kept as src/make_presets_v1.30.py), src/make_guide.py 1.48 (1.47 kept).
+ * src/hald_cube.py: American spellings in comments and help text (color, not colour); no code change, version
+   stays 1.5.0.
 ```
 
 ## 1.31.2 (November 26, 2026)
