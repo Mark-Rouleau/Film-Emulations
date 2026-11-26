@@ -1,14 +1,14 @@
 """make_presets.py OUT_DIR - writes the KC develop presets (Release 1.32 = make_presets 1.31; 1.30 kept as make_presets_v1.30.py).
 1.31 (2026-11-26): the print presets, KC Reset Print and the recipes no longer set the highlight color-grade wheel or Blending
 (they set the defaults 0 / 0 / 50, unused since KC Gallery Print's paper-white tint was removed) - Mark: "That's the default state so
-those presets shouldn't need to set it to anything." KC Reset All still clears them (older versions set them). New FADE layer: KC Projected 20 min (projector fading, Wilhelm 1993 Table 6.3;
+those presets shouldn't need to set it to anything." KC Reset All still clears them (older versions set them). New FADE layer: KC Projector Fading 20 min (renamed from KC Projected 20 min before release; projector fading, Wilhelm 1993 Table 6.3;
 Color Grading, which Lightroom applies after the profile; fitted with test exports of a raw through 1956-2010 KC Slide).
 Every preset writes only its own layer's sliders, and all of them, so presets in a layer replace each other:
   SLIDE  KC Classic Slide           Exposure, Highlights, Shadows, Whites, Blacks, Texture, Clarity, Dehaze
   PRINT  KC Gallery / Type R / Internegative Print, KC Reset Print   tone curve, Saturation, Vibrance, HSL
   OPTIC  KC Old Lens                lens distortion, vignetting, Texture / Clarity (mask-free), Glow (LrC 16)
   GRAIN  KC Grain K64 / K25         grain with a highlight luminance-range mask (written from a Lightroom-saved template)
-  FADE   KC Projected 20 min        color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
+  FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
 from pathlib import Path
@@ -155,7 +155,7 @@ P = {
       {**layer(GRAIN, GrainAmount="21", GrainSize="14"), "_rangemask": ("0.660000 0.950000 1.000000 1.000000", "-0.09")}),
   "KC Grain K25": (G, "Kodachrome 25 grain, measured: matches Kodak's RMS granularity 9 (E-55) at mid-gray on a 24 MP image. A luminance-range mask fades the grain in the highlights as film does; applying the preset twice adds a second mask. On 42 MP use Amount ~24, on 12 MP ~13. Grain layer.",
       {**layer(GRAIN, GrainAmount="19", GrainSize="14"), "_rangemask": ("0.660000 0.950000 1.000000 1.000000", "-0.08")}),
-  "KC Projected 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The Amount slider sets the projection time: 50 = about 10 minutes (where the change starts to show side by side), 200 = about 40 minutes. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
+  "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
   "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Old Lens mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW}),

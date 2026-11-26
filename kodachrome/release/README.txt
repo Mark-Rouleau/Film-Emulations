@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 1.31.2 (November 26, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 1.32 (November 26, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -6,7 +6,7 @@ CONTENTS
             1939-1955 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain K64, KC Grain K25, KC Projected 20 min,
+ Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain K64, KC Grain K25, KC Projector Fading 20 min,
                                     KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (8): one-click era looks (profile + presets), see the guide's Era recipes section
@@ -15,13 +15,23 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
-CHANGED SINCE 1.31.2 (1.32 in progress)
- * NEW KC Projected 20 min: projector fading of a Kodachrome slide (light tones green, pale skies teal, shadows barely
-   change), from Wilhelm's measured dye loss. Amount 50 = about 10 minutes, 200 = about 40. Optional - the profiles show
-   unfaded slides.
+CHANGED SINCE 1.31.2
+ * NEW preset KC Projector Fading 20 min (group "Kodachrome (KC)"): fading caused by projection. Projector light fades
+   Kodachrome's magenta dye first and most in the lightest areas (Wilhelm 1993), so light tones turn green, pale skies
+   teal and light skin yellow-green while shadows barely change. The default is 20 minutes of total projection. The
+   effect is linear in projection time, so the Amount slider sets other times: 50 = about 10 minutes, 150 = about 30,
+   200 = about 40. Optional - the profiles show unfaded slides.
  * KC Reset All also clears it. The print presets, KC Reset Print and the recipes no longer set the highlight
    color-grading wheel or Blending (they only set the defaults, so nothing looks different).
- * Guide 1.48. Re-import the presets and recipes; profiles and LUTs unchanged.
+ * Guide 1.48: the new preset in the Presets table and a note on fading. Profiles and LUTs unchanged.
+
+UPGRADING FROM 1.31 / 1.31.x
+ 1. Close Lightroom. In your Camera Raw Settings folder DELETE KC Gallery Print, KC Type R Print, KC Internegative Print,
+    KC Reset Print and KC Reset All (they have new internal IDs).
+ 2. Start Lightroom. Import those five and KC Projector Fading 20 min from Presets\. Delete the group
+    "Kodachrome Recipes (KC)" and import all eight files in Recipes\.
+ 3. Replace your copy of the guide. Profiles and LUTs: nothing to do.
+ FROM OLDER RELEASES: also follow the upgrade steps of the releases in between (below), using this release's files.
 
 ---- Release 1.31.2 notes ----
 CHANGED SINCE 1.31.1 - text only

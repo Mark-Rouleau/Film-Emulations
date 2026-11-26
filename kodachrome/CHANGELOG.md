@@ -2,22 +2,23 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 1.32 (in progress - not released)
+## 1.32 (November 26, 2026)
 
 ```
- * NEW preset KC Projected 20 min (group "Kodachrome (KC)"): projector fading. Projection fades Kodachrome's magenta dye
-   first and most in the lightest areas (Wilhelm 1993, ch. 6, Table 6.3), so light tones turn green, pale skies teal and
-   light skin yellow-green while shadows barely change. Default 20 minutes (Wilhelm's critical limit); Amount 50 = about
-   10 minutes, 200 = about 40. Color Grading (applied after the profile), fitted to Wilhelm's numbers with test exports
-   of a raw photo through 1956-2010 KC Slide (fitted and checked at 1 hour, shipped at one third). Optional: the
-   profiles still show unfaded slides (fading explains at most a third to a half of the teal in pale archive skies and
-   none of the profiles' sky drift, which comes from Kodak's film data).
+ * NEW preset KC Projector Fading 20 min (group "Kodachrome (KC)"): fading caused by projection. Projector light fades
+   Kodachrome's magenta dye first and most in the lightest areas (Wilhelm 1993, ch. 6, Table 6.3), so light tones turn
+   green, pale skies teal and light skin yellow-green while shadows barely change. Default 20 minutes of total
+   projection (Wilhelm's limit for critical viewing). The effect is linear in projection time, so the Amount slider sets
+   other times: 50 = about 10 minutes, 150 = about 30, 200 = about 40. Color Grading (applied after the profile),
+   fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide (fitted and checked at 1
+   hour, shipped at one third). Optional: the profiles still show unfaded slides (fading explains at most a third to a
+   half of the teal in pale archive skies and none of the profiles' sky drift, which comes from Kodak's film data).
  * KC Reset All also clears the new Color Grading settings.
  * Print presets (KC Gallery Print, KC Type R Print, KC Internegative Print), KC Reset Print and the eight recipes no
    longer set the highlight color-grading wheel or Blending. They only ever set the defaults (hue 0, saturation 0,
-   Blending 50), so nothing looks different, but now they leave those controls alone for your own grading (and for
-   KC Projected 20 min). Presets with a removed setting get a new internal ID; settings otherwise identical.
- * Guide 1.48: KC Projected 20 min in the Presets table; a Part 2 note on fading. Profiles and LUTs unchanged.
+   Blending 50), so nothing looks different, but now they leave those controls alone for your own grading and for the
+   fading preset. Presets with a removed setting get a new internal ID; settings otherwise identical.
+ * Guide 1.48: the fading preset in the Presets table; a Part 2 note on fading. Profiles and LUTs unchanged.
  * src/make_presets.py 1.31 (1.30 kept as src/make_presets_v1.30.py), src/make_guide.py 1.48 (1.47 kept).
  * src/hald_cube.py: American spellings in comments and help text (color, not colour); no code change, version
    stays 1.5.0.
