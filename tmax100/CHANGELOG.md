@@ -1,5 +1,9 @@
 # Changelog
 
+## Repository only (2026-11-26, no release)
+- data/film_tmax400.csv removed: a placeholder that was never digitized from Kodak data or built (build.py comment
+  and README updated). Top-level README and LICENSING.md name Adobe's trademarks. Shipped files unchanged.
+
 ## 0.17.2 - 2026-11-26
 - Text only. Wording updates in the guide's provenance note (guide 1.11), LICENSING.md, the README, build.py's and
   package.py's comments, the header comment of data/adobe_standard_grayscale_measured.csv (values unchanged) and two

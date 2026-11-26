@@ -17,7 +17,7 @@ Each film folder carries the same LICENSE and LICENSE-CONTENT files and its own 
 
 ## Trademarks
 Kodak, T-MAX and Kodachrome are trademarks of their respective owners. This independent project is not affiliated with,
-sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.
+sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.
 
 ## Not included
 No data, images or settings from other film-emulation products or vendors are part of this

@@ -68,4 +68,5 @@ Copyright 2026 Mark Rouleau. Build code: MIT ([LICENSE](LICENSE)). Profiles, pre
 guide: CC BY-NC 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)) - free to use, share and adapt with credit, not to sell.
 Editing your own photos with them, including photos you sell, is fine. Details: [LICENSING.md](LICENSING.md).
 
-Kodachrome is a trademark of Eastman Kodak Company. This project is not affiliated with or endorsed by Kodak or Adobe.
+Kodak and Kodachrome are trademarks of their respective owners. This independent project is not affiliated with, sponsored
+or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.

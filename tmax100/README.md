@@ -35,7 +35,6 @@ negative (D-76) printed on normal grade-2 paper; middle gray, white and black st
   same sheet used only as calibration targets. No data from other film-emulation products.
 - Tone: F-4016 D-76 characteristic curves (digitized); Adobe Standard tone measured from your own
   chart; paper model and printing choices are original (tone.py).
-- data/film_tmax400.csv is still a placeholder and is not built.
 - Wording: "Inspired by Kodak T-MAX 100 film" (the film is named only to describe what is emulated);
   trademark notice in the guide, profiles' descriptions, cubes and LICENSING.md. Umbrella brand name: pending (Mark).
 - previews/ (third-party comparison renders and test chart) is private and not in the source zip.

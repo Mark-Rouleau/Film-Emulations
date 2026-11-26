@@ -2,6 +2,13 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## Repository only (November 26, 2026, no release)
+
+```
+ * README.md: the trademark notice matches the rest of the repository (Kodak and Kodak Alaris) and names Adobe's
+   trademarks. Shipped files unchanged.
+```
+
 ## 1.32 (November 26, 2026)
 
 ```

@@ -207,7 +207,7 @@ def write_xmp(path, name, group, desc, copyright_, binary, uuid_key=None):
     with open(path, "w", newline="\n") as f:
         f.write(xmp)
 
-FILMS = {"tmax100": "TMax 100"}   # tmax400 awaits Kodak F-4043 data (data/film_tmax400.csv is a placeholder)
+FILMS = {"tmax100": "TMax 100"}   # T-MAX 400 would need Kodak F-4043 data (placeholder file removed 2026-11-26)
 LABELS = {"none": "", "yellow": " Yellow", "red": " Red", "green": " Green", "blue": " Blue"}
 # Development variants: Kodak F-4016 small-tank times at 20 C. (key, name suffix, curve, EI, group, text)
 # The D-76 / EI 100 set keeps the v0.3.0 names, so Lightroom sees the same profiles.
