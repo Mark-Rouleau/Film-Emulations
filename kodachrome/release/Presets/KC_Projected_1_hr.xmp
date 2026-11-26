@@ -1,0 +1,46 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.23">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Normal"
+   crs:Cluster=""
+   crs:UUID="E05FF61A3A422D018050A98864BEBBB0"
+   crs:SupportsAmount="True"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="True"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:CameraModelRestriction=""
+   crs:Copyright=""
+   crs:ContactInfo=""
+   crs:Version="15.0"
+   crs:SplitToningHighlightHue="97"
+   crs:SplitToningHighlightSaturation="32"
+   crs:ColorGradeGlobalHue="97"
+   crs:ColorGradeGlobalSat="12"
+   crs:ColorGradeHighlightLum="+44"
+   crs:ColorGradeGlobalLum="+28"
+   crs:ColorGradeMidtoneLum="-4"
+   crs:ColorGradeBlending="50"
+   crs:SplitToningBalance="0"
+   crs:HasSettings="True">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">KC Projected 1 hr</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Kodachrome (KC)</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Projector fading: a Kodachrome slide after about 1 hour of total projection (Wilhelm 1993, ch. 6, Table 6.3): the magenta dye fades first and most in the lightest areas, so light tones turn green, pale skies teal and light skin yellow-green, while shadows barely change; the slide also gets a little lighter. Amount 33 is about 20 minutes, Wilhelm's limit for critical viewing. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.</rdf:li>
+    </rdf:Alt>
+   </crs:Description>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>

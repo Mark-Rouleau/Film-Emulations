@@ -1,12 +1,14 @@
 """make_presets.py OUT_DIR - writes the KC develop presets (Release 1.32 = make_presets 1.31; 1.30 kept as make_presets_v1.30.py).
 1.31 (2026-11-26): the print presets, KC Reset Print and the recipes no longer set the highlight color-grade wheel or Blending
 (they set the defaults 0 / 0 / 50, unused since KC Gallery Print's paper-white tint was removed) - Mark: "That's the default state so
-those presets shouldn't need to set it to anything." KC Reset All still clears them (GRADE: older versions set them).
+those presets shouldn't need to set it to anything." KC Reset All still clears them (older versions set them). New FADE layer: KC Projected 1 hr (projector fading, Wilhelm 1993 Table 6.3;
+Color Grading, which Lightroom applies after the profile; fitted with test exports of a raw through 1956-2010 KC Slide).
 Every preset writes only its own layer's sliders, and all of them, so presets in a layer replace each other:
   SLIDE  KC Classic Slide           Exposure, Highlights, Shadows, Whites, Blacks, Texture, Clarity, Dehaze
   PRINT  KC Gallery / Type R / Internegative Print, KC Reset Print   tone curve, Saturation, Vibrance, HSL
   OPTIC  KC Old Lens                lens distortion, vignetting, Texture / Clarity (mask-free), Glow (LrC 16)
   GRAIN  KC Grain K64 / K25         grain with a highlight luminance-range mask (written from a Lightroom-saved template)
+  FADE   KC Projected 1 hr          color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
 from pathlib import Path
@@ -18,7 +20,11 @@ PRINT = {"ToneCurveName2012": "Linear", "_curve": [(0, 0), (255, 255)], "Saturat
          "SaturationAdjustmentRed": "0", "SaturationAdjustmentOrange": "0", "SaturationAdjustmentBlue": "0",
          "LuminanceAdjustmentRed": "0", "LuminanceAdjustmentGreen": "0",
          "HueAdjustmentYellow": "0", "SaturationAdjustmentGreen": "0", "HueAdjustmentRed": "0"}
-GRADE = {"SplitToningHighlightHue": "0", "SplitToningHighlightSaturation": "0", "ColorGradeBlending": "50"}   # 1.31: cleared by KC Reset All only
+# 1.31: FADE layer (also what KC Reset All clears of Color Grading; older Gallery Print versions set the highlight wheel).
+# Values from fit_fade_raw 1.1: highlights / global wheel hue 97, sat 32 / 12; luminance highlights +44, global +28, midtones -4;
+# Blending 50 and Balance 0 as measured. Amount 33 ~ 20 min (Lightroom scales every value; checked in an export).
+FADE = {"SplitToningHighlightHue": "0", "SplitToningHighlightSaturation": "0", "ColorGradeGlobalHue": "0", "ColorGradeGlobalSat": "0",
+        "ColorGradeHighlightLum": "0", "ColorGradeGlobalLum": "0", "ColorGradeMidtoneLum": "0", "ColorGradeBlending": "50", "SplitToningBalance": "0"}
 SLIDE = {**TONE, **LENS}
 # 1.10: OLD LENS layer = lens-correction panel (manual distortion + lens vignetting, normally untouched by users)
 # plus a full-frame linear-gradient MASK whose Texture/Clarity ADD to the photo's current sliders (relative).
@@ -148,7 +154,10 @@ P = {
       {**layer(GRAIN, GrainAmount="21", GrainSize="14"), "_rangemask": ("0.660000 0.950000 1.000000 1.000000", "-0.09")}),
   "KC Grain K25": (G, "Kodachrome 25 grain, measured: matches Kodak's RMS granularity 9 (E-55) at mid-gray on a 24 MP image. A luminance-range mask fades the grain in the highlights as film does; applying the preset twice adds a second mask. On 42 MP use Amount ~24, on 12 MP ~13. Grain layer.",
       {**layer(GRAIN, GrainAmount="19", GrainSize="14"), "_rangemask": ("0.660000 0.950000 1.000000 1.000000", "-0.08")}),
-  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, highlight color grade. Also clears your own edits to these sliders. It cannot remove masks: delete a KC Old Lens mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **GRADE, **OPTIC, **GRAIN, **GLOW}),
+  "KC Projected 1 hr": (G, "Projector fading: a Kodachrome slide after about 1 hour of total projection (Wilhelm 1993, ch. 6, Table 6.3): the magenta dye fades first and most in the lightest areas, so light tones turn green, pale skies teal and light skin yellow-green, while shadows barely change; the slide also gets a little lighter. Amount 33 is about 20 minutes, Wilhelm's limit for critical viewing. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
+      layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="32", ColorGradeGlobalHue="97", ColorGradeGlobalSat="12",
+            ColorGradeHighlightLum="+44", ColorGradeGlobalLum="+28", ColorGradeMidtoneLum="-4")),
+  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Old Lens mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW}),
   "KC Gallery Print": (GP, "Exhibition print from a Kodachrome slide: a generic gallery-print look, not one specific material. Deep but open blacks, firm mid-tones, a gentle shoulder, neutral paper white; colors as the slide apart from a slight saturation lift. Tone curve fitted to scans of 203 museum prints (161 dye transfers, 42 Cibachromes), so it includes how museums photograph prints. Ilford's published figures for Ilfochrome point to a print closer to the slide than this. Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 11), (16, 16), (32, 28), (64, 54), (96, 89), (128, 133), (160, 174), (192, 204), (224, 225), (240, 240), (255, 249)],
             Saturation="+5")),
@@ -162,7 +171,7 @@ P = {
 }
 for name, (grp, desc, s) in P.items():
     ks = set(s) - {"_mask", "_rangemask"}
-    assert len(name) <= 30 and ks in (set(SLIDE), set(PRINT), set(OPTIC), set(GRAIN), set(SLIDE) | set(PRINT) | set(OPTIC), set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN), set(OPTIC) | set(GLOW), set(OPTIC) | set(GLOW) | {'Texture', 'Clarity2012'}, set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN) | set(GLOW), set(SLIDE) | set(PRINT) | set(GRADE) | set(OPTIC) | set(GRAIN) | set(GLOW)), name   # 1.31: recipes keep the first, Reset All the second
+    assert len(name) <= 30 and ks in (set(SLIDE), set(PRINT), set(OPTIC), set(GRAIN), set(SLIDE) | set(PRINT) | set(OPTIC), set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN), set(OPTIC) | set(GLOW), set(OPTIC) | set(GLOW) | {'Texture', 'Clarity2012'}, set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN) | set(GLOW), set(SLIDE) | set(PRINT) | set(FADE) | set(OPTIC) | set(GRAIN) | set(GLOW), set(FADE)), name   # 1.31: recipes keep the first, Reset All the second
     assert len(name) <= 30
     uuid = hashlib.md5((name + repr(sorted(s.items()))).encode()).hexdigest().upper()
     s = dict(s); curve = s.pop("_curve", None); mk = s.pop("_mask", None); rm = s.pop("_rangemask", None)

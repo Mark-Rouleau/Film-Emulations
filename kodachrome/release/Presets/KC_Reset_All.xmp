@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="9C8988A6F600F3E932163D78645D36CD"
+   crs:UUID="04C01F33CAAC6505D6F9936F75EC594C"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
@@ -38,7 +38,13 @@
    crs:HueAdjustmentRed="0"
    crs:SplitToningHighlightHue="0"
    crs:SplitToningHighlightSaturation="0"
+   crs:ColorGradeGlobalHue="0"
+   crs:ColorGradeGlobalSat="0"
+   crs:ColorGradeHighlightLum="0"
+   crs:ColorGradeGlobalLum="0"
+   crs:ColorGradeMidtoneLum="0"
    crs:ColorGradeBlending="50"
+   crs:SplitToningBalance="0"
    crs:LensManualDistortionAmount="0"
    crs:VignetteAmount="0"
    crs:VignetteMidpoint="50"
@@ -65,7 +71,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, highlight color grade. Also clears your own edits to these sliders. It cannot remove masks: delete a KC Old Lens mask in the Masking panel. Profile and white balance untouched.</rdf:li>
+     <rdf:li xml:lang="x-default">Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Old Lens mask in the Masking panel. Profile and white balance untouched.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>

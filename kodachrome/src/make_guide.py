@@ -1,4 +1,6 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 1.31.2 = guide 1.47).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 1.32 = guide 1.48).
+1.48 (2026-11-26): KC Projected 1 hr (projector fading) in the Presets table; KC Reset All row says it clears fading too; Part 2 bullet
+"Fading is a preset, not in the profiles" (Wilhelm 1993 ch. 6 and the archive check). Subtitle Release 1.32. 1.47 kept as make_guide_v1.47.py.
 1.47 (2026-11-26): subtitle says Release 1.31.2; LUT section: shorter, more general wording about other apps (the
 "results depend on the app" warning stays); lens-correction and raw-editor tips generalized. No other text changed.
 1.46 (2026-11-24): boxed warning at the top of the LUT section - results depend on the host app (measured in another raw editor: its base rendering,
@@ -60,7 +62,7 @@ TOC = TableOfContents(); TOC.levelStyles = [ParagraphStyle("toc0", parent=C, fon
 TOC.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
                              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
 P("Kodachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=colors.HexColor("#7a1f12")))
-P(f"{INSPIRED} &nbsp;|&nbsp; Release 1.31.2 &nbsp;|&nbsp; November 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P(f"{INSPIRED} &nbsp;|&nbsp; Release 1.32 &nbsp;|&nbsp; November 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
 P("<b>Contents</b>", ParagraphStyle("ch", parent=C, spaceBefore=4, spaceAfter=2)); S.append(TOC)
 P("PART 1 &nbsp;\u00b7&nbsp; USING IT", PART)
 P("Quick start", H1)
@@ -84,7 +86,8 @@ S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Classic Slide", "Exposure -0.33, Texture +10, Clarity +5 (tone is left to the profile, which is measured)", "Kodachrome was usually exposed a little under for density and color (common practice); Kodak's sharpness curves show edge effects that made it look crisp."],
   ["KC Old Lens", "Lens distortion -4, lens vignetting -15; Texture +5, Clarity 0; Glow: Diffusion 30, Range 25, Spread 75", "Uncoated 1940s lenses: mild barrel distortion, corner falloff, slightly softer detail (KC Classic Slide minus 5 - apply after it) and a soft glow around bright areas (veiling flare). Glow needs Lightroom Classic 16."],
   ["KC Grain K64 / K25", "Grain Amount 21 / 19, Size 14, Roughness 50, plus a highlight mask that fades the grain", "Matched to Kodak's published graininess (E-55) at 24 MP; the mask fades it to about half in the brightest tones, as on film. Subtle by design: Kodachrome was famously fine-grained, so the grain shows mainly at 100% or in crops. The heavy grain in many Kodachrome images online comes from scanning, not the film."],
-  ["KC Reset All", "Returns everything the KC presets set to default, glow included", "Leaves profile, white balance and masks alone (delete grain masks in the Masking panel)."],
+  ["KC Projected 1 hr", "Color Grading: highlight and global wheels hue 97, saturation 32 / 12; luminance highlights +44, global +28, midtones -4. Amount 33 = about 20 minutes", "Projector fading, from Wilhelm's measured loss of Kodachrome's magenta dye (1993, ch. 6): light tones turn green, pale skies teal, shadows barely change. Optional - the profiles show unfaded slides. Apply after the profile."],
+  ["KC Reset All", "Returns everything the KC presets set to default, glow and fading included", "Leaves profile, white balance and masks alone (delete grain masks in the Masking panel)."],
   ["Print presets (4)", "Tone curve, saturation, a few color tweaks", "See next section. KC Reset Print clears them."]],
   [1.35, 2.55, 3.1]))
 P("Not included, on purpose: a Daylight white-balance preset (it read as a wrong white balance, because the profiles already assume a balanced slide) "
@@ -197,6 +200,10 @@ for t in ["<b>Skies:</b> in a typical slide, clear skies sit slightly on the vio
     BL(t)
 P("Tried and removed", H2)
 for t in ["<b>Removed: 1939-41 Kodachrome Early</b> (until Release 1.10). Its cyan sky turned out to be an overall cast of the surviving early slides, not a property of the sky; the small differences left after removing the cast follow how the slides were mounted and what they show, not the film. Use 1939-1955 KC Slide.",
+          "<b>Fading is a preset, not in the profiles.</b> Projection fades Kodachrome's magenta dye first and most in the lightest areas (Wilhelm 1993, ch. 6: about 1 hour "
+          "of total projection is the limit of acceptable change, 20 minutes for critical viewing); in dark storage the dyes barely change. Modelled against the archive "
+          "measurements, fading accounts for at most a third to a half of the teal seen in pale archive skies, and for none of the profiles' sky drift, which comes from "
+          "Kodak's film data. So the profiles stay unfaded, and KC Projected 1 hr adds fading when wanted.",
           "<b>Checked, not added:</b> a 'last roll' (2010) profile was tested against the Margolies archive (Library of Congress, 1974-2008). "
           "The slides showed no measurable fading and late Kodachrome matched the 1956-2010 profile, so it was dropped.",
           "<b>Removed: Kodak Data profiles</b> (until Release 1.8). Built from Kodak's published data sheets alone, they did not look like Kodachrome: a photo gives three color values, not the full spectrum the film responded to, and Kodak never published its process effects. Neither modeled layer interactions nor spectra from measured real surfaces closed the gap. Kodak's data still sets the 1956-2010 tone curve and the grain.",
