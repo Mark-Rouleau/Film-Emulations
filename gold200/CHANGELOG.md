@@ -1,5 +1,9 @@
 # Changelog
 
+## Repository only (2026-11-26, no release)
+- README.md: the paper note corrected - EDGE Paper (Kodak E-7020) also has published curves and dye spectra.
+  Profile and LUTs unchanged; check.py reads the version from the first numbered entry.
+
 ## 0.1.0 - 2026-11-26
 - First version (test build, not released): profile "Gold 200 Print" (group "Gold 200") and LUTs in sRGB, Display P3
   and ProPhoto. Model: Gold 200 negative (Kodak E-7022, revised 06-23) printed on Endura Premier paper (Kodak E-4070,

@@ -31,8 +31,9 @@ and blues), and the table keeps them. LUTs come in sRGB, Display P3 (33 points) 
 Kodachrome; a .cube has no color-space tag, so use the one that matches your document.
 
 ## Choices (where the data do not decide)
-- Kodak's Gold 200 sheet lists four papers it is made to print on; Endura Premier is the one with published
-  curves and dye spectra (Mark, 2026-11-26: "Yes to Endura").
+- Paper: Endura Premier (Mark, 2026-11-26: "Yes to Endura"), one of the four papers Kodak's Gold 200 sheet lists.
+  EDGE Paper, the consumer-lab paper on the same list, also has published curves and dye spectra (Kodak E-7020)
+  and could be modeled the same way as a second print.
 - Status M densities are taken as the paper's printing densities (Status M is defined to read negatives the way
   print materials see them); Gold's own dye spectra are published only as a neutral total, so the film's dyes are
   not modeled one by one.

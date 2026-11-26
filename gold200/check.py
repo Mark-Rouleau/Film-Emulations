@@ -125,7 +125,7 @@ past = lambda P: np.mean(np.any((xyz @ np.linalg.inv(P).T < -0.002) | (xyz @ np.
 print(f"INFO  sRGB inputs whose print color lies past sRGB: {past(B.SRGB_TO_XYZ):.1%}, past Display P3: {past(B.P3_TO_XYZ):.1%}")
 
 # ---------------------------------------------------------------- 5. version
-first = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)
+first = re.search(r"^## (\d\S*)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)   # first released version
 ok(first == B.VERSION, f"CHANGELOG.md starts with {B.VERSION} (found {first})")
 for f in ("README.md", "release/README.txt"):
     ok(B.VERSION in (ROOT / f).read_text(encoding="utf-8"), f"{f} names version {B.VERSION}")
