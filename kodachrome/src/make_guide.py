@@ -1,4 +1,7 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 1.34 = guide 1.50).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 1.35 = guide 1.51).
+1.51 (2026-11-27): Mark's intro "Kodachrome: my white whale" as the first page (before the contents and quick start) and an FAQ at
+the end of Part 1 (Mark's text and questions, edited with him: no dyes in the film, projection fading in minutes, storage heat;
+answers from the guide's own background and the 1.32-1.34 work). Subtitle Release 1.35. 1.50 kept as make_guide_v1.50.py.
 1.50 (2026-11-27): no grain presets - grain row and recipe grain note removed; "Not included, on purpose" explains why (grain below
 visibility at normal viewing); mask note for presets from older releases; quick start step 2 and the recipe sentence in Mark's wording of 2026-11-24 ("Lightroom
 automatically uses Adobe Standard as its starting point"; "a premade profile plus presets combination") - applied then to a draft guide in
@@ -69,7 +72,25 @@ TOC = TableOfContents(); TOC.levelStyles = [ParagraphStyle("toc0", parent=C, fon
 TOC.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
                              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
 P("Kodachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=colors.HexColor("#7a1f12")))
-P(f"{INSPIRED} &nbsp;|&nbsp; Release 1.34 &nbsp;|&nbsp; November 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P(f"{INSPIRED} &nbsp;|&nbsp; Release 1.35 &nbsp;|&nbsp; November 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P("Kodachrome: my white whale", H1)                                                                       # 1.51: Mark's intro
+P("After discovering hundreds of Kodachrome slides, I became obsessed with capturing the film's unique look in Lightroom. Unfortunately, "
+  "the presets and profiles I found often fell short: they ended up looking either like a parody of the beloved film or something so far "
+  "removed it was unrecognizable.")
+P("Look: film is chemistry and digital is physics, and film is affected by things that don't bother digital sensors. The film's age and "
+  "how it was stored - especially heat - can change its look dramatically. Then there is printing: Cibachrome, dye transfer and "
+  "internegatives all changed the look again.")
+P("Worse, while Kodachrome's dyes are remarkably stable in the dark, they fade surprisingly quickly in a projector. The magenta dye goes "
+  "first, most in the lightest areas, so after enough slide shows pale skies shift toward teal and light tones toward green - a matter of "
+  "minutes of projection, not years.")
+P("And once the digital era overlapped, there were scanners: different scanners and scanning methods each add their own color, and slides "
+  "posted on photo-sharing sites such as Flickr may have been edited as well.")
+P("So: pretty much impossible.")
+P("But as someone who doesn't like giving up, I tried a different approach. Using Kodak's published data sheets, my own slides, and slides "
+  "from the Library of Congress and other archives, I worked with Claude, an AI model, to build Kodachrome profiles from measured color data "
+  "rather than memory - aiming for the film's signature colors without exaggerating them.")
+P("- Mark Rouleau", ParagraphStyle("sig", parent=B, alignment=2))
+S.append(PageBreak())
 P("<b>Contents</b>", ParagraphStyle("ch", parent=C, spaceBefore=4, spaceAfter=2)); S.append(TOC)
 P("PART 1 &nbsp;\u00b7&nbsp; USING IT", PART)
 P("Quick start", H1)
@@ -166,6 +187,28 @@ for t in ["Lightroom presets set fixed values: applying one again changes nothin
           "Some blue/violet flowers recorded pinker on film because they reflect far-red light. Cameras filter that light out, so no profile can recreate it."]:
     BL(t)
 S[kl0:] = [KeepTogether(S[kl0:])]
+P("FAQ", H1)                                                                                             # 1.51
+Q = ParagraphStyle("faq_q", parent=B, fontName="Helvetica-Bold", spaceBefore=6, spaceAfter=1, keepWithNext=1)
+P("Why only three profiles? Why not one each for Kodachrome, Kodachrome II, 25, 64 and so on?", Q)
+P("Because the slides show only one clear change. One photographer's slides from 1940 to 1969 (the Cushman collection) show the look "
+  "stepping once, in the mid-1950s - greens get richer - most likely the K-11 process of 1955, not a new film. Kodachrome II (1961) and "
+  "the K-14 films (1974) left no comparable step in the data. So there is one slide profile for 1939-1955, one for 1956-2010, and a third "
+  "for the 4x5 sheet film used for portraits and studio work. Details: Two eras, in Part 2.")
+P("Why are the skies different from what I see in online scans?", Q)
+P("Most online scans differ from the slide in at least one way:")
+for t in ["faded by projection, which turns light skies teal;",
+          "the scanner's own color;",
+          "edited before posting."]:
+    BL(t)
+P("The profiles follow Kodak's film data and archive measurements instead: a typical clear sky sits slightly toward violet compared with a "
+  "modern camera, and turns teal only as the sky gets brighter, as the film did. If you want the faded-slide look, use KC Projector Fading 20 min.")
+P("Why no grain settings?", Q)
+P("Kodachrome was famously fine-grained. At its measured strength the grain is invisible at normal viewing sizes - in testing it needed about "
+  "three times that strength to show at all at a full-screen view - so a grain preset would add nothing you could see. If you want visible "
+  "texture, add Lightroom's grain yourself.")
+P("I like the projector-fading look, but I want more or less than 20 minutes of projection.", Q)
+P("Use the preset's Amount slider. The effect scales linearly with projection time: Amount 50 = about 10 minutes, 150 = about 30 minutes, "
+  "and 200 (the maximum) = about 40 minutes.")
 S.append(PageBreak())
 P("PART 2 &nbsp;\u00b7&nbsp; BACKGROUND: HOW THE LOOKS WERE MADE", PART)
 P("For readers who want the detail: where the data came from, what was measured, and what was tried and dropped. Nothing here is needed to use the profiles.")

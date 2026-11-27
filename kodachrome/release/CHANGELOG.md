@@ -2,6 +2,15 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 1.35 (November 27, 2026)
+
+```
+ * Guide 1.51: an introduction page ("Kodachrome: my white whale") at the front and an FAQ at the end of Part 1 (why
+   three profiles, why skies differ from online scans, why no grain, other projection times). The same text is in the
+   repository's kodachrome/README.md. Profiles, LUTs, presets and recipes unchanged - nothing to reinstall.
+ * src/make_guide.py 1.51 (1.50 kept).
+```
+
 ## 1.34 (November 27, 2026)
 
 ```

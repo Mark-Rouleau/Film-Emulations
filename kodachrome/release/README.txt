@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 1.34 (November 27, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 1.35 (November 27, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -14,6 +14,12 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 1.34 - guide only
+ * Guide 1.51: an introduction page ("Kodachrome: my white whale") at the front and an FAQ at the end of Part 1 (why
+   three profiles, why skies differ from online scans, why no grain, other projection times). The same text is in the
+   repository's kodachrome/README.md. Profiles, LUTs, presets and recipes unchanged - nothing to reinstall.
+
+---- Release 1.34 notes ----
 CHANGED SINCE 1.33
  * Grain presets removed (KC Grain 12MP / 24MP / 42MP). Kodachrome was famously fine-grained: at its measured strength
    (Kodak E-55) the grain stays below what can be seen at normal viewing sizes - in a visibility test it needed about
