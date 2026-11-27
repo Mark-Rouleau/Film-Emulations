@@ -1,0 +1,270 @@
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 1.33 = make_presets 1.32; 1.31 kept as make_presets_v1.31.py,
+1.30 as make_presets_v1.30.py).
+1.32 (2026-11-27): one grain preset per file size, KC Grain 12MP / 24MP / 42MP = Kodachrome 64's grain; K25 (RMS 9 vs 10, ~11 %
+finer) dropped as a separate preset - below the ~15 % just-noticeable granularity difference for pictures (Zwick, SMPTE J. 86(6),
+1977; 6 % for uniform areas). Mark: "the difference between the various kchrome grain settings is essentially invisible ...
+collapsing 25 & 64 into the strongest setting." Internal IDs = the K64 versions' (so they replace them on upgrade).
+1.31 also: KC Grain K64 / K25 in 12MP / 24MP / 42MP versions (Mark: "1" = file-size tiers, as T-MAX).
+1.31 (2026-11-26): the print presets, KC Reset Print and the recipes no longer set the highlight color-grade wheel or Blending
+(they set the defaults 0 / 0 / 50, unused since KC Gallery Print's paper-white tint was removed) - Mark: "That's the default state so
+those presets shouldn't need to set it to anything." KC Reset All still clears them (older versions set them). New FADE layer: KC Projector Fading 20 min (renamed from KC Projected 20 min before release; projector fading, Wilhelm 1993 Table 6.3;
+Color Grading, which Lightroom applies after the profile; fitted with test exports of a raw through 1956-2010 KC Slide).
+Every preset writes only its own layer's sliders, and all of them, so presets in a layer replace each other:
+  SLIDE  KC Classic Slide           Exposure, Highlights, Shadows, Whites, Blacks, Texture, Clarity, Dehaze
+  PRINT  KC Gallery / Type R / Internegative Print, KC Reset Print   tone curve, Saturation, Vibrance, HSL
+  OPTIC  KC Old Lens                lens distortion, vignetting, Texture / Clarity (mask-free), Glow (LrC 16)
+  GRAIN  KC Grain 12MP / 24MP / 42MP grain with a highlight luminance-range mask (written from a Lightroom-saved template)
+  FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
+KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
+import sys, hashlib, xml.etree.ElementTree as ET
+from pathlib import Path
+out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+G, GP = "Kodachrome (KC)", "Kodachrome Prints (KC)"
+TONE = {"Exposure2012": "0.00", "Highlights2012": "0", "Shadows2012": "0", "Whites2012": "0", "Blacks2012": "0"}
+LENS = {"Texture": "0", "Clarity2012": "0", "Dehaze": "0"}
+PRINT = {"ToneCurveName2012": "Linear", "_curve": [(0, 0), (255, 255)], "Saturation": "0", "Vibrance": "0",
+         "SaturationAdjustmentRed": "0", "SaturationAdjustmentOrange": "0", "SaturationAdjustmentBlue": "0",
+         "LuminanceAdjustmentRed": "0", "LuminanceAdjustmentGreen": "0",
+         "HueAdjustmentYellow": "0", "SaturationAdjustmentGreen": "0", "HueAdjustmentRed": "0"}
+# 1.31: FADE layer (also what KC Reset All clears of Color Grading; older Gallery Print versions set the highlight wheel).
+# Values: fit_fade_raw 1.1 gave 1 hour = hue 97, highlights / global sat 32 / 12, luminance highlights +44, global +28, midtones -4
+# (confirmed by an export, verify_fade_final 1.0); shipped at 20 min = one third of that (Mark: default lower; Wilhelm's critical limit):
+# 97 / 11 / 4 / +15 / +9 / -1. Blending 50, Balance 0 as measured. Amount scales every value (checked in an export): 200 ~ 40 min.
+FADE = {"SplitToningHighlightHue": "0", "SplitToningHighlightSaturation": "0", "ColorGradeGlobalHue": "0", "ColorGradeGlobalSat": "0",
+        "ColorGradeHighlightLum": "0", "ColorGradeGlobalLum": "0", "ColorGradeMidtoneLum": "0", "ColorGradeBlending": "50", "SplitToningBalance": "0"}
+SLIDE = {**TONE, **LENS}
+# 1.10: OLD LENS layer = lens-correction panel (manual distortion + lens vignetting, normally untouched by users)
+# plus a full-frame linear-gradient MASK whose Texture/Clarity ADD to the photo's current sliders (relative).
+OPTIC = {"LensManualDistortionAmount": "0", "VignetteAmount": "0", "VignetteMidpoint": "50"}
+# 1.14: GRAIN layer. Values from grain_measure.py: Lightroom grain measured at 11 settings on a 24 MP test target and
+# matched to the E-55-based simulation at mid-gray: Size 14 gives the simulated grain's fineness (lag-1 correlation
+# .29 vs .27); Amount scales linearly (K64 21, K25 19). Global only - Lightroom grain stays nearly flat across tones,
+# film grain fades in the highlights (to ~45% at Y .90); a highlight mask needs a Lightroom-saved example first.
+GRAIN = {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"}
+# 1.31 (Release 1.32): grain in file-size tiers, as T-MAX (Mark chose tiers over Amount guidance). Lightroom scales grain with image
+# size only partly: at the same viewing size a setting looks x1.36 stronger at 12 MP and x0.84 at 42 MP than at 24 MP (T-MAX's
+# measurement of Lightroom, tmax100/grain/mp_grain_measured.json; factors as tmax100/grain.py _tier_factor: 12 MP x0.7328,
+# 42 MP x1.1905). Amount and the highlight mask's LocalGrain (which adds to Amount) scale together; Size stays as matched.
+# The 24 MP tier keeps the old preset's internal ID (hash of the old name), so upgrading replaces it in place.
+MP_TIERS = [("12MP", 0.7328, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"), ("42MP", 1.1905, "files of about 33 MP and up")]
+GRAIN_FILMS = [("K64", 21, -0.09, "Kodachrome 64", 10)]   # 1.32: K25 (19, -0.08, RMS 9) merged into K64 - see the docstring
+LEGACY_UUID_NAME = {"KC Grain 24MP": "KC Grain K64", "KC Grain 12MP": "KC Grain K64 12MP", "KC Grain 42MP": "KC Grain K64 42MP"}   # 1.32: IDs of the K64 versions
+GRAIN_TIERS = {}
+for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
+    for _t, _k, _range in MP_TIERS:
+        _a, _l = round(_amt * _k), round(_loc * _k, 2)
+        GRAIN_TIERS[f"KC Grain {_t}"] = ("Kodachrome (KC)",
+            f"Kodachrome grain for {_range}, measured: matches Kodak's RMS granularity for {_film} ({_rms}, E-55) at mid-gray. Kodachrome 25 "
+            f"(9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), so this preset covers both. Lightroom's grain looks "
+            f"stronger on small files and weaker on large ones at the same setting (measured: x1.36 at 12 MP, x0.84 at 42 MP against "
+            f"24 MP), so this file-size version uses Amount {_a}. A luminance-range mask fades the grain in the highlights as film "
+            f"does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.",
+            {"GrainAmount": str(_a), "GrainSize": "14", "GrainFrequency": "50", "_rangemask": ("0.660000 0.950000 1.000000 1.000000", f"{_l:.2f}")})
+# 1.29: GLOW layer (LrC 16). Off = amount 0; other values inert at amount 0.
+GLOW = {"Glow": "0", "GlowRange": "50", "GlowSpread": "50", "GlowWarmth": "0", "GlowStyle": "0", "GlowDirection": "0", "GlowDirectionalSoftness": "50"}
+LOCAL0 = ["LocalExposure2012", "LocalContrast2012", "LocalHighlights2012", "LocalShadows2012", "LocalWhites2012",
+          "LocalBlacks2012", "LocalClarity2012", "LocalTexture", "LocalDehaze", "LocalSaturation",
+          "LocalTemperature", "LocalTint", "LocalSharpness", "LocalLuminanceNoise", "LocalMoire", "LocalDefringe"]
+def range_mask_xml(name, lumrange, grain):
+    """Luminance Range mask copied from a Lightroom-saved 'Grain Mask Test' preset (LrC, Version 18.7) - only the name,
+    sync IDs, LumRange and LocalGrain differ. Measured (grain mask tests 1-2): local grain adds to the global Amount in
+    units of ~1.3 x slider (-10 on Amount 21 -> 0.38 of the grain; -50 -> none); LumRange works on ~sRGB lightness."""
+    g = lambda t: hashlib.md5((name + t).encode()).hexdigest().upper()
+    return f'''
+   <crs:MaskGroupBasedCorrections>
+    <rdf:Seq>
+     <rdf:li>
+      <rdf:Description
+       crs:What="Correction"
+       crs:CorrectionAmount="1"
+       crs:CorrectionActive="true"
+       crs:CorrectionName="{name} highlights"
+       crs:CorrectionSyncID="{g('c')}"
+       crs:LocalExposure="0"
+       crs:LocalHue="0"
+       crs:LocalSaturation="0"
+       crs:LocalContrast="0"
+       crs:LocalClarity="0"
+       crs:LocalSharpness="0"
+       crs:LocalBrightness="0"
+       crs:LocalToningHue="240"
+       crs:LocalToningSaturation="0"
+       crs:LocalExposure2012="0"
+       crs:LocalContrast2012="0"
+       crs:LocalHighlights2012="0"
+       crs:LocalShadows2012="0"
+       crs:LocalWhites2012="0"
+       crs:LocalBlacks2012="0"
+       crs:LocalClarity2012="0"
+       crs:LocalDehaze="0"
+       crs:LocalLuminanceNoise="0"
+       crs:LocalMoire="0"
+       crs:LocalDefringe="0"
+       crs:LocalTemperature="0"
+       crs:LocalTint="0"
+       crs:LocalTexture="0"
+       crs:LocalGrain="{grain}"
+       crs:LocalCurveRefineSaturation="100">
+      <crs:CorrectionMasks>
+       <rdf:Seq>
+        <rdf:li>
+         <rdf:Description
+          crs:What="Mask/RangeMask"
+          crs:MaskActive="true"
+          crs:MaskName="Luminance Range 1"
+          crs:MaskBlendMode="0"
+          crs:MaskInverted="false"
+          crs:MaskSyncID="{g('m')}"
+          crs:MaskValue="1">
+         <crs:CorrectionRangeMask
+          crs:Version="3"
+          crs:Type="2"
+          crs:Invert="false"
+          crs:SampleType="0"
+          crs:LumRange="{lumrange}"
+          crs:LuminanceDepthSampleInfo="0 0.277344 0.498534"/>
+         </rdf:Description>
+        </rdf:li>
+       </rdf:Seq>
+      </crs:CorrectionMasks>
+      </rdf:Description>
+     </rdf:li>
+    </rdf:Seq>
+   </crs:MaskGroupBasedCorrections>'''
+def mask_xml(name, local):
+    local = dict(local); sync = local.pop("_sync", name); amount = local.pop("_amount", 1.0)
+    g = lambda t: "{" + str(__import__("uuid").UUID(hashlib.md5((sync + t).encode()).hexdigest())).upper() + "}"
+    vals = {k: 0.0 for k in LOCAL0}; vals.update(local)
+    la = "\n".join(f'       crs:{k}="{v:.6f}"' for k, v in vals.items())
+    # Gradient from Zero (y=-0.20) to Full (y=-0.10): both lines above the frame, so the whole frame lies
+    # beyond the full line -> 100% effect everywhere (normalized image coordinates).
+    return f'''
+   <crs:MaskGroupBasedCorrections>
+    <rdf:Seq>
+     <rdf:li>
+      <rdf:Description
+       crs:What="Correction"
+       crs:CorrectionAmount="{amount:.6f}"
+       crs:CorrectionActive="true"
+       crs:CorrectionName="{sync}"
+       crs:CorrectionSyncID="{g('c')}"
+{la}>
+      <crs:CorrectionMasks>
+       <rdf:Seq>
+        <rdf:li
+         crs:What="Mask/Gradient"
+         crs:MaskActive="true"
+         crs:MaskName="Full frame"
+         crs:MaskBlendMode="0"
+         crs:MaskInverted="false"
+         crs:MaskSyncID="{g('m')}"
+         crs:MaskValue="1.000000"
+         crs:ZeroX="0.500000"
+         crs:ZeroY="-0.200000"
+         crs:FullX="0.500000"
+         crs:FullY="-0.100000"/>
+       </rdf:Seq>
+      </crs:CorrectionMasks>
+      </rdf:Description>
+     </rdf:li>
+    </rdf:Seq>
+   </crs:MaskGroupBasedCorrections>'''   # 1.7: tone + lens merged into one slide layer
+def layer(base, **kv):
+    assert set(kv) <= set(base), set(kv) - set(base); return {**base, **kv}
+P = {
+  "KC Classic Slide": (G, "Kodachrome slide habits on top of the profile's measured tone: a third of a stop under (the common practice for dense, saturated slides) and Kodachrome's crisp acutance (Texture +10, Clarity +5; Kodak's MTF curves exceed 100% at 7-10 cycles/mm - edge effects). No extra highlight/shadow shaping: the profile's tone is measured. Slide layer.",
+      layer(SLIDE, Exposure2012="-0.33", Texture="+10", Clarity2012="+5")),
+  "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). KC Reset All undoes it.",
+      {**layer(OPTIC, LensManualDistortionAmount="-4", VignetteAmount="-15"), **layer(GLOW, Glow="30", GlowRange="25", GlowSpread="75"), "Texture": "+5", "Clarity2012": "0"}),
+  **GRAIN_TIERS,
+  "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
+      layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
+            ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
+  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Old Lens mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW}),
+  "KC Gallery Print": (GP, "Exhibition print from a Kodachrome slide: a generic gallery-print look, not one specific material. Deep but open blacks, firm mid-tones, a gentle shoulder, neutral paper white; colors as the slide apart from a slight saturation lift. Tone curve fitted to scans of 203 museum prints (161 dye transfers, 42 Cibachromes), so it includes how museums photograph prints. Ilford's published figures for Ilfochrome point to a print closer to the slide than this. Print layer.",
+      layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 11), (16, 16), (32, 28), (64, 54), (96, 89), (128, 133), (160, 174), (192, 204), (224, 225), (240, 240), (255, 249)],
+            Saturation="+5")),
+  "KC Type R Print": (GP, "Type R: direct reversal color print from the slide on chromogenic (Ektachrome-type) paper, the standard lab print from slides from 1954. Contrasty like a straight Cibachrome but shorter Dmax (~2.2) and ordinary color-print dyes: slightly orange yellow that muddies greens. Curve from print_model.py (gamma 1.2). Print layer.",
+      layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 37), (16, 37), (32, 38), (64, 55), (96, 91), (128, 128), (160, 165), (192, 202), (224, 229), (240, 245), (255, 255)],
+            Saturation="+2", HueAdjustmentYellow="-6", SaturationAdjustmentGreen="-8")),
+  "KC Internegative Print": (GP, "Drugstore/lab C-print from a slide via an internegative: low contrast (gamma ~0.85), muddy lifted shadows, dull highlights, muted color, orange-leaning yellow muddying greens. Curve hand-set around print_model.py gamma 0.85 (the model can't hold mid-gray and paper white together at that gamma). Print layer.",
+      layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 43), (32, 56), (64, 79), (96, 112), (128, 141), (160, 170), (192, 198), (224, 219), (255, 239)],
+            Saturation="-12", HueAdjustmentYellow="-6", SaturationAdjustmentGreen="-10")),
+  "KC Reset Print": (GP, "Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used. Also clears your own edits to these. Profile untouched.", dict(PRINT)),
+}
+for name, (grp, desc, s) in P.items():
+    ks = set(s) - {"_mask", "_rangemask"}
+    assert len(name) <= 30 and ks in (set(SLIDE), set(PRINT), set(OPTIC), set(GRAIN), set(SLIDE) | set(PRINT) | set(OPTIC), set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN), set(OPTIC) | set(GLOW), set(OPTIC) | set(GLOW) | {'Texture', 'Clarity2012'}, set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN) | set(GLOW), set(SLIDE) | set(PRINT) | set(FADE) | set(OPTIC) | set(GRAIN) | set(GLOW), set(FADE)), name   # 1.31: recipes keep the first, Reset All the second
+    assert len(name) <= 30
+    uuid = hashlib.md5((name + repr(sorted(s.items()))).encode()).hexdigest().upper()
+    s = dict(s); curve = s.pop("_curve", None); mk = s.pop("_mask", None); rm = s.pop("_rangemask", None)
+    seq_mask = mask_xml(name, mk) if mk else range_mask_xml(name, *rm) if rm else ""
+    # 1.17: a range mask needs the process/version context Lightroom wrote in its own saved preset; without it Lightroom
+    # applied the mask to the whole frame (export 3: grain 0.43x in every tone = 21 - 1.3x9 everywhere).
+    ver = '18.7"\n   crs:CompatibleVersion="251920384"\n   crs:ProcessVersion="15.4' if rm else "15.0"
+    if "Glow" in s:   # 1.29: Glow keys -> the header of a LrC 16-saved preset (with ProcessVersion 15.4 too when a range mask is present)
+        ver = '19.0"\n   crs:CompatibleVersion="302383104' + ('"\n   crs:ProcessVersion="15.4' if rm else "")
+    attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in s.items())
+    seq = "" if not curve else ("\n   <crs:ToneCurvePV2012>\n    <rdf:Seq>\n" + "".join(f"     <rdf:li>{a}, {b}</rdf:li>\n" for a, b in curve) + "    </rdf:Seq>\n   </crs:ToneCurvePV2012>")
+    x = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.23">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Normal"
+   crs:Cluster=""
+   crs:UUID="{uuid}"
+   crs:SupportsAmount="True"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="True"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:CameraModelRestriction=""
+   crs:Copyright=""
+   crs:ContactInfo=""
+   crs:Version="{ver}"
+{attrs}
+   crs:HasSettings="True">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{name}</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{grp}</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{desc}</rdf:li>
+    </rdf:Alt>
+   </crs:Description>{seq}{seq_mask}
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+'''
+    ET.fromstring(x)
+    (out / f"{name.replace(' ', '_')}.xmp").write_text(x, encoding="utf-8", newline="\n")
+    print(f"{len(name):2} {name:20} {s}")
+
+# 1.18 (2026-11-07): presets with a range mask are written as an exact copy of a Lightroom-saved preset
+# (data/lrc_grain_mask_template.xmp) with only name, group, description, UUID, sync IDs, grain values, LumRange and
+# LocalGrain replaced. 1.16/1.17 (own header) made Lightroom apply the mask to the whole frame; the template worked (test 2).
+import re as _re
+def _from_template(name, grp, desc, st, rm):
+    t = (Path(__file__).parent / "data/lrc_grain_mask_template.xmp").read_text(encoding="utf-8")
+    h = lambda k: hashlib.md5((LEGACY_UUID_NAME.get(name, name) + k + "1.18").encode()).hexdigest().upper()   # 1.31: 24 MP tiers keep the old IDs
+    t = _re.sub(r'crs:UUID="[0-9A-F]{32}"', f'crs:UUID="{h("u")}"', t, count=1)
+    for k in ("GrainAmount", "GrainSize", "GrainFrequency"): t = _re.sub(rf'crs:{k}="[^"]*"', f'crs:{k}="{st[k]}"', t)
+    t = t.replace('<rdf:li xml:lang="x-default">Grain Mask Test</rdf:li>', f'<rdf:li xml:lang="x-default">{name}</rdf:li>')
+    t = t.replace('<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{grp}</rdf:li>')
+    t = t.replace('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc}</rdf:li>')
+    t = t.replace('crs:CorrectionSyncID="59A9B8DA4C3A6242A8623B83E3F3B95B"', f'crs:CorrectionSyncID="{h("c")}"').replace('crs:MaskSyncID="044B815D9B6AE346A061A794877F2C2B"', f'crs:MaskSyncID="{h("m")}"')
+    t = t.replace('crs:LocalGrain="-0.5"', f'crs:LocalGrain="{rm[1]}"').replace('crs:LumRange="0.000000 0.000000 0.638298 0.638298"', f'crs:LumRange="{rm[0]}"')
+    ET.fromstring(t); return t
+for _n, (_g, _d, _s) in P.items():
+    if isinstance(_s, dict) and "_rangemask" in _s and set(_s) - {"_rangemask"} == set(GRAIN):
+        (out / f"{_n.replace(' ', '_')}.xmp").write_text(_from_template(_n, _g, _d, _s, _s["_rangemask"]), encoding="utf-8", newline="\n")
+        print("template-built", _n)

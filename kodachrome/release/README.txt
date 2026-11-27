@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 1.33 (November 27, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 1.34 (November 27, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -6,8 +6,7 @@ CONTENTS
             1939-1955 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (7): KC Classic Slide, KC Old Lens, KC Grain 12MP / 24MP / 42MP,
-                                    KC Projector Fading 20 min, KC Reset All
+ Presets\   "Kodachrome (KC)" (4): KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (7): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
@@ -15,6 +14,21 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 1.33
+ * Grain presets removed (KC Grain 12MP / 24MP / 42MP). Kodachrome was famously fine-grained: at its measured strength
+   (Kodak E-55) the grain stays below what can be seen at normal viewing sizes - in a visibility test it needed about
+   three times that strength to show at a full-screen view - so the presets added nothing. Add Lightroom grain
+   yourself if you want a visible texture. KC Reset All still clears grain set by earlier releases.
+ * Guide 1.50 (also clearer quick-start wording). Profiles, LUTs, the other presets and the recipes unchanged.
+
+UPGRADING FROM 1.33
+ 1. In Lightroom, delete the presets KC Grain 12MP, KC Grain 24MP and KC Grain 42MP (right-click > Delete), or delete
+    their files from your Camera Raw Settings folder with Lightroom closed. Nothing to import.
+ 2. Replace your copy of the guide.
+ FROM OLDER RELEASES: also follow the upgrade steps below, using this release's files; skip any grain presets they
+ mention (delete them instead).
+
+---- Release 1.33 notes ----
 CHANGED SINCE 1.32
  * Grain: one preset per file size - KC Grain 12MP, 24MP and 42MP, with Kodachrome 64's grain. Kodachrome 25's grain is
    about 11% finer, less than the smallest grain difference people see in a picture (about 15%; Kodak research, Zwick

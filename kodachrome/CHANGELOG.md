@@ -2,6 +2,18 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 1.34 (November 27, 2026)
+
+```
+ * Grain presets removed (KC Grain 12MP / 24MP / 42MP). Kodachrome was famously fine-grained: at its measured strength
+   (Kodak E-55) the grain stays below what can be seen at normal viewing sizes - in a visibility test it needed about
+   three times that strength to show at a full-screen view - so the presets added nothing. Add Lightroom grain
+   yourself if you want a visible texture. KC Reset All still clears grain set by earlier releases.
+ * Guide 1.50: no grain row; quick start step 2 and the recipe sentence reworded (an edit from November 24 that
+   had not reached the guide). Profiles, LUTs, the other presets and the recipes unchanged.
+ * src/make_presets.py 1.33 (1.32 kept), src/make_guide.py 1.50 (1.49 kept).
+```
+
 ## 1.33 (November 27, 2026)
 
 ```

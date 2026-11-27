@@ -1,4 +1,8 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 1.33 = guide 1.49).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 1.34 = guide 1.50).
+1.50 (2026-11-27): no grain presets - grain row and recipe grain note removed; "Not included, on purpose" explains why (grain below
+visibility at normal viewing); mask note for presets from older releases; quick start step 2 and the recipe sentence in Mark's wording of 2026-11-24 ("Lightroom
+automatically uses Adobe Standard as its starting point"; "a premade profile plus presets combination") - applied then to a draft guide in
+the old workspace that never reached the repo; restored here. Subtitle Release 1.34. 1.49 kept as make_guide_v1.49.py.
 1.49 (2026-11-27): one grain preset per file size (KC Grain 12MP / 24MP / 42MP, Kodachrome 64's grain; K25 within the visible
 difference - Zwick 1977); era-recipe row and recipe KC 1974-2010 K25 removed; recipe note and mask note updated. Subtitle Release 1.33.
 1.48 kept as make_guide_v1.48.py.
@@ -65,19 +69,19 @@ TOC = TableOfContents(); TOC.levelStyles = [ParagraphStyle("toc0", parent=C, fon
 TOC.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
                              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
 P("Kodachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=colors.HexColor("#7a1f12")))
-P(f"{INSPIRED} &nbsp;|&nbsp; Release 1.33 &nbsp;|&nbsp; November 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P(f"{INSPIRED} &nbsp;|&nbsp; Release 1.34 &nbsp;|&nbsp; November 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
 P("<b>Contents</b>", ParagraphStyle("ch", parent=C, spaceBefore=4, spaceAfter=2)); S.append(TOC)
 P("PART 1 &nbsp;\u00b7&nbsp; USING IT", PART)
 P("Quick start", H1)
 NL(1, "Set the <b>white balance</b> so that grays are neutral - the profiles assume a properly balanced slide - and leave the tone sliders at zero.")
-NL(2, "Pick one <b>Kodachrome profile</b> - this is the slide; Lightroom sets the base rendering underneath it, so there is no need to choose Adobe Standard first.")
+NL(2, "Pick one <b>Kodachrome profile</b> - this is the slide; Lightroom automatically uses Adobe Standard as its starting point.")
 NL(3, "Optionally add <b>KC Classic Slide</b> and/or <b>KC Old Lens</b> (Old Lens after Classic Slide), or use an era recipe (Era recipes, below).")
 NL(4, "Optionally add <b>one</b> print preset - this is the print made from the slide.")
 P("Each preset has an Amount slider; presets of the same kind replace each other rather than stacking.")
 P("<b>How the pieces fit together.</b> The <b>profile</b> is the film: it alone sets the Kodachrome color and tone, measured from slides, and "
   "the photo looks right with the profile and nothing else. The <b>presets</b> are optional extras for how a slide was shot or shown - exposure habit "
-  "and sharpness (KC Classic Slide), a 1940s lens (KC Old Lens), grain, or a print made from the slide - and each one sets only its own sliders, so "
-  "you can still adjust everything yourself. A <b>recipe</b> is a ready-made profile + presets combination for one era.")
+  "and sharpness (KC Classic Slide), a 1940s lens (KC Old Lens), projector fading, or a print made from the slide - and each one sets only its own sliders, so "
+  "you can still adjust everything yourself. A <b>recipe</b> is a premade profile plus presets combination.")
 P("Profiles (Profile Browser &gt; Kodachrome)", H1)
 S.append(tbl([["Profile", "What it is", "Built from"],
   ["1939-1955 KC Slide", "Original Kodachrome (ASA 10) as a scanned 35 mm slide.", "Library of Congress FSA/OWI 1939-45 slides + Indiana University Cushman slides 1946-55; skin matched to early slides; sky and warm-color drift from Kodak's film data and Cushman's slides"],
@@ -88,13 +92,14 @@ P("Presets", H1)
 S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Classic Slide", "Exposure -0.33, Texture +10, Clarity +5 (tone is left to the profile, which is measured)", "Kodachrome was usually exposed a little under for density and color (common practice); Kodak's sharpness curves show edge effects that made it look crisp."],
   ["KC Old Lens", "Lens distortion -4, lens vignetting -15; Texture +5, Clarity 0; Glow: Diffusion 30, Range 25, Spread 75", "Uncoated 1940s lenses: mild barrel distortion, corner falloff, slightly softer detail (KC Classic Slide minus 5 - apply after it) and a soft glow around bright areas (veiling flare). Glow needs Lightroom Classic 16."],
-  ["KC Grain 12MP / 24MP / 42MP", "Grain Amount 15 / 21 / 25, Size 14, Roughness 50, plus a highlight mask that fades the grain. Pick the version for your file size: 12MP up to about 16 MP, 24MP about 16-33 MP, 42MP above", "Matched to Kodak's published graininess for Kodachrome 64 (E-55) at 24 MP. Kodachrome 25 is about 11% finer, less than the smallest difference people see in a picture (about 15%; Zwick, SMPTE Journal 1977), so one preset serves both. Lightroom's grain looks stronger on small files and weaker on large ones at the same setting (measured: x1.36 at 12 MP, x0.84 at 42 MP), so each file size has its own Amount; the mask fades it to about half in the brightest tones, as on film. Subtle by design: Kodachrome was famously fine-grained, so the grain shows mainly at 100% or in crops. The heavy grain in many Kodachrome images online comes from scanning, not the film."],
   ["KC Projector Fading 20 min", "Color Grading: highlight and global wheels hue 97, saturation 11 / 4; luminance highlights +15, global +9, midtones -1. The effect is linear in projection time: Amount 50 = about 10 min, 150 = about 30 min, 200 = about 40 min", "Projector fading, from Wilhelm's measured loss of Kodachrome's magenta dye (1993, ch. 6): light tones turn green, pale skies teal, shadows barely change. 20 minutes is Wilhelm's limit for critical viewing; side by side the change shows from about 10. Optional - the profiles show unfaded slides. Apply after the profile."],
-  ["KC Reset All", "Returns everything the KC presets set to default, glow and fading included", "Leaves profile, white balance and masks alone (delete grain masks in the Masking panel)."],
+  ["KC Reset All", "Returns everything the KC presets set to default, glow and fading included", "Leaves profile, white balance and masks alone (grain masks from older releases: delete them in the Masking panel)."],
   ["Print presets (4)", "Tone curve, saturation, a few color tweaks", "See next section. KC Reset Print clears them."]],
   [1.35, 2.55, 3.1]))
 P("Not included, on purpose: a Daylight white-balance preset (it read as a wrong white balance, because the profiles already assume a balanced slide) "
-  "and separate crisp/old-lens/tone presets (they pulled against each other).")
+  "and separate crisp/old-lens/tone presets (they pulled against each other). No grain preset either: Kodachrome was famously fine-grained, and "
+  "grain at its measured strength (Kodak E-55) stays below what can be seen at normal viewing sizes - in a visibility test it needed about three "
+  "times that strength to show at a full-screen view - so it added nothing. Add Lightroom grain yourself if you want a visible texture.")
 P("Era recipes", H1)
 P("Which combination fits a slide from a given decade. Apply the pieces yourself, or use the one-click recipe "
   "(group <b>Kodachrome Recipes (KC)</b>), which applies the profile and presets together.")
@@ -108,7 +113,7 @@ S.append(tbl([["Your slide is from...", "Profile", "Presets", "One-click recipe"
   ["1970s gallery print", "1956-2010 KC Slide", "KC Gallery Print", "KC 1970s Gallery Print"]],
   [1.75, 1.75, 2.0, 1.5]))
 P("Recipes overwrite the profile and every KC slider (slide, lens, glow and print). KC 1940s Slide includes KC Old Lens's glow "
-  "(Lightroom Classic 16). For grain, add the KC Grain preset for your file size after a recipe (each one adds a highlight mask, so apply it once). Late-1950s slides (from ~1956) already show the richer "
+  "(Lightroom Classic 16). Late-1950s slides (from ~1956) already show the richer "
   "greens of the 1956-2010 profile, so try both for those years.")
 P("Print presets", H1)
 P("Slides were made to be projected. A print from a slide was a second process with its own look, so each print preset sits on top of a profile.")
@@ -121,7 +126,7 @@ P("Why a print preset looks the way it does, and how the print methods differ: P
 P("Using the LUTs in other apps", H1)
 P("The folder <b>LUTs (cube)</b> holds the three profiles as .cube files, for photo editors and video tools that read LUTs, in three versions: "
   "<b>sRGB</b> (the files at the top of the folder - also right for Rec.709 video), <b>Display P3</b> and <b>ProPhoto</b> (subfolders). "
-  "A LUT carries the profile only: the presets (exposure, sharpness, lens, glow, grain, print looks) are Lightroom settings and are not in the LUTs.")
+  "A LUT carries the profile only: the presets (exposure, sharpness, lens, glow, fading, print looks) are Lightroom settings and are not in the LUTs.")
 P("<b>Results depend on the app.</b> A LUT changes whatever picture the app hands it, and every raw editor has its own way of rendering "
   "a raw file. The LUTs were built on Lightroom's rendering, so in another app they can give different - sometimes interesting - results. "
   "For the look as designed, use the Lightroom profiles; in other apps, treat the LUTs as a starting point and judge by eye.", WARN)
@@ -148,13 +153,13 @@ for t in ["<b>Photoshop:</b> Layer &gt; New Adjustment Layer &gt; Color Lookup, 
           "conversion, never directly to log footage.",
           "<b>Capture One</b> does not import .cube LUTs.",
           "<b>Strength:</b> lower the layer opacity or the app's LUT amount to dial the look back.",
-          "<b>The preset effects by hand:</b> KC Classic Slide is about -1/3 stop exposure plus a little extra sharpening; grain, lens and print "
+          "<b>The preset effects by hand:</b> KC Classic Slide is about -1/3 stop exposure plus a little extra sharpening; fading, lens and print "
           "looks were set for Lightroom and have no LUT equivalent."]:
     BL(t)
 kl0 = len(S)
 P("Tips and known limits", H1)
 for t in ["Lightroom presets set fixed values: applying one again changes nothing, and it replaces your own values for the same sliders.",
-          "A preset cannot delete a mask. To undo a KC Grain preset, delete its highlight mask in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
+          "A preset cannot delete a mask. The KC Grain presets of earlier releases added a highlight mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
           "Resets also clear your own edits to the same sliders.",
           "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes.",
           "Era recipes overwrite the profile and every KC slider.",

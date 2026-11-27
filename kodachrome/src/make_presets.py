@@ -1,5 +1,9 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 1.33 = make_presets 1.32; 1.31 kept as make_presets_v1.31.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 1.34 = make_presets 1.33; 1.32 kept as make_presets_v1.32.py,
+1.31 as make_presets_v1.31.py,
 1.30 as make_presets_v1.30.py).
+1.33 (2026-11-27): no grain presets. Kodachrome's grain at its measured strength is below visibility at normal viewing (Mark's
+threshold test: Size 14 grain needs Amount 60 to show at a full-screen view; KC grain was 21) - Mark: "let's just drop the grain.
+even on really clean images it's essentially invisible". KC Reset All still clears grain (older releases' presets set it).
 1.32 (2026-11-27): one grain preset per file size, KC Grain 12MP / 24MP / 42MP = Kodachrome 64's grain; K25 (RMS 9 vs 10, ~11 %
 finer) dropped as a separate preset - below the ~15 % just-noticeable granularity difference for pictures (Zwick, SMPTE J. 86(6),
 1977; 6 % for uniform areas). Mark: "the difference between the various kchrome grain settings is essentially invisible ...
@@ -176,7 +180,7 @@ P = {
       layer(SLIDE, Exposure2012="-0.33", Texture="+10", Clarity2012="+5")),
   "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). KC Reset All undoes it.",
       {**layer(OPTIC, LensManualDistortionAmount="-4", VignetteAmount="-15"), **layer(GLOW, Glow="30", GlowRange="25", GlowSpread="75"), "Texture": "+5", "Clarity2012": "0"}),
-  **GRAIN_TIERS,
+  # 1.33: **GRAIN_TIERS removed (no grain presets); GRAIN stays in KC Reset All and the recipes (they set grain to 0)
   "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
