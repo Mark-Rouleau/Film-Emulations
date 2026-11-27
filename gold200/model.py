@@ -11,9 +11,20 @@ Chain, for a profile-table input value (ProPhoto primaries, sRGB-curve encoded, 
   1. Display -> scene: the input is mapped back to scene values through the measured Adobe Standard
      grayscale curve (data/adobe_standard_grayscale_measured.csv, the same measurement the T-MAX profiles
      use), inverting the hue-preserving way the DNG specification applies a tone curve to RGB.
-  2. Scene -> film exposure: a 3x3 matrix fitted over the training spectra so that linear ProPhoto RGB
-     predicts each Gold 200 layer's exposure (Kodak's spectral-sensitivity curves x the illuminant).
-     Rows sum to 1, so neutrals expose all three layers equally (the film's daylight balance).
+  2. Scene -> film exposure (1.1): each Gold 200 layer's exposure (Kodak's spectral-sensitivity curves x the
+     illuminant) predicted from linear ProPhoto RGB as (R + G + B) x a 2nd-order polynomial in the chromaticity
+     (r, g) = (R, G) / (R + G + B), fitted over the training spectra plus saturated spectra at half weight (so
+     saturated greens, cyans and reds are not extrapolated) and physically shaped leaves, skies and reds, neutral
+     held exactly (neutrals expose all three
+     layers equally: the film's daylight balance). Exposure-scale invariant. 1.0 used a 3x3 matrix (kept as
+     old/model_1.0.py). Against the film's true exposure, through this film + print (print color, Oklab x100,
+     median / p90; tools/compare_film_maps.py, test spectra not used in the fit):
+                              3x3 (1.0)      1.1
+       Academy RAW-to-ACES 190  1.67 / 6.10   1.71 / 4.75   (open reflectances, Dyer et al. 2017)
+       leaves                   1.64 / 3.43   1.09 / 2.17
+       blue skies               1.06 / 2.19   1.31 / 2.22   (the one set not improved; median +0.25)
+       saturated reds           3.20 / 7.79   1.08 / 3.21
+       saturated greens, cyans  5.03 / 9.15   4.71 / 8.55
   3. Exposure -> negative density: Kodak's characteristic curves (Status M). 18% gray is placed at Kodak's
      Log H Ref (-1.14 lux-s), which gives a red density of 0.92 - inside Kodak's normal gray-card range
      0.85-1.05 (E-7022 "Judging negative exposures"). The digitized curves give an ISO 5800 speed of 195.
@@ -29,12 +40,14 @@ Chain, for a profile-table input value (ProPhoto primaries, sRGB-curve encoded, 
      white, and Lightroom's exposure keeps its meaning.
 
 Revision history
-  1.0  2026-11-26  first version (Gold 200 0.1.0).
+  1.0  2026-11-26  first version (Gold 200 0.1.0). Kept as old/model_1.0.py.
+  1.1  2026-11-27  film exposure from a chromaticity polynomial instead of a 3x3 matrix (Mark: strong reds darken;
+                   the matrix under-exposed the red layer for saturated reds by 0.2-0.5 stop); Gold 200 0.6.0.
 """
 import os
 import numpy as np
 
-__version__ = "1.0"
+__version__ = "1.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -128,6 +141,42 @@ def training_spectra(n=4000, seed=7):
     return np.array(out)
 
 
+def saturated_spectra(n=2000, seed=8):
+    """1.1: saturated reflectances (narrow bands, steep edges, dark base) - the main set rarely reaches the chroma of
+    saturated greens, cyans and reds, where a polynomial would otherwise extrapolate."""
+    rng = np.random.default_rng(seed); out = []
+    for _ in range(n):
+        kind = rng.integers(0, 3); b = rng.uniform(0.005, 0.06); a = rng.uniform(0.3, 0.9)
+        if kind == 0:
+            s = b + a * np.exp(-0.5 * ((WL - rng.uniform(420, 680)) / rng.uniform(8, 40)) ** 2)
+        elif kind == 1:
+            s = b + a / (1 + np.exp(-(WL - rng.uniform(480, 660)) / rng.uniform(4, 20)))
+        else:
+            s = b + a / (1 + np.exp((WL - rng.uniform(440, 600)) / rng.uniform(4, 20)))
+        out.append(np.clip(s, 0.003, 0.98))
+    return np.array(out)
+
+
+def natural_spectra(seed=1):
+    """1.1: physically shaped reflectances the main set lacks - leaves (chlorophyll green peak, red absorption, the
+    near-infrared rise), blue skies (scattering lambda^-p with haze) and saturated reds (steep long-pass edges); 400
+    each. Parameters drawn at random; tools/compare_film_maps.py tests on fresh draws (other seeds)."""
+    rng = np.random.default_rng(seed); out = []
+    for _ in range(400):
+        peak, base = rng.uniform(0.06, 0.25), rng.uniform(0.02, 0.06)
+        out.append(base + (peak - base) * np.exp(-0.5 * ((WL - rng.uniform(540, 565)) / rng.uniform(20, 40)) ** 2)
+                   + rng.uniform(0.3, 0.6) / (1 + np.exp(-(WL - rng.uniform(690, 720)) / rng.uniform(7, 15))))
+    for _ in range(400):
+        s = (WL / 550.0) ** -rng.uniform(1.5, 4.5); s = s / s.max(); haze = rng.uniform(0, 0.5)
+        out.append(rng.uniform(0.3, 0.8) * ((1 - haze) * s + haze))
+    for _ in range(400):
+        out.append(rng.uniform(0.01, 0.06) + rng.uniform(0.4, 0.85) / (1 + np.exp(-(WL - rng.uniform(575, 630)) / rng.uniform(6, 30))))
+    return np.clip(np.array(out), 0.003, 0.98)
+
+
+SATURATED_WEIGHT, NATURAL_WEIGHT = 0.5, 1.0   # 1.1: weights in the polynomial fit (tools/compare_film_maps.py)
+
+
 # ---------------------------------------------------------------- step 1: display -> scene
 _gs = np.loadtxt(os.path.join(DATA, "adobe_standard_grayscale_measured.csv"), delimiter=",", comments="#")
 _gs_logR, _gs_v = -_gs[:, 0], _gs[:, 1]
@@ -167,10 +216,16 @@ def display_to_scene(lin):
     return slo[..., None] + t * (shi - slo)[..., None]
 
 
+def chroma_features(rgb):
+    """(R + G + B, [1, r, g, r^2, r g, g^2]) with r, g the ProPhoto chromaticity (1.1)."""
+    s = rgb.sum(-1, keepdims=True); c = rgb / np.maximum(s, 1e-12); r, g = c[..., 0], c[..., 1]
+    return s, np.stack([np.ones_like(r), r, g, r * r, r * g, g * g], -1)
+
+
 # ---------------------------------------------------------------- the model
 class GoldEndura:
     def __init__(self):
-        # step 2: film exposure matrix
+        # step 2: film exposure - chromaticity polynomial (1.1); the 3x3 matrix of 1.0 is kept for reports
         self.film_sens = np.stack([10 ** log_sensitivity(f"gold200_sensitivity_{FILM_SENS[l]}.csv") for l in LAYERS])
         train = training_spectra()
         rgb = spectra_to_prophoto(train)
@@ -180,9 +235,19 @@ class GoldEndura:
         for i in range(3):
             coef, *_ = np.linalg.lstsq(A, resp[:, i] - rgb[:, 2], rcond=None)
             M[i] = [coef[0], coef[1], 1 - coef.sum()]
-            pred = rgb @ M[i]
-            self.fit_r2.append(float(1 - ((resp[:, i] - pred) ** 2).sum() / ((resp[:, i] - resp[:, i].mean()) ** 2).sum()))
         self.M = M
+        extra = np.vstack([saturated_spectra(), natural_spectra()])
+        rgb2 = np.vstack([rgb, spectra_to_prophoto(extra)])
+        resp2 = np.vstack([resp, (extra * ILLUM) @ self.film_sens.T / (ILLUM @ self.film_sens.T)])
+        sw = np.sqrt(np.r_[np.ones(len(rgb)), np.full(2000, SATURATED_WEIGHT), np.full(1200, NATURAL_WEIGHT)])[:, None]
+        ssum2, F2 = chroma_features(rgb2); Fn = chroma_features(np.ones((1, 3)))[1]
+        ssum, F = chroma_features(rgb)
+        self.W = np.zeros((F.shape[1], 3))
+        for i in range(3):
+            self.W[:, i], *_ = np.linalg.lstsq(np.vstack([F2 * sw, 1e3 * Fn]), np.r_[resp2[:, i] / ssum2[:, 0] * sw[:, 0], 1e3 / 3], rcond=None)
+            self.W[:, i] /= 3 * float(Fn[0] @ self.W[:, i])          # neutral exactly (the weighted row leaves ~1e-4)
+            pred = (ssum * (F @ self.W))[:, i]
+            self.fit_r2.append(float(1 - ((resp[:, i] - pred) ** 2).sum() / ((resp[:, i] - resp[:, i].mean()) ** 2).sum()))
         # step 3: film curves
         c = read_csv("gold200_characteristic.csv")
         self.f_logH = c["log_exposure_lux_s"]
@@ -231,8 +296,12 @@ class GoldEndura:
         refl = 10 ** -(conc @ self.dyes)
         return spectra_to_prophoto(refl.reshape(-1, len(WL))).reshape(Dp.shape)
 
+    def film_exposure(self, scene_rgb):
+        ssum, F = chroma_features(np.maximum(np.asarray(scene_rgb, float), 0))
+        return ssum * (F @ self.W)
+
     def logH_from_scene(self, scene_rgb):
-        e = np.maximum(scene_rgb @ self.M.T, 1e-7)
+        e = np.maximum(self.film_exposure(scene_rgb), 1e-7)
         return LOGH_REF + np.log10(e / 0.18)
 
     def _ends(self, printer):
@@ -303,7 +372,7 @@ class GoldEndura:
 if __name__ == "__main__":
     m = GoldEndura()
     np.set_printoptions(precision=4, suppress=True)
-    print("film matrix (rows R, G, B layer; columns ProPhoto R, G, B):\n", m.M, "\nfit R2", np.round(m.fit_r2, 4))
+    print("film polynomial (rows R, G, B layer):\n", m.W.T, "\nfit R2", np.round(m.fit_r2, 4))
     print("printer settings", m.printer, "mid gray check", m.mid_check, "target", float(srgb_decode(MID_DISPLAY)))
     print("paper dye peaks", m.peaks, "white logR", round(m.white_logR, 3))
     for v in (0.0, 0.05, 0.1, 0.2, 0.3, 0.466, 0.6, 0.7, 0.8, 0.9, 1.0):

@@ -25,6 +25,7 @@ Revision history
   0.4.0  2026-11-27  masked grain presets (presets.py 1.2): effective Amount at middle gray, mask fit, mask rules,
                      tone curve shape, Grain Off without masks.
   0.5.0  2026-11-27  renamed profile files; three masks, fit within 0.5 levels; profile UUID kept from 0.1.0.
+  0.6.0  2026-11-27  film-exposure neutrality check (model.py 1.1).
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -99,7 +100,9 @@ s = np.linspace(-3.5, 0.5, 200)
 raw = MD.srgb_encode(m.from_scene_raw(np.repeat(10 ** s[:, None], 3, 1)))
 print(f"INFO  crossover before gray balance (encoded R-G, B-G, scene -3.5..+0.5 log): "
       f"R {np.abs(raw[:, 0] - raw[:, 1]).max():.3f}, B {np.abs(raw[:, 2] - raw[:, 1]).max():.3f}")
-print(f"INFO  film exposure matrix fit R2 (red, green, blue layer): {np.round(m.fit_r2, 4).tolist()}")
+print(f"INFO  film exposure fit R2 on the training spectra (red, green, blue layer): {np.round(m.fit_r2, 4).tolist()}")
+ne = m.film_exposure(np.array([[0.18, 0.18, 0.18], [0.9, 0.9, 0.9]]))
+ok(np.abs(ne - np.array([[0.18] * 3, [0.9] * 3])).max() < 1e-6, "film exposure: neutrals expose all three layers equally")
 
 # ---------------------------------------------------------------- 4. shipped files vs model
 xmp = (REL / "Profiles" / "Gold200_Endura.xmp").read_text(encoding="utf-8")

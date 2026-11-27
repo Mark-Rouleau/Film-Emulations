@@ -22,6 +22,7 @@ Revision history
   0.5.0  2026-11-27  profile renamed "Gold 200 + Endura" (files Gold200_Endura*, same UUID); grain presets with three
                      masks (presets.py 1.3); profile table and LUT values unchanged.
   0.5.1  2026-11-27  upgrade note in the READMEs; shipped settings unchanged (version text only).
+  0.6.0  2026-11-27  profile and LUTs from model.py 1.1 (chromaticity-polynomial film exposure); presets unchanged.
 """
 import hashlib, os, shutil, sys, uuid
 import numpy as np
@@ -32,7 +33,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.5.1"
+VERSION = "0.6.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")

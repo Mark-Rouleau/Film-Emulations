@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 - 2026-11-27
+- Profile and LUTs rebuilt with a better camera-to-film step (model.py 1.1). Mark saw skies shift to teal/cyan and
+  strong reds darken. Tracing the chain: the sky's cyan lean comes from Gold's own spectral sensitivities (the red layer
+  peaks at 655 nm, where blue sky has little light; on real sky spectra the film is slightly more cyan still); the red
+  darkening was about two-thirds Endura's dyes (real) and one third an error of 0.1.0-0.5.1's 3x3 matrix, which
+  under-exposed the red layer of saturated reds by 0.2-0.5 stop.
+- The layers' exposures now come from a 2nd-order polynomial in chromaticity, fitted on the synthetic spectra plus
+  saturated spectra (weight 0.5) and physically shaped leaves, skies and reds; neutral held exactly. Against the film's
+  true exposure (print color, Oklab x100, median / p90; tools/compare_film_maps.py 1.0, test spectra never fitted):
+  open natural reflectances 1.67 / 6.10 -> 1.71 / 4.75; leaves 1.64 / 3.43 -> 1.09 / 2.17; saturated reds 3.20 / 7.79 ->
+  1.08 / 3.21; saturated greens and cyans 5.03 / 9.15 -> 4.71 / 8.55; blue skies 1.06 / 2.19 -> 1.31 / 2.22 (the one set
+  not improved). Mark approved (2026-11-27: "lets do it").
+- Effect on test colors (Oklab): strong red L -0.02 (was -0.07), chroma x1.08 (was x0.96); pale sky -17 deg toward cyan
+  (was -14), deep sky -12 (was -5); foliage +8 deg toward blue-green and x1.08 (was 0 and x0.97); grass +4 deg (was -7);
+  purple and magenta about 0.045 lighter; skin, orange, yellow, teal essentially unchanged. Monitor-primary greens and
+  cyans (rarely seen in real scenes) come out softer and slightly yellower than before. Grays unchanged.
+- Grain presets: settings unchanged (version text only).
+- model.py 1.1 (1.0 kept as old/model_1.0.py); tools/compare_film_maps.py 1.0; build.py and check.py 0.6.0.
+
 ## 0.5.1 - 2026-11-27
 - README.txt and README.md: upgrade step - delete the earlier Gold 200 files from Camera Raw's Settings folder before
   importing. Lightroom kept the 0.4.0 grain presets (six masks) when 0.5.0 was imported (Mark). Profile table, LUT
