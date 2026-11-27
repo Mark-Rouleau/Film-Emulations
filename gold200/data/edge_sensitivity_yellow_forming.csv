@@ -1,0 +1,30 @@
+# Kodak publication E-7020, KODAK EKTACOLOR EDGE Paper, revised 12-17; read from the PDF's vector paths by tools/digitize_datasheets.py
+# Spectral sensitivity, yellow-forming layer: log10 of 1 / exposure (erg/cm2), Process RA-4.
+# Kodak gives no density criterion on this chart; only relative values between wavelengths are used (not used by model.py).
+wavelength_nm,log_sensitivity
+380.0000,-0.1277
+385.0000,0.1185
+390.0000,0.3339
+395.0000,0.5044
+400.0000,0.6175
+405.0000,0.6889
+410.0000,0.7171
+415.0000,0.7168
+420.0000,0.7310
+425.0000,0.7844
+430.0000,0.8578
+435.0000,0.9401
+440.0000,1.0298
+445.0000,1.1288
+450.0000,1.2254
+455.0000,1.3045
+460.0000,1.3909
+465.0000,1.4995
+470.0000,1.5749
+475.0000,1.5461
+480.0000,1.3540
+485.0000,0.9556
+490.0000,0.4581
+495.0000,-0.0498
+500.0000,-0.5329
+505.0000,-0.9978

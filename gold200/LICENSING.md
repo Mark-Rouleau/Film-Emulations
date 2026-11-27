@@ -14,7 +14,7 @@ Selling or bundling the profiles or LUTs themselves needs separate permission fr
 
 ## Trademarks
 "Inspired by Kodak Gold 200 film": the film is named only to say what the profiles emulate.
-Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not affiliated with,
+Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not affiliated with,
 sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of
 Adobe; the profiles are independent and not made or endorsed by Adobe.
 

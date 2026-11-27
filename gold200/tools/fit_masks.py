@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fit_masks.py [N] - search luminance-range mask layouts for the Gold 200 grain-vs-tone curve (presets.tone_curve).
+"""fit_masks.py [N] [PAPER] - search luminance-range mask layouts for the Gold 200 grain-vs-tone curve (presets.tone_curve).
 
 Development tool (needs scipy; build.py does not): finds N trapezoid masks (LumRange a < b < c < d inside 0.005-0.995,
 plateau >= 0.02) whose least-squares amounts best fit the curve, middle gray held exactly. The result is copied into
@@ -8,6 +8,8 @@ strongest preset (35 mm 42 MP, Amount 91 at middle gray; Lightroom grain std 0.1
 
 Revision history
   1.0  2026-11-27  first version (Gold 200 0.5.0): 2 masks 0.95 levels, 3 masks 0.51, 4 masks 0.48 (seed 3, 60 starts).
+                   Kept as old/tools/fit_masks_1.0.py.
+  1.1  2026-11-27  optional PAPER argument (endura, edge; default endura) for the EDGE print's curve (Gold 200 0.7.0).
 """
 import os, sys
 import numpy as np
@@ -16,7 +18,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import presets as P, model as M
 
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-Lc, rc = P.tone_curve()
+paper = sys.argv[2] if len(sys.argv) > 2 else "endura"
+Lc, rc = P.tone_curve(paper)
 L = np.linspace(0.02, 0.98, 300); want = np.interp(L, Lc, rc)
 Lm = float(P.lstar(M.MID_DISPLAY))
 trap = lambda L, a, b, c, d: np.interp(L, [a, b, c, d], [0, 1, 1, 0], left=0, right=0)

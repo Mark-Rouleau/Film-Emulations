@@ -1,18 +1,19 @@
-# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.6.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.7.0
 
-Test version (November 26, 2026): one profile, its LUTs and grain presets, for trying in Lightroom before a release.
-A guide is not made yet.
+Test version (November 27, 2026): two profiles - the film printed on Endura Premier or on EDGE paper - their LUTs and
+grain presets, for trying in Lightroom before a release. A guide is not made yet.
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/Gold200_Endura.xmp, Presets/ (grain), LUTs (cube)/ (sRGB; Display P3 and
-  ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
+- release/ holds the shipped files: Profiles/Gold200_Endura.xmp and Gold200_EDGE.xmp, Presets/ (grain), LUTs (cube)/
+  (sRGB; Display P3 and ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
-  `tools/digitize_datasheets.py E7022.pdf E4070.pdf` (the PDFs are Kodak's and are not in the repository).
+  `tools/digitize_datasheets.py E7022.pdf E4070.pdf E7020.pdf` (the PDFs are Kodak's and are not in the repository).
 
 ## What it is
-A camera-independent Look profile: Gold 200 color negative film, printed optically on Endura Premier paper. Every
-step comes from Kodak's data sheets - E-7022 (Gold 200, revised 06-23) and E-4070 (Endura Premier, revised 3-13):
+Camera-independent Look profiles: Gold 200 color negative film, printed optically on Endura Premier paper ("Gold 200 +
+Endura") or on EDGE paper ("Gold 200 + EDGE"). Every step comes from Kodak's data sheets - E-7022 (Gold 200, revised
+06-23), E-4070 (Endura Premier, revised 3-13) and E-7020 (EKTACOLOR EDGE, revised 12-17):
 
 1. Lightroom's rendering is taken back to scene values through the measured Adobe Standard grayscale curve (the
    same measurement the T-MAX profiles use), inverting the way the DNG specification applies a tone curve to color.
@@ -23,21 +24,41 @@ step comes from Kodak's data sheets - E-7022 (Gold 200, revised 06-23) and E-407
    skies, saturated reds, greens and cyans: print color error median 1.1-1.7 and p90 2.2-4.8 (Oklab x100) except
    narrow-band greens and cyans (4.7 / 8.6), which camera RGB cannot pin down. The 3x3 matrix of 0.1.0-0.5.1 gave p90
    up to 7.8 and darkened saturated reds (tools/compare_film_maps.py).
-3. Negative densities from Kodak's characteristic curves (Status M). 18% gray sits at Kodak's Log H Ref (-1.14),
+3. Negative densities from Kodak's characteristic curves (Status M), held non-decreasing: Kodak draws the blue curve
+   dipping 0.03 in the toe, which would make the deepest shadows print with a reversed blue response that the gray
+   balance cannot map (0.7.0). 18% gray sits at Kodak's Log H Ref (-1.14),
    which gives a red density of 0.92, inside Kodak's normal gray-card range 0.85-1.05. The digitized curves give an
    ISO 5800 speed of 195 (box speed 200), a check on the digitizing.
 4. Printing: each paper layer's exposure falls with the negative's density in its channel; the printer's color
    and density settings are solved so 18% gray prints neutral at display middle gray.
-5. Print densities from Kodak's Endura characteristic curves (Status A); print colors from Kodak's Endura dye spectra.
+5. Print densities from the paper's characteristic curves (Status A); print colors from the paper's dye spectra (Kodak's).
 6. Paper black -> display black, the print of Lightroom's white -> display white (as the T-MAX profiles do).
 
-The profile table uses ProPhoto primaries: Endura's dyes make colors past sRGB and Display P3 (mostly cyans, greens
+The profile tables use ProPhoto primaries: the paper dyes make colors past sRGB and Display P3 (mostly cyans, greens
 and blues), and the table keeps them. LUTs come in sRGB, Display P3 (33 points) and ProPhoto (65 points), as for
 Kodachrome; a .cube has no color-space tag, so use the one that matches your document.
 
+## Endura or EDGE
+The two papers' dyes are practically the same (peaks 445 / 550 / 650 nm, same widths); the difference is their tone
+curves. EDGE, the paper of many photo labs, is softer and longer-scaled: mid-scale contrast (Status A, R / G / B)
+3.15 / 2.90 / 2.90 against Endura's 3.55 / 3.57 / 3.75, top densities 2.27 / 2.36 / 2.15 against 2.76 / 2.52 / 2.44.
+In the profiles (display value in -> out, middle gray fixed):
+
+| In | 0.1 | 0.2 | 0.3 | 0.466 | 0.7 | 0.9 |
+|---|---|---|---|---|---|---|
+| Gold 200 + Endura | 0.012 | 0.090 | 0.216 | 0.466 | 0.778 | 0.961 |
+| Gold 200 + EDGE | 0.038 | 0.138 | 0.252 | 0.466 | 0.749 | 0.948 |
+
+EDGE opens the shadows and softens the highlights; most colors come out 5-14 % less saturated with hue shifts of
+1-3 degrees (strong reds about 4 %, teal and purple 12-14 %; saturated greens and skin barely change). Kodak calls
+EDGE's tone scale "wide"; its curves agree. EDGE's black on paper is also lighter (Oklab L 0.22 against 0.18); both
+profiles map the paper's black to display black, so that difference is not in the profiles.
+
 ## Grain presets
-"G200 Grain 35mm" and "G200 Grain 120", each for 12 MP / 24 MP / 42 MP files, and "G200 Grain Off" (preset group
-"Gold 200"). Optional: the profile does not depend on them.
+"G200 Grain 35mm" and "G200 Grain 120" (for Gold 200 + Endura) and "G200 EDGE Grain 35mm" and "G200 EDGE Grain
+120" (for Gold 200 + EDGE), each for 12 MP / 24 MP / 42 MP files, and "G200 Grain Off" (preset group "Gold 200").
+Optional: the profiles do not depend on them. Both sets have the same strength at middle gray (Kodak gives one Print
+Grain Index for the film); they differ across tones because the papers do.
 
 | Preset | 12 MP | 24 MP | 42 MP |
 |---|---|---|---|
@@ -51,12 +72,15 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
   0.4x at L* 90, almost none in the deepest shadows (the paper's flat ends). Built as a small global Amount plus three
   luminance-range masks ("Grain shadows", "Grain midtones", "Grain highlights", shapes fitted by tools/fit_masks.py)
   that add LocalGrain; they read the image before the profile, as Lightroom's range masks do. Fit within 0.4 8-bit
-  levels.
+  levels. On EDGE the softer print keeps more grain at the ends (x0.56 at L* 90, x0.19 at L* 10; Endura x0.40 and
+  x0.09), so the EDGE presets have their own three masks (fit within 0.53 levels - the best three positive masks
+  reach on EDGE's curve; four would reach 0.31).
 - Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the three "Grain ..." masks in the
   Masking panel before applying another grain preset. G200 Grain Off resets only the global grain.
 - How the strength is set: Kodak's Print Grain Index (PGI) scale starts at the viewer - 25 is "the approximate visual
   threshold for graininess" and 2 units are one just-noticeable difference (Kodak E-58), a 6 % change in granularity
-  (Kodak patent US 5,629,769). Mark measured where Lightroom's grain becomes just visible on a flat 24 MP middle gray at a
+  (Kodak patent US 5,629,769). Kodak's Gold 200 sheet (E-7022) words it as a change of four units being just
+  noticeable for 90 percent of observers; the strength rests on the patent's 6 % per 2 units either way. Mark measured where Lightroom's grain becomes just visible on a flat 24 MP middle gray at a
   full-screen view (19 in. wide at 25 in., like a 10.6 in. print at Kodak's 14 in.). Kodak's PGI for Gold 200 at that
   view is 59 for 35 mm and 47 for 120 (E-7022, interpolated by magnification), so the presets are 2.73x and 1.88x the
   just-visible Amount. File-size tiers use T-MAX's measurement of Lightroom.
@@ -67,9 +91,9 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
 - Not modeled: colored dye-cloud grain (Lightroom's grain is monochrome), a different clump size for 120.
 
 ## Choices (where the data do not decide)
-- Paper: Endura Premier (Mark, 2026-11-26: "Yes to Endura"), one of the four papers Kodak's Gold 200 sheet lists.
-  EDGE Paper, the consumer-lab paper on the same list, also has published curves and dye spectra (Kodak E-7020)
-  and could be modeled the same way as a second print.
+- Papers: Endura Premier (Mark, 2026-11-26: "Yes to Endura") and, from 0.7.0, EDGE (Mark, 2026-11-27), two of the
+  four papers Kodak's Gold 200 sheet lists. The EDGE traces are from E-7020 revised 12-17; Kodak's site also has a
+  04-19 revision of the same paper.
 - Status M densities are taken as the paper's printing densities (Status M is defined to read negatives the way
   print materials see them); Gold's own dye spectra are published only as a neutral total, so the film's dyes are
   not modeled one by one.
@@ -90,20 +114,21 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
 - Very saturated inputs (monitor-primary blues and greens) can render lighter or shift, as the film's layers see
   them; ordinary scene colors move modestly (Oklab chroma x0.9-1.12 on test colors).
 - The look is that of a print from a lab that prints to Kodak's aims. Gold's reputation for warm prints came
-  partly from consumer labs' printing choices, which no data sheet records.
+  partly from consumer labs' printing choices, which no data sheet records. Many photos of Gold seen online are
+  scans, not prints: a scan skips the paper's curve, so it is usually lighter and softer than either profile.
 
 ## Install (test)
-Lightroom Classic: copy release/Profiles/Gold200_Endura.xmp and the files in release/Presets/ into Camera Raw's Settings
+Lightroom Classic: copy release/Profiles/*.xmp and the files in release/Presets/ into Camera Raw's Settings
 folder (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
-restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profile is "Gold 200 + Endura"
-in the profile group "Gold 200"; the grain presets are in the preset group "Gold 200".
-Upgrading: quit Lightroom and delete the earlier Gold 200 files (Gold200_*.xmp, G200_Grain_*.xmp, including in
+restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profiles are "Gold 200 +
+Endura" and "Gold 200 + EDGE" in the profile group "Gold 200"; the grain presets are in the preset group "Gold 200".
+Upgrading: quit Lightroom and delete the earlier Gold 200 files (Gold200_*.xmp, G200_*.xmp, including in
 subfolders) from that folder first - Lightroom can keep the old versions on import (seen with 0.4.0 -> 0.5.0: the
 old six-mask presets stayed). A grain preset should add exactly three masks.
 
 ## License
 Code MIT (LICENSE); profile, presets and LUTs CC BY-NC 4.0 (LICENSE-CONTENT); data traces are facts from Kodak's data sheets,
 offered with credit. See LICENSING.md.
-Inspired by Kodak Gold 200 film. Kodak, Gold and Endura are trademarks of their respective owners. This independent
+Inspired by Kodak Gold 200 film. Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent
 project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and
 Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.

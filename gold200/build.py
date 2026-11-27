@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """build.py [OUT_DIR] - builds every shipped Gold 200 file from the Kodak traces in data/ (default OUT_DIR: release/).
 
-  model.py (film + print model)  -> Profiles/Gold200_Endura.xmp     Lightroom / Camera Raw creative profile, 33x33x33
+  model.py (film + print model)  -> Profiles/Gold200_<Paper>.xmp    Lightroom / Camera Raw creative profiles, 33x33x33
                                                                     RGB table in ProPhoto primaries (holds every
-                                                                    color the print model makes; Endura's dyes reach
-                                                                    past sRGB and Display P3)
-                                 -> LUTs (cube)/Gold200_Endura.cube                        sRGB / Rec.709, 33 points
-                                    LUTs (cube)/Display P3/Gold200_Endura_DisplayP3.cube   Display P3, 33 points
-                                    LUTs (cube)/ProPhoto/Gold200_Endura_ProPhoto.cube      ProPhoto, 65 points
+                                                                    color the print model makes; the paper dyes reach
+                                                                    past sRGB and Display P3), one per paper:
+                                                                    Gold200_Endura ("Gold 200 + Endura"),
+                                                                    Gold200_EDGE ("Gold 200 + EDGE", 0.7.0)
+                                 -> LUTs (cube)/Gold200_<Paper>.cube                        sRGB / Rec.709, 33 points
+                                    LUTs (cube)/Display P3/Gold200_<Paper>_DisplayP3.cube   Display P3, 33 points
+                                    LUTs (cube)/ProPhoto/Gold200_<Paper>_ProPhoto.cube      ProPhoto, 65 points
   presets.py                     -> Presets/G200_Grain_*.xmp         grain by negative format (35 mm, 120) and file size,
                                                                     plus G200 Grain Off
   LICENSE, LICENSE-CONTENT, LICENSING.md, CHANGELOG.md are copied in.
@@ -23,6 +25,9 @@ Revision history
                      masks (presets.py 1.3); profile table and LUT values unchanged.
   0.5.1  2026-11-27  upgrade note in the READMEs; shipped settings unchanged (version text only).
   0.6.0  2026-11-27  profile and LUTs from model.py 1.1 (chromaticity-polynomial film exposure); presets unchanged.
+  0.7.0  2026-11-27  second profile "Gold 200 + EDGE" (model.py 1.2, Kodak E-7020 paper) with its three LUTs; Endura
+                     profile and LUTs rebuilt with model.py 1.2 (deep-shadow neutrality fix); trademark line names
+                     Ektacolor and Edge; presets unchanged.
 """
 import hashlib, os, shutil, sys, uuid
 import numpy as np
@@ -33,22 +38,28 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
-TM_NOTICE = ("Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not "
+TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
 COPYRIGHT = "(c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0"
 GROUP = "Gold 200"
 # 0.5.0: renamed from "Gold 200 Print" / Gold200_Print (Mark, 2026-11-27); the UUID keeps the old key so Lightroom treats
 # it as the same profile (photos using it keep it).
 UUID_KEYS = {"Gold200_Endura": "Gold200_Print"}
-PROFILES = {   # file stem: (display name, description)
-    "Gold200_Endura": ("Gold 200 + Endura",
+PROFILES = {   # file stem: (display name, model paper, description)
+    "Gold200_Endura": ("Gold 200 + Endura", "endura",
                       "Color negative film printed on Endura Premier paper, built from Kodak's data sheets (E-7022 film "
                       "curves, spectral sensitivities; E-4070 paper curves, dye spectra): the film's own color response, "
                       "an optical print's contrast and dye colors. 18% gray at Kodak's reference exposure, printed "
                       "neutral at middle gray; grays neutral throughout. Wide color (ProPhoto table): print colors past "
                       "sRGB are kept."),
+    "Gold200_EDGE": ("Gold 200 + EDGE", "edge",
+                     "Color negative film printed on EDGE paper (the paper of many photo labs), built from Kodak's data "
+                     "sheets (E-7022 film curves, spectral sensitivities; E-7020 paper curves, dye spectra): the film's "
+                     "own color response, EDGE's softer, longer-scaled print contrast and its dye colors. 18% gray at "
+                     "Kodak's reference exposure, printed neutral at middle gray; grays neutral throughout. Wide color "
+                     "(ProPhoto table): print colors past sRGB are kept."),
 }
 DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP = 33, 2, 1, 0
 
@@ -149,8 +160,8 @@ def main():
     for sub in ("Profiles", "LUTs (cube)", "Presets"):
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
         os.makedirs(os.path.join(out, sub))
-    model = MD.GoldEndura()
-    for stem, (name, text) in PROFILES.items():
+    for stem, (name, paper, text) in PROFILES.items():
+        model = MD.GoldPrint(paper)
         samples, _ = table_samples(model)
         binary = AT.build_binary(samples, DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP, 0.0, 2.0)
         write_xmp(os.path.join(out, "Profiles", f"{stem}.xmp"), name, f"{INSPIRED}. {text} Version {VERSION}.", binary, UUID_KEYS.get(stem, stem))

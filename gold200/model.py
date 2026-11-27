@@ -1,7 +1,7 @@
-"""Gold 200 film + Endura Premier print model (color negative -> optical print -> display).
+"""Gold 200 film + print model (color negative -> optical print on Endura Premier or EDGE paper -> display).
 
 Everything is computed from the Kodak traces in data/ (digitized by tools/digitize_datasheets.py from
-Kodak publications E-7022 and E-4070) plus standard colorimetry:
+Kodak publications E-7022, E-4070 and E-7020) plus standard colorimetry:
   * CIE 1931 2-degree observer: Wyman, Sloan & Shirley (2013) analytic fit (as tmax100/build.py)
   * Illuminant: Planck blackbody at 5003 K (approximately D50, ProPhoto's white), for taking and viewing
   * Training set: synthetic smooth reflectance spectra (own generator, as tmax100/build.py)
@@ -32,9 +32,10 @@ Chain, for a profile-table input value (ProPhoto primaries, sRGB-curve encoded, 
      density in the matching channel (Status M is the densitometry made to read negatives as print
      materials see them). The three printer settings are solved so 18% gray prints neutral at display
      middle gray - the printer's color and density balance.
-  5. Print exposure -> print density: Kodak's Endura Premier characteristic curves (Status A).
-  6. Print density -> color: dye amounts from Status A densities at the dyes' peaks, Kodak's Endura dye
-     spectra, viewed under the illuminant -> XYZ -> linear ProPhoto.
+  5. Print exposure -> print density: the paper's characteristic curves (Status A) - Kodak's Endura Premier
+     (E-4070) or EDGE (E-7020) curves (1.2: the paper is chosen by name, GoldPrint("endura") / GoldPrint("edge")).
+  6. Print density -> color: dye amounts from Status A densities at the dyes' peaks, the paper's dye spectra
+     (Kodak's), viewed under the illuminant -> XYZ -> linear ProPhoto.
   7. Output: per channel, the print of the film's minimum density (paper black) -> 0 and the print of
      Adobe Standard white -> 1 (as the T-MAX profiles do), so grays stay neutral at black, middle gray and
      white, and Lightroom's exposure keeps its meaning.
@@ -43,11 +44,20 @@ Revision history
   1.0  2026-11-26  first version (Gold 200 0.1.0). Kept as old/model_1.0.py.
   1.1  2026-11-27  film exposure from a chromaticity polynomial instead of a 3x3 matrix (Mark: strong reds darken;
                    the matrix under-exposed the red layer for saturated reds by 0.2-0.5 stop); Gold 200 0.6.0.
+                   Kept as old/model_1.1.py.
+  1.2  2026-11-27  paper chosen by name: class GoldPrint(paper) with PAPERS "endura" (E-4070) and "edge" (E-7020);
+                   GoldEndura() = GoldPrint("endura") (Gold 200 0.7.0). Output step 7
+                   unchanged for EDGE: its paper black also maps to 0 (EDGE's black is lighter on paper - Oklab L
+                   0.22 vs Endura's 0.18 - and that difference is not carried into the profile). Film density
+                   held non-decreasing with exposure: Kodak's blue curve dips 0.03 in the toe, which made the
+                   print's blue response reverse in the deepest shadows; the gray balance could not map that
+                   one-to-one (EDGE black printed with blue 0.0055; Endura grays off by up to 0.0009). Endura's
+                   table moves by at most 0.0017 (deep shadows) and its grays become more neutral (0.0003).
 """
 import os
 import numpy as np
 
-__version__ = "1.1"
+__version__ = "1.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -57,6 +67,7 @@ BELOW_CHART_LOG = -1.0         # sensitivity where Kodak's curve sits on the cha
 LAYERS = ("red", "green", "blue")                         # film layer order = channel order (R, G, B)
 FILM_SENS = {"red": "cyan_forming", "green": "magenta_forming", "blue": "yellow_forming"}
 PAPER_DYES = ("cyan", "magenta", "yellow")                # dye formed by the paper's red-, green-, blue-sensitive layer
+PAPERS = {"endura": "Kodak E-4070, ENDURA Premier Paper", "edge": "Kodak E-7020, EKTACOLOR EDGE Paper"}   # data/<key>_*.csv
 
 
 # ---------------------------------------------------------------- data
@@ -223,8 +234,11 @@ def chroma_features(rgb):
 
 
 # ---------------------------------------------------------------- the model
-class GoldEndura:
-    def __init__(self):
+class GoldPrint:
+    def __init__(self, paper="endura"):
+        if paper not in PAPERS:
+            raise ValueError(f"unknown paper {paper!r}; one of {sorted(PAPERS)}")
+        self.paper = paper
         # step 2: film exposure - chromaticity polynomial (1.1); the 3x3 matrix of 1.0 is kept for reports
         self.film_sens = np.stack([10 ** log_sensitivity(f"gold200_sensitivity_{FILM_SENS[l]}.csv") for l in LAYERS])
         train = training_spectra()
@@ -252,9 +266,13 @@ class GoldEndura:
         c = read_csv("gold200_characteristic.csv")
         self.f_logH = c["log_exposure_lux_s"]
         self.f_D = np.stack([c[f"density_{l}"] for l in LAYERS])
+        # 1.2: density held non-decreasing with exposure. Kodak's blue curve dips 0.03 below its starting density in
+        # the toe (logH -2.95..-2.45, drawn so in E-7022), so the print's blue response reversed in the deepest
+        # shadows and the gray balance could not map it one-to-one (EDGE: black printed with blue 0.0055).
+        self.f_D = np.maximum.accumulate(self.f_D, axis=1)
         self.f_dmin = self.f_D[:, :3].mean(1)
         # step 5: paper curves
-        p = read_csv("endura_characteristic.csv")
+        p = read_csv(f"{paper}_characteristic.csv")
         self.p_logE = p["log_exposure_lux_s"]
         self.p_D = np.stack([p[f"density_{l}"] for l in LAYERS])
         # step 6: paper dyes (peak-normalized by Kodak); Status A read as density at each dye's peak
@@ -267,9 +285,8 @@ class GoldEndura:
         self.white_logR = float(display_to_scene_log(1.0))
         self._solve_printer()
 
-    @staticmethod
-    def _dye(name):
-        d = read_csv(f"endura_dye_{name}.csv")
+    def _dye(self, name):
+        d = read_csv(f"{self.paper}_dye_{name}.csv")
         return d["wavelength_nm"], d["diffuse_density"]
 
     # --- pieces
@@ -369,8 +386,14 @@ class GoldEndura:
         return srgb_encode(np.clip(out, 0, 1))
 
 
+def GoldEndura():
+    """Gold 200 printed on Endura Premier (the 0.1.0-0.6.0 model; same numbers as model 1.1)."""
+    return GoldPrint("endura")
+
+
 if __name__ == "__main__":
-    m = GoldEndura()
+    import sys
+    m = GoldPrint(sys.argv[1] if len(sys.argv) > 1 else "endura")
     np.set_printoptions(precision=4, suppress=True)
     print("film polynomial (rows R, G, B layer):\n", m.W.T, "\nfit R2", np.round(m.fit_r2, 4))
     print("printer settings", m.printer, "mid gray check", m.mid_check, "target", float(srgb_decode(MID_DISPLAY)))

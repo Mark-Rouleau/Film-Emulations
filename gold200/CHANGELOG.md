@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.7.0 - 2026-11-27
+- New profile "Gold 200 + EDGE" (Mark, 2026-11-27): the same Gold 200 negative printed on EDGE paper, the paper of many
+  photo labs, from Kodak's E-7020 (EKTACOLOR EDGE Paper, revised 12-17; curves read from its vector paths,
+  tools/digitize_datasheets.py 1.1, checked by overlaying the traces on Kodak's charts). EDGE's dyes match Endura's
+  (peaks 445 / 550 / 650 nm); its tone curves are softer and longer (mid-scale contrast R / G / B 3.15 / 2.90 / 2.90 vs
+  Endura's 3.55 / 3.57 / 3.75). Result: lighter shadows (display 0.2 -> 0.138, Endura 0.090), softer highlights (0.7 ->
+  0.749, Endura 0.778), most colors 5-14 % less saturated with hue shifts of 1-3 degrees. Its own LUTs in sRGB,
+  Display P3 and ProPhoto, and its own UUID.
+- New grain presets "G200 EDGE Grain 35mm / 120" at 12 / 24 / 42 MP for the EDGE profile: same strength at middle gray,
+  their own three masks, since EDGE's print keeps more grain at the ends (x0.56 at L* 90, x0.19 at L* 10; Endura x0.40,
+  x0.09). Fit within 0.53 8-bit levels at the strongest (three positive masks reach 0.52 at best on this curve; four
+  would reach 0.31; three kept so both sets work the same way). The Endura grain presets are unchanged (version text
+  only).
+- Gold 200 + Endura: profile and LUTs rebuilt with model.py 1.2. Kodak draws Gold's blue curve dipping 0.03 in the toe;
+  through the print that reversed the blue response in the deepest shadows, which the gray balance could not map
+  one-to-one (through EDGE, black printed with blue 0.0055 - found while building it). The film curves are now held
+  non-decreasing. Endura's grays become more neutral (largest channel difference 0.0009 -> 0.0003; e.g. input gray
+  0.0625 printed with no blue before); 529 of 35,937 table nodes move, by at most 0.0017 (0.44 8-bit levels), all in the
+  deepest shadows (Oklab L under 0.06). Everything else identical.
+- Trademark line names Ektacolor and Edge. README.txt: install and preset lists for both profiles, upgrade step deletes
+  G200_*.xmp (a stray blank line removed). README.md: the two papers compared; the Print Grain Index note gives
+  E-7022's wording too (four units just noticeable for 90 percent of observers); online photos of Gold are mostly scans.
+- model.py 1.2 (GoldPrint(paper); 1.1 kept as old/model_1.1.py), presets.py 1.4 (1.3 kept as old/presets_1.3.py),
+  tools/digitize_datasheets.py 1.1 and tools/fit_masks.py 1.1 (1.0 versions kept in old/tools/), build.py and check.py
+  0.7.0. Gold 200 and Endura traces re-read by the 1.1 digitizer: byte-identical.
+
 ## 0.6.0 - 2026-11-27
 - Profile and LUTs rebuilt with a better camera-to-film step (model.py 1.1). Mark saw skies shift to teal/cyan and
   strong reds darken. Tracing the chain: the sky's cyan lean comes from Gold's own spectral sensitivities (the red layer

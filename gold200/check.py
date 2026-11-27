@@ -26,6 +26,10 @@ Revision history
                      tone curve shape, Grain Off without masks.
   0.5.0  2026-11-27  renamed profile files; three masks, fit within 0.5 levels; profile UUID kept from 0.1.0.
   0.6.0  2026-11-27  film-exposure neutrality check (model.py 1.1).
+  0.7.0  2026-11-27  second profile "Gold 200 + EDGE" (model.py 1.2): model, table and LUT checks for each paper; EDGE
+                     data (E-7020) source and dye peaks; film curves non-decreasing in the model; EDGE grain presets
+                     (own masks; fit within 0.55 levels - three positive masks reach 0.52 at best on EDGE's curve,
+                     tools/fit_masks.py 1.1; Endura stays at 0.5); EDGE profile name and UUID.
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -77,7 +81,7 @@ ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
 # ---------------------------------------------------------------- 2. Kodak data
 for p in sorted((ROOT / "data").glob("*.csv")):
     head = p.read_text(encoding="utf-8").splitlines()[0]
-    src = "Kodak publication E-7022" in head or "Kodak publication E-4070" in head or p.name == "adobe_standard_grayscale_measured.csv"
+    src = any(f"Kodak publication {k}" in head for k in ("E-7022", "E-4070", "E-7020")) or p.name == "adobe_standard_grayscale_measured.csv"
     ok(src, f"data/{p.name}: source in header")
 c = MD.read_csv("gold200_characteristic.csv"); x = c["log_exposure_lux_s"]
 H = {}
@@ -87,30 +91,32 @@ Hm = 10 ** ((H["green"] + max(H.values())) / 2); iso = 2 ** 0.5 / Hm
 ok(180 <= iso <= 220, f"ISO 5800 speed from the digitized curves: {iso:.0f} (Kodak: 200)")
 dref = float(np.interp(MD.LOGH_REF, x, c["density_red"]))
 ok(0.85 <= dref <= 1.05, f"red density at Log H Ref {MD.LOGH_REF}: {dref:.3f} (Kodak gray card 0.85-1.05)")
+for paper in MD.PAPERS:
+    pk = [float(MD.read_csv(f"{paper}_dye_{d}.csv")["wavelength_nm"][np.argmax(MD.read_csv(f"{paper}_dye_{d}.csv")["diffuse_density"])]) for d in ("yellow", "magenta", "cyan")]
+    pc = MD.read_csv(f"{paper}_characteristic.csv")
+    dmax = [float(pc[f"density_{l}"].max()) for l in ("red", "green", "blue")]
+    ok(pk == [445.0, 550.0, 650.0] and all(2.0 < d < 3.0 for d in dmax), f"{paper} paper: dye peaks {pk} nm, top densities R/G/B {np.round(dmax, 2).tolist()}")
 
 # ---------------------------------------------------------------- 3. model
-m = MD.GoldEndura()
-mid = m(np.full(3, MD.MID_DISPLAY))
-ok(np.abs(mid - MD.MID_DISPLAY).max() < 1e-4, f"middle gray -> {mid.round(4)}")
-v = np.linspace(0, 1, 256); g = m(np.repeat(v[:, None], 3, 1))
-ok(np.abs(g - g[:, 1:2]).max() < 1e-3, f"grays neutral (largest channel difference {np.abs(g - g[:, 1:2]).max():.5f})")
-ok(g[0].max() < 1e-3 and g[-1].min() > 0.999, f"black -> {g[0].round(4)}, white -> {g[-1].round(4)}")
-ok(bool(np.all(np.diff(g[:, 1]) >= -1e-9)), "gray scale monotonic")
-s = np.linspace(-3.5, 0.5, 200)
-raw = MD.srgb_encode(m.from_scene_raw(np.repeat(10 ** s[:, None], 3, 1)))
-print(f"INFO  crossover before gray balance (encoded R-G, B-G, scene -3.5..+0.5 log): "
-      f"R {np.abs(raw[:, 0] - raw[:, 1]).max():.3f}, B {np.abs(raw[:, 2] - raw[:, 1]).max():.3f}")
+MODELS = {paper: MD.GoldPrint(paper) for paper in MD.PAPERS}
+m = MODELS["endura"]
+ok(bool(np.all(np.diff(m.f_D, axis=1) >= 0)), "film curves non-decreasing in the model (model.py 1.2)")
+for paper, mm in MODELS.items():
+    mid = mm(np.full(3, MD.MID_DISPLAY))
+    ok(np.abs(mid - MD.MID_DISPLAY).max() < 1e-4, f"{paper}: middle gray -> {mid.round(4)}")
+    v = np.linspace(0, 1, 256); g = mm(np.repeat(v[:, None], 3, 1))
+    ok(np.abs(g - g[:, 1:2]).max() < 1e-3, f"{paper}: grays neutral (largest channel difference {np.abs(g - g[:, 1:2]).max():.5f})")
+    ok(g[0].max() < 1e-3 and g[-1].min() > 0.999, f"{paper}: black -> {g[0].round(4)}, white -> {g[-1].round(4)}")
+    ok(bool(np.all(np.diff(g, axis=0) >= -1e-9)), f"{paper}: gray scale monotonic in every channel")
+    s = np.linspace(-3.5, 0.5, 200)
+    raw = MD.srgb_encode(mm.from_scene_raw(np.repeat(10 ** s[:, None], 3, 1)))
+    print(f"INFO  {paper}: crossover before gray balance (encoded R-G, B-G, scene -3.5..+0.5 log): "
+          f"R {np.abs(raw[:, 0] - raw[:, 1]).max():.3f}, B {np.abs(raw[:, 2] - raw[:, 1]).max():.3f}")
 print(f"INFO  film exposure fit R2 on the training spectra (red, green, blue layer): {np.round(m.fit_r2, 4).tolist()}")
 ne = m.film_exposure(np.array([[0.18, 0.18, 0.18], [0.9, 0.9, 0.9]]))
 ok(np.abs(ne - np.array([[0.18] * 3, [0.9] * 3])).max() < 1e-6, "film exposure: neutrals expose all three layers equally")
 
 # ---------------------------------------------------------------- 4. shipped files vs model
-xmp = (REL / "Profiles" / "Gold200_Endura.xmp").read_text(encoding="utf-8")
-t = table_of(xmp)
-ok(t["div"] == 33 and t["primaries"] == 2 and t["gamma"] == 1, "profile table: 33 points, ProPhoto primaries, sRGB curve")
-tab = np.array(t["samples"], float).reshape(33, 33, 33, 3) / 65535
-gg = np.linspace(0, 1, 33); R, G, Bb = np.meshgrid(gg, gg, gg, indexing="ij")
-ok(np.abs(tab - m(np.stack([R, G, Bb], -1))).max() < 1 / 65535 + 1e-9, "profile table = model at every node")
 def trilinear(lut, n, rgb):              # lut indexed [r, g, b]
     p = np.clip(rgb, 0, 1) * (n - 1); i = np.minimum(np.floor(p).astype(int), n - 2); f = p - i
     out = 0
@@ -120,22 +126,31 @@ def trilinear(lut, n, rgb):              # lut indexed [r, g, b]
                 w = (f[:, 0] if dr else 1 - f[:, 0]) * (f[:, 1] if dg else 1 - f[:, 1]) * (f[:, 2] if db else 1 - f[:, 2])
                 out = out + w[:, None] * lut[i[:, 0] + dr, i[:, 1] + dg, i[:, 2] + db]
     return out
-rng = np.random.default_rng(1); srgb = rng.random((20000, 3))
-M = B.TO_PROPHOTO["sRGB"]
-via_profile = MD.srgb_decode(trilinear(tab, 33, MD.srgb_encode(MD.srgb_decode(srgb) @ M.T))) @ np.linalg.inv(M).T
-_, cv = cube_vals(REL / "LUTs (cube)" / "Gold200_Endura.cube")
-via_cube = MD.srgb_decode(trilinear(cv.reshape(33, 33, 33, 3).transpose(2, 1, 0, 3), 33, srgb))
 def oklab(lin_srgb):
     xyz = lin_srgb @ B.SRGB_TO_XYZ.T
     M1 = np.array([[0.8189330101, 0.3618667424, -0.1288597137], [0.0329845436, 0.9293118715, 0.0361456387], [0.0482003018, 0.2643662691, 0.6338517070]])
     M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
     return np.cbrt(np.maximum(xyz @ M1.T, 0)) @ M2.T
-d = np.linalg.norm(oklab(np.clip(via_profile, 0, 1)) - oklab(via_cube), axis=1)
-ok(np.median(d) < 0.002 and np.percentile(d, 99) < 0.02, f"sRGB LUT vs profile on sRGB colors: Oklab median {np.median(d):.4f}, p99 {np.percentile(d, 99):.4f}")
-out_pp = MD.srgb_decode(m(MD.srgb_encode(MD.srgb_decode(srgb) @ M.T)))
-xyz = out_pp @ (np.linalg.inv(B.BRADFORD_D65_D50) @ MD.PROPHOTO_TO_XYZ).T
-past = lambda P: np.mean(np.any((xyz @ np.linalg.inv(P).T < -0.002) | (xyz @ np.linalg.inv(P).T > 1.002), 1))
-print(f"INFO  sRGB inputs whose print color lies past sRGB: {past(B.SRGB_TO_XYZ):.1%}, past Display P3: {past(B.P3_TO_XYZ):.1%}")
+XMP = {}
+for stem, (pname, paper, _) in B.PROFILES.items():
+    mm = MODELS[paper]
+    xmp = XMP[stem] = (REL / "Profiles" / f"{stem}.xmp").read_text(encoding="utf-8")
+    t = table_of(xmp)
+    ok(t["div"] == 33 and t["primaries"] == 2 and t["gamma"] == 1, f"{stem}: profile table 33 points, ProPhoto primaries, sRGB curve")
+    tab = np.array(t["samples"], float).reshape(33, 33, 33, 3) / 65535
+    gg = np.linspace(0, 1, 33); R, G, Bb = np.meshgrid(gg, gg, gg, indexing="ij")
+    ok(np.abs(tab - mm(np.stack([R, G, Bb], -1))).max() < 1 / 65535 + 1e-9, f"{stem}: profile table = model ({paper}) at every node")
+    rng = np.random.default_rng(1); srgb = rng.random((20000, 3))
+    M = B.TO_PROPHOTO["sRGB"]
+    via_profile = MD.srgb_decode(trilinear(tab, 33, MD.srgb_encode(MD.srgb_decode(srgb) @ M.T))) @ np.linalg.inv(M).T
+    _, cv = cube_vals(REL / "LUTs (cube)" / f"{stem}.cube")
+    via_cube = MD.srgb_decode(trilinear(cv.reshape(33, 33, 33, 3).transpose(2, 1, 0, 3), 33, srgb))
+    d = np.linalg.norm(oklab(np.clip(via_profile, 0, 1)) - oklab(via_cube), axis=1)
+    ok(np.median(d) < 0.002 and np.percentile(d, 99) < 0.02, f"{stem}: sRGB LUT vs profile on sRGB colors: Oklab median {np.median(d):.4f}, p99 {np.percentile(d, 99):.4f}")
+    out_pp = MD.srgb_decode(mm(MD.srgb_encode(MD.srgb_decode(srgb) @ M.T)))
+    xyz = out_pp @ (np.linalg.inv(B.BRADFORD_D65_D50) @ MD.PROPHOTO_TO_XYZ).T
+    past = lambda P: np.mean(np.any((xyz @ np.linalg.inv(P).T < -0.002) | (xyz @ np.linalg.inv(P).T > 1.002), 1))
+    print(f"INFO  {stem}: sRGB inputs whose print color lies past sRGB: {past(B.SRGB_TO_XYZ):.1%}, past Display P3: {past(B.P3_TO_XYZ):.1%}")
 
 # ---------------------------------------------------------------- 4b. grain presets follow their rule
 import presets as PR
@@ -149,22 +164,29 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
     ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
 mid_exp = {"G200 Grain 35mm 24MP": 76, "G200 Grain 35mm 12MP": 56, "G200 Grain 35mm 42MP": 91,
            "G200 Grain 120 24MP": 53, "G200 Grain 120 12MP": 39, "G200 Grain 120 42MP": 63}
+mid_exp.update({n.replace("G200 Grain", "G200 EDGE Grain"): v for n, v in list(mid_exp.items())})   # same level, own masks
+FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
 ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)}")
 Lg = np.linspace(0.02, 0.98, 400)
 for n, want_mid in mid_exp.items():
-    st, loc, rng = got[n]
-    full = np.zeros(len(PR.RANGES)); used = [i for i, c in enumerate(PR.presets()[n][1]["_local"]) if abs(c) >= 0.0005]
+    if n not in got: continue                 # reported missing above
+    st, loc, rng = got[n]; paper = PR.presets()[n][1]["_paper"]
+    ok(rng == [r for _, r in PR.RANGES_BY_PAPER[paper]], f"{n}: the {paper} masks")
+    full = np.zeros(len(PR.RANGES_BY_PAPER[paper])); used = [i for i, c in enumerate(PR.presets()[n][1]["_local"]) if abs(c) >= 0.0005]
     full[used] = loc
-    eff = PR.effective(float(st["GrainAmount"]), full, Lg)
-    mid_eff = float(PR.effective(float(st["GrainAmount"]), full, PR.lstar(MD.MID_DISPLAY)))
-    err = float(np.abs(eff - PR.target(PR.presets()[n][1]["_mid"], Lg)).max())
+    eff = PR.effective(float(st["GrainAmount"]), full, Lg, paper)
+    mid_eff = float(PR.effective(float(st["GrainAmount"]), full, PR.lstar(MD.MID_DISPLAY), paper))
+    err = float(np.abs(eff - PR.target(PR.presets()[n][1]["_mid"], Lg, paper)).max())
     ok(abs(mid_eff - want_mid) <= 1.5 and st["GrainSize"] == "70", f"{n}: effective Amount {mid_eff:.1f} at middle gray (rule {want_mid}), Size {st['GrainSize']}")
-    ok(err * 0.1692 <= 0.5, f"{n}: masks fit the tone curve within {err * 0.1692:.2f} 8-bit levels (<= 0.5; T-MAX: Mark could not see 1.47)")
+    ok(err * 0.1692 <= FIT_LEVELS[paper], f"{n}: masks fit the {paper} tone curve within {err * 0.1692:.2f} 8-bit levels (<= {FIT_LEVELS[paper]}; T-MAX: Mark could not see 1.47)")
     ok(eff.max() <= 100 and len(rng) == 3 and all(a < b < c < d for a, b, c, d in rng) and
        min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
        f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
 st, loc, rng = got["G200 Grain Off"]
 ok(st["GrainAmount"] == "0" and not loc, "G200 Grain Off: Amount 0, no masks")
+Le, re_ = PR.tone_curve("edge")
+ok(float(np.interp(0.9, Le, re_)) > float(np.interp(0.9, *PR.tone_curve())) and abs(float(np.interp(PR.lstar(MD.MID_DISPLAY), Le, re_)) - 1) < 0.01,
+   f"EDGE grain tone curve: 1 at middle gray, x{np.interp(0.9, Le, re_):.2f} at L* 90 (more than Endura: softer print)")
 Lc, rc = PR.tone_curve()
 ok(0.95 <= float(np.interp(PR.lstar(MD.MID_DISPLAY), Lc, rc)) <= 1.05 and rc.max() < 1.1 and float(np.interp(0.9, Lc, rc)) < 0.6
    and float(np.interp(0.2, Lc, rc)) < 0.5, f"grain tone curve: x{np.interp(0.2, Lc, rc):.2f} at L* 20, 1 at middle gray, peak x{rc.max():.2f}, x{np.interp(0.9, Lc, rc):.2f} at L* 90")
@@ -176,10 +198,12 @@ first = re.search(r"^## (\d\S*)", (ROOT / "CHANGELOG.md").read_text(encoding="ut
 ok(first == B.VERSION, f"CHANGELOG.md starts with {B.VERSION} (found {first})")
 for f in ("README.md", "release/README.txt"):
     ok(B.VERSION in (ROOT / f).read_text(encoding="utf-8"), f"{f} names version {B.VERSION}")
-ok(f"Version {B.VERSION}." in xmp, "profile description carries the version")
 import uuid as _uuid
-ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_Print").hex.upper()}"' in xmp and
-   "<rdf:li xml:lang=\"x-default\">Gold 200 + Endura</rdf:li>" in xmp, "profile named Gold 200 + Endura, UUID kept from 0.1.0 (Gold 200 Print)")
+ok(all(f"Version {B.VERSION}." in x for x in XMP.values()), "profile descriptions carry the version")
+ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_Print").hex.upper()}"' in XMP["Gold200_Endura"] and
+   "<rdf:li xml:lang=\"x-default\">Gold 200 + Endura</rdf:li>" in XMP["Gold200_Endura"], "profile named Gold 200 + Endura, UUID kept from 0.1.0 (Gold 200 Print)")
+ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE").hex.upper()}"' in XMP["Gold200_EDGE"] and
+   "<rdf:li xml:lang=\"x-default\">Gold 200 + EDGE</rdf:li>" in XMP["Gold200_EDGE"], "profile named Gold 200 + EDGE, its own UUID")
 
 # ---------------------------------------------------------------- 6. privacy / data scan
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io)\b")

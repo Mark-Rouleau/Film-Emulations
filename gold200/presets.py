@@ -41,7 +41,12 @@ Revision history
   1.1  2026-11-27  level from Mark's visibility thresholds and Kodak's PGI scale; Size 70 (Gold 200 0.3.0).
                    Kept as old/presets_1.1.py.
   1.2  2026-11-27  grain varies with tone (luminance-range masks); Gold 200 0.4.0. Kept as old/presets_1.2.py.
-  1.3  2026-11-27  three masks instead of six (fit 0.34 levels, was 0.73); Gold 200 0.5.0.
+  1.3  2026-11-27  three masks instead of six (fit 0.34 levels, was 0.73); Gold 200 0.5.0. Kept as old/presets_1.3.py.
+  1.4  2026-11-27  grain presets for the EDGE print too (Gold 200 0.7.0): the grain-vs-tone curve is computed per paper
+                   (EDGE's softer print keeps more grain in the highlights and deep shadows: x0.56 vs x0.40 at L* 90,
+                   x0.19 vs x0.09 at L* 10) with its own three fitted masks (tools/fit_masks.py 1.1); Endura's masks
+                   fit EDGE only within 1.09 levels. Presets "G200 EDGE Grain <format> <size>". Same level at middle
+                   gray (Kodak's PGI is not given per paper). Endura presets unchanged.
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -77,11 +82,19 @@ LR_LOCAL_GAIN = 1.25            # tmax100/grain.py: local grain (x100) vs global
 PLATEAU, END_LO, END_HI = 0.02, 0.005, 0.995                      # tmax100/grain.py: Lightroom mask rules
 # 1.3: three masks with free trapezoids (tools/fit_masks.py 1.0) instead of 1.2's six on a fixed L* grid (Mark: "six
 # seems excessive"). Worst fit error 0.34 8-bit levels at the strongest preset (1.2: 0.73). (name, LumRange a b c d)
-RANGES = [("Grain shadows", (0.049, 0.152, 0.413, 0.675)),
-          ("Grain midtones", (0.152, 0.471, 0.660, 0.973)),
-          ("Grain highlights", (0.445, 0.764, 0.990, 0.995))]
+RANGES_BY_PAPER = {
+    "endura": [("Grain shadows", (0.049, 0.152, 0.413, 0.675)),
+               ("Grain midtones", (0.152, 0.471, 0.660, 0.973)),
+               ("Grain highlights", (0.445, 0.764, 0.990, 0.995))],
+    # 1.4: fitted to the EDGE print's curve (tools/fit_masks.py 1.1, "3 edge"); the broad mask carries most of it
+    "edge": [("Grain shadows", (0.171, 0.408, 0.602, 0.707)),
+             ("Grain midtones", (0.005, 0.437, 0.735, 0.995)),
+             ("Grain highlights", (0.429, 0.779, 0.994, 0.995))],
+}
+RANGES = RANGES_BY_PAPER["endura"]
+PAPER_LABEL = {"endura": "Endura", "edge": "EDGE"}
 SMOOTH_LOG = 0.1
-_CURVE = None
+_CURVES = {}
 
 
 def lstar(v):
@@ -90,13 +103,12 @@ def lstar(v):
     return np.where(y > 0.008856, 116 * np.cbrt(y) - 16, 903.3 * y) / 100
 
 
-def tone_curve():
-    """(input L* grid, graininess relative to middle gray) from the film + print model."""
-    global _CURVE
-    if _CURVE is None:
+def tone_curve(paper="endura"):
+    """(input L* grid, graininess relative to middle gray) from the film + print model on `paper`."""
+    if paper not in _CURVES:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import model as MD
-        m = MD.GoldEndura()
+        m = MD.GoldPrint(paper)
         s = np.linspace(np.log10(0.18) - 3.2, m.white_logR, 3000)                # scene log reflectance, neutral
         Dn = m.film_density(np.repeat((MD.LOGH_REF + s - np.log10(0.18))[:, None], 3, 1))[:, 1]
         vout = MD.srgb_encode(m.from_scene(np.repeat(10 ** s[:, None], 3, 1)))[:, 1]
@@ -108,12 +120,12 @@ def tone_curve():
         g = np.convolve(np.pad(g, n, mode="edge"), k / k.sum(), mode="valid")
         r = g / np.interp(MD.MID_DISPLAY, vin, g)
         L = lstar(vin); o = np.argsort(L)
-        _CURVE = (L[o], r[o])
-    return _CURVE
+        _CURVES[paper] = (L[o], r[o])
+    return _CURVES[paper]
 
 
-def _w(i, L):
-    a, b, c, d = RANGES[i][1]
+def _w(i, L, paper="endura"):
+    a, b, c, d = RANGES_BY_PAPER[paper][i][1]
     return np.interp(L, [a, b, c, d], [0, 1, 1, 0], left=0, right=0)
 
 
@@ -122,46 +134,49 @@ def _mid_display():
     return MD.MID_DISPLAY
 
 
-def target(mid_amount, L):
-    Lc, rc = tone_curve()
+def target(mid_amount, L, paper="endura"):
+    Lc, rc = tone_curve(paper)
     return mid_amount * np.interp(L, Lc, rc)
 
 
-def design(mid_amount):
+def design(mid_amount, paper="endura"):
     """Global Amount 1 + LocalGrain per mask (least squares over input L* 0.02-0.98, middle gray held)."""
-    L = np.linspace(0.02, 0.98, 400); want = target(mid_amount, L); base = 1.0
+    L = np.linspace(0.02, 0.98, 400); want = target(mid_amount, L, paper); base = 1.0
     L = np.r_[L, float(lstar(_mid_display()))]; want = np.r_[want, mid_amount]
     wt = np.r_[np.ones(len(L) - 1), 200.0]
-    H = np.stack([_w(i, L) for i in range(len(RANGES))], 1) * 100 * LR_LOCAL_GAIN
+    H = np.stack([_w(i, L, paper) for i in range(len(RANGES_BY_PAPER[paper]))], 1) * 100 * LR_LOCAL_GAIN
     local, *_ = np.linalg.lstsq(H * wt[:, None], (want - base) * wt, rcond=None)
     return base, np.round(np.clip(local, -1, 1), 4)
 
 
-def effective(base, local, L):
+def effective(base, local, L, paper="endura"):
     tot = np.full_like(np.asarray(L, float), base)
     for i, c in enumerate(local):
-        tot = tot + c * 100 * LR_LOCAL_GAIN * _w(i, L)
+        tot = tot + c * 100 * LR_LOCAL_GAIN * _w(i, L, paper)
     return tot
 
 
 def presets():
     """{name: (description, settings)}; settings may hold "_local" (LocalGrain per knot)."""
     out = {}
-    for fmt, label in (("35mm", "35 mm"), ("120", "120 (6x6)")):
-        f, p = factor(fmt), pgi_at(fmt, magnification(fmt))
-        for tier, k, rng in TIERS:
-            mid = THRESHOLDS[SIZE] * f * k
-            base, local = design(mid)
-            assert round(mid) <= 100, (fmt, tier, mid)
-            desc = (f"Gold 200 grain, {label} negative, for {rng} (Amount {mid:.0f} at middle gray, Size {SIZE}). Strength from "
-                    f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "
-                    f"{VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN:.1f} in. wide print at 14 in.): {p:.0f}, {f:.2f}x the grain "
-                    "that is just visible, set from a measured visibility threshold. Across tones it follows the film and print "
-                    "(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
-                    "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
-                    "the Masking panel first (applied presets add masks). Grain layer.")
-            out[f"G200 Grain {fmt} {tier}"] = (desc, {"GrainAmount": f"{base:.0f}", "GrainSize": str(SIZE),
-                                                      "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2)})
+    for paper in ("endura", "edge"):
+        for fmt, label in (("35mm", "35 mm"), ("120", "120 (6x6)")):
+            f, p = factor(fmt), pgi_at(fmt, magnification(fmt))
+            for tier, k, rng in TIERS:
+                mid = THRESHOLDS[SIZE] * f * k
+                base, local = design(mid, paper)
+                assert round(mid) <= 100, (fmt, tier, mid)
+                use = "" if paper == "endura" else " For the Gold 200 + EDGE profile."
+                desc = (f"Gold 200 grain, {label} negative, for {rng} (Amount {mid:.0f} at middle gray, Size {SIZE}).{use} Strength from "
+                        f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "
+                        f"{VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN:.1f} in. wide print at 14 in.): {p:.0f}, {f:.2f}x the grain "
+                        "that is just visible, set from a measured visibility threshold. Across tones it follows the film and print "
+                        f"{'' if paper == 'endura' else 'on EDGE paper '}(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
+                        "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
+                        "the Masking panel first (applied presets add masks). Grain layer.")
+                name = f"G200 Grain {fmt} {tier}" if paper == "endura" else f"G200 EDGE Grain {fmt} {tier}"
+                out[name] = (desc, {"GrainAmount": f"{base:.0f}", "GrainSize": str(SIZE),
+                                    "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2), "_paper": paper})
     out["G200 Grain Off"] = ("Grain back to default (Amount 0). Also clears your own grain settings. It cannot remove masks: "
                              "delete the 'Grain shadows / midtones / highlights' masks in the Masking panel. Profile untouched.",
                              {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"})
@@ -172,18 +187,19 @@ def _id(s):
     return hashlib.md5(("gold200-preset:" + s).encode()).hexdigest().upper()
 
 
-def _mask_xml(name, local):
+def _mask_xml(name, local, paper="endura"):
     out = []
+    ranges = RANGES_BY_PAPER[paper]
     for i, c in enumerate(local):
         if abs(c) < 0.0005:
             continue
-        a, b, cc, d = RANGES[i][1]
+        a, b, cc, d = ranges[i][1]
         out.append(f'''     <rdf:li>
       <rdf:Description
        crs:What="Correction"
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
-       crs:CorrectionName="{RANGES[i][0]}"
+       crs:CorrectionName="{ranges[i][0]}"
        crs:CorrectionSyncID="{_id(name + 'c' + str(i))}"
        crs:LocalExposure="0"
        crs:LocalHue="0"
@@ -240,8 +256,9 @@ def _mask_xml(name, local):
 def write_preset(folder, name, desc, settings, version):
     """Header and mask format as tmax100/grain.py (validated in Lightroom Classic exports, T-MAX 0.7-0.9)."""
     settings = dict(settings); local = settings.pop("_local", None); settings.pop("_mid", None)
+    paper = settings.pop("_paper", "endura")
     assert len(name) <= 30 and set(settings) == set(GRAIN_KEYS), name
-    masks = _mask_xml(name, local) if local is not None else []
+    masks = _mask_xml(name, local, paper) if local is not None else []
     attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in settings.items())
     ver = ('   crs:Version="18.7"\n   crs:CompatibleVersion="251920384"\n   crs:ProcessVersion="15.4"' if masks
            else '   crs:Version="15.0"')
