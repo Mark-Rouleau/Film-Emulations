@@ -8,12 +8,15 @@
                                  -> LUTs (cube)/Gold200_Print.cube                        sRGB / Rec.709, 33 points
                                     LUTs (cube)/Display P3/Gold200_Print_DisplayP3.cube   Display P3, 33 points
                                     LUTs (cube)/ProPhoto/Gold200_Print_ProPhoto.cube      ProPhoto, 65 points
+  presets.py                     -> Presets/G200_Grain_*.xmp         grain by negative format (35 mm, 120) and file size,
+                                                                    plus G200 Grain Off
   LICENSE, LICENSE-CONTENT, LICENSING.md, CHANGELOG.md are copied in.
 adobe_table.py is the same file as tmax100/adobe_table.py (RGBTable encoder, own implementation).
 Requires Python 3.9+ and numpy. check.py rebuilds into a temporary folder and compares with release/.
 
 Revision history
   0.1.0  2026-11-26  first version.
+  0.2.0  2026-11-26  grain presets (presets.py 1.0); profile and LUTs unchanged except the version in their text.
 """
 import hashlib, os, shutil, sys, uuid
 import numpy as np
@@ -22,8 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import adobe_table as AT
 import model as MD
+import presets as PR
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
@@ -133,9 +137,9 @@ def write_cube(path, title, vals, n, note):
 
 def main():
     out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "release"))
-    for sub in ("Profiles", "LUTs (cube)"):
+    for sub in ("Profiles", "LUTs (cube)", "Presets"):
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
-    os.makedirs(os.path.join(out, "Profiles")); os.makedirs(os.path.join(out, "LUTs (cube)"))
+        os.makedirs(os.path.join(out, sub))
     model = MD.GoldEndura()
     for stem, (name, text) in PROFILES.items():
         samples, _ = table_samples(model)
@@ -146,6 +150,8 @@ def main():
             fn = f"{stem}.cube" if not sub else f"{stem}_{space.replace(' ', '')}.cube"
             title = name if not sub else f"{name} ({space})"
             write_cube(os.path.join(d, fn), title, cube_values(model, space, n), n, SPACE_NOTE[space])
+    for name, (desc, settings) in PR.presets().items():
+        PR.write_preset(os.path.join(out, "Presets"), name, desc, settings, VERSION)
     for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
         if os.path.exists(os.path.join(HERE, f)):
             shutil.copy(os.path.join(HERE, f), os.path.join(out, f))

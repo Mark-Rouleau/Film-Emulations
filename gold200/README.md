@@ -1,11 +1,11 @@
-# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.1.0
+# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.2.0
 
-First test version (November 26, 2026): one profile and its LUTs, for trying in Lightroom before a release.
-Grain presets and a guide are not made yet.
+Test version (November 26, 2026): one profile, its LUTs and grain presets, for trying in Lightroom before a release.
+A guide is not made yet.
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/Gold200_Print.xmp, LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
-  subfolders), README.txt, CHANGELOG.md and the license files.
+- release/ holds the shipped files: Profiles/Gold200_Print.xmp, Presets/ (grain), LUTs (cube)/ (sRGB; Display P3 and
+  ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
   `tools/digitize_datasheets.py E7022.pdf E4070.pdf` (the PDFs are Kodak's and are not in the repository).
@@ -30,6 +30,18 @@ The profile table uses ProPhoto primaries: Endura's dyes make colors past sRGB a
 and blues), and the table keeps them. LUTs come in sRGB, Display P3 (33 points) and ProPhoto (65 points), as for
 Kodachrome; a .cube has no color-space tag, so use the one that matches your document.
 
+## Grain presets
+"G200 Grain 35mm" and "G200 Grain 120", each for 12 MP / 24 MP / 42 MP files, and "G200 Grain Off" (preset group
+"Gold 200"). Optional: the profile does not depend on them.
+- From Kodak's data: 120 is finer than 35 mm by Kodak's Print Grain Index (33 vs 44 at 4x6, E-7022). On Kodak's
+  perceptual scale 2 units are one just-noticeable difference and a 6 % change in granularity (E-58; Kodak patent
+  US 5,629,769), so 120's grain is x0.726 of 35 mm's. File-size tiers use T-MAX's measurement of Lightroom.
+- A choice: the overall level. Kodak publishes no rms granularity for Gold 200, and the Print Grain Index cannot be
+  converted to Lightroom's scale without the ANSI/I3A IT2.37 method, so 35 mm at 24 MP starts at the Kodachrome 64 grain
+  measured in Lightroom (Amount 21, Size 14), to be adjusted by eye in testing.
+- Not modeled: grain size per format, how grain varies with tone (no granularity curve for Gold), colored dye-cloud grain
+  (Lightroom's grain is monochrome).
+
 ## Choices (where the data do not decide)
 - Paper: Endura Premier (Mark, 2026-11-26: "Yes to Endura"), one of the four papers Kodak's Gold 200 sheet lists.
   EDGE Paper, the consumer-lab paper on the same list, also has published curves and dye spectra (Kodak E-7020)
@@ -53,12 +65,13 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
   partly from consumer labs' printing choices, which no data sheet records.
 
 ## Install (test)
-Lightroom Classic: copy release/Profiles/Gold200_Print.xmp into Camera Raw's Settings folder
-(Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
-restart Lightroom. The profile is "Gold 200 Print" in the profile group "Gold 200".
+Lightroom Classic: copy release/Profiles/Gold200_Print.xmp and the files in release/Presets/ into Camera Raw's Settings
+folder (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
+restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profile is "Gold 200 Print"
+in the profile group "Gold 200"; the grain presets are in the preset group "Gold 200".
 
 ## License
-Code MIT (LICENSE); profile and LUTs CC BY-NC 4.0 (LICENSE-CONTENT); data traces are facts from Kodak's data sheets,
+Code MIT (LICENSE); profile, presets and LUTs CC BY-NC 4.0 (LICENSE-CONTENT); data traces are facts from Kodak's data sheets,
 offered with credit. See LICENSING.md.
 Inspired by Kodak Gold 200 film. Kodak, Gold and Endura are trademarks of their respective owners. This independent
 project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and

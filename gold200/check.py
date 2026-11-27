@@ -10,6 +10,7 @@
      the gray scale rises monotonically.
   4. Shipped files agree with the model: the profile table equals the model at its nodes; the sRGB LUT gives
      the same colors as the profile table for sRGB input (Oklab median < 0.002, 99th percentile < 0.02).
+  4b. Grain presets: the Amounts follow presets.py's rule; version stamp; empty copyright field (T-MAX convention).
   5. Version: build.py's VERSION heads CHANGELOG.md and appears in README.md and release/README.txt.
   6. Privacy / data scan over gold200/: no images, PDFs (Kodak's data sheets are not redistributed) or
      e-mail addresses.
@@ -17,6 +18,8 @@ Informational: the gray-scale crossover before gray balance, and how many colors
 
 Revision history
   0.1.0  2026-11-26  first version.
+  0.2.0  2026-11-26  grain presets: rebuilt and compared; Amounts follow presets.py's rule (fixed list as a regression
+                     guard); version stamp and empty copyright field.
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -44,14 +47,16 @@ def cube_vals(p):
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, str(ROOT / "build.py"), tmp], check=True, capture_output=True)
     T = Path(tmp)
-    for sub in ("Profiles", "LUTs (cube)"):
+    for sub in ("Profiles", "LUTs (cube)", "Presets"):
         a = sorted(str(p.relative_to(REL / sub)) for p in (REL / sub).rglob("*") if p.is_file())
         c = sorted(str(p.relative_to(T / sub)) for p in (T / sub).rglob("*") if p.is_file())
         ok(a == c and len(a) > 0, f"{sub}: same {len(a)} files")
         for n in a:
             if n not in c: continue
             x, y = REL / sub / n, T / sub / n
-            if x.suffix == ".xmp":
+            if sub == "Presets":
+                ok(x.read_bytes() == y.read_bytes(), f"{sub}/{n}: identical")
+            elif x.suffix == ".xmp":
                 tx, ty = x.read_text(encoding="utf-8"), y.read_text(encoding="utf-8")
                 ok(TABLE_RE.sub(r"T\1", tx) == TABLE_RE.sub(r"T\1", ty), f"{sub}/{n}: text identical")
                 ok(table_of(tx) == table_of(ty), f"{sub}/{n}: decoded table identical")
@@ -123,6 +128,20 @@ out_pp = MD.srgb_decode(m(MD.srgb_encode(MD.srgb_decode(srgb) @ M.T)))
 xyz = out_pp @ (np.linalg.inv(B.BRADFORD_D65_D50) @ MD.PROPHOTO_TO_XYZ).T
 past = lambda P: np.mean(np.any((xyz @ np.linalg.inv(P).T < -0.002) | (xyz @ np.linalg.inv(P).T > 1.002), 1))
 print(f"INFO  sRGB inputs whose print color lies past sRGB: {past(B.SRGB_TO_XYZ):.1%}, past Display P3: {past(B.P3_TO_XYZ):.1%}")
+
+# ---------------------------------------------------------------- 4b. grain presets follow their rule
+import presets as PR
+got = {}
+for p in sorted((REL / "Presets").glob("*.xmp")):
+    t = p.read_text(encoding="utf-8")
+    name = re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', t).group(1)
+    got[name] = {k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS}
+    ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
+exp = {"G200 Grain 35mm 24MP": 21, "G200 Grain 35mm 12MP": 15, "G200 Grain 35mm 42MP": 25,
+       "G200 Grain 120 24MP": 15, "G200 Grain 120 12MP": 11, "G200 Grain 120 42MP": 18, "G200 Grain Off": 0}
+ok(set(got) == set(exp) and all(int(got[k]["GrainAmount"]) == v for k, v in exp.items()),
+   f"grain Amounts {dict((k, int(v['GrainAmount'])) for k, v in sorted(got.items()))}")
+ok(abs(PR.format_factor("120") - 1.06 ** -5.5) < 1e-12, f"120 factor x{PR.format_factor('120'):.4f} (Kodak PGI 33 vs 44, 6 % per 2 units)")
 
 # ---------------------------------------------------------------- 5. version
 first = re.search(r"^## (\d\S*)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)   # first released version
