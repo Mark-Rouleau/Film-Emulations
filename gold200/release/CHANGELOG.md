@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - 2026-11-27
+- README.txt and README.md: upgrade step - delete the earlier Gold 200 files from Camera Raw's Settings folder before
+  importing. Lightroom kept the 0.4.0 grain presets (six masks) when 0.5.0 was imported (Mark). Profile table, LUT
+  values and preset settings unchanged (version text only).
+
 ## 0.5.0 - 2026-11-27
 - Profile renamed "Gold 200 + Endura" (was "Gold 200 Print"; Mark); files now Gold200_Endura.xmp and
   Gold200_Endura*.cube. The profile keeps its internal ID, so photos using it keep it; delete the old

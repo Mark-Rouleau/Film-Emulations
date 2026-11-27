@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.5.0 (November 27, 2026, test build). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.5.1 (November 27, 2026, test build). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 1)
@@ -22,6 +22,9 @@ INSTALL (Lightroom Classic / Camera Raw)
  Copy Profiles\Gold200_Endura.xmp and the Presets\ files into Camera Raw's Settings folder and restart Lightroom:
    Windows: %APPDATA%\Adobe\CameraRaw\Settings
    macOS:   ~/Library/Application Support/Adobe/CameraRaw/Settings
+ UPGRADING: quit Lightroom and delete the earlier Gold 200 files from that folder first (Gold200_*.xmp and
+ G200_Grain_*.xmp, also inside subfolders such as "Gold 200"); Lightroom can keep the old versions when you import.
+ A grain preset should add exactly three masks: "Grain shadows", "Grain midtones", "Grain highlights".
  Pick "Gold 200 + Endura" in the Profile Browser (group "Gold 200"). Set white balance so grays are neutral; the
 
  profile sets the look, no other settings are needed. Add a grain preset for your negative size and file size if

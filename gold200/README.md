@@ -1,4 +1,4 @@
-# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.5.0
+# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.5.1
 
 Test version (November 26, 2026): one profile, its LUTs and grain presets, for trying in Lightroom before a release.
 A guide is not made yet.
@@ -88,6 +88,9 @@ Lightroom Classic: copy release/Profiles/Gold200_Endura.xmp and the files in rel
 folder (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
 restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profile is "Gold 200 + Endura"
 in the profile group "Gold 200"; the grain presets are in the preset group "Gold 200".
+Upgrading: quit Lightroom and delete the earlier Gold 200 files (Gold200_*.xmp, G200_Grain_*.xmp, including in
+subfolders) from that folder first - Lightroom can keep the old versions on import (seen with 0.4.0 -> 0.5.0: the
+old six-mask presets stayed). A grain preset should add exactly three masks.
 
 ## License
 Code MIT (LICENSE); profile, presets and LUTs CC BY-NC 4.0 (LICENSE-CONTENT); data traces are facts from Kodak's data sheets,

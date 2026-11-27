@@ -1,7 +1,7 @@
 TITLE "Gold 200 + Endura (ProPhoto)"
 # Inspired by Kodak Gold 200 film. (c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0.
 # Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.
-# Input and output: ProPhoto RGB primaries (D50) with the sRGB curve, as Lightroom's profile tables. Model v0.5.0.
+# Input and output: ProPhoto RGB primaries (D50) with the sRGB curve, as Lightroom's profile tables. Model v0.5.1.
 LUT_3D_SIZE 65
 DOMAIN_MIN 0.0 0.0 0.0
 DOMAIN_MAX 1.0 1.0 1.0

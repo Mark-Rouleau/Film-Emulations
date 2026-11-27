@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Inspired by Kodak Gold 200 film. Color negative film printed on Endura Premier paper, built from Kodak's data sheets (E-7022 film curves, spectral sensitivities; E-4070 paper curves, dye spectra): the film's own color response, an optical print's contrast and dye colors. 18% gray at Kodak's reference exposure, printed neutral at middle gray; grays neutral throughout. Wide color (ProPhoto table): print colors past sRGB are kept. Version 0.5.0.</rdf:li>
+     <rdf:li xml:lang="x-default">Inspired by Kodak Gold 200 film. Color negative film printed on Endura Premier paper, built from Kodak's data sheets (E-7022 film curves, spectral sensitivities; E-4070 paper curves, dye spectra): the film's own color response, an optical print's contrast and dye colors. 18% gray at Kodak's reference exposure, printed neutral at middle gray; grays neutral throughout. Wide color (ProPhoto table): print colors past sRGB are kept. Version 0.5.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>
