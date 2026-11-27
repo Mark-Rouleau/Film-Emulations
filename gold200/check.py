@@ -24,6 +24,7 @@ Revision history
   0.3.0  2026-11-27  grain presets from presets.py 1.1: new expected Amounts, Size 70, PGI factors.
   0.4.0  2026-11-27  masked grain presets (presets.py 1.2): effective Amount at middle gray, mask fit, mask rules,
                      tone curve shape, Grain Off without masks.
+  0.5.0  2026-11-27  renamed profile files; three masks, fit within 0.5 levels; profile UUID kept from 0.1.0.
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -101,7 +102,7 @@ print(f"INFO  crossover before gray balance (encoded R-G, B-G, scene -3.5..+0.5 
 print(f"INFO  film exposure matrix fit R2 (red, green, blue layer): {np.round(m.fit_r2, 4).tolist()}")
 
 # ---------------------------------------------------------------- 4. shipped files vs model
-xmp = (REL / "Profiles" / "Gold200_Print.xmp").read_text(encoding="utf-8")
+xmp = (REL / "Profiles" / "Gold200_Endura.xmp").read_text(encoding="utf-8")
 t = table_of(xmp)
 ok(t["div"] == 33 and t["primaries"] == 2 and t["gamma"] == 1, "profile table: 33 points, ProPhoto primaries, sRGB curve")
 tab = np.array(t["samples"], float).reshape(33, 33, 33, 3) / 65535
@@ -119,7 +120,7 @@ def trilinear(lut, n, rgb):              # lut indexed [r, g, b]
 rng = np.random.default_rng(1); srgb = rng.random((20000, 3))
 M = B.TO_PROPHOTO["sRGB"]
 via_profile = MD.srgb_decode(trilinear(tab, 33, MD.srgb_encode(MD.srgb_decode(srgb) @ M.T))) @ np.linalg.inv(M).T
-_, cv = cube_vals(REL / "LUTs (cube)" / "Gold200_Print.cube")
+_, cv = cube_vals(REL / "LUTs (cube)" / "Gold200_Endura.cube")
 via_cube = MD.srgb_decode(trilinear(cv.reshape(33, 33, 33, 3).transpose(2, 1, 0, 3), 33, srgb))
 def oklab(lin_srgb):
     xyz = lin_srgb @ B.SRGB_TO_XYZ.T
@@ -149,14 +150,14 @@ ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)}
 Lg = np.linspace(0.02, 0.98, 400)
 for n, want_mid in mid_exp.items():
     st, loc, rng = got[n]
-    full = np.zeros(len(PR.KNOTS)); used = [i for i, c in enumerate(PR.presets()[n][1]["_local"]) if abs(c) >= 0.0005]
+    full = np.zeros(len(PR.RANGES)); used = [i for i, c in enumerate(PR.presets()[n][1]["_local"]) if abs(c) >= 0.0005]
     full[used] = loc
     eff = PR.effective(float(st["GrainAmount"]), full, Lg)
     mid_eff = float(PR.effective(float(st["GrainAmount"]), full, PR.lstar(MD.MID_DISPLAY)))
     err = float(np.abs(eff - PR.target(PR.presets()[n][1]["_mid"], Lg)).max())
     ok(abs(mid_eff - want_mid) <= 1.5 and st["GrainSize"] == "70", f"{n}: effective Amount {mid_eff:.1f} at middle gray (rule {want_mid}), Size {st['GrainSize']}")
-    ok(err * 0.1692 <= 0.8, f"{n}: masks fit the tone curve within {err * 0.1692:.2f} 8-bit levels (<= 0.8; T-MAX: Mark could not see 1.47)")
-    ok(eff.max() <= 100 and len(rng) <= 6 and all(a < b < c < d for a, b, c, d in rng) and
+    ok(err * 0.1692 <= 0.5, f"{n}: masks fit the tone curve within {err * 0.1692:.2f} 8-bit levels (<= 0.5; T-MAX: Mark could not see 1.47)")
+    ok(eff.max() <= 100 and len(rng) == 3 and all(a < b < c < d for a, b, c, d in rng) and
        min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
        f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
 st, loc, rng = got["G200 Grain Off"]
@@ -173,6 +174,9 @@ ok(first == B.VERSION, f"CHANGELOG.md starts with {B.VERSION} (found {first})")
 for f in ("README.md", "release/README.txt"):
     ok(B.VERSION in (ROOT / f).read_text(encoding="utf-8"), f"{f} names version {B.VERSION}")
 ok(f"Version {B.VERSION}." in xmp, "profile description carries the version")
+import uuid as _uuid
+ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_Print").hex.upper()}"' in xmp and
+   "<rdf:li xml:lang=\"x-default\">Gold 200 + Endura</rdf:li>" in xmp, "profile named Gold 200 + Endura, UUID kept from 0.1.0 (Gold 200 Print)")
 
 # ---------------------------------------------------------------- 6. privacy / data scan
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io)\b")

@@ -23,7 +23,7 @@ display value from model.py. The paper's steep middle and flat ends make grain s
 (peak x1.02 at input L* 56), about 0.3x at L* 20 and 0.4x at L* 90, and almost none in the deepest shadows. The
 curve's slope is smoothed over 0.1 log exposure (1/3 stop): the digitized curves are piecewise linear, so their raw
 slope is jagged. Realized as in T-MAX: a global Amount plus overlapping luminance-range masks (LocalGrain) on input
-L* (Lightroom's range masks read the image before the profile; grain is added after it), Lightroom behavior as
+L* (1.3: three masks - shadows, midtones, highlights - fitted by tools/fit_masks.py) (Lightroom's range masks read the image before the profile; grain is added after it), Lightroom behavior as
 measured for T-MAX (local grain 1.25x global per unit; masks add; trapezoid feathers; b < c; ends at 0.005 / 0.995).
 The Amounts below are the values at middle gray, where Mark's thresholds were measured.
 
@@ -40,7 +40,8 @@ Revision history
                    Kept as old/presets_1.0.py.
   1.1  2026-11-27  level from Mark's visibility thresholds and Kodak's PGI scale; Size 70 (Gold 200 0.3.0).
                    Kept as old/presets_1.1.py.
-  1.2  2026-11-27  grain varies with tone (luminance-range masks); Gold 200 0.4.0.
+  1.2  2026-11-27  grain varies with tone (luminance-range masks); Gold 200 0.4.0. Kept as old/presets_1.2.py.
+  1.3  2026-11-27  three masks instead of six (fit 0.34 levels, was 0.73); Gold 200 0.5.0.
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -73,9 +74,12 @@ def factor(fmt):
 
 # ---------------------------------------------------------------- grain across tones
 LR_LOCAL_GAIN = 1.25            # tmax100/grain.py: local grain (x100) vs global Amount, measured
-PLATEAU, END_LO, END_HI, MIN_LOCAL = 0.02, 0.005, 0.995, 0.01     # tmax100/grain.py: Lightroom mask rules
-KNOTS = np.array([0.05, 0.20, 0.35, 0.50, 0.65, 0.80, 0.95])       # input L*; max fit error 0.73 levels (8-bit) at 42 MP, middle gray held;
-# 5 knots left 1.1 levels and overshot the peak by 6 Amount. The L* 5 mask fits to ~0 and is dropped (6 masks).
+PLATEAU, END_LO, END_HI = 0.02, 0.005, 0.995                      # tmax100/grain.py: Lightroom mask rules
+# 1.3: three masks with free trapezoids (tools/fit_masks.py 1.0) instead of 1.2's six on a fixed L* grid (Mark: "six
+# seems excessive"). Worst fit error 0.34 8-bit levels at the strongest preset (1.2: 0.73). (name, LumRange a b c d)
+RANGES = [("Grain shadows", (0.049, 0.152, 0.413, 0.675)),
+          ("Grain midtones", (0.152, 0.471, 0.660, 0.973)),
+          ("Grain highlights", (0.445, 0.764, 0.990, 0.995))]
 SMOOTH_LOG = 0.1
 _CURVE = None
 
@@ -108,17 +112,8 @@ def tone_curve():
     return _CURVE
 
 
-def hat(i):
-    p = PLATEAU / 2; k = KNOTS
-    if i == 0:
-        return (END_LO, END_LO + 0.01, k[0] + p, k[1] - p)
-    if i == len(k) - 1:
-        return (k[-2] + p, k[-1] - p, END_HI - 0.01, END_HI)
-    return (k[i - 1] + p, k[i] - p, k[i] + p, k[i + 1] - p)
-
-
 def _w(i, L):
-    a, b, c, d = hat(i)
+    a, b, c, d = RANGES[i][1]
     return np.interp(L, [a, b, c, d], [0, 1, 1, 0], left=0, right=0)
 
 
@@ -133,17 +128,12 @@ def target(mid_amount, L):
 
 
 def design(mid_amount):
-    """Global Amount + LocalGrain per knot (least squares over input L* 0.02-0.98, middle gray held)."""
-    L = np.linspace(0.02, 0.98, 400); want = target(mid_amount, L)
-    base = max(1.0, float(np.floor(want.min())))
-    # middle gray (where the thresholds were measured) is held exactly: one heavily weighted row
-    Lm = float(lstar(_mid_display())); L = np.r_[L, Lm]; want = np.r_[want, mid_amount]
+    """Global Amount 1 + LocalGrain per mask (least squares over input L* 0.02-0.98, middle gray held)."""
+    L = np.linspace(0.02, 0.98, 400); want = target(mid_amount, L); base = 1.0
+    L = np.r_[L, float(lstar(_mid_display()))]; want = np.r_[want, mid_amount]
     wt = np.r_[np.ones(len(L) - 1), 200.0]
-    H = np.stack([_w(i, L) for i in range(len(KNOTS))], 1) * 100 * LR_LOCAL_GAIN
+    H = np.stack([_w(i, L) for i in range(len(RANGES))], 1) * 100 * LR_LOCAL_GAIN
     local, *_ = np.linalg.lstsq(H * wt[:, None], (want - base) * wt, rcond=None)
-    keep = np.abs(local) >= MIN_LOCAL
-    local = np.zeros_like(local)
-    sol, *_ = np.linalg.lstsq(H[:, keep] * wt[:, None], (want - base) * wt, rcond=None); local[keep] = sol
     return base, np.round(np.clip(local, -1, 1), 4)
 
 
@@ -167,13 +157,13 @@ def presets():
                     f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "
                     f"{VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN:.1f} in. wide print at 14 in.): {p:.0f}, {f:.2f}x the grain "
                     "that is just visible, set from a measured visibility threshold. Across tones it follows the film and print "
-                    "(strongest in the midtones, fading in highlights and deep shadows) through luminance-range masks named "
-                    "'Grain L*'. Grain size is a choice (Kodak gives none). To change grain presets, delete the 'Grain L*' masks in "
+                    "(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
+                    "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
                     "the Masking panel first (applied presets add masks). Grain layer.")
             out[f"G200 Grain {fmt} {tier}"] = (desc, {"GrainAmount": f"{base:.0f}", "GrainSize": str(SIZE),
                                                       "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2)})
     out["G200 Grain Off"] = ("Grain back to default (Amount 0). Also clears your own grain settings. It cannot remove masks: "
-                             "delete the 'Grain L*' masks in the Masking panel. Profile untouched.",
+                             "delete the 'Grain shadows / midtones / highlights' masks in the Masking panel. Profile untouched.",
                              {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"})
     return out
 
@@ -187,13 +177,13 @@ def _mask_xml(name, local):
     for i, c in enumerate(local):
         if abs(c) < 0.0005:
             continue
-        a, b, cc, d = hat(i)
+        a, b, cc, d = RANGES[i][1]
         out.append(f'''     <rdf:li>
       <rdf:Description
        crs:What="Correction"
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* {KNOTS[i] * 100:.0f}"
+       crs:CorrectionName="{RANGES[i][0]}"
        crs:CorrectionSyncID="{_id(name + 'c' + str(i))}"
        crs:LocalExposure="0"
        crs:LocalHue="0"

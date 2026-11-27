@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """build.py [OUT_DIR] - builds every shipped Gold 200 file from the Kodak traces in data/ (default OUT_DIR: release/).
 
-  model.py (film + print model)  -> Profiles/Gold200_Print.xmp     Lightroom / Camera Raw creative profile, 33x33x33
+  model.py (film + print model)  -> Profiles/Gold200_Endura.xmp     Lightroom / Camera Raw creative profile, 33x33x33
                                                                     RGB table in ProPhoto primaries (holds every
                                                                     color the print model makes; Endura's dyes reach
                                                                     past sRGB and Display P3)
-                                 -> LUTs (cube)/Gold200_Print.cube                        sRGB / Rec.709, 33 points
-                                    LUTs (cube)/Display P3/Gold200_Print_DisplayP3.cube   Display P3, 33 points
-                                    LUTs (cube)/ProPhoto/Gold200_Print_ProPhoto.cube      ProPhoto, 65 points
+                                 -> LUTs (cube)/Gold200_Endura.cube                        sRGB / Rec.709, 33 points
+                                    LUTs (cube)/Display P3/Gold200_Endura_DisplayP3.cube   Display P3, 33 points
+                                    LUTs (cube)/ProPhoto/Gold200_Endura_ProPhoto.cube      ProPhoto, 65 points
   presets.py                     -> Presets/G200_Grain_*.xmp         grain by negative format (35 mm, 120) and file size,
                                                                     plus G200 Grain Off
   LICENSE, LICENSE-CONTENT, LICENSING.md, CHANGELOG.md are copied in.
@@ -19,6 +19,8 @@ Revision history
   0.2.0  2026-11-26  grain presets (presets.py 1.0); profile and LUTs unchanged except the version in their text.
   0.3.0  2026-11-27  grain presets from presets.py 1.1 (stronger, Size 70); profile and LUTs: version text only.
   0.4.0  2026-11-27  grain varies with tone (presets.py 1.2, luminance-range masks); profile and LUTs: version text only.
+  0.5.0  2026-11-27  profile renamed "Gold 200 + Endura" (files Gold200_Endura*, same UUID); grain presets with three
+                     masks (presets.py 1.3); profile table and LUT values unchanged.
 """
 import hashlib, os, shutil, sys, uuid
 import numpy as np
@@ -29,14 +31,17 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
 COPYRIGHT = "(c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0"
 GROUP = "Gold 200"
+# 0.5.0: renamed from "Gold 200 Print" / Gold200_Print (Mark, 2026-11-27); the UUID keeps the old key so Lightroom treats
+# it as the same profile (photos using it keep it).
+UUID_KEYS = {"Gold200_Endura": "Gold200_Print"}
 PROFILES = {   # file stem: (display name, description)
-    "Gold200_Print": ("Gold 200 Print",
+    "Gold200_Endura": ("Gold 200 + Endura",
                       "Color negative film printed on Endura Premier paper, built from Kodak's data sheets (E-7022 film "
                       "curves, spectral sensitivities; E-4070 paper curves, dye spectra): the film's own color response, "
                       "an optical print's contrast and dye colors. 18% gray at Kodak's reference exposure, printed "
@@ -146,7 +151,7 @@ def main():
     for stem, (name, text) in PROFILES.items():
         samples, _ = table_samples(model)
         binary = AT.build_binary(samples, DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP, 0.0, 2.0)
-        write_xmp(os.path.join(out, "Profiles", f"{stem}.xmp"), name, f"{INSPIRED}. {text} Version {VERSION}.", binary, stem)
+        write_xmp(os.path.join(out, "Profiles", f"{stem}.xmp"), name, f"{INSPIRED}. {text} Version {VERSION}.", binary, UUID_KEYS.get(stem, stem))
         for space, n, sub in CUBE_SPACES:
             d = os.path.join(out, "LUTs (cube)", sub); os.makedirs(d, exist_ok=True)
             fn = f"{stem}.cube" if not sub else f"{stem}_{space.replace(' ', '')}.cube"

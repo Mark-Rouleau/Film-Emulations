@@ -1,10 +1,10 @@
-# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.4.0
+# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.5.0
 
 Test version (November 26, 2026): one profile, its LUTs and grain presets, for trying in Lightroom before a release.
 A guide is not made yet.
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/Gold200_Print.xmp, Presets/ (grain), LUTs (cube)/ (sRGB; Display P3 and
+- release/ holds the shipped files: Profiles/Gold200_Endura.xmp, Presets/ (grain), LUTs (cube)/ (sRGB; Display P3 and
   ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
@@ -43,10 +43,11 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
 - Across tones: grain follows the film and print, as for T-MAX (tmax100/grain.py): print graininess ~ |d print value /
   d negative density| x sqrt(negative density) (Selwyn's law; Kodak gives no granularity curve for Gold), from this
   film's print model, green layer (E-58: green weighs most). Strongest around middle gray, about 0.3x at L* 20 and
-  0.4x at L* 90, almost none in the deepest shadows (the paper's flat ends). Built as a small global Amount plus six
-  luminance-range masks ("Grain L* 20" ... "Grain L* 95") that add LocalGrain; they read the image before the profile,
-  as Lightroom's range masks do. Fit within 0.75 8-bit levels.
-- Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the "Grain L*" masks in the
+  0.4x at L* 90, almost none in the deepest shadows (the paper's flat ends). Built as a small global Amount plus three
+  luminance-range masks ("Grain shadows", "Grain midtones", "Grain highlights", shapes fitted by tools/fit_masks.py)
+  that add LocalGrain; they read the image before the profile, as Lightroom's range masks do. Fit within 0.4 8-bit
+  levels.
+- Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the three "Grain ..." masks in the
   Masking panel before applying another grain preset. G200 Grain Off resets only the global grain.
 - How the strength is set: Kodak's Print Grain Index (PGI) scale starts at the viewer - 25 is "the approximate visual
   threshold for graininess" and 2 units are one just-noticeable difference (Kodak E-58), a 6 % change in granularity
@@ -83,9 +84,9 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
   partly from consumer labs' printing choices, which no data sheet records.
 
 ## Install (test)
-Lightroom Classic: copy release/Profiles/Gold200_Print.xmp and the files in release/Presets/ into Camera Raw's Settings
+Lightroom Classic: copy release/Profiles/Gold200_Endura.xmp and the files in release/Presets/ into Camera Raw's Settings
 folder (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
-restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profile is "Gold 200 Print"
+restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profile is "Gold 200 + Endura"
 in the profile group "Gold 200"; the grain presets are in the preset group "Gold 200".
 
 ## License

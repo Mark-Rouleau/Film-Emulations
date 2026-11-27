@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 - 2026-11-27
+- Profile renamed "Gold 200 + Endura" (was "Gold 200 Print"; Mark); files now Gold200_Endura.xmp and
+  Gold200_Endura*.cube. The profile keeps its internal ID, so photos using it keep it; delete the old
+  Gold200_Print.xmp if you installed it by hand. Profile table and LUT values unchanged.
+- Grain presets: three luminance-range masks ("Grain shadows", "Grain midtones", "Grain highlights") instead of six
+  (Mark: "six seems excessive"); shapes fitted by tools/fit_masks.py 1.0. The tone curve, the strength at middle gray
+  and the global Amount are unchanged; the masks follow the curve more closely (within 0.4 8-bit levels, was 0.75).
+- presets.py 1.3 (1.2 kept as old/presets_1.2.py); build.py and check.py 0.5.0.
+
 ## 0.4.0 - 2026-11-27
 - Grain now varies with tone (Mark: grain should "behave correctly based on the luminosity values"): each G200 Grain
   preset is a small global Amount plus six luminance-range masks ("Grain L* 20" ... "Grain L* 95") so print graininess

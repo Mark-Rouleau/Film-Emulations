@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py 0.4.0">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py 0.5.0">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -38,7 +38,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Gold 200 grain, 35 mm negative, for files up to about 16 MP (Amount 56 at middle gray, Size 70). Strength from Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a 10.6 in. wide print at 14 in.): 59, 2.73x the grain that is just visible, set from a measured visibility threshold. Across tones it follows the film and print (strongest in the midtones, fading in highlights and deep shadows) through luminance-range masks named 'Grain L*'. Grain size is a choice (Kodak gives none). To change grain presets, delete the 'Grain L*' masks in the Masking panel first (applied presets add masks). Grain layer. Version 0.4.0.</rdf:li>
+     <rdf:li xml:lang="x-default">Gold 200 grain, 35 mm negative, for files up to about 16 MP (Amount 56 at middle gray, Size 70). Strength from Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a 10.6 in. wide print at 14 in.): 59, 2.73x the grain that is just visible, set from a measured visibility threshold. Across tones it follows the film and print (strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks ('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in the Masking panel first (applied presets add masks). Grain layer. Version 0.5.0.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>
@@ -48,7 +48,63 @@
        crs:What="Correction"
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* 20"
+       crs:CorrectionName="Grain shadows"
+       crs:CorrectionSyncID="00BD5BA52D023DDA49CDF52D224BCE8A"
+       crs:LocalExposure="0"
+       crs:LocalHue="0"
+       crs:LocalSaturation="0"
+       crs:LocalContrast="0"
+       crs:LocalClarity="0"
+       crs:LocalSharpness="0"
+       crs:LocalBrightness="0"
+       crs:LocalToningHue="0"
+       crs:LocalToningSaturation="0"
+       crs:LocalExposure2012="0"
+       crs:LocalContrast2012="0"
+       crs:LocalHighlights2012="0"
+       crs:LocalShadows2012="0"
+       crs:LocalWhites2012="0"
+       crs:LocalBlacks2012="0"
+       crs:LocalClarity2012="0"
+       crs:LocalDehaze="0"
+       crs:LocalLuminanceNoise="0"
+       crs:LocalMoire="0"
+       crs:LocalDefringe="0"
+       crs:LocalTemperature="0"
+       crs:LocalTint="0"
+       crs:LocalTexture="0"
+       crs:LocalGrain="0.0730"
+       crs:LocalCurveRefineSaturation="100">
+      <crs:CorrectionMasks>
+       <rdf:Seq>
+        <rdf:li>
+         <rdf:Description
+          crs:What="Mask/RangeMask"
+          crs:MaskActive="true"
+          crs:MaskName="Luminance Range 1"
+          crs:MaskBlendMode="0"
+          crs:MaskInverted="false"
+          crs:MaskSyncID="25E6091CC171193ACFC5A5F13736AA41"
+          crs:MaskValue="1">
+         <crs:CorrectionRangeMask
+          crs:Version="3"
+          crs:Type="2"
+          crs:Invert="false"
+          crs:SampleType="0"
+          crs:LumRange="0.049000 0.152000 0.413000 0.675000"
+          crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
+         </rdf:Description>
+        </rdf:li>
+       </rdf:Seq>
+      </crs:CorrectionMasks>
+      </rdf:Description>
+     </rdf:li>
+     <rdf:li>
+      <rdf:Description
+       crs:What="Correction"
+       crs:CorrectionAmount="1"
+       crs:CorrectionActive="true"
+       crs:CorrectionName="Grain midtones"
        crs:CorrectionSyncID="A01976D83D15D7D42A5503E6BB3CF7C4"
        crs:LocalExposure="0"
        crs:LocalHue="0"
@@ -73,7 +129,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="0.1182"
+       crs:LocalGrain="0.3751"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
@@ -91,7 +147,7 @@
           crs:Type="2"
           crs:Invert="false"
           crs:SampleType="0"
-          crs:LumRange="0.060000 0.190000 0.210000 0.340000"
+          crs:LumRange="0.152000 0.471000 0.660000 0.973000"
           crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
          </rdf:Description>
         </rdf:li>
@@ -104,7 +160,7 @@
        crs:What="Correction"
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* 35"
+       crs:CorrectionName="Grain highlights"
        crs:CorrectionSyncID="9F3DB63FDBD2828902A271CFC75F7D2F"
        crs:LocalExposure="0"
        crs:LocalHue="0"
@@ -129,7 +185,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="0.3227"
+       crs:LocalGrain="0.0900"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
@@ -147,231 +203,7 @@
           crs:Type="2"
           crs:Invert="false"
           crs:SampleType="0"
-          crs:LumRange="0.210000 0.340000 0.360000 0.490000"
-          crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
-         </rdf:Description>
-        </rdf:li>
-       </rdf:Seq>
-      </crs:CorrectionMasks>
-      </rdf:Description>
-     </rdf:li>
-     <rdf:li>
-      <rdf:Description
-       crs:What="Correction"
-       crs:CorrectionAmount="1"
-       crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* 50"
-       crs:CorrectionSyncID="50F0AB7435228F626488FD2390104360"
-       crs:LocalExposure="0"
-       crs:LocalHue="0"
-       crs:LocalSaturation="0"
-       crs:LocalContrast="0"
-       crs:LocalClarity="0"
-       crs:LocalSharpness="0"
-       crs:LocalBrightness="0"
-       crs:LocalToningHue="0"
-       crs:LocalToningSaturation="0"
-       crs:LocalExposure2012="0"
-       crs:LocalContrast2012="0"
-       crs:LocalHighlights2012="0"
-       crs:LocalShadows2012="0"
-       crs:LocalWhites2012="0"
-       crs:LocalBlacks2012="0"
-       crs:LocalClarity2012="0"
-       crs:LocalDehaze="0"
-       crs:LocalLuminanceNoise="0"
-       crs:LocalMoire="0"
-       crs:LocalDefringe="0"
-       crs:LocalTemperature="0"
-       crs:LocalTint="0"
-       crs:LocalTexture="0"
-       crs:LocalGrain="0.4394"
-       crs:LocalCurveRefineSaturation="100">
-      <crs:CorrectionMasks>
-       <rdf:Seq>
-        <rdf:li>
-         <rdf:Description
-          crs:What="Mask/RangeMask"
-          crs:MaskActive="true"
-          crs:MaskName="Luminance Range 4"
-          crs:MaskBlendMode="0"
-          crs:MaskInverted="false"
-          crs:MaskSyncID="4EFFF0E25B8155E094802EA2432BA49A"
-          crs:MaskValue="1">
-         <crs:CorrectionRangeMask
-          crs:Version="3"
-          crs:Type="2"
-          crs:Invert="false"
-          crs:SampleType="0"
-          crs:LumRange="0.360000 0.490000 0.510000 0.640000"
-          crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
-         </rdf:Description>
-        </rdf:li>
-       </rdf:Seq>
-      </crs:CorrectionMasks>
-      </rdf:Description>
-     </rdf:li>
-     <rdf:li>
-      <rdf:Description
-       crs:What="Correction"
-       crs:CorrectionAmount="1"
-       crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* 65"
-       crs:CorrectionSyncID="606726750FDD2B21B060A6AEA43CE5F8"
-       crs:LocalExposure="0"
-       crs:LocalHue="0"
-       crs:LocalSaturation="0"
-       crs:LocalContrast="0"
-       crs:LocalClarity="0"
-       crs:LocalSharpness="0"
-       crs:LocalBrightness="0"
-       crs:LocalToningHue="0"
-       crs:LocalToningSaturation="0"
-       crs:LocalExposure2012="0"
-       crs:LocalContrast2012="0"
-       crs:LocalHighlights2012="0"
-       crs:LocalShadows2012="0"
-       crs:LocalWhites2012="0"
-       crs:LocalBlacks2012="0"
-       crs:LocalClarity2012="0"
-       crs:LocalDehaze="0"
-       crs:LocalLuminanceNoise="0"
-       crs:LocalMoire="0"
-       crs:LocalDefringe="0"
-       crs:LocalTemperature="0"
-       crs:LocalTint="0"
-       crs:LocalTexture="0"
-       crs:LocalGrain="0.4425"
-       crs:LocalCurveRefineSaturation="100">
-      <crs:CorrectionMasks>
-       <rdf:Seq>
-        <rdf:li>
-         <rdf:Description
-          crs:What="Mask/RangeMask"
-          crs:MaskActive="true"
-          crs:MaskName="Luminance Range 5"
-          crs:MaskBlendMode="0"
-          crs:MaskInverted="false"
-          crs:MaskSyncID="6F03AC562112ACEC20F91A9E8BE96562"
-          crs:MaskValue="1">
-         <crs:CorrectionRangeMask
-          crs:Version="3"
-          crs:Type="2"
-          crs:Invert="false"
-          crs:SampleType="0"
-          crs:LumRange="0.510000 0.640000 0.660000 0.790000"
-          crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
-         </rdf:Description>
-        </rdf:li>
-       </rdf:Seq>
-      </crs:CorrectionMasks>
-      </rdf:Description>
-     </rdf:li>
-     <rdf:li>
-      <rdf:Description
-       crs:What="Correction"
-       crs:CorrectionAmount="1"
-       crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* 80"
-       crs:CorrectionSyncID="4D03FD5D170720E3D8A7E4BADE57A8BC"
-       crs:LocalExposure="0"
-       crs:LocalHue="0"
-       crs:LocalSaturation="0"
-       crs:LocalContrast="0"
-       crs:LocalClarity="0"
-       crs:LocalSharpness="0"
-       crs:LocalBrightness="0"
-       crs:LocalToningHue="0"
-       crs:LocalToningSaturation="0"
-       crs:LocalExposure2012="0"
-       crs:LocalContrast2012="0"
-       crs:LocalHighlights2012="0"
-       crs:LocalShadows2012="0"
-       crs:LocalWhites2012="0"
-       crs:LocalBlacks2012="0"
-       crs:LocalClarity2012="0"
-       crs:LocalDehaze="0"
-       crs:LocalLuminanceNoise="0"
-       crs:LocalMoire="0"
-       crs:LocalDefringe="0"
-       crs:LocalTemperature="0"
-       crs:LocalTint="0"
-       crs:LocalTexture="0"
-       crs:LocalGrain="0.3056"
-       crs:LocalCurveRefineSaturation="100">
-      <crs:CorrectionMasks>
-       <rdf:Seq>
-        <rdf:li>
-         <rdf:Description
-          crs:What="Mask/RangeMask"
-          crs:MaskActive="true"
-          crs:MaskName="Luminance Range 6"
-          crs:MaskBlendMode="0"
-          crs:MaskInverted="false"
-          crs:MaskSyncID="BADF21091A5B389D72E1AD1A70F8D006"
-          crs:MaskValue="1">
-         <crs:CorrectionRangeMask
-          crs:Version="3"
-          crs:Type="2"
-          crs:Invert="false"
-          crs:SampleType="0"
-          crs:LumRange="0.660000 0.790000 0.810000 0.940000"
-          crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
-         </rdf:Description>
-        </rdf:li>
-       </rdf:Seq>
-      </crs:CorrectionMasks>
-      </rdf:Description>
-     </rdf:li>
-     <rdf:li>
-      <rdf:Description
-       crs:What="Correction"
-       crs:CorrectionAmount="1"
-       crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* 95"
-       crs:CorrectionSyncID="0C4ECE0D3D29DDCC7732E3831531A65B"
-       crs:LocalExposure="0"
-       crs:LocalHue="0"
-       crs:LocalSaturation="0"
-       crs:LocalContrast="0"
-       crs:LocalClarity="0"
-       crs:LocalSharpness="0"
-       crs:LocalBrightness="0"
-       crs:LocalToningHue="0"
-       crs:LocalToningSaturation="0"
-       crs:LocalExposure2012="0"
-       crs:LocalContrast2012="0"
-       crs:LocalHighlights2012="0"
-       crs:LocalShadows2012="0"
-       crs:LocalWhites2012="0"
-       crs:LocalBlacks2012="0"
-       crs:LocalClarity2012="0"
-       crs:LocalDehaze="0"
-       crs:LocalLuminanceNoise="0"
-       crs:LocalMoire="0"
-       crs:LocalDefringe="0"
-       crs:LocalTemperature="0"
-       crs:LocalTint="0"
-       crs:LocalTexture="0"
-       crs:LocalGrain="0.1089"
-       crs:LocalCurveRefineSaturation="100">
-      <crs:CorrectionMasks>
-       <rdf:Seq>
-        <rdf:li>
-         <rdf:Description
-          crs:What="Mask/RangeMask"
-          crs:MaskActive="true"
-          crs:MaskName="Luminance Range 7"
-          crs:MaskBlendMode="0"
-          crs:MaskInverted="false"
-          crs:MaskSyncID="B6A5037858965F51D1ADF1629D6403B6"
-          crs:MaskValue="1">
-         <crs:CorrectionRangeMask
-          crs:Version="3"
-          crs:Type="2"
-          crs:Invert="false"
-          crs:SampleType="0"
-          crs:LumRange="0.810000 0.940000 0.985000 0.995000"
+          crs:LumRange="0.445000 0.764000 0.990000 0.995000"
           crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
          </rdf:Description>
         </rdf:li>
