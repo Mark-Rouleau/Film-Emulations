@@ -2,6 +2,19 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 1.33 (November 27, 2026)
+
+```
+ * Grain: one preset per file size - KC Grain 12MP, 24MP and 42MP, with Kodachrome 64's grain. Kodachrome 25's grain is
+   about 11% finer, less than the smallest grain difference people see in a picture (about 15%; Kodak research, Zwick
+   1977), so the separate K25 presets are gone. The new presets are the former KC Grain K64 versions, renamed (same
+   settings and internal IDs).
+ * Recipe KC 1974-2010 K25 removed: without its own grain it was KC 1960s-2000s Slide plus grain. For Kodachrome 25
+   slides use KC 1960s-2000s Slide and add the KC Grain preset for your file size.
+ * Guide 1.49. Profiles, LUTs, the other presets and recipes unchanged.
+ * src/make_presets.py 1.32 (1.31 kept), src/make_recipes.py 1.23 (1.22 kept), src/make_guide.py 1.49 (1.48 kept).
+```
+
 ## Repository only (November 26, 2026, no release)
 
 ```

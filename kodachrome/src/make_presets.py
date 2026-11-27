@@ -1,4 +1,9 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 1.32 = make_presets 1.31; 1.30 kept as make_presets_v1.30.py).
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 1.33 = make_presets 1.32; 1.31 kept as make_presets_v1.31.py,
+1.30 as make_presets_v1.30.py).
+1.32 (2026-11-27): one grain preset per file size, KC Grain 12MP / 24MP / 42MP = Kodachrome 64's grain; K25 (RMS 9 vs 10, ~11 %
+finer) dropped as a separate preset - below the ~15 % just-noticeable granularity difference for pictures (Zwick, SMPTE J. 86(6),
+1977; 6 % for uniform areas). Mark: "the difference between the various kchrome grain settings is essentially invisible ...
+collapsing 25 & 64 into the strongest setting." Internal IDs = the K64 versions' (so they replace them on upgrade).
 1.31 also: KC Grain K64 / K25 in 12MP / 24MP / 42MP versions (Mark: "1" = file-size tiers, as T-MAX).
 1.31 (2026-11-26): the print presets, KC Reset Print and the recipes no longer set the highlight color-grade wheel or Blending
 (they set the defaults 0 / 0 / 50, unused since KC Gallery Print's paper-white tint was removed) - Mark: "That's the default state so
@@ -8,7 +13,7 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   SLIDE  KC Classic Slide           Exposure, Highlights, Shadows, Whites, Blacks, Texture, Clarity, Dehaze
   PRINT  KC Gallery / Type R / Internegative Print, KC Reset Print   tone curve, Saturation, Vibrance, HSL
   OPTIC  KC Old Lens                lens distortion, vignetting, Texture / Clarity (mask-free), Glow (LrC 16)
-  GRAIN  KC Grain K64 / K25         grain with a highlight luminance-range mask (written from a Lightroom-saved template)
+  GRAIN  KC Grain 12MP / 24MP / 42MP grain with a highlight luminance-range mask (written from a Lightroom-saved template)
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
@@ -42,14 +47,15 @@ GRAIN = {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"}
 # 42 MP x1.1905). Amount and the highlight mask's LocalGrain (which adds to Amount) scale together; Size stays as matched.
 # The 24 MP tier keeps the old preset's internal ID (hash of the old name), so upgrading replaces it in place.
 MP_TIERS = [("12MP", 0.7328, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"), ("42MP", 1.1905, "files of about 33 MP and up")]
-GRAIN_FILMS = [("K64", 21, -0.09, "Kodachrome 64", 10), ("K25", 19, -0.08, "Kodachrome 25", 9)]
-LEGACY_UUID_NAME = {f"KC Grain {f} 24MP": f"KC Grain {f}" for f, *_ in GRAIN_FILMS}
+GRAIN_FILMS = [("K64", 21, -0.09, "Kodachrome 64", 10)]   # 1.32: K25 (19, -0.08, RMS 9) merged into K64 - see the docstring
+LEGACY_UUID_NAME = {"KC Grain 24MP": "KC Grain K64", "KC Grain 12MP": "KC Grain K64 12MP", "KC Grain 42MP": "KC Grain K64 42MP"}   # 1.32: IDs of the K64 versions
 GRAIN_TIERS = {}
 for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
     for _t, _k, _range in MP_TIERS:
         _a, _l = round(_amt * _k), round(_loc * _k, 2)
-        GRAIN_TIERS[f"KC Grain {_f} {_t}"] = ("Kodachrome (KC)",
-            f"{_film} grain for {_range}, measured: matches Kodak's RMS granularity {_rms} (E-55) at mid-gray. Lightroom's grain looks "
+        GRAIN_TIERS[f"KC Grain {_t}"] = ("Kodachrome (KC)",
+            f"Kodachrome grain for {_range}, measured: matches Kodak's RMS granularity for {_film} ({_rms}, E-55) at mid-gray. Kodachrome 25 "
+            f"(9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), so this preset covers both. Lightroom's grain looks "
             f"stronger on small files and weaker on large ones at the same setting (measured: x1.36 at 12 MP, x0.84 at 42 MP against "
             f"24 MP), so this file-size version uses Amount {_a}. A luminance-range mask fades the grain in the highlights as film "
             f"does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.",

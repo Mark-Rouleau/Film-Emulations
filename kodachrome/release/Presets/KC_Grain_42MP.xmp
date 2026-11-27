@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="039032A737C50C15B63DBE20983A8644"
+   crs:UUID="05B8F2BCBF96B95D04143186F3B48F60"
    crs:SupportsAmount2="True"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
@@ -22,7 +22,7 @@
    crs:Version="18.7"
    crs:CompatibleVersion="251920384"
    crs:ProcessVersion="15.4"
-   crs:GrainAmount="23"
+   crs:GrainAmount="25"
    crs:GrainSize="14"
    crs:GrainFrequency="50"
    crs:PostCropVignetteAmount="0"
@@ -30,7 +30,7 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">KC Grain K25 42MP</rdf:li>
+     <rdf:li xml:lang="x-default">KC Grain 42MP</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
@@ -50,7 +50,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Kodachrome 25 grain for files of about 33 MP and up, measured: matches Kodak's RMS granularity 9 (E-55) at mid-gray. Lightroom's grain looks stronger on small files and weaker on large ones at the same setting (measured: x1.36 at 12 MP, x0.84 at 42 MP against 24 MP), so this file-size version uses Amount 23. A luminance-range mask fades the grain in the highlights as film does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.</rdf:li>
+     <rdf:li xml:lang="x-default">Kodachrome grain for files of about 33 MP and up, measured: matches Kodak's RMS granularity for Kodachrome 64 (10, E-55) at mid-gray. Kodachrome 25 (9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), so this preset covers both. Lightroom's grain looks stronger on small files and weaker on large ones at the same setting (measured: x1.36 at 12 MP, x0.84 at 42 MP against 24 MP), so this file-size version uses Amount 25. A luminance-range mask fades the grain in the highlights as film does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>
@@ -61,7 +61,7 @@
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
        crs:CorrectionName="Mask 1"
-       crs:CorrectionSyncID="DA2BBF053983102601DF1B371D5A789A"
+       crs:CorrectionSyncID="68F11A9B17CADABFF721574797E993BA"
        crs:LocalExposure="0"
        crs:LocalHue="0"
        crs:LocalSaturation="0"
@@ -85,7 +85,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="-0.10"
+       crs:LocalGrain="-0.11"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
@@ -96,7 +96,7 @@
           crs:MaskName="Luminance Range 1"
           crs:MaskBlendMode="0"
           crs:MaskInverted="false"
-          crs:MaskSyncID="8D5CF07AC049BC3FEF29C65045C3C8CE"
+          crs:MaskSyncID="6EA49A2BF3D6BA3C0B01BA99EAABB54F"
           crs:MaskValue="1">
          <crs:CorrectionRangeMask
           crs:Version="3"

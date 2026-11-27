@@ -6,13 +6,13 @@ project is not affiliated with, sponsored or endorsed by Eastman Kodak Company o
 Camera profiles and develop presets for Adobe Lightroom Classic that render digital photos the way Kodachrome
 slides look, built from measurements of real slides rather than from memory of how Kodachrome "should" look.
 
-**Current release: 1.32 (November 26, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
+**Current release: 1.33 (November 27, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
 
 | Folder | What it is |
 |---|---|
 | `release/Profiles/` | 3 camera profiles (group "Kodachrome"): **1939-1955 KC Slide**, **1938-1951 KC Sheet**, **1956-2010 KC Slide** (Display P3: holds colors beyond sRGB as far as Kodak's film data reach) |
-| `release/Presets/` | 14 presets: KC Classic Slide, KC Old Lens, KC Grain K64 / K25 (12 / 24 / 42 MP), KC Projector Fading 20 min, the print looks, and resets |
-| `release/Recipes/` | 8 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1960s-2000s Slide |
+| `release/Presets/` | 11 presets: KC Classic Slide, KC Old Lens, KC Grain 12MP / 24MP / 42MP, KC Projector Fading 20 min, the print looks, and resets |
+| `release/Recipes/` | 7 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1960s-2000s Slide |
 | `release/LUTs (cube)/` | the same three looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
 | `release/Kodachrome_for_Lightroom_Guide.pdf` | 9-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
 

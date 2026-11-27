@@ -1,4 +1,6 @@
-"""make_recipes.py OUT_DIR - writes the eight "Kodachrome Recipes (KC)" presets (Release 1.29 = make_recipes 1.22):
+"""make_recipes.py OUT_DIR - writes the seven "Kodachrome Recipes (KC)" presets (Release 1.33 = make_recipes 1.23; 1.22 kept as
+make_recipes_v1.22.py). 1.23 (2026-11-27): KC 1974-2010 K25 dropped - with K25 grain merged into the shared KC Grain presets it would only
+be KC 1960s-2000s Slide + 24 MP grain (Mark: "Drop it"). Earlier:
 each recipe = one KC profile (embedded as a Look, read from $KC_PROFILES) + the named KC presets, built from
 make_presets.py's own layer definitions, so a recipe always equals profile + the named presets. History: CHANGELOG.md."""
 import sys, re, hashlib, xml.etree.ElementTree as ET
@@ -10,7 +12,6 @@ out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 ns = {"__name__": "recipes"}; sys_argv = sys.argv; sys.argv = ["x", str(out / "_tmp")]
 exec(pre, ns); sys.argv = sys_argv
 P0, SLIDE, PRINT, OPTIC, GRAIN, GLOW = ns["P"], ns["SLIDE"], ns["PRINT"], ns["OPTIC"], ns["GRAIN"], ns["GLOW"]
-GK25 = {k: v for k, v in P0["KC Grain K25 24MP"][2].items() if k in GRAIN}
 import os
 assert os.environ.get("KC_PROFILES"), "set KC_PROFILES to the folder with the three profile .xmp files"
 _PD = Path(os.environ["KC_PROFILES"])
@@ -58,13 +59,11 @@ R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1960s-2000s Slide", "Slide", CLASSIC, dict(PRINT), False, "1956-2010 KC Slide + KC Classic Slide. Also for late-1950s slides (from 1956: richer greens)."),
  ("KC 1960s-70s Lab Print", "Slide", dict(SLIDE), PR("KC Type R Print"), False, "1956-2010 KC Slide + KC Type R Print: the lab print made straight from the slide."),
  ("KC 1970s Gallery Print", "Slide", dict(SLIDE), PR("KC Gallery Print"), False, "1956-2010 KC Slide + KC Gallery Print: an exhibition print from the slide."),
- ("KC 1974-2010 K25", "K25", CLASSIC, dict(PRINT), False, "1956-2010 KC Slide + KC Classic Slide + KC Grain K25 24MP (Kodachrome 25's finer grain)."),
 ]
 P = {}; LOOK = {}
 for name, prof, sl, pr, old, desc in R:
     assert len(name) <= 30, name
-    s = {**SLIDE, **sl, **PRINT, **pr, **(OLD if old else {**OPTIC, **GLOW}), **(GK25 if prof == "K25" else GRAIN)}   # 1.2: grain layer
-    if prof == "K25": s["_rangemask"] = P0["KC Grain K25 24MP"][2]["_rangemask"]   # 1.4: K25 grain highlight mask
+    s = {**SLIDE, **sl, **PRINT, **pr, **(OLD if old else {**OPTIC, **GLOW}), **GRAIN}   # 1.2: grain layer (1.23: K25 grain gone)
     pn, lx = look_xml(PROF[prof]); LOOK[name] = lx
     P[name] = (G, f"Recipe: {desc} Profile: {pn}.", s)
 ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out

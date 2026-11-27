@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 1.32 (November 26, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 1.33 (November 27, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -6,15 +6,33 @@ CONTENTS
             1939-1955 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (10): KC Classic Slide, KC Old Lens, KC Grain K64 / K25 in 12MP, 24MP and 42MP
-                                    versions, KC Projector Fading 20 min, KC Reset All
+ Presets\   "Kodachrome (KC)" (7): KC Classic Slide, KC Old Lens, KC Grain 12MP / 24MP / 42MP,
+                                    KC Projector Fading 20 min, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
- Recipes\   "Kodachrome Recipes (KC)" (8): one-click era looks (profile + presets), see the guide's Era recipes section
+ Recipes\   "Kodachrome Recipes (KC)" (7): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
  in subfolders - see the guide's section on the LUTs),
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 1.32
+ * Grain: one preset per file size - KC Grain 12MP, 24MP and 42MP, with Kodachrome 64's grain. Kodachrome 25's grain is
+   about 11% finer, less than the smallest grain difference people see in a picture (about 15%; Kodak research, Zwick
+   1977), so the separate K25 presets are gone. The new presets are the former KC Grain K64 versions, renamed (same
+   settings and internal IDs).
+ * Recipe KC 1974-2010 K25 removed: without its own grain it was KC 1960s-2000s Slide plus grain. For Kodachrome 25
+   slides use KC 1960s-2000s Slide and add the KC Grain preset for your file size.
+ * Guide 1.49. Profiles, LUTs, the other presets and recipes unchanged.
+
+UPGRADING FROM 1.32
+ 1. Close Lightroom. In your Camera Raw Settings folder DELETE the six KC Grain K64 / K25 presets (12MP, 24MP, 42MP)
+    and the recipe KC 1974-2010 K25.
+ 2. Start Lightroom and import KC Grain 12MP, 24MP and 42MP from Presets\. Nothing else changed.
+ 3. Replace your copy of the guide.
+ FROM OLDER RELEASES: also follow the upgrade steps below (1.32), using this release's files; in the 1.32 steps, the
+ grain presets to import are now KC Grain 12MP / 24MP / 42MP and there are seven recipes.
+
+---- Release 1.32 notes ----
 CHANGED SINCE 1.31.2
  * NEW preset KC Projector Fading 20 min (group "Kodachrome (KC)"): fading caused by projection. Projector light fades
    Kodachrome's magenta dye first and most in the lightest areas (Wilhelm 1993), so light tones turn green, pale skies
