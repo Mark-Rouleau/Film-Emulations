@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.2.0 (November 26, 2026, test build). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.3.0 (November 27, 2026, test build). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 1)
@@ -8,8 +8,8 @@ CONTENTS
                 G200 Grain 35mm 12MP / 24MP / 42MP   35 mm negative, by file size
                 G200 Grain 120 12MP / 24MP / 42MP    120 negative (finer, by Kodak's Print Grain Index)
                 G200 Grain Off                       grain back to default
-                Relative strengths from Kodak's data; the overall level is a choice (equal to the Kodachrome 64
-                grain for 35 mm at 24 MP), as Kodak publishes no rms granularity for Gold 200.
+                Strength from Kodak's Print Grain Index for Gold 200 at a full-screen view, set from a
+                measured visibility threshold; grain size is a choice. Smaller views show less grain.
  LUTs (cube)\   Gold200_Print.cube (sRGB / Rec.709, 33 points); Display P3\ (33 points); ProPhoto\ (65 points).
                 A .cube has no color-space tag: use the one that matches your document. Built on Lightroom's
                 rendering; other apps can give different results.

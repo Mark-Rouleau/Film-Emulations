@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 - 2026-11-27
+- Grain presets stronger and coarser (Size 70, was 14): G200 Grain 35mm 12MP / 24MP / 42MP = Amount 56 / 76 / 91 (was
+  15 / 21 / 25); G200 Grain 120 = 39 / 53 / 63 (was 11 / 15 / 18). 0.2.0's level, anchored on Kodachrome 64's grain,
+  was too weak (Mark: Gold's grain is "pretty visible at standard viewing distances. These, not so much"). The level now
+  comes from Mark's measured visibility thresholds in Lightroom (grain just visible at Amount 60 / 50 / 40 / 35 / 28 for
+  Size 14 / 25 / 40 / 55 / 70, 24 MP middle gray, full-screen view 19 in. wide at 25 in.) and Kodak's Print Grain Index
+  scale (25 = visual threshold; Gold 200 59 for 35 mm and 47 for 120 at that view; 2 units per 6 % granularity), so
+  35 mm is 2.73x and 120 1.88x the just-visible grain. Size 70 is a choice: Kodak gives no clump size, and smaller
+  Sizes cannot reach Gold's grain within Lightroom's Amount limit of 100 at 42 MP.
+- presets.py 1.1 (1.0 kept as old/presets_1.0.py); build.py and check.py 0.3.0.
+- Profile and LUTs: unchanged except the version in their text.
+
 ## 0.2.0 - 2026-11-26
 - New: grain presets in the preset group "Gold 200" - G200 Grain 35mm and G200 Grain 120, each in 12MP / 24MP / 42MP
   versions (Amount 15 / 21 / 25 and 11 / 15 / 18; Size 14, Frequency 50), and G200 Grain Off. Relative strengths come from

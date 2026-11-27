@@ -20,6 +20,7 @@ Revision history
   0.1.0  2026-11-26  first version.
   0.2.0  2026-11-26  grain presets: rebuilt and compared; Amounts follow presets.py's rule (fixed list as a regression
                      guard); version stamp and empty copyright field.
+  0.3.0  2026-11-27  grain presets from presets.py 1.1: new expected Amounts, Size 70, PGI factors.
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -137,11 +138,13 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
     name = re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', t).group(1)
     got[name] = {k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS}
     ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
-exp = {"G200 Grain 35mm 24MP": 21, "G200 Grain 35mm 12MP": 15, "G200 Grain 35mm 42MP": 25,
-       "G200 Grain 120 24MP": 15, "G200 Grain 120 12MP": 11, "G200 Grain 120 42MP": 18, "G200 Grain Off": 0}
+exp = {"G200 Grain 35mm 24MP": 76, "G200 Grain 35mm 12MP": 56, "G200 Grain 35mm 42MP": 91,
+       "G200 Grain 120 24MP": 53, "G200 Grain 120 12MP": 39, "G200 Grain 120 42MP": 63, "G200 Grain Off": 0}
 ok(set(got) == set(exp) and all(int(got[k]["GrainAmount"]) == v for k, v in exp.items()),
    f"grain Amounts {dict((k, int(v['GrainAmount'])) for k, v in sorted(got.items()))}")
-ok(abs(PR.format_factor("120") - 1.06 ** -5.5) < 1e-12, f"120 factor x{PR.format_factor('120'):.4f} (Kodak PGI 33 vs 44, 6 % per 2 units)")
+ok(all(got[k]["GrainSize"] == "70" for k in exp if k != "G200 Grain Off"), "grain Size 70 (the choice)")
+ok(abs(PR.factor("35mm") - 2.726) < 0.002 and abs(PR.factor("120") - 1.880) < 0.002,
+   f"PGI factors 35 mm x{PR.factor('35mm'):.3f}, 120 x{PR.factor('120'):.3f} (Kodak E-7022 PGI at the reference view)")
 
 # ---------------------------------------------------------------- 5. version
 first = re.search(r"^## (\d\S*)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)   # first released version

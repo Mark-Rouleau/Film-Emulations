@@ -1,4 +1,4 @@
-# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.2.0
+# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.3.0
 
 Test version (November 26, 2026): one profile, its LUTs and grain presets, for trying in Lightroom before a release.
 A guide is not made yet.
@@ -33,14 +33,25 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
 ## Grain presets
 "G200 Grain 35mm" and "G200 Grain 120", each for 12 MP / 24 MP / 42 MP files, and "G200 Grain Off" (preset group
 "Gold 200"). Optional: the profile does not depend on them.
-- From Kodak's data: 120 is finer than 35 mm by Kodak's Print Grain Index (33 vs 44 at 4x6, E-7022). On Kodak's
-  perceptual scale 2 units are one just-noticeable difference and a 6 % change in granularity (E-58; Kodak patent
-  US 5,629,769), so 120's grain is x0.726 of 35 mm's. File-size tiers use T-MAX's measurement of Lightroom.
-- A choice: the overall level. Kodak publishes no rms granularity for Gold 200, and the Print Grain Index cannot be
-  converted to Lightroom's scale without the ANSI/I3A IT2.37 method, so 35 mm at 24 MP starts at the Kodachrome 64 grain
-  measured in Lightroom (Amount 21, Size 14), to be adjusted by eye in testing.
-- Not modeled: grain size per format, how grain varies with tone (no granularity curve for Gold), colored dye-cloud grain
-  (Lightroom's grain is monochrome).
+
+| Preset | 12 MP | 24 MP | 42 MP |
+|---|---|---|---|
+| G200 Grain 35mm | 56 | 76 | 91 |
+| G200 Grain 120 | 39 | 53 | 63 |
+
+(Grain Amount; Size 70, Roughness 50.)
+- How the strength is set: Kodak's Print Grain Index (PGI) scale starts at the viewer - 25 is "the approximate visual
+  threshold for graininess" and 2 units are one just-noticeable difference (Kodak E-58), a 6 % change in granularity
+  (Kodak patent US 5,629,769). Mark measured where Lightroom's grain becomes just visible on a flat 24 MP middle gray at a
+  full-screen view (19 in. wide at 25 in., like a 10.6 in. print at Kodak's 14 in.). Kodak's PGI for Gold 200 at that
+  view is 59 for 35 mm and 47 for 120 (E-7022, interpolated by magnification), so the presets are 2.73x and 1.88x the
+  just-visible Amount. File-size tiers use T-MAX's measurement of Lightroom.
+- Choices: the grain Size (70; Kodak gives no clump size, and smaller Sizes cannot reach Gold's grain within Lightroom's
+  Amount limit at 42 MP) and the reference view (full screen). Smaller views show less grain, as smaller prints of real
+  film do. Assumed: Lightroom's Amount scales linearly with granularity and the file-size factors hold at Size 70 (both
+  measured at Size 14).
+- Not modeled: how grain varies with tone (no granularity curve for Gold), colored dye-cloud grain (Lightroom's grain is
+  monochrome), a different clump size for 120.
 
 ## Choices (where the data do not decide)
 - Paper: Endura Premier (Mark, 2026-11-26: "Yes to Endura"), one of the four papers Kodak's Gold 200 sheet lists.

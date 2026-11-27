@@ -17,6 +17,7 @@ Requires Python 3.9+ and numpy. check.py rebuilds into a temporary folder and co
 Revision history
   0.1.0  2026-11-26  first version.
   0.2.0  2026-11-26  grain presets (presets.py 1.0); profile and LUTs unchanged except the version in their text.
+  0.3.0  2026-11-27  grain presets from presets.py 1.1 (stronger, Size 70); profile and LUTs: version text only.
 """
 import hashlib, os, shutil, sys, uuid
 import numpy as np
@@ -27,7 +28,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold and Endura are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")

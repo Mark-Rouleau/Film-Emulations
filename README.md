@@ -8,7 +8,7 @@ emulate classic films. Each film is built from published film data and measureme
 |---|---|---|---|
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 0.17.2 (November 26, 2026) | 20 profiles (Normal, Push+1, Push+2, Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 12 / 24 / 42 MP files, acutance, edge burn and reset presets, 20 .cube LUTs, 6-page guide |
 | Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 1.32 (November 26, 2026) | 3 era profiles (1939-1955 slide, 1938-1951 sheet film, 1956-2010 slide), 14 presets, 8 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 9-page guide |
-| Inspired by Kodak Gold 200 (color negative, printed on Endura paper) | [`gold200/`](gold200/) | 0.2.0 test build (not released) | 1 profile (wide color), 7 grain presets, .cube LUTs in sRGB, Display P3 and ProPhoto |
+| Inspired by Kodak Gold 200 (color negative, printed on Endura paper) | [`gold200/`](gold200/) | 0.3.0 test build (not released) | 1 profile (wide color), 7 grain presets, .cube LUTs in sRGB, Display P3 and ProPhoto |
 
 ## Installing
 
