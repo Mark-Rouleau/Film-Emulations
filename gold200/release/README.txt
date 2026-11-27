@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.3.0 (November 27, 2026, test build). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.4.0 (November 27, 2026, test build). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 1)
@@ -10,6 +10,8 @@ CONTENTS
                 G200 Grain Off                       grain back to default
                 Strength from Kodak's Print Grain Index for Gold 200 at a full-screen view, set from a
                 measured visibility threshold; grain size is a choice. Smaller views show less grain.
+                Grain follows tone like the film's prints (strongest in midtones) through masks named
+                "Grain L* ..."; to change grain presets, delete those masks in the Masking panel first.
  LUTs (cube)\   Gold200_Print.cube (sRGB / Rec.709, 33 points); Display P3\ (33 points); ProPhoto\ (65 points).
                 A .cube has no color-space tag: use the one that matches your document. Built on Lightroom's
                 rendering; other apps can give different results.

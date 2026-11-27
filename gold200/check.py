@@ -10,7 +10,8 @@
      the gray scale rises monotonically.
   4. Shipped files agree with the model: the profile table equals the model at its nodes; the sRGB LUT gives
      the same colors as the profile table for sRGB input (Oklab median < 0.002, 99th percentile < 0.02).
-  4b. Grain presets: the Amounts follow presets.py's rule; version stamp; empty copyright field (T-MAX convention).
+  4b. Grain presets: effective Amount at middle gray follows presets.py's rule; masks fit the tone curve and follow
+      Lightroom's mask rules; version stamp; empty copyright field (T-MAX convention).
   5. Version: build.py's VERSION heads CHANGELOG.md and appears in README.md and release/README.txt.
   6. Privacy / data scan over gold200/: no images, PDFs (Kodak's data sheets are not redistributed) or
      e-mail addresses.
@@ -21,6 +22,8 @@ Revision history
   0.2.0  2026-11-26  grain presets: rebuilt and compared; Amounts follow presets.py's rule (fixed list as a regression
                      guard); version stamp and empty copyright field.
   0.3.0  2026-11-27  grain presets from presets.py 1.1: new expected Amounts, Size 70, PGI factors.
+  0.4.0  2026-11-27  masked grain presets (presets.py 1.2): effective Amount at middle gray, mask fit, mask rules,
+                     tone curve shape, Grain Off without masks.
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -136,13 +139,31 @@ got = {}
 for p in sorted((REL / "Presets").glob("*.xmp")):
     t = p.read_text(encoding="utf-8")
     name = re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', t).group(1)
-    got[name] = {k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS}
+    got[name] = ({k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS},
+                 [float(x) for x in re.findall(r'crs:LocalGrain="([^"]*)"', t)],
+                 [tuple(float(v) for v in x.split()) for x in re.findall(r'crs:LumRange="([^"]*)"', t)])
     ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
-exp = {"G200 Grain 35mm 24MP": 76, "G200 Grain 35mm 12MP": 56, "G200 Grain 35mm 42MP": 91,
-       "G200 Grain 120 24MP": 53, "G200 Grain 120 12MP": 39, "G200 Grain 120 42MP": 63, "G200 Grain Off": 0}
-ok(set(got) == set(exp) and all(int(got[k]["GrainAmount"]) == v for k, v in exp.items()),
-   f"grain Amounts {dict((k, int(v['GrainAmount'])) for k, v in sorted(got.items()))}")
-ok(all(got[k]["GrainSize"] == "70" for k in exp if k != "G200 Grain Off"), "grain Size 70 (the choice)")
+mid_exp = {"G200 Grain 35mm 24MP": 76, "G200 Grain 35mm 12MP": 56, "G200 Grain 35mm 42MP": 91,
+           "G200 Grain 120 24MP": 53, "G200 Grain 120 12MP": 39, "G200 Grain 120 42MP": 63}
+ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)}")
+Lg = np.linspace(0.02, 0.98, 400)
+for n, want_mid in mid_exp.items():
+    st, loc, rng = got[n]
+    full = np.zeros(len(PR.KNOTS)); used = [i for i, c in enumerate(PR.presets()[n][1]["_local"]) if abs(c) >= 0.0005]
+    full[used] = loc
+    eff = PR.effective(float(st["GrainAmount"]), full, Lg)
+    mid_eff = float(PR.effective(float(st["GrainAmount"]), full, PR.lstar(MD.MID_DISPLAY)))
+    err = float(np.abs(eff - PR.target(PR.presets()[n][1]["_mid"], Lg)).max())
+    ok(abs(mid_eff - want_mid) <= 1.5 and st["GrainSize"] == "70", f"{n}: effective Amount {mid_eff:.1f} at middle gray (rule {want_mid}), Size {st['GrainSize']}")
+    ok(err * 0.1692 <= 0.8, f"{n}: masks fit the tone curve within {err * 0.1692:.2f} 8-bit levels (<= 0.8; T-MAX: Mark could not see 1.47)")
+    ok(eff.max() <= 100 and len(rng) <= 6 and all(a < b < c < d for a, b, c, d in rng) and
+       min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
+       f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
+st, loc, rng = got["G200 Grain Off"]
+ok(st["GrainAmount"] == "0" and not loc, "G200 Grain Off: Amount 0, no masks")
+Lc, rc = PR.tone_curve()
+ok(0.95 <= float(np.interp(PR.lstar(MD.MID_DISPLAY), Lc, rc)) <= 1.05 and rc.max() < 1.1 and float(np.interp(0.9, Lc, rc)) < 0.6
+   and float(np.interp(0.2, Lc, rc)) < 0.5, f"grain tone curve: x{np.interp(0.2, Lc, rc):.2f} at L* 20, 1 at middle gray, peak x{rc.max():.2f}, x{np.interp(0.9, Lc, rc):.2f} at L* 90")
 ok(abs(PR.factor("35mm") - 2.726) < 0.002 and abs(PR.factor("120") - 1.880) < 0.002,
    f"PGI factors 35 mm x{PR.factor('35mm'):.3f}, 120 x{PR.factor('120'):.3f} (Kodak E-7022 PGI at the reference view)")
 

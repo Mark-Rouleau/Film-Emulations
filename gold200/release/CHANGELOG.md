@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 - 2026-11-27
+- Grain now varies with tone (Mark: grain should "behave correctly based on the luminosity values"): each G200 Grain
+  preset is a small global Amount plus six luminance-range masks ("Grain L* 20" ... "Grain L* 95") so print graininess
+  follows the film and print - T-MAX's method (|d print / d negative density| x Selwyn's sqrt(density)) on Gold's own
+  print model. Strongest around middle gray (x1.02 peak at input L* 56), x0.3 at L* 20, x0.4 at L* 90, almost none in
+  the deepest shadows. Strength at middle gray unchanged from 0.3.0 (35 mm 56 / 76 / 91, 120 39 / 53 / 63); masks fit
+  the curve within 0.75 8-bit levels. Lightroom's mask behavior as measured for T-MAX.
+- Note: applied presets add masks. To change grain presets, delete the "Grain L*" masks in the Masking panel first;
+  G200 Grain Off resets the global grain only.
+- presets.py 1.2 (1.1 kept as old/presets_1.1.py); build.py and check.py 0.4.0.
+- Profile and LUTs: unchanged except the version in their text.
+
 ## 0.3.0 - 2026-11-27
 - Grain presets stronger and coarser (Size 70, was 14): G200 Grain 35mm 12MP / 24MP / 42MP = Amount 56 / 76 / 91 (was
   15 / 21 / 25); G200 Grain 120 = 39 / 53 / 63 (was 11 / 15 / 18). 0.2.0's level, anchored on Kodachrome 64's grain,

@@ -1,4 +1,4 @@
-# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.3.0
+# Color negative profile inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.4.0
 
 Test version (November 26, 2026): one profile, its LUTs and grain presets, for trying in Lightroom before a release.
 A guide is not made yet.
@@ -39,7 +39,15 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
 | G200 Grain 35mm | 56 | 76 | 91 |
 | G200 Grain 120 | 39 | 53 | 63 |
 
-(Grain Amount; Size 70, Roughness 50.)
+(Grain Amount at middle gray; Size 70, Roughness 50.)
+- Across tones: grain follows the film and print, as for T-MAX (tmax100/grain.py): print graininess ~ |d print value /
+  d negative density| x sqrt(negative density) (Selwyn's law; Kodak gives no granularity curve for Gold), from this
+  film's print model, green layer (E-58: green weighs most). Strongest around middle gray, about 0.3x at L* 20 and
+  0.4x at L* 90, almost none in the deepest shadows (the paper's flat ends). Built as a small global Amount plus six
+  luminance-range masks ("Grain L* 20" ... "Grain L* 95") that add LocalGrain; they read the image before the profile,
+  as Lightroom's range masks do. Fit within 0.75 8-bit levels.
+- Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the "Grain L*" masks in the
+  Masking panel before applying another grain preset. G200 Grain Off resets only the global grain.
 - How the strength is set: Kodak's Print Grain Index (PGI) scale starts at the viewer - 25 is "the approximate visual
   threshold for graininess" and 2 units are one just-noticeable difference (Kodak E-58), a 6 % change in granularity
   (Kodak patent US 5,629,769). Mark measured where Lightroom's grain becomes just visible on a flat 24 MP middle gray at a
@@ -50,8 +58,7 @@ Kodachrome; a .cube has no color-space tag, so use the one that matches your doc
   Amount limit at 42 MP) and the reference view (full screen). Smaller views show less grain, as smaller prints of real
   film do. Assumed: Lightroom's Amount scales linearly with granularity and the file-size factors hold at Size 70 (both
   measured at Size 14).
-- Not modeled: how grain varies with tone (no granularity curve for Gold), colored dye-cloud grain (Lightroom's grain is
-  monochrome), a different clump size for 120.
+- Not modeled: colored dye-cloud grain (Lightroom's grain is monochrome), a different clump size for 120.
 
 ## Choices (where the data do not decide)
 - Paper: Endura Premier (Mark, 2026-11-26: "Yes to Endura"), one of the four papers Kodak's Gold 200 sheet lists.
