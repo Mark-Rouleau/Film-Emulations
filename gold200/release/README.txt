@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.7.0 (November 27, 2026, test build). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.8.0 (November 28, 2026, test build). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 2)
@@ -13,7 +13,8 @@ CONTENTS
                 G200 EDGE Grain 120 12MP / 24MP / 42MP    120 negative (finer)          } + EDGE
                 G200 Grain Off                            grain back to default
                 Strength from Kodak's Print Grain Index for Gold 200 at a full-screen view, set from a
-                measured visibility threshold; grain size is a choice. Smaller views show less grain.
+                measured visibility threshold (blind test; 0.8.0 presets are about half as strong as
+                before); grain size is a choice. Smaller views show less grain.
                 Grain follows tone like the film's prints (strongest in midtones) through three masks
                 ("Grain shadows / midtones / highlights"); to change grain presets, delete those masks in
                 the Masking panel first.

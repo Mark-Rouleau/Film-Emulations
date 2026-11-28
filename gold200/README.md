@@ -62,32 +62,42 @@ Grain Index for the film); they differ across tones because the papers do.
 
 | Preset | 12 MP | 24 MP | 42 MP |
 |---|---|---|---|
-| G200 Grain 35mm | 56 | 76 | 91 |
-| G200 Grain 120 | 39 | 53 | 63 |
+| G200 Grain 35mm | 32 | 36 | 37 |
+| G200 Grain 120 | 22 | 25 | 26 |
 
-(Grain Amount at middle gray; Size 70, Roughness 50.)
+(Grain Amount at middle gray; Size 70, Roughness 50. Before 0.8.0: 56 / 76 / 91 and 39 / 53 / 63.)
 - Across tones: grain follows the film and print, as for T-MAX (tmax100/grain.py): print graininess ~ |d print value /
   d negative density| x sqrt(negative density) (Selwyn's law; Kodak gives no granularity curve for Gold), from this
   film's print model, green layer (E-58: green weighs most). Strongest around middle gray, about 0.3x at L* 20 and
   0.4x at L* 90, almost none in the deepest shadows (the paper's flat ends). Built as a small global Amount plus three
   luminance-range masks ("Grain shadows", "Grain midtones", "Grain highlights", shapes fitted by tools/fit_masks.py)
-  that add LocalGrain; they read the image before the profile, as Lightroom's range masks do. Fit within 0.4 8-bit
+  that add LocalGrain; they read the image before the profile, as Lightroom's range masks do. Fit within 0.13 8-bit
   levels. On EDGE the softer print keeps more grain at the ends (x0.56 at L* 90, x0.19 at L* 10; Endura x0.40 and
-  x0.09), so the EDGE presets have their own three masks (fit within 0.53 levels - the best three positive masks
-  reach on EDGE's curve; four would reach 0.31).
+  x0.09), so the EDGE presets have their own three masks (fit within 0.18 levels at 0.8.0's strengths).
 - Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the three "Grain ..." masks in the
   Masking panel before applying another grain preset. G200 Grain Off resets only the global grain.
 - How the strength is set: Kodak's Print Grain Index (PGI) scale starts at the viewer - 25 is "the approximate visual
   threshold for graininess" and 2 units are one just-noticeable difference (Kodak E-58), a 6 % change in granularity
   (Kodak patent US 5,629,769). Kodak's Gold 200 sheet (E-7022) words it as a change of four units being just
-  noticeable for 90 percent of observers; the strength rests on the patent's 6 % per 2 units either way. Mark measured where Lightroom's grain becomes just visible on a flat 24 MP middle gray at a
-  full-screen view (19 in. wide at 25 in., like a 10.6 in. print at Kodak's 14 in.). Kodak's PGI for Gold 200 at that
-  view is 59 for 35 mm and 47 for 120 (E-7022, interpolated by magnification), so the presets are 2.73x and 1.88x the
-  just-visible Amount. File-size tiers use T-MAX's measurement of Lightroom.
-- Choices: the grain Size (70; Kodak gives no clump size, and smaller Sizes cannot reach Gold's grain within Lightroom's
-  Amount limit at 42 MP) and the reference view (full screen). Smaller views show less grain, as smaller prints of real
-  film do. Assumed: Lightroom's Amount scales linearly with granularity and the file-size factors hold at Size 70 (both
-  measured at Size 14).
+  noticeable for 90 percent of observers; the strength rests on the patent's 6 % per 2 units either way, and
+  Kodak's own table supports it (20 units for twice the magnification, i.e. twice the print granularity: 7 % per 2
+  units). Kodak's PGI for Gold 200 at a full-screen view (19 in. wide at 25 in., like a 10.6 in. print at Kodak's 14 in.)
+  is 59 for 35 mm and 47 for 120 (E-7022, interpolated by magnification), so the presets are 2.73x and 1.88x the
+  Amount at which grain is just noticeable.
+- The threshold (0.8.0): measured blind by Mark at his full-screen scale on Lightroom's own Size 70 grain
+  (tools/grain_threshold_test/): grain noticed on its own half the time at Amount 13.1 (yes / no test with smooth
+  patches mixed in; no false alarms); picked against a smooth patch 75 % of the time at Amount 9. The yes / no value
+  is used - it matches "noticing grain in a photo". 0.3.0-0.7.0 used Mark's slider estimate, 28 (Mark, 2026-11-28: all
+  presets "too strong"). The page shows the same grain as Lightroom at Fit (Mark matched Amount 28 to 28).
+- Lightroom measured at Size 70 (0.8.0, tools/measure_grain_exports.py, Mark's exports of flat gray): grain strength
+  is proportional to Amount (0.122 8-bit levels per unit at the full-screen view); Lightroom scales grain with the
+  image, so 12 MP files need x0.909 and 42 MP files x1.050 of the 24 MP Amount (T-MAX's Size 14 values, x0.7328 and
+  x1.1905, were used before); mask grain is 1.42x global grain per unit (1.25 at Size 14). Exports and the screen can
+  differ for mask grain: a full-size export of G200 Grain 35mm 24MP measured as Amount 86 against 76 designed, a
+  1500-pixel JPEG export as about 68 (0.7.0 presets).
+- Choices: the grain Size (70; Kodak gives no clump size; Mark, 2026-11-27: "size 70 looks ok") and the reference
+  view (full screen; Kodak's 4x6 print at 14 in. would give 35 mm 24 MP Amount 23). Smaller views show less grain, as
+  smaller prints of real film do.
 - Not modeled: colored dye-cloud grain (Lightroom's grain is monochrome), a different clump size for 120.
 
 ## Choices (where the data do not decide)

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.8.0 - 2026-11-28
+- Grain presets about half as strong (Mark, 2026-11-27: "all the presets looked too strong"). Amount at middle gray,
+  35 mm 12 / 24 / 42 MP: 32 / 36 / 37 (were 56 / 76 / 91); 120: 22 / 25 / 26 (were 39 / 53 / 63); the same for the EDGE
+  presets. Masks, Size, Frequency and preset IDs unchanged; only the strengths changed.
+- Why: the strength is a multiple of the Amount at which grain is just noticeable. That threshold is now measured
+  blind (tools/grain_threshold_test/, at Mark's full-screen scale on Lightroom's own Size 70 grain): grain noticed on
+  its own half the time at Amount 13.1 (yes / no test, no false alarms in 48 smooth patches); picked against a smooth
+  patch 75 % of the time at Amount 9. 0.3.0-0.7.0 used Mark's slider estimate, 28. The test page shows the same grain
+  as Lightroom (Mark matched Amount 28 to 28).
+- Lightroom's grain measured at Size 70 (tools/measure_grain_exports.py 1.0 on Mark's exports of flat gray) replaces
+  values carried over from Size 14: strength exactly proportional to Amount (confirmed); file-size factors x0.909 at
+  12 MP and x1.050 at 42 MP (were x0.7328 / x1.1905, which made 12 MP presets 19 % weaker and 42 MP presets 14 % stronger
+  than the 24 MP ones); mask grain 1.42x global per unit (was 1.25).
+- Checked against Kodak's own table: 20 Print Grain Index units for twice the magnification, i.e. about 7 % more
+  granularity per 2 units, so the 6 % per 2 units scale stands.
+- presets.py 1.5 (1.4 kept as old/presets_1.4.py), build.py and check.py 0.8.0; tools/measure_grain_exports.py 1.0
+  and tools/grain_threshold_test/ (the test page, 1.2) added. Profiles and LUTs unchanged.
+
 ## 0.7.0 - 2026-11-27
 - New profile "Gold 200 + EDGE" (Mark, 2026-11-27): the same Gold 200 negative printed on EDGE paper, the paper of many
   photo labs, from Kodak's E-7020 (EKTACOLOR EDGE Paper, revised 12-17; curves read from its vector paths,

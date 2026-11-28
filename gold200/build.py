@@ -28,6 +28,7 @@ Revision history
   0.7.0  2026-11-27  second profile "Gold 200 + EDGE" (model.py 1.2, Kodak E-7020 paper) with its three LUTs; Endura
                      profile and LUTs rebuilt with model.py 1.2 (deep-shadow neutrality fix); trademark line names
                      Ektacolor and Edge; presets unchanged.
+  0.8.0  2026-11-28  grain presets weaker and recalibrated (presets.py 1.5); profiles and LUTs unchanged.
 """
 import hashlib, os, shutil, sys, uuid
 import numpy as np
@@ -38,7 +39,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")

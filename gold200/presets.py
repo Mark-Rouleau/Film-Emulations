@@ -15,6 +15,22 @@ kodachrome/src/make_presets.py 1.14) - assumed to hold at Size 70.
 File-size tiers: T-MAX's measurement of Lightroom (tmax100/grain/mp_grain_measured.json), Amount x0.7328 at 12 MP and
 x1.1905 at 42 MP (measured at Size 14; assumed to hold at Size 70).
 
+1.5 (Mark 2026-11-28: "all the presets looked too strong"): the links above measured at Size 70 from Mark's Lightroom
+exports of flat middle-gray files (tools/measure_grain_exports.py 1.0; numbers at Mark's Fit view, a 27 in. 4K screen,
+image 3100 px wide, weighted by the eye's contrast sensitivity at 25 in.):
+  - grain strength is exactly proportional to Amount, 0.1224 8-bit levels per unit (Amount 14-100), and every Amount
+    uses the same grain pattern;
+  - Lightroom scales the grain with the image, so at Fit 12 / 24 / 42 MP differ only in strength: to match 24 MP,
+    12 MP needs x0.909 and 42 MP x1.050 (not x0.7328 / x1.1905);
+  - local (mask) grain is a separate pattern with the same texture; per unit it is 1.42x global (full-size export
+    of "G200 Grain 35mm 24MP" measured as Amount 86 instead of 76; Mark's match at Fit: 68 to 100).
+  - the threshold: Mark's slider value 28 was well above two blind tests on the same grain at his Fit scale
+    (tools/grain_threshold_test/, page 1.2): forced choice against a smooth patch, 75 % correct at Amount 9;
+    yes / no with smooth catch patches (no false alarms in 48), seen half the time at Amount 13.1. The yes / no value
+    - grain noticed on its own, as in a photo, closest to Kodak's "visual threshold for graininess" - is the anchor
+    from 1.5. Kodak's own table supports the 6 % per 2 units scale (35 mm 4x6 -> 8x10 and 120 4.4x -> 8.8x: 20 units for
+    twice the magnification, i.e. twice the print granularity: 7 % per 2 units).
+
 Grain across tones (1.2, Mark 2026-11-27: grain should "behave correctly based on the luminosity values"): T-MAX's
 method (tmax100/grain.py), on this film's own print model:
     print graininess(tone) ~ |d v_out / d D_neg| x sigma_D(D_neg),   sigma_D ~ sqrt(D_neg)   (Selwyn, as T-MAX)
@@ -46,19 +62,24 @@ Revision history
                    (EDGE's softer print keeps more grain in the highlights and deep shadows: x0.56 vs x0.40 at L* 90,
                    x0.19 vs x0.09 at L* 10) with its own three fitted masks (tools/fit_masks.py 1.1); Endura's masks
                    fit EDGE only within 1.09 levels. Presets "G200 EDGE Grain <format> <size>". Same level at middle
-                   gray (Kodak's PGI is not given per paper). Endura presets unchanged.
+                   gray (Kodak's PGI is not given per paper). Endura presets unchanged. Kept as old/presets_1.4.py.
+  1.5  2026-11-28  Lightroom links measured at Size 70 and the threshold from Mark's blind yes / no test (13.1, was
+                   the slider's 28): Amount at middle gray 35 mm 33 / 36 / 37, 120 22 / 25 / 26 (12 / 24 / 42 MP;
+                   were 56 / 76 / 91 and 39 / 53 / 63); file-size factors x0.909 / x1.050; mask gain 1.42 (Gold 200 0.8.0).
 """
 import hashlib, math, os, sys
 import numpy as np
 from xml.etree import ElementTree as ET
 
 GROUP = "Gold 200"
-THRESHOLDS = {14: 60, 25: 50, 40: 40, 55: 35, 70: 28}           # Mark, 2026-11-27: Amount at which grain is just visible
+THRESHOLDS = {14: 60, 25: 50, 40: 40, 55: 35, 70: 28}           # Mark, 2026-11-27, slider (record only, not used from 1.5)
+THRESHOLD = 13.1                # 1.5: Mark, 2026-11-28, yes / no test at Fit, Size 70: grain seen half the time
+LEVELS_PER_AMOUNT = 0.1224      # 1.5: measured at Size 70 at Fit (8-bit levels of grain per Amount unit)
 VIEW_WIDTH_IN, VIEW_DISTANCE_IN, KODAK_DISTANCE_IN = 19.0, 25.0, 14.0
 SIZE, FREQUENCY = 70, 50                                        # CHOICE (see above)
 PGI = {"35mm": (36.0, {4.4: 44, 8.8: 64}), "120": (56.0, {2.6: 33, 4.4: 44, 8.8: 64})}   # Kodak E-7022
-TIERS = [("12MP", 0.7328, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"),
-         ("42MP", 1.1905, "files of about 33 MP and up")]
+TIERS = [("12MP", 0.909, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"),
+         ("42MP", 1.050, "files of about 33 MP and up")]       # 1.5: measured at Size 70 (were 0.7328 / 1.1905)
 GRAIN_KEYS = ("GrainAmount", "GrainSize", "GrainFrequency")
 
 
@@ -78,7 +99,7 @@ def factor(fmt):
 
 
 # ---------------------------------------------------------------- grain across tones
-LR_LOCAL_GAIN = 1.25            # tmax100/grain.py: local grain (x100) vs global Amount, measured
+LR_LOCAL_GAIN = 1.42            # 1.5: measured at Size 70 (tools/measure_grain_exports.py); 1.25 was T-MAX's at Size 14
 PLATEAU, END_LO, END_HI = 0.02, 0.005, 0.995                      # tmax100/grain.py: Lightroom mask rules
 # 1.3: three masks with free trapezoids (tools/fit_masks.py 1.0) instead of 1.2's six on a fixed L* grid (Mark: "six
 # seems excessive"). Worst fit error 0.34 8-bit levels at the strongest preset (1.2: 0.73). (name, LumRange a b c d)
@@ -163,14 +184,14 @@ def presets():
         for fmt, label in (("35mm", "35 mm"), ("120", "120 (6x6)")):
             f, p = factor(fmt), pgi_at(fmt, magnification(fmt))
             for tier, k, rng in TIERS:
-                mid = THRESHOLDS[SIZE] * f * k
+                mid = THRESHOLD * f * k
                 base, local = design(mid, paper)
                 assert round(mid) <= 100, (fmt, tier, mid)
                 use = "" if paper == "endura" else " For the Gold 200 + EDGE profile."
                 desc = (f"Gold 200 grain, {label} negative, for {rng} (Amount {mid:.0f} at middle gray, Size {SIZE}).{use} Strength from "
                         f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "
                         f"{VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN:.1f} in. wide print at 14 in.): {p:.0f}, {f:.2f}x the grain "
-                        "that is just visible, set from a measured visibility threshold. Across tones it follows the film and print "
+                        "that is just noticeable, set from a measured visibility threshold (blind test). Across tones it follows the film and print "
                         f"{'' if paper == 'endura' else 'on EDGE paper '}(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
                         "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
                         "the Masking panel first (applied presets add masks). Grain layer.")

@@ -30,6 +30,8 @@ Revision history
                      data (E-7020) source and dye peaks; film curves non-decreasing in the model; EDGE grain presets
                      (own masks; fit within 0.55 levels - three positive masks reach 0.52 at best on EDGE's curve,
                      tools/fit_masks.py 1.1; Endura stays at 0.5); EDGE profile name and UUID.
+  0.8.0  2026-11-28  grain presets at the new level (presets.py 1.5): Amounts at middle gray, measured-link constants;
+                     fit tolerance in levels uses the Size 70 measurement (0.1224 levels per Amount; was T-MAX's 0.1692).
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -162,8 +164,10 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
                  [float(x) for x in re.findall(r'crs:LocalGrain="([^"]*)"', t)],
                  [tuple(float(v) for v in x.split()) for x in re.findall(r'crs:LumRange="([^"]*)"', t)])
     ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
-mid_exp = {"G200 Grain 35mm 24MP": 76, "G200 Grain 35mm 12MP": 56, "G200 Grain 35mm 42MP": 91,
-           "G200 Grain 120 24MP": 53, "G200 Grain 120 12MP": 39, "G200 Grain 120 42MP": 63}
+mid_exp = {"G200 Grain 35mm 24MP": 36, "G200 Grain 35mm 12MP": 32, "G200 Grain 35mm 42MP": 37,     # 0.8.0 (were 76 / 56 / 91)
+           "G200 Grain 120 24MP": 25, "G200 Grain 120 12MP": 22, "G200 Grain 120 42MP": 26}          # 0.8.0 (were 53 / 39 / 63)
+ok(PR.THRESHOLD == 13.1 and PR.LR_LOCAL_GAIN == 1.42 and [k for _, k, _ in PR.TIERS] == [0.909, 1.0, 1.050]
+   and PR.LEVELS_PER_AMOUNT == 0.1224, "grain links as measured at Size 70 (threshold 13.1, mask gain 1.42, tiers x0.909 / x1.050)")
 mid_exp.update({n.replace("G200 Grain", "G200 EDGE Grain"): v for n, v in list(mid_exp.items())})   # same level, own masks
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
 ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)}")
@@ -178,7 +182,8 @@ for n, want_mid in mid_exp.items():
     mid_eff = float(PR.effective(float(st["GrainAmount"]), full, PR.lstar(MD.MID_DISPLAY), paper))
     err = float(np.abs(eff - PR.target(PR.presets()[n][1]["_mid"], Lg, paper)).max())
     ok(abs(mid_eff - want_mid) <= 1.5 and st["GrainSize"] == "70", f"{n}: effective Amount {mid_eff:.1f} at middle gray (rule {want_mid}), Size {st['GrainSize']}")
-    ok(err * 0.1692 <= FIT_LEVELS[paper], f"{n}: masks fit the {paper} tone curve within {err * 0.1692:.2f} 8-bit levels (<= {FIT_LEVELS[paper]}; T-MAX: Mark could not see 1.47)")
+    lv = err * PR.LEVELS_PER_AMOUNT
+    ok(lv <= FIT_LEVELS[paper], f"{n}: masks fit the {paper} tone curve within {lv:.2f} 8-bit levels (<= {FIT_LEVELS[paper]}; T-MAX: Mark could not see 1.47)")
     ok(eff.max() <= 100 and len(rng) == 3 and all(a < b < c < d for a, b, c, d in rng) and
        min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
        f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
