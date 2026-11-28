@@ -2,6 +2,13 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## Repository only (November 27, 2026, no release)
+
+```
+ * README.md (top level) and kodachrome/README.md: the guide is 10 pages since 1.35 (the intro page); both said 9.
+   No shipped file changed.
+```
+
 ## 1.35 (November 27, 2026)
 
 ```

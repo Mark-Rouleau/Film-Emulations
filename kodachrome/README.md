@@ -14,7 +14,7 @@ slides look, built from measurements of real slides rather than from memory of h
 | `release/Presets/` | 8 presets: KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, the print looks, and resets |
 | `release/Recipes/` | 7 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1960s-2000s Slide |
 | `release/LUTs (cube)/` | the same three looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
-| `release/Kodachrome_for_Lightroom_Guide.pdf` | 9-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
+| `release/Kodachrome_for_Lightroom_Guide.pdf` | 10-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
 
 Install steps are in [`release/README.txt`](release/README.txt). KC Old Lens, KC Reset All and the recipes need
 Lightroom Classic 16 (they use the Glow panel); the profiles and the other presets work in earlier versions.
