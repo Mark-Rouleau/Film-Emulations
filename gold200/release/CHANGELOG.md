@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.10.0 - 2026-11-28
+- Mark tested the 0.10.0 test build on the same frame: "the greens aren't radioactive anymore so that's good".
 - Bright saturated greens no longer print yellow (Mark, 0.9.1: "endura looks better, Edge is still clipping or doing
   something weird with the brightest greens"). Cause, older than 0.9.0: the camera-to-film step (a 2nd-order
   polynomial since 0.6.0) bends back for saturated greens and gave the film's red-sensitive layer 0.25-0.42 of their
