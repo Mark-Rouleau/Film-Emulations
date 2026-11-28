@@ -2,6 +2,14 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## Repository only (November 28, 2026, no release)
+
+```
+ * Top-level LICENSE renamed LICENSE-CODE (same MIT text) so GitHub no longer labels the whole repository "MIT"; a
+   license line near the top of the top-level README; README and LICENSING.md updated. The film folders keep LICENSE.
+   Shipped files unchanged.
+```
+
 ## Repository only (November 27, 2026, no release)
 
 ```

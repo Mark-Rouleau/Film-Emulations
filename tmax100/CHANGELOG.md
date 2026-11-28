@@ -1,5 +1,10 @@
 # Changelog
 
+## Repository only (2026-11-28, no release)
+- Top-level LICENSE renamed LICENSE-CODE (same MIT text) so GitHub no longer labels the whole repository "MIT"; a
+  license line near the top of the top-level README; README and LICENSING.md updated. The film folders keep LICENSE.
+  Shipped files unchanged.
+
 ## Repository only (2026-11-26, no release)
 - data/film_tmax400.csv removed: a placeholder that was never digitized from Kodak data or built (build.py comment
   and README updated). Top-level README and LICENSING.md name Adobe's trademarks. Shipped files unchanged.

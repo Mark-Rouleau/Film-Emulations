@@ -4,6 +4,10 @@ Camera profiles, presets and LUTs for Adobe Lightroom Classic / Camera Raw (and 
 emulate classic films. Each film is built from published film data and measurements, not from memory of how the film
 "should" look, and each folder carries the code that rebuilds its files and the checks that guard against regressions.
 
+**License:** free to use, not to sell. Profiles, presets, recipes, LUTs and guides are CC BY-NC 4.0
+([LICENSE-CONTENT](LICENSE-CONTENT)); the build and test code is MIT ([LICENSE-CODE](LICENSE-CODE)). Details under
+[License](#license).
+
 | Film | Folder | Current release | What you get |
 |---|---|---|---|
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 0.17.2 (November 26, 2026) | 20 profiles (Normal, Push+1, Push+2, Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 12 / 24 / 42 MP files, acutance, edge burn and reset presets, 20 .cube LUTs, 6-page guide |
@@ -21,7 +25,7 @@ emulate classic films. Each film is built from published film data and measureme
 ```
 tmax100/      T-MAX 100: build code, Kodak data traces, tests, shipped profiles / presets / cubes, guide
 kodachrome/   Kodachrome: build code, profile tables, data traces, check.py, release/ (shipped files)
-LICENSE       MIT - all build and test code
+LICENSE-CODE  MIT - all build and test code (named LICENSE inside each film folder)
 LICENSE-CONTENT  CC BY-NC 4.0 - profiles, presets, recipes, LUTs, tables, guides
 LICENSING.md  which license covers what, and the trademark notice
 ```
@@ -31,7 +35,7 @@ pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`; `kodachrome/
 
 ## License
 
-Copyright 2026 Mark Rouleau. Build and test code: MIT ([LICENSE](LICENSE)). Profiles, presets, recipes, LUTs, tables
+Copyright 2026 Mark Rouleau. Build and test code: MIT ([LICENSE-CODE](LICENSE-CODE)). Profiles, presets, recipes, LUTs, tables
 and guides: Creative Commons Attribution-NonCommercial 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)) - free to use, share
 and adapt with credit, not to sell. Editing your own photos with them, including photos you sell, is fine.
 See [LICENSING.md](LICENSING.md).
