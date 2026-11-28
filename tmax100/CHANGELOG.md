@@ -1,9 +1,9 @@
 # Changelog
 
 ## Repository only (2026-11-28, no release)
-- Top-level LICENSE renamed LICENSE-CODE (same MIT text) so GitHub no longer labels the whole repository "MIT"; a
-  license line near the top of the top-level README; README and LICENSING.md updated. The film folders keep LICENSE.
-  Shipped files unchanged.
+- Top-level README: a license line near the top (profiles, presets, LUTs and guides CC BY-NC 4.0; code MIT; GitHub's
+  "MIT" label covers the code only). The top-level LICENSE was briefly renamed LICENSE-CODE (ddc3e99) and renamed
+  back: GitHub still read it as the repository's license. Shipped files unchanged.
 
 ## Repository only (2026-11-26, no release)
 - data/film_tmax400.csv removed: a placeholder that was never digitized from Kodak data or built (build.py comment
