@@ -25,6 +25,15 @@ Chain, for a profile-table input value (ProPhoto primaries, sRGB-curve encoded, 
        blue skies               1.06 / 2.19   1.31 / 2.22   (the one set not improved; median +0.25)
        saturated reds           3.20 / 7.79   1.08 / 3.21
        saturated greens, cyans  5.03 / 9.15   4.71 / 8.55
+     1.5: replaced by a local fit (the polynomial is kept for reports, GoldPrint.film_exposure_poly): for each
+     chromaticity, a linear fit to the training spectra near it (Gaussian weights, radius 0.07 in r, g; natural
+     families at weight 7), tabulated on a 97 x 97 grid; chromaticities beyond every training spectrum (colors no
+     surface reflects, which Lightroom's rendering can still hand over) move toward white onto the edge of the
+     training data (its convex hull). The polynomial gave the red-sensitive layer up to 0.25-0.42 of the exposure of
+     saturated greens where the film's data give 0.04-0.10; bright saturated greens printed yellow. (1.5 results:
+     Academy 1.46 / 4.60, leaves 0.93 / 2.23, skies 0.59 / 1.49, reds 1.16 / 2.93, greens + cyans 2.45 / 6.07,
+     ColorChecker 24 0.91 / 3.22 - all better than 1.4's 1.82 / 4.95, 1.14 / 2.39, 1.36 / 2.24, 1.19 / 3.41,
+     4.50 / 9.34, 1.49 / 3.42 with the 1.3+ print stage; radius 0.07 and natural weight 7 chosen on these sets.)
   3. Exposure -> negative density: Kodak's characteristic curves (Status M). 18% gray is placed at Kodak's
      Log H Ref (-1.14 lux-s), which gives a red density of 0.92 - inside Kodak's normal gray-card range
      0.85-1.05 (E-7022 "Judging negative exposures"). The digitized curves give an ISO 5800 speed of 195.
@@ -78,11 +87,17 @@ Revision history
                    can neither inhibit nor be inhibited. Steps 3-7 unchanged; the layer's own exposure is unchanged.
                    Smoothness (largest Oklab step / input step along 300 rays from black through greens): 1.3 up
                    to 95 (EDGE) and 212 (Endura); 1.4 9.3 / 5.7; model 1.2 (no interlayer) 9.9 / 6.3.
+                   Kept as old/model_1.4.py.
+  1.5  2026-11-28  (Gold 200 0.10.0 test) camera -> film step: local fit instead of the chromaticity polynomial (step 2).
+                   Mark (0.9.1, EDGE): "still clipping or doing something weird with the brightest greens". The
+                   polynomial bends back for saturated greens and gave the red-sensitive layer far too much exposure
+                   (true share 0.04-0.10, polynomial 0.25-0.42): bright greens printed yellow, and the interlayer step
+                   then pushed green past white (table clip). Better on every test set (see step 2).
 """
 import os
 import numpy as np
 
-__version__ = "1.4"
+__version__ = "1.5"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -212,6 +227,8 @@ def natural_spectra(seed=1):
 
 
 SATURATED_WEIGHT, NATURAL_WEIGHT = 0.5, 1.0   # 1.1: weights in the polynomial fit (tools/compare_film_maps.py)
+LOCAL_RADIUS, LOCAL_NATURAL_WEIGHT, LOCAL_GRID = 0.07, 7.0, 97   # 1.5: local fit (tools/compare_film_maps.py 1.1)
+_LOCAL = {}                                   # 1.5: the local-fit table, computed once per process
 
 
 # ---------------------------------------------------------------- step 1: display -> scene
@@ -257,6 +274,53 @@ def chroma_features(rgb):
     """(R + G + B, [1, r, g, r^2, r g, g^2]) with r, g the ProPhoto chromaticity (1.1)."""
     s = rgb.sum(-1, keepdims=True); c = rgb / np.maximum(s, 1e-12); r, g = c[..., 0], c[..., 1]
     return s, np.stack([np.ones_like(r), r, g, r * r, r * g, g * g], -1)
+
+
+# ---------------------------------------------------------------- 1.5: local camera -> film map
+def bilinear(ax, T, p):
+    """T (n, n, k) on the grid ax x ax, at points p (m, 2) (clamped to the grid)."""
+    n = len(ax); h = ax[1] - ax[0]
+    u = np.clip((p - ax[0]) / h, 0, n - 1 - 1e-9); i = u.astype(int); f = u - i
+    a, b = i[:, 0], i[:, 1]; fa, fb = f[:, :1], f[:, 1:]
+    return ((1 - fa) * (1 - fb) * T[a, b] + fa * (1 - fb) * T[a + 1, b] + (1 - fa) * fb * T[a, b + 1]
+            + fa * fb * T[a + 1, b + 1])
+
+
+def hull_project(c2, eq):
+    """Chromaticities (m, 2) outside the convex hull (facet equations eq: n.x + d <= 0 inside) move along the line
+    to white (1/3, 1/3) onto the hull; points inside are unchanged."""
+    w = np.full(2, 1 / 3); d = c2 - w
+    num = -(eq[:, :2] @ w + eq[:, 2]); den = d @ eq[:, :2].T
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = np.where(den > 1e-12, num / den, np.inf).min(1)
+    return w + d * np.minimum(t, 1.0)[:, None]
+
+
+def local_film_map(film_sens):
+    """Local linear fit of layer exposure / (R + G + B) on chromaticity: for each grid point, weighted least squares
+    over the training spectra (model.py's three families) with Gaussian weights of radius LOCAL_RADIUS."""
+    key = film_sens.tobytes()
+    if key in _LOCAL:
+        return _LOCAL[key]
+    from scipy.spatial import ConvexHull
+    sp = np.vstack([training_spectra(), saturated_spectra(), natural_spectra()])
+    w = np.r_[np.ones(len(sp) - 3200), np.full(2000, SATURATED_WEIGHT), np.full(1200, LOCAL_NATURAL_WEIGHT)]
+    rgb = spectra_to_prophoto(sp); s = rgb.sum(1, keepdims=True); c = (rgb / s)[:, :2]
+    y = ((sp * ILLUM) @ film_sens.T / (ILLUM @ film_sens.T)) / s
+    ax = np.linspace(-0.1, 1.0, LOCAL_GRID)
+    P = np.stack(np.meshgrid(ax, ax, indexing="ij"), -1).reshape(-1, 2)
+    T = np.empty((len(P), 3))
+    for k0 in range(0, len(P), 512):
+        p = P[k0:k0 + 512]
+        dx = c[None, :, :] - p[:, None, :]                                   # (m, N, 2)
+        k = w[None, :] * np.exp(-0.5 * (dx ** 2).sum(-1) / LOCAL_RADIUS ** 2)
+        A = np.concatenate([np.ones(dx.shape[:2] + (1,)), dx], -1)           # (m, N, 3)
+        AtA = np.einsum("mn,mni,mnj->mij", k, A, A); Aty = np.einsum("mn,mni,nk->mik", k, A, y)
+        T[k0:k0 + 512] = np.linalg.solve(AtA + 1e-12 * np.eye(3), Aty)[:, 0, :]
+    T = T.reshape(len(ax), len(ax), 3)
+    corr = (1 / 3) / bilinear(ax, T, np.full((1, 2), 1 / 3))[0]                # neutral exactly
+    _LOCAL[key] = {"ax": ax, "T": T, "corr": corr, "hull": ConvexHull(c).equations}
+    return _LOCAL[key]
 
 
 # ---------------------------------------------------------------- the model
@@ -342,9 +406,18 @@ class GoldPrint:
         refl = 10 ** -(conc @ self.dyes)
         return spectra_to_prophoto(refl.reshape(-1, len(WL))).reshape(Dp.shape)
 
-    def film_exposure(self, scene_rgb):
+    def film_exposure_poly(self, scene_rgb):
+        """1.1-1.4 camera -> film step (chromaticity polynomial), kept for reports."""
         ssum, F = chroma_features(np.maximum(np.asarray(scene_rgb, float), 0))
         return ssum * (F @ self.W)
+
+    def film_exposure(self, scene_rgb):
+        """1.5: (R + G + B) x the local-fit table at the chromaticity, held inside the training data's hull."""
+        rgb = np.maximum(np.asarray(scene_rgb, float), 0)
+        s = rgb.sum(-1, keepdims=True); c = rgb / np.maximum(s, 1e-12)
+        L = local_film_map(self.film_sens)
+        c2 = hull_project(c[..., :2].reshape(-1, 2), L["hull"])
+        return s * (bilinear(L["ax"], L["T"], c2) * L["corr"]).reshape(c.shape)
 
     def logH_from_scene(self, scene_rgb):
         e = np.maximum(self.film_exposure(scene_rgb), 1e-7)

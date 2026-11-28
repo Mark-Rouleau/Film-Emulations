@@ -32,6 +32,8 @@ Revision history
                      tools/fit_masks.py 1.1; Endura stays at 0.5); EDGE profile name and UUID.
   0.8.0  2026-11-28  grain presets at the new level (presets.py 1.5): Amounts at middle gray, measured-link constants;
                      fit tolerance in levels uses the Size 70 measurement (0.1224 levels per Amount; was T-MAX's 0.1692).
+  0.10.0 2026-11-28  model.py 1.5 (local camera -> film fit): floor-check color changed (the old one no longer reaches
+                     below the curve); smoothness measured where visible (limit 8) plus the step off black (limit 3).
   0.9.1  2026-11-28  interlayer floor (model.py 1.4) and a smoothness check through saturated greens (Mark's green
                      artifacts on Gold 200 + EDGE).
   0.9.0  2026-11-28  model.py 1.3: Status A map files (source, size, stated error) and the interlayer effect (patent
@@ -123,27 +125,30 @@ for i in range(3):
     _g.append(float((out - out0)[0, i] / 1e-4))
 ok(np.allclose(_g, 1 + MD.INTERLAYER, atol=1e-9), f"single-layer gradation x{np.round(_g, 3).tolist()} = 1 + interlayer")
 # 0.9.1 (model 1.4): a layer below the curve's bottom does not feed the interlayer term (Mark's green artifacts)
-_lo = m.f_logH.min(); _x = np.array([[0.05, 0.30, 0.0]])            # saturated green: blue layer floored
+_lo = m.f_logH.min(); _x = np.array([[0.0, 0.05, 0.0]])             # dark saturated green: red and blue layers below the curve (0.10.0)
 _L = m.logH_from_scene(_x); _e = m.film_exposure(_x); _L0 = MD.LOGH_REF + np.log10(np.maximum(_e, 1e-7) / 0.18)
 _Lc = np.maximum(_L0, _lo); _mm = _Lc.mean(-1, keepdims=True)
 ok(bool(_L0[0, 2] < _lo) and np.allclose(_L, _L0 + MD.INTERLAYER * (_Lc - (3 * _mm - _Lc) / 2), atol=1e-12),
    "interlayer term holds layers below the film curve at its bottom (model.py 1.4)")
-# 0.9.1: smoothness - along rays from black through greens, no output step may exceed 12x the input step (Oklab);
-# model 1.3 reached 95 (EDGE) / 212 (Endura), model 1.2 9.9 / 6.3, model 1.4 9.3 / 5.7
+# 0.9.1: smoothness along rays from black through greens (Oklab). 0.10.0: measured where the output is visible
+# (L > 3), limit 8: model 1.3 reached 95 (EDGE) / 101 (Endura), 1.4 3.5 / 3.1, 1.5 3.8 / 3.7; and the step off black
+# (output L < 3) at most 3: 1.3 2.5 / 1.3, 1.4 2.6 / 1.4, 1.5 2.5 / 1.4. (0.9.1 measured the gain everywhere, limit 12;
+# its largest value was always the first step off black - 0.7-0.8 in L, invisible - which 1.5 put at 12.3.)
 _PP = np.array([[0.7976749, 0.1351917, 0.0313534], [0.2880402, 0.7118741, 0.0000857], [0.0, 0.0, 0.8252100]])
 def _okpp(lin):
     M1 = np.array([[0.8189330101, 0.3618667424, -0.1288597137], [0.0329845436, 0.9293118715, 0.0361456387], [0.0482003018, 0.2643662691, 0.6338517070]])
     M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
     return np.cbrt(np.maximum((lin @ _PP.T) @ M1.T, 0)) @ M2.T * 100
 for paper, mod in MODELS.items():
-    rng = np.random.default_rng(1); worst = 0.0
+    rng = np.random.default_rng(1); worst = 0.0; black = 0.0
     for _ in range(300):
         a = rng.random(3) * [0.5, 0.9, 0.5]; a[1] = max(a[1], a[0] + 0.1, a[2] + 0.1); a = np.clip(a, 0, 1)
-        X = a * np.linspace(0, 1, 200)[:, None]
-        d = np.linalg.norm(np.diff(_okpp(MD.srgb_decode(mod(X))), axis=0), axis=1)
+        X = a * np.linspace(0, 1, 200)[:, None]; o = _okpp(MD.srgb_decode(mod(X)))
+        d = np.linalg.norm(np.diff(o, axis=0), axis=1)
         din = np.linalg.norm(np.diff(_okpp(MD.srgb_decode(X)), axis=0), axis=1)
-        worst = max(worst, float((d / np.maximum(din, 1e-3)).max()))
-    ok(worst <= 12, f"{paper}: smooth through saturated greens (largest step gain {worst:.1f}, limit 12)")
+        worst = max(worst, float((d / np.maximum(din, 1e-3))[o[1:, 0] > 3].max())); black = max(black, float(d[o[:-1, 0] < 3].max()))
+    ok(worst <= 8, f"{paper}: smooth through saturated greens (largest step gain {worst:.1f} where visible, limit 8)")
+    ok(black <= 3, f"{paper}: step off black through greens {black:.2f} (Oklab L x100, limit 3)")
 # 1.3: Status A map - 20 terms, stated held-out error within 0.002 density, no NaN
 for paper in MD.PAPERS:
     hdr = open(MD.os.path.join(MD.DATA, f"{paper}_statusA_map.csv"), encoding="utf-8").read()

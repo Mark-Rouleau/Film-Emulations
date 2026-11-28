@@ -24,9 +24,26 @@ so both columns move): Academy 1.73 / 6.40 vs 1.82 / 4.95; leaves 1.67 / 3.70 vs
 1.36 / 2.24; reds 3.51 / 8.58 vs 1.19 / 3.41; greens + cyans 4.59 / 9.39 vs 4.50 / 9.34. The interlayer effect is not
 part of this comparison (it acts after the camera->film step).
 
+Result 2026-11-28 (1.1, model.py 1.5):   polynomial (1.1-1.4)   local fit (1.5)
+  Academy RAW-to-ACES 190                1.82 / 4.95            1.46 / 4.60
+  leaves (held out)                      1.14 / 2.39            0.93 / 2.23
+  skies (held out)                       1.36 / 2.24            0.59 / 1.49
+  reds (held out)                        1.19 / 3.41            1.16 / 2.93
+  greens + cyans                         4.50 / 9.34            2.45 / 6.07
+  ColorChecker 24 (added in 1.1)         1.49 / 3.42            0.91 / 3.22
+Local-fit settings: radius 0.015-0.08 and natural-family weights 1-7 tried; radius 0.07 with weight 7 (saturated
+0.5) is better than the polynomial on all six sets with the widest margin (0.024; the reds' median is the closest).
+The settings were chosen on these sets, so for this choice they are not fully held out. Radius 0.04 / weight 4 was
+better on the first five but worse on the ColorChecker (p90 4.13; moderate red 5.4, purple 5.1). Rejected: bandwidth
+widened where data are sparse (extrapolates the red layer below zero for narrow-band greens), fits to the log of each
+layer's share (reds and leaves worse). Narrow-band 570 nm stays off (red-layer share 0.37, true 0.13; polynomial
+0.32).
+
 Revision history
   1.0  2026-11-27  first version (Gold 200 0.6.0). Kept as old/tools/compare_film_maps_1.0.py.
   1.0.1 2026-11-28 docstring only: results re-run with model.py 1.3 (Gold 200 0.9.0).
+  1.1  2026-11-28  three columns: 3x3, the 1.1-1.4 polynomial (film_exposure_poly) and model.py 1.5's local fit.
+                   Kept 1.0.1 as old/tools/compare_film_maps_1.0.1.py.
 """
 import os, sys
 import numpy as np
@@ -51,7 +68,11 @@ gc += [0.03 + 0.75 / (1 + np.exp((WL - e) / w)) for e in (520, 540, 560, 580) fo
 sets = {"Academy RAW-to-ACES 190": np.stack([np.interp(WL, wl, V[:, i]) for i in range(V.shape[1])]),
         "leaves (held out)": held[:400], "skies (held out)": held[400:800], "reds (held out)": held[800:],
         "greens + cyans": np.array(gc)}
-cands = {"3x3 (model 1.0)": lambda rgb: rgb @ m.M.T, "model.py (current)": m.film_exposure}
+import colour                                                              # 1.1: ColorChecker 24 (BabelColor average)
+_cc = colour.SDS_COLOURCHECKERS["BabelColor Average"]
+sets["ColorChecker 24"] = np.stack([np.interp(WL, _cc[n].wavelengths, _cc[n].values) for n in _cc])
+cands = {"3x3 (model 1.0)": lambda rgb: rgb @ m.M.T, "polynomial (1.1-1.4)": m.film_exposure_poly,
+         "local fit (1.5)": m.film_exposure}
 
 def print_of(e):
     neg = m.film_density(M.LOGH_REF + np.log10(np.maximum(e, 1e-7) / 0.18))

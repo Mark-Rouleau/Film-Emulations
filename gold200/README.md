@@ -1,4 +1,4 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.9.1
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.10.0
 
 Test version (November 28, 2026): two profiles - the film printed on Endura Premier or on EDGE paper - their LUTs and
 grain presets, for trying in Lightroom before a release. A guide is not made yet.
@@ -18,12 +18,17 @@ Endura") or on EDGE paper ("Gold 200 + EDGE"). Every step comes from Kodak's dat
 1. Lightroom's rendering is taken back to scene values through the measured Adobe Standard grayscale curve (the
    same measurement the T-MAX profiles use), inverting the way the DNG specification applies a tone curve to color.
 2. Each film layer's exposure comes from Kodak's spectral-sensitivity curves, predicted from the photo's color by a
-   2nd-order polynomial in chromaticity, fitted over synthetic reflectance spectra plus saturated colors and
-   physically shaped leaves, skies and reds (neutrals expose all three layers alike). Checked against the film's true
-   exposure on spectra never used in the fit - open natural reflectances (the Academy RAW-to-ACES 190 set), leaves,
-   skies, saturated reds, greens and cyans: print color error median 1.1-1.8 and p90 2.2-5.0 (Oklab x100) except
-   narrow-band greens and cyans (4.5 / 9.3), which camera RGB cannot pin down. The 3x3 matrix of 0.1.0-0.5.1 gave p90
-   up to 8.6 and darkened saturated reds (tools/compare_film_maps.py; numbers with the 0.9.0 print stage).
+   local fit (0.10.0): for each chromaticity, a linear fit to the reflectance spectra of similar color (synthetic
+   spectra, saturated colors and physically shaped leaves, skies and reds; neutrals expose all three layers alike).
+   Colors beyond any reflectance in the data (Lightroom can render greens more saturated than any surface) are moved
+   toward white onto the edge of the data. Checked against the film's true exposure on spectra not used in the fit -
+   open natural reflectances (the Academy RAW-to-ACES 190 set), a ColorChecker 24, leaves, skies, saturated reds,
+   greens and cyans: print color error median 0.6-1.5 and p90 1.5-4.6 (Oklab x100) except narrow-band greens and
+   cyans (2.5 / 6.1), which camera RGB cannot fully pin down (tools/compare_film_maps.py). The 2nd-order polynomial of
+   0.6.0-0.9.1 was worse on every set (greens and cyans 4.5 / 9.3) and gave saturated greens up to 0.25-0.42 of their
+   exposure on the red-sensitive layer where the film's data give 0.04-0.10, so bright greens printed yellow; the
+   fit's two settings (radius 0.07, natural spectra weighted 7) were chosen on these test sets. The 3x3 matrix of
+   0.1.0-0.5.1 gave p90 up to 8.6 and darkened saturated reds.
    Interlayer effect (0.9.0): in color negative film each layer develops more strongly when only its own color is
    exposed than under neutral light (the film's development-inhibitor couplers; Kodak's curves are neutral
    exposures). Each layer's log exposure moves away from the mean of the other two by 15 % (red-sensitive layer),
@@ -133,8 +138,9 @@ Grain Index for the film); they differ across tones because the papers do.
   steeply. Typical error about 0.15 stop on that layer; a few unusual spectra (sharp absorption bands) reach a print
   error of about 15 (Oklab x100) whatever the method, since camera RGB cannot tell them apart.
 - Skies lean teal/cyan: this is the film's data (its red layer sees little of a blue sky's light), not an error.
-- Monitor-primary greens and cyans (neon-like, rare in scenes) render softer and slightly yellower: colors that
-  saturated are the hardest to trace back to the film.
+- Colors past every reflectance in the data (monitor-primary greens and cyans, some of Lightroom's most saturated
+  grass greens) are traced back as the most saturated real color of the same hue. Narrow-band yellow-green near
+  570 nm still gives the red-sensitive layer too much exposure (0.37 of the total; the film's data 0.13).
 - Very saturated inputs (monitor-primary blues and greens) can render lighter or shift, as the film's layers see
   them. Against Lightroom's default rendering, ordinary scene colors come out about 1.0-1.3x as saturated (skin about
   the same; reds, oranges, yellows 1.2-1.3x) and foliage and teal about 1.5x (0.9.0, with the interlayer effect;

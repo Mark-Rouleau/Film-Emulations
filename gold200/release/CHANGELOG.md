@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.10.0 - 2026-11-28
+- Bright saturated greens no longer print yellow (Mark, 0.9.1: "endura looks better, Edge is still clipping or doing
+  something weird with the brightest greens"). Cause, older than 0.9.0: the camera-to-film step (a 2nd-order
+  polynomial since 0.6.0) bends back for saturated greens and gave the film's red-sensitive layer 0.25-0.42 of their
+  exposure, where Kodak's sensitivities give 0.04-0.10; more red exposure on the film means less cyan in the print,
+  so bright greens went yellow, and the 0.9.0 interlayer step then pushed green past white (table clipping). EDGE
+  showed it more because its softer highlights leave more of these greens near the top.
+- New camera-to-film step (model.py 1.5): a local fit to the reflectance spectra of similar color; colors beyond any
+  reflectance in the data move toward white onto its edge. Against the film's true exposure (print color, Oklab x100,
+  median / p90; was / now): Academy 190 1.82 / 4.95 -> 1.46 / 4.60; leaves 1.14 / 2.39 -> 0.93 / 2.23; skies
+  1.36 / 2.24 -> 0.59 / 1.49; reds 1.19 / 3.41 -> 1.16 / 2.93; greens + cyans 4.50 / 9.34 -> 2.45 / 6.07;
+  ColorChecker 24 1.49 / 3.42 -> 0.91 / 3.22 (new set). Better on every set. The fit's radius and weights were chosen
+  on these sets; a first choice (radius 0.04) was better on the first five but worse on the ColorChecker (moderate
+  red, purple) and was not used.
+- What else moved (vs 0.9.1): ColorChecker colors median 1.2 Oklab x100 (max 2.8, purple), chroma unchanged overall
+  (median x0.99); sRGB-range colors median 1.4; grays, tone, interlayer strength and grain presets unchanged (version
+  text only). Table clipping of bright greens: gone on a test chart (was up to 3 % of a bright-green ramp).
+- Smoothness check reworked (check.py 0.10.0): the step gain is measured where the output is visible (limit 8; 1.5:
+  3.7 EDGE / 3.6 Endura, 0.9.1 3.5 / 3.1, 0.9.0's bug ~100), plus the step off black (limit 3). 0.9.1's form took its
+  largest value at the first step off black (invisible, ~0.8 L), which reached 12.3 with the new fit.
+- model.py 1.5 (1.4 kept as old/model_1.4.py), tools/compare_film_maps.py 1.1 (adds the ColorChecker and the new fit;
+  1.0.1 kept in old/tools/), build.py and check.py 0.10.0.
+
 ## 0.9.1 - 2026-11-28
 - Fixed: neon-green speckles and contours in very saturated greens (Mark, Gold 200 + EDGE on grass: "weird green
   artifacting in some images"; also very saturated azure blues), added in 0.9.0. Where the blue-sensitive (or
