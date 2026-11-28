@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.1 - 2026-11-28
+- Fixed: neon-green speckles and contours in very saturated greens (Mark, Gold 200 + EDGE on grass: "weird green
+  artifacting in some images"; also very saturated azure blues), added in 0.9.0. Where the blue-sensitive (or
+  red-sensitive) layer receives almost no light, its log exposure fell far below Kodak's curves and the 0.9.0
+  interlayer step passed that on to the other two layers, which jumped by up to about 1 log exposure. Below the bottom
+  of the curves a layer develops no density; the interlayer step now holds it there (model.py 1.4). Largest Oklab step
+  per input step through saturated greens: 0.9.0 up to 95 (EDGE) / 212 (Endura), now 9.3 / 5.7 (0.8.0: 9.9 / 6.3).
+- What else moved: 99.8 % of sRGB-range colors within 0.1 Oklab x100 of 0.9.0 (max 14, saturated azure blues);
+  grays, tone and the interlayer strength unchanged.
+- check.py 0.9.1: the interlayer floor, and a smoothness check through saturated greens on both papers (limit 12).
+- model.py 1.4 (1.3 kept as old/model_1.3.py), build.py 0.9.1.
+
 ## 0.9.0 - 2026-11-28
 - Colors richer and closer to how the film and paper behave (Mark tested both changes as side-by-side test profiles:
   "it looks better", "the interlayer tests seem to get closer"). Both profiles and all LUTs rebuilt; on a color chart,

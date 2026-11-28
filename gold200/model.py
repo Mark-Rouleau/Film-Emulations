@@ -68,11 +68,21 @@ Revision history
                      US 4,830,954; these are its minimum values, worked example 0.30 / 0.35 / 0.15). Kodak publishes no
                      value for Gold 200: a documented general value for color negative film, to be refitted if Gold 200
                      chart data become available. Neutrals unchanged (Kodak's curves are neutral exposures).
+                   Kept as old/model_1.3.py.
+  1.4  2026-11-28  (Gold 200 0.9.1) interlayer bug fix. Mark (Gold 200 + EDGE, grass): "weird green artifacting".
+                   For very saturated greens the camera-to-film polynomial gives the blue-sensitive layer a negative
+                   exposure, floored at 1e-7 (log -8 to -10); 1.3 fed that floor into the interlayer term, so the
+                   other two layers jumped by up to about 1 log exposure wherever a pixel crossed the floor - speckles
+                   and contours of neon green. The interlayer term now uses each layer's log exposure held at the
+                   bottom of Kodak's characteristic curves (log H -2.95): below it a layer develops no density, so it
+                   can neither inhibit nor be inhibited. Steps 3-7 unchanged; the layer's own exposure is unchanged.
+                   Smoothness (largest Oklab step / input step along 300 rays from black through greens): 1.3 up
+                   to 95 (EDGE) and 212 (Endura); 1.4 9.3 / 5.7; model 1.2 (no interlayer) 9.9 / 6.3.
 """
 import os
 import numpy as np
 
-__version__ = "1.3"
+__version__ = "1.4"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -339,8 +349,9 @@ class GoldPrint:
     def logH_from_scene(self, scene_rgb):
         e = np.maximum(self.film_exposure(scene_rgb), 1e-7)
         L = LOGH_REF + np.log10(e / 0.18)
-        m = L.mean(-1, keepdims=True)                   # 1.3: interlayer effect; zero for neutrals
-        return L + INTERLAYER * (L - (3 * m - L) / 2)
+        Lc = np.maximum(L, self.f_logH.min())           # 1.4: no development below the curve, no interlayer term
+        m = Lc.mean(-1, keepdims=True)                  # 1.3: interlayer effect; zero for neutrals
+        return L + INTERLAYER * (Lc - (3 * m - Lc) / 2)
 
     def dye_amounts(self, Dp):
         """Status A print densities (..., 3) -> dye amounts (..., 3) (1.3)."""

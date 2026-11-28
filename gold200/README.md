@@ -1,4 +1,4 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.9.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.9.1
 
 Test version (November 28, 2026): two profiles - the film printed on Endura Premier or on EDGE paper - their LUTs and
 grain presets, for trying in Lightroom before a release. A guide is not made yet.
@@ -29,7 +29,9 @@ Endura") or on EDGE paper ("Gold 200 + EDGE"). Every step comes from Kodak's dat
    exposures). Each layer's log exposure moves away from the mean of the other two by 15 % (red-sensitive layer),
    25 % (green) and 10 % (blue): the minimum values of patent US 4,830,954, which defines the effect as that rise in
    single-color gradation (worked example 30 / 35 / 15 %). Kodak publishes no value for Gold 200; this is a documented
-   general value, to be refitted if Gold 200 chart data become available. Grays are unchanged.
+   general value, to be refitted if Gold 200 chart data become available. Grays are unchanged. A layer exposed below
+   the bottom of Kodak's curves develops no density, so it is held there in this step (0.9.1; without it, very
+   saturated greens and azure blues showed neon speckles and contours).
 3. Negative densities from Kodak's characteristic curves (Status M), held non-decreasing: Kodak draws the blue curve
    dipping 0.03 in the toe, which would make the deepest shadows print with a reversed blue response that the gray
    balance cannot map (0.7.0). 18% gray sits at Kodak's Log H Ref (-1.14),
