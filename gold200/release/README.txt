@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.10.0 (November 28, 2026, test build). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.11.0 (November 28, 2026, test build). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 2)

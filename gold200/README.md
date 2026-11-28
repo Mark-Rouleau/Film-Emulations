@@ -1,4 +1,4 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.10.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.11.0
 
 Test version (November 28, 2026): two profiles - the film printed on Endura Premier or on EDGE paper - their LUTs and
 grain presets, for trying in Lightroom before a release. A guide is not made yet.
@@ -29,14 +29,13 @@ Endura") or on EDGE paper ("Gold 200 + EDGE"). Every step comes from Kodak's dat
    exposure on the red-sensitive layer where the film's data give 0.04-0.10, so bright greens printed yellow; the
    fit's two settings (radius 0.07, natural spectra weighted 7) were chosen on these test sets. The 3x3 matrix of
    0.1.0-0.5.1 gave p90 up to 8.6 and darkened saturated reds.
-   Interlayer effect (0.9.0): in color negative film each layer develops more strongly when only its own color is
-   exposed than under neutral light (the film's development-inhibitor couplers; Kodak's curves are neutral
-   exposures). Each layer's log exposure moves away from the mean of the other two by 15 % (red-sensitive layer),
-   25 % (green) and 10 % (blue): the minimum values of patent US 4,830,954, which defines the effect as that rise in
-   single-color gradation (worked example 30 / 35 / 15 %). Kodak publishes no value for Gold 200; this is a documented
-   general value, to be refitted if Gold 200 chart data become available. Grays are unchanged. A layer exposed below
-   the bottom of Kodak's curves develops no density, so it is held there in this step (0.9.1; without it, very
-   saturated greens and azure blues showed neon speckles and contours).
+   Interlayer effect: off since 0.11.0. In color negative film each layer develops more strongly when only its own
+   color is exposed than under neutral light (patent US 4,830,954 defines it as that rise in single-color gradation;
+   Kodak's patents measure 1.3-2.2x for films made for optical printing). Part of that effect exists to correct the
+   film's own impure dyes. This model's negative has pure dyes (Kodak publishes Gold's dye densities only as a
+   neutral total), so adding the effect double-counted: 0.9.0-0.10.0 used the patent's minimum (15 / 25 / 10 %,
+   red- / green- / blue-sensitive) and came out more saturated than every reference Mark compared. The step stays in
+   the code at zero, so a measured Gold 200 value can be set if chart data become available.
 3. Negative densities from Kodak's characteristic curves (Status M), held non-decreasing: Kodak draws the blue curve
    dipping 0.03 in the toe, which would make the deepest shadows print with a reversed blue response that the gray
    balance cannot map (0.7.0). 18% gray sits at Kodak's Log H Ref (-1.14),
@@ -126,7 +125,7 @@ Grain Index for the film); they differ across tones because the papers do.
 - Status M densities are taken as the paper's printing densities (Status M is defined to read negatives the way
   print materials see them); Gold's own dye spectra are published only as a neutral total, so the film's dyes are
   not modeled one by one.
-- Interlayer strength: the patent minimum (see What it is, step 2), not a Gold 200 measurement (Mark, 2026-11-28).
+- Interlayer step off (see What it is, step 2; Mark, 2026-11-28).
 - Grays are kept neutral: the digitized typical curves leave a small crossover (film blue gamma 0.59 vs red 0.54,
   amplified by the paper), which would tint deep shadows yellow. Kodak designs film and paper to print a neutral
   scale; check.py reports the crossover's size.
@@ -142,15 +141,16 @@ Grain Index for the film); they differ across tones because the papers do.
   grass greens) are traced back as the most saturated real color of the same hue. Narrow-band yellow-green near
   570 nm still gives the red-sensitive layer too much exposure (0.37 of the total; the film's data 0.13).
 - Very saturated inputs (monitor-primary blues and greens) can render lighter or shift, as the film's layers see
-  them. Against Lightroom's default rendering, ordinary scene colors come out about 1.0-1.3x as saturated (skin about
-  the same; reds, oranges, yellows 1.2-1.3x) and foliage and teal about 1.5x (0.9.0, with the interlayer effect;
-  0.8.0: 0.9-1.12x). Greens get the largest boost from the patent's values; reviews often call Gold's greens muted,
-  so this is the first thing a Gold 200 chart should check.
+  them. Against Lightroom's default rendering (ColorChecker, median): Endura x1.12, EDGE x1.03 (0.11.0; 0.9.0-0.10.0
+  with the interlayer step: x1.30 / x1.21). Bright colors already compress toward the paper's white when overexposed
+  (EDGE: x0.97 at +1 stop, x0.77 at +2).
 - The look is that of a print from a lab that prints to Kodak's aims. Gold's reputation for warm prints came
   partly from consumer labs' printing choices, which no data sheet records. Many photos of Gold seen online are
   scans, not prints: a scan skips the paper's curve and the lab scanner applies its own color and tone settings, so
-  scans are usually lighter, softer and warmer than either profile.
-- Ways to pin the interlayer strength and a lab-scan look to Gold 200 (none in hand yet): permission to measure
+  scans are usually lighter, softer and warmer than either profile. (Mark, 2026-11-28: other Gold 200 emulations can
+  be approached by setting white balance warmer and less magenta, consistent with a lab's warm printing or scanning
+  balance rather than the film's data.)
+- Ways to measure the interlayer strength and a lab-scan look to Gold 200 (none in hand yet): permission to measure
   published lab scans of a color chart on Gold 200 (requested 2026-11-28), a chart shot on Gold 200 and scanned by a
   lab alongside a digital shot of the same chart, or openly licensed lab scans for typical warmth and tone.
 

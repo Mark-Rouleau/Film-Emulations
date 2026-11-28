@@ -32,6 +32,7 @@ Revision history
                      tools/fit_masks.py 1.1; Endura stays at 0.5); EDGE profile name and UUID.
   0.8.0  2026-11-28  grain presets at the new level (presets.py 1.5): Amounts at middle gray, measured-link constants;
                      fit tolerance in levels uses the Size 70 measurement (0.1224 levels per Amount; was T-MAX's 0.1692).
+  0.11.0 2026-11-28  interlayer values checked as off (model.py 1.6).
   0.10.0 2026-11-28  model.py 1.5 (local camera -> film fit): floor-check color changed (the old one no longer reaches
                      below the curve); smoothness measured where visible (limit 8) plus the step off black (limit 3).
   0.9.1  2026-11-28  interlayer floor (model.py 1.4) and a smoothness check through saturated greens (Mark's green
@@ -112,7 +113,7 @@ MODELS = {paper: MD.GoldPrint(paper) for paper in MD.PAPERS}
 m = MODELS["endura"]
 ok(bool(np.all(np.diff(m.f_D, axis=1) >= 0)), "film curves non-decreasing in the model (model.py 1.2)")
 # 1.3: interlayer effect - neutrals untouched, single-layer gradation x(1 + INTERLAYER)
-ok(list(MD.INTERLAYER) == [0.15, 0.25, 0.10], f"interlayer values = patent US 4,830,954 minimum (C/M/Y 0.15 / 0.25 / 0.10): {list(MD.INTERLAYER)}")
+ok(list(MD.INTERLAYER) == [0.0, 0.0, 0.0], f"interlayer step off (0.11.0, model.py 1.6; was the patent minimum 0.15 / 0.25 / 0.10): {list(MD.INTERLAYER)}")
 _n = np.full((5, 3), 0.18) * np.array([[0.1], [0.5], [1], [2], [4]])
 ok(np.allclose(m.logH_from_scene(_n), MD.LOGH_REF + np.log10(m.film_exposure(_n) / 0.18), atol=1e-12), "interlayer effect leaves neutral exposures unchanged")
 _b = np.full((1, 3), 0.18); _g = []

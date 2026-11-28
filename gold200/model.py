@@ -93,11 +93,18 @@ Revision history
                    polynomial bends back for saturated greens and gave the red-sensitive layer far too much exposure
                    (true share 0.04-0.10, polynomial 0.25-0.42): bright greens printed yellow, and the interlayer step
                    then pushed green past white (table clip). Better on every test set (see step 2).
+                   Kept as old/model_1.5.py.
+  1.6  2026-11-28  (Gold 200 0.11.0) interlayer step off: INTERLAYER = 0 (the step and its floor stay, so a measured
+                   Gold 200 value can be set later). Mark: overall saturation too high against every reference he
+                   checked; test profiles without the step "move slightly in the right direction". Reason: in real
+                   film the interlayer (interimage) effect partly corrects the film's own impure dyes (Kodak patents);
+                   this model's negative has pure dyes, so the step double-counted. ColorChecker saturation vs
+                   Lightroom's default: Endura x1.30 -> x1.12, EDGE x1.21 -> x1.03.
 """
 import os
 import numpy as np
 
-__version__ = "1.5"
+__version__ = "1.6"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -108,7 +115,7 @@ LAYERS = ("red", "green", "blue")                         # film layer order = c
 FILM_SENS = {"red": "cyan_forming", "green": "magenta_forming", "blue": "yellow_forming"}
 PAPER_DYES = ("cyan", "magenta", "yellow")                # dye formed by the paper's red-, green-, blue-sensitive layer
 PAPERS = {"endura": "Kodak E-4070, ENDURA Premier Paper", "edge": "Kodak E-7020, EKTACOLOR EDGE Paper"}   # data/<key>_*.csv
-INTERLAYER = np.array([0.15, 0.25, 0.10])    # 1.3: R, G, B layers; patent US 4,830,954 minimum (see revision history)
+INTERLAYER = np.array([0.0, 0.0, 0.0])       # 1.6: off (1.3-1.5: 0.15 / 0.25 / 0.10, patent US 4,830,954 minimum)
 
 
 # ---------------------------------------------------------------- data

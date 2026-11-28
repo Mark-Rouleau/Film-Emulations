@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0 - 2026-11-28
+- Less saturated (Mark: "our overall saturation is too high, not just in the greens. All of the other emulations I've
+  checked, as well as eyeballing scans on websites, agree with that"; test profiles without the interlayer step "move
+  slightly in the right direction"): the interlayer step added in 0.9.0 is off (model.py 1.6, INTERLAYER = 0; the code
+  stays so a measured Gold 200 value can be set later). Reason: in real film the interlayer effect partly corrects the
+  film's own impure dyes; this model's negative has pure dyes, so the step double-counted.
+- ColorChecker saturation against Lightroom's default rendering: Endura x1.30 -> x1.12, EDGE x1.21 -> x1.03. Against
+  0.10.0: about 14 % less (x0.86 median, 0.77-0.94; greens most - foliage x0.77, green x0.80; yellow x0.92); color
+  difference median 3.0 Oklab x100 (max 7.8, green). Grays and tone unchanged; grain presets unchanged (version text).
+- Tried and not adopted (test profiles, recorded in the project notes): the print's real black and paper white kept
+  instead of stretched (less saturated darks / brights, matte blacks, dull whites); Kodak's crossover left unbalanced
+  ("too subtle to make much difference"); a scan rendering without paper ("look awful"); Kodak-measured interlayer
+  strengths 1.15-1.79 ("nuclear colors").
+- model.py 1.6 (1.5 kept as old/model_1.5.py), build.py and check.py 0.11.0.
+
 ## 0.10.0 - 2026-11-28
 - Mark tested the 0.10.0 test build on the same frame: "the greens aren't radioactive anymore so that's good".
 - Bright saturated greens no longer print yellow (Mark, 0.9.1: "endura looks better, Edge is still clipping or doing
