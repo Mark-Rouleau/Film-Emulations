@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.9.0 - 2026-11-28
+- Colors richer and closer to how the film and paper behave (Mark tested both changes as side-by-side test profiles:
+  "it looks better", "the interlayer tests seem to get closer"). Both profiles and all LUTs rebuilt; on a color chart,
+  colors are about 25 % more saturated than in 0.8.0 (median; 9-46 %), grays still neutral.
+- Status A densitometry (model.py 1.3; Mark: "yes to densitometer fix"): Kodak's paper curves are Status A densities;
+  dye amounts now reproduce them as a densitometer reads them (ANSI/ISO 5-3-1995 Table 3 spectral products; Mark
+  supplied the standard), through data/<paper>_statusA_map.csv (tools/statusa_map.py 1.0, within 0.0013 density of
+  the exact solution; the standard's table is not included). Reading the dyes at their peaks (0.1.0-0.8.0) made prints
+  read up to 0.43 lower in Status A than Kodak's curves; equal Status A densities now print neutral (Oklab chroma x100
+  0.3, was 1.1).
+- Interlayer effect (model.py 1.3; Mark: "option 1, but consider we might not get permission to use the colorchecker
+  data"): each layer develops more strongly when only its own color is exposed - 15 / 25 / 10 % (red- / green- /
+  blue-sensitive), the minimum values of patent US 4,830,954. Kodak publishes no value for Gold 200; documented in
+  the README as a general value, with the ways to anchor it to Gold 200 if chart permission is not granted.
+- Tone: slightly more contrast (Endura display 0.2 -> 0.084, was 0.090; 0.7 -> 0.784, was 0.778; EDGE table updated).
+- Grain presets: same Amounts; mask LocalGrain values refitted to the new tone curve (changes under 0.01). Profile
+  names and IDs unchanged.
+- README: title and date line said v0.7.0 / November 27 since 0.8.0 (missed then); now 0.9.0. check.py now checks
+  the README title's version.
+- model.py 1.3 (1.2 kept as old/model_1.2.py), build.py and check.py 0.9.0, tools/statusa_map.py 1.0,
+  tools/compare_film_maps.py 1.0.1 (docstring: results with the new print stage; 1.0 kept in old/tools/).
+
 ## 0.8.0 - 2026-11-28
 - Grain presets about half as strong (Mark, 2026-11-27: "all the presets looked too strong"). Amount at middle gray,
   35 mm 12 / 24 / 42 MP: 32 / 36 / 37 (were 56 / 76 / 91); 120: 22 / 25 / 26 (were 39 / 53 / 63); the same for the EDGE

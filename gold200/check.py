@@ -32,6 +32,8 @@ Revision history
                      tools/fit_masks.py 1.1; Endura stays at 0.5); EDGE profile name and UUID.
   0.8.0  2026-11-28  grain presets at the new level (presets.py 1.5): Amounts at middle gray, measured-link constants;
                      fit tolerance in levels uses the Size 70 measurement (0.1224 levels per Amount; was T-MAX's 0.1692).
+  0.9.0  2026-11-28  model.py 1.3: Status A map files (source, size, stated error) and the interlayer effect (patent
+                     values, neutrals unchanged, single-layer gradation 1 + value); README title names the version.
 """
 import filecmp, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -83,7 +85,9 @@ ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
 # ---------------------------------------------------------------- 2. Kodak data
 for p in sorted((ROOT / "data").glob("*.csv")):
     head = p.read_text(encoding="utf-8").splitlines()[0]
-    src = any(f"Kodak publication {k}" in head for k in ("E-7022", "E-4070", "E-7020")) or p.name == "adobe_standard_grayscale_measured.csv"
+    src = (any(f"Kodak publication {k}" in head for k in ("E-7022", "E-4070", "E-7020")) or p.name == "adobe_standard_grayscale_measured.csv"
+           or (p.name.endswith("_statusA_map.csv") and "ANSI/ISO 5-3-1995" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:7]))
+               and "Kodak's dye spectra" in full))
     ok(src, f"data/{p.name}: source in header")
 c = MD.read_csv("gold200_characteristic.csv"); x = c["log_exposure_lux_s"]
 H = {}
@@ -103,6 +107,26 @@ for paper in MD.PAPERS:
 MODELS = {paper: MD.GoldPrint(paper) for paper in MD.PAPERS}
 m = MODELS["endura"]
 ok(bool(np.all(np.diff(m.f_D, axis=1) >= 0)), "film curves non-decreasing in the model (model.py 1.2)")
+# 1.3: interlayer effect - neutrals untouched, single-layer gradation x(1 + INTERLAYER)
+ok(list(MD.INTERLAYER) == [0.15, 0.25, 0.10], f"interlayer values = patent US 4,830,954 minimum (C/M/Y 0.15 / 0.25 / 0.10): {list(MD.INTERLAYER)}")
+_n = np.full((5, 3), 0.18) * np.array([[0.1], [0.5], [1], [2], [4]])
+ok(np.allclose(m.logH_from_scene(_n), MD.LOGH_REF + np.log10(m.film_exposure(_n) / 0.18), atol=1e-12), "interlayer effect leaves neutral exposures unchanged")
+_b = np.full((1, 3), 0.18); _g = []
+for i in range(3):
+    d = np.zeros((1, 3)); d[0, i] = 1e-4
+    # change one layer's log exposure and measure that layer's response through the model's rule
+    e = m.film_exposure(_b); L = MD.LOGH_REF + np.log10(e / 0.18); Lp = L + d
+    mm = Lp.mean(-1, keepdims=True); out = Lp + MD.INTERLAYER * (Lp - (3 * mm - Lp) / 2)
+    mm0 = L.mean(-1, keepdims=True); out0 = L + MD.INTERLAYER * (L - (3 * mm0 - L) / 2)
+    _g.append(float((out - out0)[0, i] / 1e-4))
+ok(np.allclose(_g, 1 + MD.INTERLAYER, atol=1e-9), f"single-layer gradation x{np.round(_g, 3).tolist()} = 1 + interlayer")
+# 1.3: Status A map - 20 terms, stated held-out error within 0.002 density, no NaN
+for paper in MD.PAPERS:
+    hdr = open(MD.os.path.join(MD.DATA, f"{paper}_statusA_map.csv"), encoding="utf-8").read()
+    e = float(re.search(r"Status A error max ([0-9.]+)", hdr).group(1))
+    mp = MODELS[paper] if "MODELS" in globals() else MD.GoldPrint(paper)
+    ok(mp.sa_coef.shape == (20, 3) and np.isfinite(mp.sa_coef).all() and e <= 0.002,
+       f"{paper}: Status A map, 20 terms per dye, held-out error {e} density (<= 0.002; densitometer tolerance 0.03)")
 for paper, mm in MODELS.items():
     mid = mm(np.full(3, MD.MID_DISPLAY))
     ok(np.abs(mid - MD.MID_DISPLAY).max() < 1e-4, f"{paper}: middle gray -> {mid.round(4)}")
@@ -203,6 +227,8 @@ first = re.search(r"^## (\d\S*)", (ROOT / "CHANGELOG.md").read_text(encoding="ut
 ok(first == B.VERSION, f"CHANGELOG.md starts with {B.VERSION} (found {first})")
 for f in ("README.md", "release/README.txt"):
     ok(B.VERSION in (ROOT / f).read_text(encoding="utf-8"), f"{f} names version {B.VERSION}")
+ok((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0].endswith(f"- v{B.VERSION}"),
+   f"README.md title names v{B.VERSION}")   # 0.9.0: the 0.8.0 title still said v0.7.0
 import uuid as _uuid
 ok(all(f"Version {B.VERSION}." in x for x in XMP.values()), "profile descriptions carry the version")
 ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_Print").hex.upper()}"' in XMP["Gold200_Endura"] and

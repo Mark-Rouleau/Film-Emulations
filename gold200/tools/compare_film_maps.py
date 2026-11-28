@@ -19,8 +19,14 @@ spectral reconstruction, different weights for the saturated and natural familie
 from the training colors. Degree 2 with saturated spectra at weight 0.5 and natural families at 1.0 was the only
 candidate that beats or matches the matrix on every set (skies: median +0.25, p90 +0.03).
 
+Re-run 2026-11-28 with model.py 1.3 (Status A print stage, more saturated; the camera->film step itself unchanged,
+so both columns move): Academy 1.73 / 6.40 vs 1.82 / 4.95; leaves 1.67 / 3.70 vs 1.14 / 2.39; skies 1.10 / 2.28 vs
+1.36 / 2.24; reds 3.51 / 8.58 vs 1.19 / 3.41; greens + cyans 4.59 / 9.39 vs 4.50 / 9.34. The interlayer effect is not
+part of this comparison (it acts after the camera->film step).
+
 Revision history
-  1.0  2026-11-27  first version (Gold 200 0.6.0).
+  1.0  2026-11-27  first version (Gold 200 0.6.0). Kept as old/tools/compare_film_maps_1.0.py.
+  1.0.1 2026-11-28 docstring only: results re-run with model.py 1.3 (Gold 200 0.9.0).
 """
 import os, sys
 import numpy as np

@@ -34,8 +34,9 @@ Chain, for a profile-table input value (ProPhoto primaries, sRGB-curve encoded, 
      middle gray - the printer's color and density balance.
   5. Print exposure -> print density: the paper's characteristic curves (Status A) - Kodak's Endura Premier
      (E-4070) or EDGE (E-7020) curves (1.2: the paper is chosen by name, GoldPrint("endura") / GoldPrint("edge")).
-  6. Print density -> color: dye amounts from Status A densities at the dyes' peaks, the paper's dye spectra
-     (Kodak's), viewed under the illuminant -> XYZ -> linear ProPhoto.
+  6. Print density -> color: dye amounts that reproduce the Status A densities as a densitometer reads them
+     (1.3: ANSI/ISO 5-3 Status A spectral products, through data/<paper>_statusA_map.csv; 1.0-1.2 read the dye
+     spectra at the dyes' peaks), the paper's dye spectra (Kodak's), viewed under the illuminant -> XYZ -> ProPhoto.
   7. Output: per channel, the print of the film's minimum density (paper black) -> 0 and the print of
      Adobe Standard white -> 1 (as the T-MAX profiles do), so grays stay neutral at black, middle gray and
      white, and Lightroom's exposure keeps its meaning.
@@ -53,11 +54,25 @@ Revision history
                    print's blue response reverse in the deepest shadows; the gray balance could not map that
                    one-to-one (EDGE black printed with blue 0.0055; Endura grays off by up to 0.0009). Endura's
                    table moves by at most 0.0017 (deep shadows) and its grays become more neutral (0.0003).
+                   Kept as old/model_1.2.py.
+  1.3  2026-11-28  (Gold 200 0.9.0, Mark: "yes to densitometer fix", interlayer "option 1")
+                   - Status A: dye amounts from the print's Status A densities computed as the standard defines them
+                     (spectral products of ANSI/ISO 5-3-1995 Table 3 x the print's spectral reflectance), through a
+                     degree-3 polynomial per paper (data/<paper>_statusA_map.csv, tools/statusa_map.py 1.0; within
+                     0.0013 density of the exact solve). Reading at the dye peaks made prints read up to 0.43 lower in
+                     Status A than Kodak's curves (0.19 green on the gray scale at D 2.0). Equal-Status-A prints now
+                     look neutral (Oklab chroma x100 0.3, was 1.1 greenish).
+                   - Interlayer (interimage) effect: each layer's log exposure moves away from the mean of the other two
+                     by INTERLAYER (cyan-forming 0.15, magenta-forming 0.25, yellow-forming 0.10): the gradation of a
+                     single-color exposure rises by that fraction over a neutral one (the definition in patent
+                     US 4,830,954; these are its minimum values, worked example 0.30 / 0.35 / 0.15). Kodak publishes no
+                     value for Gold 200: a documented general value for color negative film, to be refitted if Gold 200
+                     chart data become available. Neutrals unchanged (Kodak's curves are neutral exposures).
 """
 import os
 import numpy as np
 
-__version__ = "1.2"
+__version__ = "1.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -68,6 +83,7 @@ LAYERS = ("red", "green", "blue")                         # film layer order = c
 FILM_SENS = {"red": "cyan_forming", "green": "magenta_forming", "blue": "yellow_forming"}
 PAPER_DYES = ("cyan", "magenta", "yellow")                # dye formed by the paper's red-, green-, blue-sensitive layer
 PAPERS = {"endura": "Kodak E-4070, ENDURA Premier Paper", "edge": "Kodak E-7020, EKTACOLOR EDGE Paper"}   # data/<key>_*.csv
+INTERLAYER = np.array([0.15, 0.25, 0.10])    # 1.3: R, G, B layers; patent US 4,830,954 minimum (see revision history)
 
 
 # ---------------------------------------------------------------- data
@@ -279,8 +295,11 @@ class GoldPrint:
         self.dyes = np.stack([np.interp(WL, *self._dye(d)) for d in PAPER_DYES])
         peaks = [self._dye(d)[0][np.argmax(self._dye(d)[1])] for d in PAPER_DYES]
         self.peaks = peaks
-        self.A = np.stack([[np.interp(pk, WL, self.dyes[k]) for k in range(3)] for pk in peaks])
+        self.A = np.stack([[np.interp(pk, WL, self.dyes[k]) for k in range(3)] for pk in peaks])   # 1.0-1.2 method
         self.Ainv = np.linalg.inv(self.A)
+        m = read_csv(f"{paper}_statusA_map.csv")                     # 1.3: Status A -> dye amounts
+        self.sa_exp = np.stack([m["a"], m["b"], m["c"]], 1).astype(int)
+        self.sa_coef = np.stack([m["cyan"], m["magenta"], m["yellow"]], 1)
         # step 7 + printer balance
         self.white_logR = float(display_to_scene_log(1.0))
         self._solve_printer()
@@ -309,7 +328,7 @@ class GoldPrint:
     def print_rgb(self, neg_D, printer):
         """Negative Status M densities (..., 3) -> print color, linear ProPhoto (perfect white = 1)."""
         Dp = self.paper_density(printer - neg_D)
-        conc = Dp @ self.Ainv.T
+        conc = self.dye_amounts(Dp)
         refl = 10 ** -(conc @ self.dyes)
         return spectra_to_prophoto(refl.reshape(-1, len(WL))).reshape(Dp.shape)
 
@@ -319,7 +338,14 @@ class GoldPrint:
 
     def logH_from_scene(self, scene_rgb):
         e = np.maximum(self.film_exposure(scene_rgb), 1e-7)
-        return LOGH_REF + np.log10(e / 0.18)
+        L = LOGH_REF + np.log10(e / 0.18)
+        m = L.mean(-1, keepdims=True)                   # 1.3: interlayer effect; zero for neutrals
+        return L + INTERLAYER * (L - (3 * m - L) / 2)
+
+    def dye_amounts(self, Dp):
+        """Status A print densities (..., 3) -> dye amounts (..., 3) (1.3)."""
+        F = np.prod(Dp[..., None, :] ** self.sa_exp, axis=-1)          # (..., terms)
+        return F @ self.sa_coef
 
     def _ends(self, printer):
         black = self.print_rgb(self.f_dmin.copy(), printer)

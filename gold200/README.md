@@ -1,6 +1,6 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.7.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.9.0
 
-Test version (November 27, 2026): two profiles - the film printed on Endura Premier or on EDGE paper - their LUTs and
+Test version (November 28, 2026): two profiles - the film printed on Endura Premier or on EDGE paper - their LUTs and
 grain presets, for trying in Lightroom before a release. A guide is not made yet.
 
 ## Where the files are
@@ -21,9 +21,15 @@ Endura") or on EDGE paper ("Gold 200 + EDGE"). Every step comes from Kodak's dat
    2nd-order polynomial in chromaticity, fitted over synthetic reflectance spectra plus saturated colors and
    physically shaped leaves, skies and reds (neutrals expose all three layers alike). Checked against the film's true
    exposure on spectra never used in the fit - open natural reflectances (the Academy RAW-to-ACES 190 set), leaves,
-   skies, saturated reds, greens and cyans: print color error median 1.1-1.7 and p90 2.2-4.8 (Oklab x100) except
-   narrow-band greens and cyans (4.7 / 8.6), which camera RGB cannot pin down. The 3x3 matrix of 0.1.0-0.5.1 gave p90
-   up to 7.8 and darkened saturated reds (tools/compare_film_maps.py).
+   skies, saturated reds, greens and cyans: print color error median 1.1-1.8 and p90 2.2-5.0 (Oklab x100) except
+   narrow-band greens and cyans (4.5 / 9.3), which camera RGB cannot pin down. The 3x3 matrix of 0.1.0-0.5.1 gave p90
+   up to 8.6 and darkened saturated reds (tools/compare_film_maps.py; numbers with the 0.9.0 print stage).
+   Interlayer effect (0.9.0): in color negative film each layer develops more strongly when only its own color is
+   exposed than under neutral light (the film's development-inhibitor couplers; Kodak's curves are neutral
+   exposures). Each layer's log exposure moves away from the mean of the other two by 15 % (red-sensitive layer),
+   25 % (green) and 10 % (blue): the minimum values of patent US 4,830,954, which defines the effect as that rise in
+   single-color gradation (worked example 30 / 35 / 15 %). Kodak publishes no value for Gold 200; this is a documented
+   general value, to be refitted if Gold 200 chart data become available. Grays are unchanged.
 3. Negative densities from Kodak's characteristic curves (Status M), held non-decreasing: Kodak draws the blue curve
    dipping 0.03 in the toe, which would make the deepest shadows print with a reversed blue response that the gray
    balance cannot map (0.7.0). 18% gray sits at Kodak's Log H Ref (-1.14),
@@ -31,7 +37,13 @@ Endura") or on EDGE paper ("Gold 200 + EDGE"). Every step comes from Kodak's dat
    ISO 5800 speed of 195 (box speed 200), a check on the digitizing.
 4. Printing: each paper layer's exposure falls with the negative's density in its channel; the printer's color
    and density settings are solved so 18% gray prints neutral at display middle gray.
-5. Print densities from the paper's characteristic curves (Status A); print colors from the paper's dye spectra (Kodak's).
+5. Print densities from the paper's characteristic curves (Status A); print colors from the paper's dye spectra
+   (Kodak's). Kodak's Status A densities are turned into dye amounts the way a densitometer reads them (0.9.0): the
+   Status A spectral products of ANSI/ISO 5-3-1995 (Table 3) applied to the print's spectral reflectance, through a
+   small fitted map per paper (data/<paper>_statusA_map.csv, tools/statusa_map.py; within 0.0013 density of the exact
+   solution; the standard's table is not included). Before 0.9.0 the dyes were read at their peak wavelengths, which
+   made prints read up to 0.43 lower in Status A than Kodak's curves; equal Status A densities now print neutral
+   (Oklab chroma x100 0.3, was 1.1).
 6. Paper black -> display black, the print of Lightroom's white -> display white (as the T-MAX profiles do).
 
 The profile tables use ProPhoto primaries: the paper dyes make colors past sRGB and Display P3 (mostly cyans, greens
@@ -46,11 +58,11 @@ In the profiles (display value in -> out, middle gray fixed):
 
 | In | 0.1 | 0.2 | 0.3 | 0.466 | 0.7 | 0.9 |
 |---|---|---|---|---|---|---|
-| Gold 200 + Endura | 0.012 | 0.090 | 0.216 | 0.466 | 0.778 | 0.961 |
-| Gold 200 + EDGE | 0.038 | 0.138 | 0.252 | 0.466 | 0.749 | 0.948 |
+| Gold 200 + Endura | 0.010 | 0.084 | 0.211 | 0.466 | 0.784 | 0.963 |
+| Gold 200 + EDGE | 0.032 | 0.129 | 0.247 | 0.466 | 0.756 | 0.951 |
 
-EDGE opens the shadows and softens the highlights; most colors come out 5-14 % less saturated with hue shifts of
-1-3 degrees (strong reds about 4 %, teal and purple 12-14 %; saturated greens and skin barely change). Kodak calls
+EDGE opens the shadows and softens the highlights; colors come out 3-10 % less saturated than on Endura (median 7 %
+on a color chart, 0.9.0) with hue shifts under 2 degrees. Kodak calls
 EDGE's tone scale "wide"; its curves agree. EDGE's black on paper is also lighter (Oklab L 0.22 against 0.18); both
 profiles map the paper's black to display black, so that difference is not in the profiles.
 
@@ -107,7 +119,7 @@ Grain Index for the film); they differ across tones because the papers do.
 - Status M densities are taken as the paper's printing densities (Status M is defined to read negatives the way
   print materials see them); Gold's own dye spectra are published only as a neutral total, so the film's dyes are
   not modeled one by one.
-- Status A print densities are turned into dye amounts at each dye's peak wavelength.
+- Interlayer strength: the patent minimum (see What it is, step 2), not a Gold 200 measurement (Mark, 2026-11-28).
 - Grays are kept neutral: the digitized typical curves leave a small crossover (film blue gamma 0.59 vs red 0.54,
   amplified by the paper), which would tint deep shadows yellow. Kodak designs film and paper to print a neutral
   scale; check.py reports the crossover's size.
@@ -122,10 +134,17 @@ Grain Index for the film); they differ across tones because the papers do.
 - Monitor-primary greens and cyans (neon-like, rare in scenes) render softer and slightly yellower: colors that
   saturated are the hardest to trace back to the film.
 - Very saturated inputs (monitor-primary blues and greens) can render lighter or shift, as the film's layers see
-  them; ordinary scene colors move modestly (Oklab chroma x0.9-1.12 on test colors).
+  them. Against Lightroom's default rendering, ordinary scene colors come out about 1.0-1.3x as saturated (skin about
+  the same; reds, oranges, yellows 1.2-1.3x) and foliage and teal about 1.5x (0.9.0, with the interlayer effect;
+  0.8.0: 0.9-1.12x). Greens get the largest boost from the patent's values; reviews often call Gold's greens muted,
+  so this is the first thing a Gold 200 chart should check.
 - The look is that of a print from a lab that prints to Kodak's aims. Gold's reputation for warm prints came
   partly from consumer labs' printing choices, which no data sheet records. Many photos of Gold seen online are
-  scans, not prints: a scan skips the paper's curve, so it is usually lighter and softer than either profile.
+  scans, not prints: a scan skips the paper's curve and the lab scanner applies its own color and tone settings, so
+  scans are usually lighter, softer and warmer than either profile.
+- Ways to pin the interlayer strength and a lab-scan look to Gold 200 (none in hand yet): permission to measure
+  published lab scans of a color chart on Gold 200 (requested 2026-11-28), a chart shot on Gold 200 and scanned by a
+  lab alongside a digital shot of the same chart, or openly licensed lab scans for typical warmth and tone.
 
 ## Install (test)
 Lightroom Classic: copy release/Profiles/*.xmp and the files in release/Presets/ into Camera Raw's Settings
