@@ -29,6 +29,7 @@ Revision history
                      profile and LUTs rebuilt with model.py 1.2 (deep-shadow neutrality fix); trademark line names
                      Ektacolor and Edge; presets unchanged.
   0.8.0  2026-11-28  grain presets weaker and recalibrated (presets.py 1.5); profiles and LUTs unchanged.
+  0.12.0 2026-11-28  profiles and LUTs from model.py 1.7 (spectral negative with stand-in dyes; green interlayer 0.42); grain presets rebuilt on the new tone curve.
   0.11.0 2026-11-28  profiles and LUTs from model.py 1.6 (interlayer step off; about 14 % less saturated).
   0.10.0 2026-11-28  profiles and LUTs from model.py 1.5 (camera -> film step: local fit; bright greens no longer print yellow).
   0.9.1  2026-11-28  profiles and LUTs from model.py 1.4 (interlayer bug fix: neon-green artifacts in saturated greens).
@@ -44,7 +45,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")

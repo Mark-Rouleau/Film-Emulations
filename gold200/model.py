@@ -100,11 +100,23 @@ Revision history
                    film the interlayer (interimage) effect partly corrects the film's own impure dyes (Kodak patents);
                    this model's negative has pure dyes, so the step double-counted. ColorChecker saturation vs
                    Lightroom's default: Endura x1.30 -> x1.12, EDGE x1.21 -> x1.03.
+                   Kept as old/model_1.6.py.
+  1.7  2026-11-28  (Gold 200 0.12.0) spectral negative with stand-in dyes. Mark (regroup): "if we can't extract the
+                   character and signature colors/tones of Gold 200, this is kind of a futile exercise"; 0.11.0 was
+                   close to Adobe Standard. The negative is now a spectrum: Gold's minimum density + three dye amounts x
+                   stand-in dye spectra (Kodak's VISION3 250D dyes, shifted to fit Gold 200's published neutral within
+                   0.016 density rms; tools/standin_dyes.py). Each layer's dye amount follows Kodak's curve for that
+                   layer (amounts solved so neutral negatives read Kodak's Status M curves exactly). The paper is
+                   exposed through the negative's spectrum with its own spectral sensitivities (Kodak E-4070 / E-7020)
+                   under a 3200 K printer lamp (a choice) - the impure dyes now act as in a real print. Interlayer on
+                   the green-sensitive layer only, 0.42 (the lowest green value Kodak measured on a conventional film;
+                   red and blue at 0 are a choice: Mark - impure dyes alone gave the right skies but dull greens; green
+                   0.42 "get closer"). film_density() stays Status M (grain, reports); printing uses negative().
 """
 import os
 import numpy as np
 
-__version__ = "1.6"
+__version__ = "1.7"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -115,7 +127,8 @@ LAYERS = ("red", "green", "blue")                         # film layer order = c
 FILM_SENS = {"red": "cyan_forming", "green": "magenta_forming", "blue": "yellow_forming"}
 PAPER_DYES = ("cyan", "magenta", "yellow")                # dye formed by the paper's red-, green-, blue-sensitive layer
 PAPERS = {"endura": "Kodak E-4070, ENDURA Premier Paper", "edge": "Kodak E-7020, EKTACOLOR EDGE Paper"}   # data/<key>_*.csv
-INTERLAYER = np.array([0.0, 0.0, 0.0])       # 1.6: off (1.3-1.5: 0.15 / 0.25 / 0.10, patent US 4,830,954 minimum)
+INTERLAYER = np.array([0.0, 0.42, 0.0])      # 1.7: green layer only (1.6: off; 1.3-1.5: 0.15 / 0.25 / 0.10, patent minimum)
+PRINTER_LAMP_K = 3200.0                       # 1.7: printer lamp for exposing the paper through the negative (a choice)
 
 
 # ---------------------------------------------------------------- data
@@ -381,6 +394,19 @@ class GoldPrint:
         m = read_csv(f"{paper}_statusA_map.csv")                     # 1.3: Status A -> dye amounts
         self.sa_exp = np.stack([m["a"], m["b"], m["c"]], 1).astype(int)
         self.sa_coef = np.stack([m["cyan"], m["magenta"], m["yellow"]], 1)
+        # 1.7: spectral negative (stand-in dyes) and the paper's spectral sensitivities under the printer lamp
+        sd = read_csv("gold200_standin_dyes.csv")
+        self.neg_dyes = np.stack([np.interp(WL, sd["wavelength_nm"], sd[k]) for k in ("cyan", "magenta", "yellow")])
+        dm = read_csv("gold200_dye_minimum_density.csv")
+        self.neg_dmin = np.interp(WL, dm["wavelength_nm"], dm["diffuse_density"])
+        la = read_csv("gold200_layer_dye_amounts.csv")
+        self.layer_logH = la["log_exposure_lux_s"]; self.layer_amt = np.stack([la[k] for k in ("cyan", "magenta", "yellow")])
+        lamp = planck(WL, PRINTER_LAMP_K); ps = []
+        for l in ("cyan", "magenta", "yellow"):
+            c = read_csv(f"{paper}_sensitivity_{l}_forming.csv")
+            ps.append(10 ** np.interp(WL, c["wavelength_nm"], c["log_sensitivity"], left=-9, right=-9) * lamp)
+        ps = np.array(ps); self.print_sens = ps / ps.sum(1, keepdims=True)
+        self.neg_floor = self.negative(np.full(3, self.f_logH[0] - 1.0))        # unexposed film (minimum density)
         # step 7 + printer balance
         self.white_logR = float(display_to_scene_log(1.0))
         self._solve_printer()
@@ -438,9 +464,25 @@ class GoldPrint:
         F = np.prod(Dp[..., None, :] ** self.sa_exp, axis=-1)          # (..., terms)
         return F @ self.sa_coef
 
+    def dye_amounts_neg(self, logH):
+        """1.7: logH (..., 3) per layer -> stand-in dye amounts (cyan, magenta, yellow) along Kodak's curves."""
+        logH = np.asarray(logH, float); out = np.empty_like(logH)
+        for i in range(3):
+            x, a = self.layer_logH, self.layer_amt[i]
+            hi = (a[-1] - a[-5]) / (x[-1] - x[-5])
+            out[..., i] = np.where(logH[..., i] > x[-1], a[-1] + (logH[..., i] - x[-1]) * hi, np.interp(logH[..., i], x, a))
+        return out
+
+    def negative(self, logH):
+        """1.7: logH (..., 3) -> printing density of the negative for this paper (paper cyan- / magenta- / yellow-forming
+        layers): the negative's spectrum (minimum density + dye amounts x stand-in dyes) through the paper's spectral
+        sensitivities under the printer lamp."""
+        T = 10 ** -(self.neg_dmin + self.dye_amounts_neg(logH) @ self.neg_dyes)
+        return -np.log10(np.maximum(T @ self.print_sens.T, 1e-12))
+
     def _ends(self, printer):
-        black = self.print_rgb(self.f_dmin.copy(), printer)
-        white = self.print_rgb(self.film_density(np.full(3, LOGH_REF + self.white_logR - np.log10(0.18))), printer)
+        black = self.print_rgb(self.neg_floor.copy(), printer)
+        white = self.print_rgb(self.negative(np.full(3, LOGH_REF + self.white_logR - np.log10(0.18))), printer)
         return black, white
 
     def _norm(self, rgb, printer):
@@ -449,7 +491,7 @@ class GoldPrint:
 
     def _solve_printer(self):
         target = float(srgb_decode(MID_DISPLAY))
-        dmid = self.film_density(np.full(3, LOGH_REF))
+        dmid = self.negative(np.full(3, LOGH_REF))
         # start: each paper layer at its log exposure for density 0.8 under the mid-gray negative
         P0 = dmid + np.array([np.interp(0.8, self.p_D[i], self.p_logE) for i in range(3)])
         P = P0.copy()
@@ -483,7 +525,7 @@ class GoldPrint:
     # --- public
     def from_scene_raw(self, scene_rgb):
         """Scene-linear ProPhoto (18% gray = 0.18) -> display-linear ProPhoto (print, normalized), no gray balance."""
-        neg = self.film_density(self.logH_from_scene(np.asarray(scene_rgb, float)))
+        neg = self.negative(self.logH_from_scene(np.asarray(scene_rgb, float)))
         return (self.print_rgb(neg, self.printer) - self.black) / (self.white - self.black)
 
     def from_scene(self, scene_rgb):

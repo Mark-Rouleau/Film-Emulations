@@ -44,6 +44,8 @@ Revision history
   1.0.1 2026-11-28 docstring only: results re-run with model.py 1.3 (Gold 200 0.9.0).
   1.1  2026-11-28  three columns: 3x3, the 1.1-1.4 polynomial (film_exposure_poly) and model.py 1.5's local fit.
                    Kept 1.0.1 as old/tools/compare_film_maps_1.0.1.py.
+  1.2  2026-11-28  print stage through model.py 1.7's negative() (spectral negative, stand-in dyes). Kept 1.1 as
+                   old/tools/compare_film_maps_1.1.py.
 """
 import os, sys
 import numpy as np
@@ -75,7 +77,7 @@ cands = {"3x3 (model 1.0)": lambda rgb: rgb @ m.M.T, "polynomial (1.1-1.4)": m.f
          "local fit (1.5)": m.film_exposure}
 
 def print_of(e):
-    neg = m.film_density(M.LOGH_REF + np.log10(np.maximum(e, 1e-7) / 0.18))
+    neg = m.negative(M.LOGH_REF + np.log10(np.maximum(e, 1e-7) / 0.18))          # 1.2: model 1.7's printing path
     return np.clip((m.print_rgb(neg, m.printer) - m.black) / (m.white - m.black), 0, None)
 print(f"{'test set':26s}" + "".join(f"{c:>22s}" for c in cands))
 for name, refl in sets.items():

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.12.0 - 2026-11-28
+- Gold 200's character from data (Mark, 2026-11-28: "if we can't extract the character and signature colors/tones of
+  Gold 200, this is kind of a futile exercise" - 0.11.0 was close to Adobe Standard). The negative is now a spectrum
+  with realistic, impure dyes (model.py 1.7): Gold's minimum density plus stand-in dyes - Kodak's VISION3 250D dye
+  curves, shifted to add up to Gold 200's own published neutral within 0.016 density rms (Mark supplied the VISION3
+  and VERITA 200D sheets; VERITA shows only the neutral). The paper is exposed through that spectrum with its own
+  spectral sensitivities. Interlayer back, on the green-sensitive layer only, at 1.42 (Kodak's lowest measured green
+  value). Mark on test profiles: impure dyes alone - "skies look right ... but the greens get dulled out"; with the
+  green interlayer - "get closer"; "I think the colors are right".
+- Against Lightroom's default rendering (ColorChecker / Endura, EDGE): saturation x1.07 / x0.97 (0.11.0 x1.12 / x1.03);
+  blue sky 14 / 15 degrees toward cyan (was 3); orange 7 / 9 degrees golden (was 0 / +1); light skin 9 / 11 degrees
+  rosier (was 8 / 6 degrees yellower); greens x1.19 / x1.02. Against 0.11.0: color difference median 3.1 / 3.0, max
+  5.8 / 5.3 (blue). Tone nearly unchanged (scene 5 % gray: 8-bit 18 / 30, was 21 / 32; mid gray unchanged). Grays neutral.
+  Shadows: Mark found them dense; kept as the print's own contrast ("as is"); a real-print-black and a scan variant
+  were offered (scan variant to come).
+- Grain presets rebuilt on the new tone curve (Amounts unchanged; mask LocalGrain values refitted).
+- New: tools/standin_dyes.py 1.0 and data/vision3_250d_dyes.csv, gold200_standin_dyes.csv, gold200_layer_dye_amounts.csv.
+  model.py 1.7 (1.6 kept as old/model_1.6.py), tools/compare_film_maps.py 1.2 (uses the new print stage; 1.1 in
+  old/tools/), check.py 0.12.0 (stand-in data sources and stated errors, interlayer values, smoothness through all hues
+  away from black - 0.11.0 would have failed it on Endura, 13.6 against the limit of 10), build.py 0.12.0.
+- Camera-to-film comparison with the new print stage (median / p90, polynomial vs local fit): Academy 1.73 / 5.32 vs
+  1.42 / 4.61; leaves 1.13 / 2.49 vs 0.90 / 2.37; skies 1.29 / 2.07 vs 0.54 / 1.37; reds 1.25 / 3.71 vs 1.25 / 3.24;
+  greens + cyans 5.17 / 12.04 vs 2.65 / 7.07; ColorChecker 1.41 / 3.66 vs 0.97 / 3.22.
+
 ## 0.11.0 - 2026-11-28
 - Less saturated (Mark: "our overall saturation is too high, not just in the greens. All of the other emulations I've
   checked, as well as eyeballing scans on websites, agree with that"; test profiles without the interlayer step "move

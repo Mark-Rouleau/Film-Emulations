@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.11.0 (November 28, 2026, test build). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.12.0 (November 28, 2026, test build). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 2)
@@ -35,7 +35,7 @@ INSTALL (Lightroom Classic / Camera Raw)
  grays are neutral; the profile sets the look, no other settings are needed. Add a grain preset for your profile,
  negative size and file size if you want grain (the EDGE presets for Gold 200 + EDGE).
 
-Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not affiliated with,
+Kodak, Gold, Endura, Ektacolor, Edge and VISION3 are trademarks of their respective owners. This independent project is not affiliated with,
 sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of
 Adobe; the profiles are independent and not made or endorsed by Adobe.
 Copyright 2026 Mark Rouleau. Profile, presets and LUTs: CC BY-NC 4.0. Build code: MIT. See LICENSING.md.

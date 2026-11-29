@@ -1,4 +1,4 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.11.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.12.0
 
 Test version (November 28, 2026): two profiles - the film printed on Endura Premier or on EDGE paper - their LUTs and
 grain presets, for trying in Lightroom before a release. A guide is not made yet.
@@ -29,20 +29,30 @@ Endura") or on EDGE paper ("Gold 200 + EDGE"). Every step comes from Kodak's dat
    exposure on the red-sensitive layer where the film's data give 0.04-0.10, so bright greens printed yellow; the
    fit's two settings (radius 0.07, natural spectra weighted 7) were chosen on these test sets. The 3x3 matrix of
    0.1.0-0.5.1 gave p90 up to 8.6 and darkened saturated reds.
-   Interlayer effect: off since 0.11.0. In color negative film each layer develops more strongly when only its own
-   color is exposed than under neutral light (patent US 4,830,954 defines it as that rise in single-color gradation;
-   Kodak's patents measure 1.3-2.2x for films made for optical printing). Part of that effect exists to correct the
-   film's own impure dyes. This model's negative has pure dyes (Kodak publishes Gold's dye densities only as a
-   neutral total), so adding the effect double-counted: 0.9.0-0.10.0 used the patent's minimum (15 / 25 / 10 %,
-   red- / green- / blue-sensitive) and came out more saturated than every reference Mark compared. The step stays in
-   the code at zero, so a measured Gold 200 value can be set if chart data become available.
-3. Negative densities from Kodak's characteristic curves (Status M), held non-decreasing: Kodak draws the blue curve
+   Interlayer effect (0.12.0: green-sensitive layer only, 42 %): in color negative film each layer develops more
+   strongly when only its own color is exposed than under neutral light (patent US 4,830,954 defines it as that rise
+   in single-color gradation; Kodak's patents US 6,021,277 and 6,589,721 measure 1.15-2.18x for films made for optical
+   printing, always highest in the green-sensitive layer, 1.42-2.18x). Part of the effect corrects the film's impure
+   dyes, so it only makes sense with the impure dyes of step 3 (0.12.0). 1.42 is the lowest green value Kodak
+   measured; the red- and blue-sensitive layers at 1.0 are a choice (Mark, 2026-11-28: impure dyes alone gave the
+   right skies but dull greens; with the green layer at 1.42 "get closer"). 0.9.0-0.10.0 used 15 / 25 / 10 % on a
+   pure-dye negative (too saturated); 0.11.0 had none.
+3. The negative (0.12.0) is a spectrum: Gold's minimum density (Kodak's) plus three dye amounts times stand-in dye
+   spectra. Kodak publishes Gold 200's dyes only as a midscale-neutral total; its motion-picture sheets give the dyes
+   one by one. The stand-ins are Kodak's KODAK VISION3 250D dyes (data/vision3_250d_dyes.csv), shifted by cyan +14,
+   magenta +1, yellow +5 nm so that they add up to Gold 200's own published neutral within 0.016 density rms
+   (data/gold200_standin_dyes.csv; tools/standin_dyes.py; check: VISION3's own neutral is the sum of its dyes within
+   0.003). Each layer's dye amount follows Kodak's curve for that layer: the amounts are solved so a neutral negative
+   reads Kodak's Status M curves exactly (data/gold200_layer_dye_amounts.csv; ANSI/ISO 5-3-1995 Table 4 spectral
+   products, the table not included). Kodak's curves are held non-decreasing: Kodak draws the blue curve
    dipping 0.03 in the toe, which would make the deepest shadows print with a reversed blue response that the gray
    balance cannot map (0.7.0). 18% gray sits at Kodak's Log H Ref (-1.14),
    which gives a red density of 0.92, inside Kodak's normal gray-card range 0.85-1.05. The digitized curves give an
    ISO 5800 speed of 195 (box speed 200), a check on the digitizing.
-4. Printing: each paper layer's exposure falls with the negative's density in its channel; the printer's color
-   and density settings are solved so 18% gray prints neutral at display middle gray.
+4. Printing (0.12.0): the paper is exposed through the negative's spectrum with the paper's own spectral
+   sensitivities (Kodak's) under a 3200 K printer lamp, so the impure dyes act as in a real print; the printer's
+   color and density settings are solved so 18% gray prints neutral at display middle gray. (0.1.0-0.11.0 used the
+   negative's Status M densities as printing densities.)
 5. Print densities from the paper's characteristic curves (Status A); print colors from the paper's dye spectra
    (Kodak's). Kodak's Status A densities are turned into dye amounts the way a densitometer reads them (0.9.0): the
    Status A spectral products of ANSI/ISO 5-3-1995 (Table 3) applied to the print's spectral reflectance, through a
@@ -122,10 +132,10 @@ Grain Index for the film); they differ across tones because the papers do.
 - Papers: Endura Premier (Mark, 2026-11-26: "Yes to Endura") and, from 0.7.0, EDGE (Mark, 2026-11-27), two of the
   four papers Kodak's Gold 200 sheet lists. The EDGE traces are from E-7020 revised 12-17; Kodak's site also has a
   04-19 revision of the same paper.
-- Status M densities are taken as the paper's printing densities (Status M is defined to read negatives the way
-  print materials see them); Gold's own dye spectra are published only as a neutral total, so the film's dyes are
-  not modeled one by one.
-- Interlayer step off (see What it is, step 2; Mark, 2026-11-28).
+- Stand-in dyes (0.12.0): Kodak's VISION3 250D dye spectra, shifted to fit Gold 200's own neutral, because Kodak does
+  not publish Gold's dyes one by one (What it is, step 3). Printer lamp 3200 K (a typical printer lamp; the printer
+  balance absorbs most of its effect).
+- Interlayer on the green-sensitive layer only (What it is, step 2; Mark, 2026-11-28).
 - Grays are kept neutral: the digitized typical curves leave a small crossover (film blue gamma 0.59 vs red 0.54,
   amplified by the paper), which would tint deep shadows yellow. Kodak designs film and paper to print a neutral
   scale; check.py reports the crossover's size.
@@ -141,9 +151,14 @@ Grain Index for the film); they differ across tones because the papers do.
   grass greens) are traced back as the most saturated real color of the same hue. Narrow-band yellow-green near
   570 nm still gives the red-sensitive layer too much exposure (0.37 of the total; the film's data 0.13).
 - Very saturated inputs (monitor-primary blues and greens) can render lighter or shift, as the film's layers see
-  them. Against Lightroom's default rendering (ColorChecker, median): Endura x1.12, EDGE x1.03 (0.11.0; 0.9.0-0.10.0
-  with the interlayer step: x1.30 / x1.21). Bright colors already compress toward the paper's white when overexposed
-  (EDGE: x0.97 at +1 stop, x0.77 at +2).
+  them. Against Lightroom's default rendering (ColorChecker, median): Endura x1.07, EDGE x0.97 (0.12.0; 0.11.0
+  x1.12 / x1.03; 0.9.0-0.10.0 x1.30 / x1.21); leaves x1.18 / x1.00; blue skies 14-15 degrees toward cyan, oranges
+  7-9 degrees golden, light skin 9-11 degrees rosier (the impure dyes). Bright colors compress toward the paper's
+  white when overexposed.
+- The dyes are a sister film's (VISION3 250D), fitted to Gold's neutral total; Gold's own dyes may differ in ways
+  the neutral cannot show.
+- Very dark deep blues just above black step by about 2.5 Oklab units (barely visible; check.py tests smoothness
+  away from black).
 - The look is that of a print from a lab that prints to Kodak's aims. Gold's reputation for warm prints came
   partly from consumer labs' printing choices, which no data sheet records. Many photos of Gold seen online are
   scans, not prints: a scan skips the paper's curve and the lab scanner applies its own color and tone settings, so
@@ -166,6 +181,6 @@ old six-mask presets stayed). A grain preset should add exactly three masks.
 ## License
 Code MIT (LICENSE); profile, presets and LUTs CC BY-NC 4.0 (LICENSE-CONTENT); data traces are facts from Kodak's data sheets,
 offered with credit. See LICENSING.md.
-Inspired by Kodak Gold 200 film. Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent
+Inspired by Kodak Gold 200 film. Kodak, Gold, Endura, Ektacolor, Edge and VISION3 are trademarks of their respective owners. This independent
 project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and
 Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.

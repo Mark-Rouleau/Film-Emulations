@@ -32,6 +32,8 @@ Revision history
                      tools/fit_masks.py 1.1; Endura stays at 0.5); EDGE profile name and UUID.
   0.8.0  2026-11-28  grain presets at the new level (presets.py 1.5): Amounts at middle gray, measured-link constants;
                      fit tolerance in levels uses the Size 70 measurement (0.1224 levels per Amount; was T-MAX's 0.1692).
+  0.12.0 2026-11-28  model.py 1.7: stand-in dye data (sources, stated fit and Status M errors, monotone amounts); interlayer
+                     green-only 0.42; all-hue smoothness away from black.
   0.11.0 2026-11-28  interlayer values checked as off (model.py 1.6).
   0.10.0 2026-11-28  model.py 1.5 (local camera -> film fit): floor-check color changed (the old one no longer reaches
                      below the curve); smoothness measured where visible (limit 8) plus the step off black (limit 3).
@@ -92,7 +94,12 @@ for p in sorted((ROOT / "data").glob("*.csv")):
     head = p.read_text(encoding="utf-8").splitlines()[0]
     src = (any(f"Kodak publication {k}" in head for k in ("E-7022", "E-4070", "E-7020")) or p.name == "adobe_standard_grayscale_measured.csv"
            or (p.name.endswith("_statusA_map.csv") and "ANSI/ISO 5-3-1995" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:7]))
-               and "Kodak's dye spectra" in full))
+               and "Kodak's dye spectra" in full)
+           or (p.name == "vision3_250d_dyes.csv" and "KODAK VISION3 250D" in head)                      # 0.12.0
+           or (p.name == "gold200_standin_dyes.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:5]))
+               and "vision3_250d_dyes.csv" in full)
+           or (p.name == "gold200_layer_dye_amounts.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:6]))
+               and "ANSI/ISO 5-3-1995" in full))
     ok(src, f"data/{p.name}: source in header")
 c = MD.read_csv("gold200_characteristic.csv"); x = c["log_exposure_lux_s"]
 H = {}
@@ -113,7 +120,17 @@ MODELS = {paper: MD.GoldPrint(paper) for paper in MD.PAPERS}
 m = MODELS["endura"]
 ok(bool(np.all(np.diff(m.f_D, axis=1) >= 0)), "film curves non-decreasing in the model (model.py 1.2)")
 # 1.3: interlayer effect - neutrals untouched, single-layer gradation x(1 + INTERLAYER)
-ok(list(MD.INTERLAYER) == [0.0, 0.0, 0.0], f"interlayer step off (0.11.0, model.py 1.6; was the patent minimum 0.15 / 0.25 / 0.10): {list(MD.INTERLAYER)}")
+ok(list(MD.INTERLAYER) == [0.0, 0.42, 0.0], f"interlayer on the green layer only, 0.42 (0.12.0, model.py 1.7): {list(MD.INTERLAYER)}")
+# 0.12.0: stand-in dyes - stated fit quality, exact Status M, monotone layer amounts, neutral printing
+_t = lambda n, k: " ".join(open(MD.os.path.join(MD.DATA, n), encoding="utf-8").read().splitlines()[:k])
+_rms = float(re.search(r"rms ([0-9.]+), max", _t("gold200_standin_dyes.csv", 5)).group(1))
+ok(_rms <= 0.02, f"stand-in dyes fit Gold 200's neutral within 0.02 density rms ({_rms})")
+_ctl = float(re.search(r"rms ([0-9.]+)\.", _t("vision3_250d_dyes.csv", 5)).group(1))
+ok(_ctl <= 0.005, f"VISION3 control: its neutral is the sum of its dyes within 0.005 rms ({_ctl})")
+_sme = float(re.search(r"Worst Status M error ([0-9]+\.[0-9]+)", _t("gold200_layer_dye_amounts.csv", 6)).group(1))
+ok(_sme <= 0.001, f"layer dye amounts reproduce Kodak's Status M curves ({_sme})")
+ok(bool(np.all(np.diff(m.layer_amt, axis=1) >= 0)), "layer dye amounts non-decreasing with exposure")
+ok(m.neg_dyes.shape == (3, len(MD.WL)) and bool(np.all(np.isfinite(m.neg_dyes))), "stand-in dyes on the model's wavelength grid")
 _n = np.full((5, 3), 0.18) * np.array([[0.1], [0.5], [1], [2], [4]])
 ok(np.allclose(m.logH_from_scene(_n), MD.LOGH_REF + np.log10(m.film_exposure(_n) / 0.18), atol=1e-12), "interlayer effect leaves neutral exposures unchanged")
 _b = np.full((1, 3), 0.18); _g = []
@@ -150,6 +167,15 @@ for paper, mod in MODELS.items():
         worst = max(worst, float((d / np.maximum(din, 1e-3))[o[1:, 0] > 3].max())); black = max(black, float(d[o[:-1, 0] < 3].max()))
     ok(worst <= 8, f"{paper}: smooth through saturated greens (largest step gain {worst:.1f} where visible, limit 8)")
     ok(black <= 3, f"{paper}: step off black through greens {black:.2f} (Oklab L x100, limit 3)")
+    # 0.12.0: all hues, away from black (output L > 8), limit 10: model 1.6 7.7 EDGE / 13.6 Endura, 1.7 6.3 / 6.0.
+    # Closer to black, very dark deep blues step by ~2.5 Oklab units (gain ~21 EDGE in 1.6 and 1.7; README known limits).
+    rng = np.random.default_rng(4); worst = 0.0
+    for _ in range(300):
+        X = rng.random(3) * np.linspace(0, 1, 200)[:, None]; o = _okpp(MD.srgb_decode(mod(X)))
+        d = np.linalg.norm(np.diff(o, axis=0), axis=1); din = np.linalg.norm(np.diff(_okpp(MD.srgb_decode(X)), axis=0), axis=1)
+        k = o[1:, 0] > 8
+        if k.any(): worst = max(worst, float((d / np.maximum(din, 1e-3))[k].max()))
+    ok(worst <= 10, f"{paper}: smooth through all hues away from black (largest step gain {worst:.1f}, limit 10)")
 # 1.3: Status A map - 20 terms, stated held-out error within 0.002 density, no NaN
 for paper in MD.PAPERS:
     hdr = open(MD.os.path.join(MD.DATA, f"{paper}_statusA_map.csv"), encoding="utf-8").read()
