@@ -4,13 +4,14 @@
   model.py (film + print model)  -> Profiles/Gold200_<Paper>.xmp    Lightroom / Camera Raw creative profiles, 33x33x33
                                                                     RGB table in ProPhoto primaries (holds every
                                                                     color the print model makes; the paper dyes reach
-                                                                    past sRGB and Display P3), one per paper:
-                                                                    Gold200_Endura ("Gold 200 + Endura"),
-                                                                    Gold200_EDGE ("Gold 200 + EDGE", 0.7.0)
+                                                                    past sRGB and Display P3), from 0.13.0:
+                                                                    Gold200_EDGE ("Gold 200 Lab Print"; "Gold 200 + EDGE" 0.7.0-0.12.0),
+                                                                    Gold200_EDGE_Warm ("Gold 200 Lab Print, warm");
+                                                                    0.1.0-0.12.0 also Gold200_Endura ("Gold 200 + Endura")
                                  -> LUTs (cube)/Gold200_<Paper>.cube                        sRGB / Rec.709, 33 points
                                     LUTs (cube)/Display P3/Gold200_<Paper>_DisplayP3.cube   Display P3, 33 points
                                     LUTs (cube)/ProPhoto/Gold200_<Paper>_ProPhoto.cube      ProPhoto, 65 points
-  presets.py                     -> Presets/G200_Grain_*.xmp         grain by negative format (35 mm, 120) and file size,
+  presets.py                     -> Presets/G200_Grain_*.xmp         grain by negative format (35 mm, 120; 0.13.0: one per format),
                                                                     plus G200 Grain Off
   LICENSE, LICENSE-CONTENT, LICENSING.md, CHANGELOG.md are copied in.
 adobe_table.py is the same file as tmax100/adobe_table.py (RGBTable encoder, own implementation).
@@ -29,6 +30,19 @@ Revision history
                      profile and LUTs rebuilt with model.py 1.2 (deep-shadow neutrality fix); trademark line names
                      Ektacolor and Edge; presets unchanged.
   0.8.0  2026-11-28  grain presets weaker and recalibrated (presets.py 1.5); profiles and LUTs unchanged.
+  0.13.0 2026-11-29  profiles and LUTs from model.py 1.8 (0.11.0's color: Status M negative, interlayer off; EDGE table
+                     identical to 0.11.0's); new "Gold 200 Lab Print, warm" (2.5 CC printer filtration, model 1.8 warm_cc);
+                     Endura profile, LUTs and grain presets dropped (presets.py 1.6). PROFILES entries carry warm_cc;
+                     make_model(stem) builds each profile's model. Profiles named "Gold 200 Lab Print" and "Gold 200 Lab
+                     Print, warm" (Mark: most people don't know what EDGE is); files and UUIDs keep the EDGE keys
+                     (Gold200_EDGE, Gold200_EDGE_Warm), so photos using "Gold 200 + EDGE" keep their profile.
+                     "+1 stop" versions (printed one stop lighter in the model) were tried and left out: a print made
+                     lighter flattens and clips its highlights against the paper's white (Mark: "the +1 exposures still
+                     tend to clip, leading to ugliness").
+                     2026-11-30: "Gold 200 Lab Print, bright" and "..., warm, bright" - the print 2/3 stop lighter (model
+                     1.9 exposure_ev; Mark: "let's say bright. This seems to match the sunny vibe that 200 is known
+                     for"); PROFILES entries carry print_ev (BRIGHT_EV). Kept the pre-bright build.py as
+                     old/build_0.13.0_pre_bright.py.
   0.12.0 2026-11-28  profiles and LUTs from model.py 1.7 (spectral negative with stand-in dyes; green interlayer 0.42); grain presets rebuilt on the new tone curve.
   0.11.0 2026-11-28  profiles and LUTs from model.py 1.6 (interlayer step off; about 14 % less saturated).
   0.10.0 2026-11-28  profiles and LUTs from model.py 1.5 (camera -> film step: local fit; bright greens no longer print yellow).
@@ -45,7 +59,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.12.0"
+VERSION = "0.13.0"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
@@ -54,20 +68,39 @@ GROUP = "Gold 200"
 # 0.5.0: renamed from "Gold 200 Print" / Gold200_Print (Mark, 2026-11-27); the UUID keeps the old key so Lightroom treats
 # it as the same profile (photos using it keep it).
 UUID_KEYS = {"Gold200_Endura": "Gold200_Print"}
-PROFILES = {   # file stem: (display name, model paper, description)
-    "Gold200_Endura": ("Gold 200 + Endura", "endura",
-                      "Color negative film printed on Endura Premier paper, built from Kodak's data sheets (E-7022 film "
-                      "curves, spectral sensitivities; E-4070 paper curves, dye spectra): the film's own color response, "
-                      "an optical print's contrast and dye colors. 18% gray at Kodak's reference exposure, printed "
-                      "neutral at middle gray; grays neutral throughout. Wide color (ProPhoto table): print colors past "
-                      "sRGB are kept."),
-    "Gold200_EDGE": ("Gold 200 + EDGE", "edge",
-                     "Color negative film printed on EDGE paper (the paper of many photo labs), built from Kodak's data "
+BRIGHT_EV = 2 / 3   # 0.13.0: "bright" profiles - the print made 2/3 stop lighter (Mark, 2026-11-30)
+PROFILES = {   # file stem: (display name, model paper, description, warm_cc, print_ev)   (0.13.0: warm_cc, print_ev; Endura dropped)
+    "Gold200_EDGE": ("Gold 200 Lab Print", "edge",
+                     "Color negative film printed on Kodak EKTACOLOR EDGE paper (the everyday paper of most photo labs and minilabs), built from Kodak's data "
                      "sheets (E-7022 film curves, spectral sensitivities; E-7020 paper curves, dye spectra): the film's "
                      "own color response, EDGE's softer, longer-scaled print contrast and its dye colors. 18% gray at "
                      "Kodak's reference exposure, printed neutral at middle gray; grays neutral throughout. Wide color "
-                     "(ProPhoto table): print colors past sRGB are kept."),
+                     "(ProPhoto table): print colors past sRGB are kept.", 0.0, 0.0),
+    "Gold200_EDGE_Warm": ("Gold 200 Lab Print, warm", "edge",
+                          "The Gold 200 Lab Print with a lab's warming: the printer's yellow filtration reduced by "
+                          "2.5 CC (Kodak color-compensating units), as a lab warms a print with its filter pack. Grays "
+                          "carry the warm cast; a choice offered as an option, not Kodak data. Otherwise the same as "
+                          "Gold 200 Lab Print (Kodak E-7022 film, E-7020 EDGE paper). Wide color (ProPhoto table).", 2.5, 0.0),
+    "Gold200_EDGE_Bright": ("Gold 200 Lab Print, bright", "edge",
+                            "The Gold 200 Lab Print printed 2/3 stop lighter, as a lab does when asked for a lighter print: "
+                            "the paper gets more light through the same negative, so midtones and shadows lighten (middle "
+                            "gray at L* 66 instead of 50) and the highlights ease into the paper's white instead of "
+                            "clipping. The amount is a choice; the tones follow Kodak's film and EDGE paper curves "
+                            "(E-7022, E-7020). Wide color (ProPhoto table).", 0.0, BRIGHT_EV),
+    "Gold200_EDGE_Warm_Bright": ("Gold 200 Lab Print, warm, bright", "edge",
+                                 "The warm Gold 200 Lab Print (2.5 CC less yellow printer filtration) printed 2/3 stop "
+                                 "lighter: midtones and shadows lighten (middle gray at L* 66), highlights ease into the "
+                                 "paper's white. Warmth and lightness are choices; the tones follow Kodak's film and EDGE "
+                                 "paper curves (E-7022, E-7020). Wide color (ProPhoto table).", 2.5, BRIGHT_EV),
 }
+
+
+def make_model(stem):
+    """0.13.0: the model behind one profile (paper, optional warm_cc printer filtration, optional lighter print)."""
+    _, paper, _, warm, ev = PROFILES[stem]
+    return MD.GoldPrint(paper, warm_cc=warm, exposure_ev=ev)
+
+
 DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP = 33, 2, 1, 0
 
 # ---------------------------------------------------------------- color spaces for the LUTs
@@ -167,8 +200,8 @@ def main():
     for sub in ("Profiles", "LUTs (cube)", "Presets"):
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
         os.makedirs(os.path.join(out, sub))
-    for stem, (name, paper, text) in PROFILES.items():
-        model = MD.GoldPrint(paper)
+    for stem, (name, paper, text, _, _ev) in PROFILES.items():
+        model = make_model(stem)
         samples, _ = table_samples(model)
         binary = AT.build_binary(samples, DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP, 0.0, 2.0)
         write_xmp(os.path.join(out, "Profiles", f"{stem}.xmp"), name, f"{INSPIRED}. {text} Version {VERSION}.", binary, UUID_KEYS.get(stem, stem))

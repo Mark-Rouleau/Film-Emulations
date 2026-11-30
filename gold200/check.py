@@ -35,6 +35,16 @@ Revision history
   0.12.0 2026-11-28  model.py 1.7: stand-in dye data (sources, stated fit and Status M errors, monotone amounts); interlayer
                      green-only 0.42; all-hue smoothness away from black.
   0.11.0 2026-11-28  interlayer values checked as off (model.py 1.6).
+  0.13.0 2026-11-29  model.py 1.8: Status M negative and interlayer off checked; model output identical to old/model_1.6.py
+                     at every table node (0.11.0's color); per-profile models (build.make_model): grays neutral for the
+                     neutral profile, a measured warm cast for the warm one ("Gold 200 Lab Print, warm"); smoothness on the shipped
+                     profiles; Endura no longer shipped (no Endura profile, LUT or grain preset); profile names "Gold 200 Lab Print" (EDGE UUID kept) and "..., warm". All-hue smoothness also
+                     reported inside / past Rec.2020 (INFO); the limit (10) still covers all colors.
+                     Kept 0.12.0 as old/check_0.12.0.py. Grain presets: one per format (presets.py 1.7) - the former 24 MP
+                     presets renamed, settings, masks and IDs checked against old/presets_1.6.py. Data-header rule for
+                     data/adobe_standard_grayscale_ramp.csv (model.py 1.9 research curve; not used by the profiles).
+                     Bright profiles (print 2/3 stop lighter): middle gray L* 65-67, grays neutral, warm cast measured
+                     against the bright neutral profile, names and UUIDs; smoothness checks cover them (PMODELS).
   0.10.0 2026-11-28  model.py 1.5 (local camera -> film fit): floor-check color changed (the old one no longer reaches
                      below the curve); smoothness measured where visible (limit 8) plus the step off black (limit 3).
   0.9.1  2026-11-28  interlayer floor (model.py 1.4) and a smoothness check through saturated greens (Mark's green
@@ -95,6 +105,7 @@ for p in sorted((ROOT / "data").glob("*.csv")):
     src = (any(f"Kodak publication {k}" in head for k in ("E-7022", "E-4070", "E-7020")) or p.name == "adobe_standard_grayscale_measured.csv"
            or (p.name.endswith("_statusA_map.csv") and "ANSI/ISO 5-3-1995" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:7]))
                and "Kodak's dye spectra" in full)
+           or (p.name == "adobe_standard_grayscale_ramp.csv" and "synthetic raw" in head and "make_ramp_dng.py" in head)  # 1.9 curve
            or (p.name == "vision3_250d_dyes.csv" and "KODAK VISION3 250D" in head)                      # 0.12.0
            or (p.name == "gold200_standin_dyes.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:5]))
                and "vision3_250d_dyes.csv" in full)
@@ -117,10 +128,20 @@ for paper in MD.PAPERS:
 
 # ---------------------------------------------------------------- 3. model
 MODELS = {paper: MD.GoldPrint(paper) for paper in MD.PAPERS}
+PMODELS = {stem: B.make_model(stem) for stem in B.PROFILES}          # 0.13.0: the model behind each shipped profile
 m = MODELS["endura"]
 ok(bool(np.all(np.diff(m.f_D, axis=1) >= 0)), "film curves non-decreasing in the model (model.py 1.2)")
 # 1.3: interlayer effect - neutrals untouched, single-layer gradation x(1 + INTERLAYER)
-ok(list(MD.INTERLAYER) == [0.0, 0.42, 0.0], f"interlayer on the green layer only, 0.42 (0.12.0, model.py 1.7): {list(MD.INTERLAYER)}")
+ok(list(MD.INTERLAYER) == [0.0, 0.0, 0.0] and MD.NEGATIVE == "status_m",
+   f"interlayer off and Status M negative (0.13.0, model.py 1.8 = 1.6's color): {list(MD.INTERLAYER)}, {MD.NEGATIVE}")
+# 0.13.0: identical to model 1.6 (Gold 200 0.11.0) at every profile-table node, both papers
+_src = (ROOT / "old" / "model_1.6.py").read_text(encoding="utf-8")
+_src = re.sub(r"^HERE = .*$", f"HERE = {str(ROOT)!r}", _src, count=1, flags=re.M)
+_m16 = {}; exec(compile(_src, "old/model_1.6.py", "exec"), _m16)
+_gg = np.linspace(0, 1, 33); _X = np.stack(np.meshgrid(_gg, _gg, _gg, indexing="ij"), -1).reshape(-1, 3)
+for paper in MD.PAPERS:
+    _d = float(np.abs(MODELS[paper](_X) - _m16["GoldPrint"](paper)(_X)).max())
+    ok(_d == 0.0, f"{paper}: model 1.8 equals model 1.6 (0.11.0) at every table node (max difference {_d})")
 # 0.12.0: stand-in dyes - stated fit quality, exact Status M, monotone layer amounts, neutral printing
 _t = lambda n, k: " ".join(open(MD.os.path.join(MD.DATA, n), encoding="utf-8").read().splitlines()[:k])
 _rms = float(re.search(r"rms ([0-9.]+), max", _t("gold200_standin_dyes.csv", 5)).group(1))
@@ -153,11 +174,14 @@ ok(bool(_L0[0, 2] < _lo) and np.allclose(_L, _L0 + MD.INTERLAYER * (_Lc - (3 * _
 # (output L < 3) at most 3: 1.3 2.5 / 1.3, 1.4 2.6 / 1.4, 1.5 2.5 / 1.4. (0.9.1 measured the gain everywhere, limit 12;
 # its largest value was always the first step off black - 0.7-0.8 in L, invisible - which 1.5 put at 12.3.)
 _PP = np.array([[0.7976749, 0.1351917, 0.0313534], [0.2880402, 0.7118741, 0.0000857], [0.0, 0.0, 0.8252100]])
+# 0.13.0: linear ProPhoto (D50) -> linear Rec.2020 (D65, Bradford), to tell real-world colors from out-of-gamut ones
+_XYZ_TO_2020 = np.linalg.inv(np.array([[0.6369580, 0.1446169, 0.1688810], [0.2627002, 0.6779981, 0.0593017], [0.0, 0.0280727, 1.0609851]]))
+_PP_TO_2020 = _XYZ_TO_2020 @ np.linalg.inv(B.BRADFORD_D65_D50) @ _PP
 def _okpp(lin):
     M1 = np.array([[0.8189330101, 0.3618667424, -0.1288597137], [0.0329845436, 0.9293118715, 0.0361456387], [0.0482003018, 0.2643662691, 0.6338517070]])
     M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
     return np.cbrt(np.maximum((lin @ _PP.T) @ M1.T, 0)) @ M2.T * 100
-for paper, mod in MODELS.items():
+for paper, mod in PMODELS.items():          # 0.13.0: the shipped profiles (keys are profile stems)
     rng = np.random.default_rng(1); worst = 0.0; black = 0.0
     for _ in range(300):
         a = rng.random(3) * [0.5, 0.9, 0.5]; a[1] = max(a[1], a[0] + 0.1, a[2] + 0.1); a = np.clip(a, 0, 1)
@@ -169,13 +193,21 @@ for paper, mod in MODELS.items():
     ok(black <= 3, f"{paper}: step off black through greens {black:.2f} (Oklab L x100, limit 3)")
     # 0.12.0: all hues, away from black (output L > 8), limit 10: model 1.6 7.7 EDGE / 13.6 Endura, 1.7 6.3 / 6.0.
     # Closer to black, very dark deep blues step by ~2.5 Oklab units (gain ~21 EDGE in 1.6 and 1.7; README known limits).
-    rng = np.random.default_rng(4); worst = 0.0
+    # 0.13.0: also reports the split inside / past Rec.2020 (Rec.2020 holds essentially every real surface color); the
+    # limit still applies to all colors. 6.6 inside, 7.7 past (a dark magenta-red at ProPhoto (r, g) = (0.70, 0.04), 1.6x
+    # the saturation of any real reflectance of that hue). (Tried "+1 stop" profiles reached 10.04 / 10.9 and were left out.)
+    rng = np.random.default_rng(4); worst = 0.0; worst_out = 0.0
     for _ in range(300):
-        X = rng.random(3) * np.linspace(0, 1, 200)[:, None]; o = _okpp(MD.srgb_decode(mod(X)))
+        a = rng.random(3); X = a * np.linspace(0, 1, 200)[:, None]; o = _okpp(MD.srgb_decode(mod(X)))
         d = np.linalg.norm(np.diff(o, axis=0), axis=1); din = np.linalg.norm(np.diff(_okpp(MD.srgb_decode(X)), axis=0), axis=1)
         k = o[1:, 0] > 8
-        if k.any(): worst = max(worst, float((d / np.maximum(din, 1e-3))[k].max()))
-    ok(worst <= 10, f"{paper}: smooth through all hues away from black (largest step gain {worst:.1f}, limit 10)")
+        if not k.any(): continue
+        gmax = float((d / np.maximum(din, 1e-3))[k].max())
+        inside = bool(np.all(MD.srgb_decode(a) @ _PP_TO_2020.T >= -1e-3 * MD.srgb_decode(a).max()))
+        if inside: worst = max(worst, gmax)
+        else: worst_out = max(worst_out, gmax)
+    ok(max(worst, worst_out) <= 10, f"{paper}: smooth through all hues away from black (largest step gain {max(worst, worst_out):.2f}, limit 10)")
+    print(f"INFO  {paper}: largest step gain inside Rec.2020 {worst:.2f}, past Rec.2020 (no real surface color) {worst_out:.2f}")
 # 1.3: Status A map - 20 terms, stated held-out error within 0.002 density, no NaN
 for paper in MD.PAPERS:
     hdr = open(MD.os.path.join(MD.DATA, f"{paper}_statusA_map.csv"), encoding="utf-8").read()
@@ -183,13 +215,30 @@ for paper in MD.PAPERS:
     mp = MODELS[paper] if "MODELS" in globals() else MD.GoldPrint(paper)
     ok(mp.sa_coef.shape == (20, 3) and np.isfinite(mp.sa_coef).all() and e <= 0.002,
        f"{paper}: Status A map, 20 terms per dye, held-out error {e} density (<= 0.002; densitometer tolerance 0.03)")
-for paper, mm in MODELS.items():
+def _oklab_pp(enc):                         # ProPhoto sRGB-encoded -> Oklab x100
+    return _okpp(MD.srgb_decode(np.asarray(enc, float)))
+for paper, mm in PMODELS.items():           # 0.13.0: per shipped profile (keys are profile stems)
     mid = mm(np.full(3, MD.MID_DISPLAY))
-    ok(np.abs(mid - MD.MID_DISPLAY).max() < 1e-4, f"{paper}: middle gray -> {mid.round(4)}")
     v = np.linspace(0, 1, 256); g = mm(np.repeat(v[:, None], 3, 1))
-    ok(np.abs(g - g[:, 1:2]).max() < 1e-3, f"{paper}: grays neutral (largest channel difference {np.abs(g - g[:, 1:2]).max():.5f})")
-    ok(g[0].max() < 1e-3 and g[-1].min() > 0.999, f"{paper}: black -> {g[0].round(4)}, white -> {g[-1].round(4)}")
     ok(bool(np.all(np.diff(g, axis=0) >= -1e-9)), f"{paper}: gray scale monotonic in every channel")
+    if mm.warm_cc == 0 and mm.ev == 0:
+        ok(np.abs(mid - MD.MID_DISPLAY).max() < 1e-4, f"{paper}: middle gray -> {mid.round(4)}")
+    if mm.ev:                               # 0.13.0 bright: the print 2/3 stop lighter (middle gray L* 66)
+        _Lm = 116 * np.cbrt(float(MD.srgb_decode(mid[1]))) - 16
+        ok(abs(mm.ev - B.BRIGHT_EV) < 1e-12 and 65.0 <= _Lm <= 67.0, f"{paper}: bright, print {mm.ev:.3f} stop lighter - middle gray L* {_Lm:.1f} (65-67)")
+    if mm.warm_cc == 0:
+        ok(np.abs(g - g[:, 1:2]).max() < 1e-3, f"{paper}: grays neutral (largest channel difference {np.abs(g - g[:, 1:2]).max():.5f})")
+        ok(g[0].max() < 1e-3 and g[-1].min() > 0.999, f"{paper}: black -> {g[0].round(4)}, white -> {g[-1].round(4)}")
+    if mm.warm_cc:
+        # warm print: a yellow cast in the grays (Oklab b > 0), little red / green change, middle gray's lightness kept -
+        # measured against the same profile without the warming (same exposure; ProPhoto's D50 white reads b > 0 in
+        # Oklab without adaptation, so only differences are meaningful)
+        mn = MD.GoldPrint(mm.paper, exposure_ev=mm.ev)   # 0.13.0: same lightness without the warming
+        o = _oklab_pp(np.reshape(mid, (1, 3)))[0] - _oklab_pp(np.reshape(mn(np.full(3, MD.MID_DISPLAY)), (1, 3)))[0]
+        ok(0.5 <= o[2] <= 2.0 and abs(o[1]) <= 0.6 and abs(o[0]) <= 1.0,
+           f"{paper}: warm {mm.warm_cc} CC - middle gray vs the neutral profile: Oklab b {o[2]:+.2f} (0.5-2.0), a {o[1]:+.2f}, L {o[0]:+.2f}")
+        gs = g[16:240:16]; bb = _oklab_pp(gs)[:, 2] - _oklab_pp(np.repeat(gs[:, 1:2], 3, 1))[:, 2]
+        ok(bool(np.all(bb > 0)), f"{paper}: warm cast across the gray scale (Oklab b vs neutral {bb.min():+.2f} to {bb.max():+.2f})")
     s = np.linspace(-3.5, 0.5, 200)
     raw = MD.srgb_encode(mm.from_scene_raw(np.repeat(10 ** s[:, None], 3, 1)))
     print(f"INFO  {paper}: crossover before gray balance (encoded R-G, B-G, scene -3.5..+0.5 log): "
@@ -214,8 +263,8 @@ def oklab(lin_srgb):
     M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
     return np.cbrt(np.maximum(xyz @ M1.T, 0)) @ M2.T
 XMP = {}
-for stem, (pname, paper, _) in B.PROFILES.items():
-    mm = MODELS[paper]
+for stem, (pname, paper, _, _w, _ev) in B.PROFILES.items():
+    mm = PMODELS[stem]
     xmp = XMP[stem] = (REL / "Profiles" / f"{stem}.xmp").read_text(encoding="utf-8")
     t = table_of(xmp)
     ok(t["div"] == 33 and t["primaries"] == 2 and t["gamma"] == 1, f"{stem}: profile table 33 points, ProPhoto primaries, sRGB curve")
@@ -248,7 +297,20 @@ mid_exp = {"G200 Grain 35mm 24MP": 36, "G200 Grain 35mm 12MP": 32, "G200 Grain 3
            "G200 Grain 120 24MP": 25, "G200 Grain 120 12MP": 22, "G200 Grain 120 42MP": 26}          # 0.8.0 (were 53 / 39 / 63)
 ok(PR.THRESHOLD == 13.1 and PR.LR_LOCAL_GAIN == 1.42 and [k for _, k, _ in PR.TIERS] == [0.909, 1.0, 1.050]
    and PR.LEVELS_PER_AMOUNT == 0.1224, "grain links as measured at Size 70 (threshold 13.1, mask gain 1.42, tiers x0.909 / x1.050)")
-mid_exp.update({n.replace("G200 Grain", "G200 EDGE Grain"): v for n, v in list(mid_exp.items())})   # same level, own masks
+mid_exp = {n.replace("G200 Grain", "G200 EDGE Grain"): v for n, v in mid_exp.items()}   # same level, own masks; 0.13.0: EDGE only
+# 0.13.0 (presets.py 1.7, Mark 2026-11-30): one preset per format - the 24 MP strength, renamed, IDs kept
+mid_exp = {n[:-5]: v for n, v in mid_exp.items() if n.endswith(" 24MP")}
+ok(PR.SHIPPED_TIER == "24MP" and abs(0.909 - 1) < 0.15 and abs(1.050 - 1) < 0.15,
+   "one grain preset per format: 12 / 42 MP differ from 24 MP by -9 % / +5 %, under the ~15 % just-noticeable difference (Zwick 1977)")
+import importlib.util as _ilu
+_sp = _ilu.spec_from_file_location("presets_1_6", ROOT / "old" / "presets_1.6.py"); _P16 = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_P16)
+_old = _P16.presets()
+for n in mid_exp:
+    o = _old[n + " 24MP"][1]; c = PR.presets()[n][1]
+    t = (REL / "Presets" / (n.replace(" ", "_") + ".xmp")).read_text(encoding="utf-8")
+    ok({k: o[k] for k in PR.GRAIN_KEYS} == {k: c[k] for k in PR.GRAIN_KEYS} and np.array_equal(o["_local"], c["_local"])
+       and f'crs:UUID="{PR._id(n + " 24MP")}"' in t and PR._id(n + " 24MP" + "m0") in t,
+       f"{n}: same settings, masks, UUID and mask IDs as 0.13.0's former \"{n} 24MP\"")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
 ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)}")
 Lg = np.linspace(0.02, 0.98, 400)
@@ -287,10 +349,16 @@ ok((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0].endswith(f"-
    f"README.md title names v{B.VERSION}")   # 0.9.0: the 0.8.0 title still said v0.7.0
 import uuid as _uuid
 ok(all(f"Version {B.VERSION}." in x for x in XMP.values()), "profile descriptions carry the version")
-ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_Print").hex.upper()}"' in XMP["Gold200_Endura"] and
-   "<rdf:li xml:lang=\"x-default\">Gold 200 + Endura</rdf:li>" in XMP["Gold200_Endura"], "profile named Gold 200 + Endura, UUID kept from 0.1.0 (Gold 200 Print)")
+ok(sorted(B.PROFILES) == ["Gold200_EDGE", "Gold200_EDGE_Bright", "Gold200_EDGE_Warm", "Gold200_EDGE_Warm_Bright"]
+   and not any("Endura" in p.name for p in REL.rglob("*") if p.is_file()),
+   "0.13.0: EDGE print, warm, bright and warm bright only; no Endura profile, LUT or preset shipped")
+for _st, _nm in (("Gold200_EDGE_Bright", "Gold 200 Lab Print, bright"), ("Gold200_EDGE_Warm_Bright", "Gold 200 Lab Print, warm, bright")):
+    ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:" + _st).hex.upper()}"' in XMP[_st] and
+       f"<rdf:li xml:lang=\"x-default\">{_nm}</rdf:li>" in XMP[_st], f"profile named {_nm}, its own UUID")
+ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE_Warm").hex.upper()}"' in XMP["Gold200_EDGE_Warm"] and
+   "<rdf:li xml:lang=\"x-default\">Gold 200 Lab Print, warm</rdf:li>" in XMP["Gold200_EDGE_Warm"], "profile named Gold 200 Lab Print, warm, its own UUID")
 ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE").hex.upper()}"' in XMP["Gold200_EDGE"] and
-   "<rdf:li xml:lang=\"x-default\">Gold 200 + EDGE</rdf:li>" in XMP["Gold200_EDGE"], "profile named Gold 200 + EDGE, its own UUID")
+   "<rdf:li xml:lang=\"x-default\">Gold 200 Lab Print</rdf:li>" in XMP["Gold200_EDGE"], "profile named Gold 200 Lab Print, UUID kept from 0.7.0 (Gold 200 + EDGE)")
 
 # ---------------------------------------------------------------- 6. privacy / data scan
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io)\b")

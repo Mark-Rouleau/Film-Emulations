@@ -66,12 +66,32 @@ Revision history
   1.5  2026-11-28  Lightroom links measured at Size 70 and the threshold from Mark's blind yes / no test (13.1, was
                    the slider's 28): Amount at middle gray 35 mm 33 / 36 / 37, 120 22 / 25 / 26 (12 / 24 / 42 MP;
                    were 56 / 76 / 91 and 39 / 53 / 63); file-size factors x0.909 / x1.050; mask gain 1.42 (Gold 200 0.8.0).
+                   Kept as old/presets_1.5.py.
+  1.6  2026-11-29  EDGE presets only (Gold 200 0.13.0 ships the EDGE print and its warm version; the Endura profile is
+                   dropped - Mark: "not sure people shooting Gold 200 are going for the fancy paper"). SHIPPED_PAPERS
+                   selects them; the Endura masks and tone curve stay in the code (check.py compares against them). The
+                   EDGE descriptions name the profiles "Gold 200 Lab Print" and its warm version (same print curve).
+                   Kept as old/presets_1.6.py.
+  1.7  2026-11-30  one preset per negative format instead of one per file size (Mark: "drop the megapixel variations as
+                   being too close to each other to be worth having separate, and just go with a 35mm and 120 variant").
+                   Data: the 12 MP and 42 MP strengths differ from 24 MP by -9 % and +5 % (x0.909 / x1.050, measured at
+                   Size 70), below the ~15 % rms-granularity difference that is just noticeable in pictures (Zwick, SMPTE
+                   Journal 86(6), 1977 - the rule used for Kodachrome's grain in 1.33). The 24 MP values are kept
+                   (35 mm Amount 36, 120 Amount 25 at middle gray) with that preset's UUID and mask IDs, so the
+                   preset is the former 24 MP one renamed "G200 EDGE Grain 35mm" / "G200 EDGE Grain 120". TIERS stays
+                   as the record of the measurement; SHIPPED_TIER selects the one built. Descriptions name every Lab
+                   Print profile (warm and bright too). On the bright prints (2/3 stop lighter) the masks follow the
+                   normal print's grain-vs-tone curve: grain on the bright print peaks lower (input L* 40-50 instead
+                   of 50-60; x0.54 vs x0.34 at L* 20, x0.27 vs x0.52 at L* 90), at most 1.29 8-bit levels from the
+                   bright print's own curve with the 35 mm preset (mask-fit tolerance 0.55; T-MAX: Mark could not see
+                   1.47) - one preset set kept (Mark had just cut the presets to two), recorded as a known limit.
 """
 import hashlib, math, os, sys
 import numpy as np
 from xml.etree import ElementTree as ET
 
 GROUP = "Gold 200"
+SHIPPED_PAPERS = ("edge",)       # 1.6: papers whose grain presets are built (1.4-1.5: endura, edge)
 THRESHOLDS = {14: 60, 25: 50, 40: 40, 55: 35, 70: 28}           # Mark, 2026-11-27, slider (record only, not used from 1.5)
 THRESHOLD = 13.1                # 1.5: Mark, 2026-11-28, yes / no test at Fit, Size 70: grain seen half the time
 LEVELS_PER_AMOUNT = 0.1224      # 1.5: measured at Size 70 at Fit (8-bit levels of grain per Amount unit)
@@ -80,6 +100,7 @@ SIZE, FREQUENCY = 70, 50                                        # CHOICE (see ab
 PGI = {"35mm": (36.0, {4.4: 44, 8.8: 64}), "120": (56.0, {2.6: 33, 4.4: 44, 8.8: 64})}   # Kodak E-7022
 TIERS = [("12MP", 0.909, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"),
          ("42MP", 1.050, "files of about 33 MP and up")]       # 1.5: measured at Size 70 (were 0.7328 / 1.1905)
+SHIPPED_TIER = "24MP"            # 1.7: one preset per format; 12 / 42 MP differ by -9 % / +5 % (under the ~15 % jnd)
 GRAIN_KEYS = ("GrainAmount", "GrainSize", "GrainFrequency")
 
 
@@ -180,24 +201,29 @@ def effective(base, local, L, paper="endura"):
 def presets():
     """{name: (description, settings)}; settings may hold "_local" (LocalGrain per knot)."""
     out = {}
-    for paper in ("endura", "edge"):
+    for paper in SHIPPED_PAPERS:
         for fmt, label in (("35mm", "35 mm"), ("120", "120 (6x6)")):
             f, p = factor(fmt), pgi_at(fmt, magnification(fmt))
             for tier, k, rng in TIERS:
+                if tier != SHIPPED_TIER:                    # 1.7
+                    continue
                 mid = THRESHOLD * f * k
                 base, local = design(mid, paper)
                 assert round(mid) <= 100, (fmt, tier, mid)
-                use = "" if paper == "endura" else " For the Gold 200 + EDGE profile."
-                desc = (f"Gold 200 grain, {label} negative, for {rng} (Amount {mid:.0f} at middle gray, Size {SIZE}).{use} Strength from "
+                use = "" if paper == "endura" else " For every Gold 200 Lab Print profile (warm and bright too)."
+                desc = (f"Gold 200 grain, {label} negative, for any file size (Amount {mid:.0f} at middle gray, Size {SIZE}; 12 to 42 MP files "
+                        f"differ by under 10 %, less than a visible step).{use} Strength from "
                         f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "
                         f"{VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN:.1f} in. wide print at 14 in.): {p:.0f}, {f:.2f}x the grain "
                         "that is just noticeable, set from a measured visibility threshold (blind test). Across tones it follows the film and print "
                         f"{'' if paper == 'endura' else 'on EDGE paper '}(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
                         "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
                         "the Masking panel first (applied presets add masks). Grain layer.")
-                name = f"G200 Grain {fmt} {tier}" if paper == "endura" else f"G200 EDGE Grain {fmt} {tier}"
+                name = f"G200 Grain {fmt}" if paper == "endura" else f"G200 EDGE Grain {fmt}"
+                key = f"{name} {tier}"                      # 1.7: IDs kept from the former 24 MP preset
                 out[name] = (desc, {"GrainAmount": f"{base:.0f}", "GrainSize": str(SIZE),
-                                    "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2), "_paper": paper})
+                                    "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2), "_paper": paper,
+                                    "_key": key})
     out["G200 Grain Off"] = ("Grain back to default (Amount 0). Also clears your own grain settings. It cannot remove masks: "
                              "delete the 'Grain shadows / midtones / highlights' masks in the Masking panel. Profile untouched.",
                              {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"})
@@ -277,9 +303,9 @@ def _mask_xml(name, local, paper="endura"):
 def write_preset(folder, name, desc, settings, version):
     """Header and mask format as tmax100/grain.py (validated in Lightroom Classic exports, T-MAX 0.7-0.9)."""
     settings = dict(settings); local = settings.pop("_local", None); settings.pop("_mid", None)
-    paper = settings.pop("_paper", "endura")
+    paper = settings.pop("_paper", "endura"); key = settings.pop("_key", name)       # 1.7: IDs from key
     assert len(name) <= 30 and set(settings) == set(GRAIN_KEYS), name
-    masks = _mask_xml(name, local, paper) if local is not None else []
+    masks = _mask_xml(key, local, paper) if local is not None else []
     attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in settings.items())
     ver = ('   crs:Version="18.7"\n   crs:CompatibleVersion="251920384"\n   crs:ProcessVersion="15.4"' if masks
            else '   crs:Version="15.0"')
@@ -295,7 +321,7 @@ def write_preset(folder, name, desc, settings, version):
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="{_id(name)}"{amount2}
+   crs:UUID="{_id(key)}"{amount2}
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"

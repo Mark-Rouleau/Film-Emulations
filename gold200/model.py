@@ -112,11 +112,52 @@ Revision history
                    the green-sensitive layer only, 0.42 (the lowest green value Kodak measured on a conventional film;
                    red and blue at 0 are a choice: Mark - impure dyes alone gave the right skies but dull greens; green
                    0.42 "get closer"). film_density() stays Status M (grain, reports); printing uses negative().
+                   Kept as old/model_1.7.py.
+  1.8  2026-11-29  (Gold 200 0.13.0) back to 1.6's color: Mark, after comparing 0.11.0, 0.12.0 and spectrafilm-based
+                   test profiles on EDGE with online Gold 200 scans: "own model v.11 is mostly right" ("I find thin
+                   evidence for the neon greens"). NEGATIVE = "status_m" prints through Kodak's Status M curves as 1.6
+                   did (the 1.7 spectral negative stays available as NEGATIVE = "spectral"); INTERLAYER = 0 as 1.6.
+                   Output identical to 1.6 (check.py compares the EDGE table with 0.11.0's). New: GoldPrint(paper,
+                   warm_cc) - an optional lab warming as printer filtration: warm_cc Kodak CC less yellow filtration
+                   (0.01 log more blue printer exposure per CC on the paper's yellow-forming layer), applied after the
+                   neutral printer balance and gray balance, so it prints as a warm cast the way a lab's filter pack
+                   does (Mark: warmth optional, 2.5 CC). printing_density() dispatches between the two negatives.
+                   Kept as old/model_1.8.py.
+  1.9  2026-11-30  step 1's Adobe Standard curve measured with a synthetic raw (data/adobe_standard_grayscale_ramp.csv;
+                   tools/make_ramp_dng.py, tools/measure_ramp_exports.py; Mark's Camera Raw exports): the earlier curve
+                   (from a chart raw's Q-13 gray scale, brightest patch near +2.3 stops) matched Lightroom from -1 to
+                   +1.9 stops but read Lightroom's highlights far too low - Lightroom keeps rolling off to about
+                   +5.8 stops over middle gray, and the old curve placed everything above about +2.4 into +2.2..+2.9 -
+                   and its deep shadows about a stop too low (chart flare). TONE_CURVE = "ramp" (1.9) or "chart"
+                   (1.0-1.8). Lightroom applies a Look exactly to the Adobe Standard rendering (Gold 200 export vs this
+                   model on the Whites 0 export: median 0.06 8-bit levels), and its curve barely depends on the raw's
+                   headroom (5.3 vs 3.3 stops: every step within 0.011).
+                   GoldPrint(..., exposure_ev): optional exposure offset, the print made exposure_ev stops lighter -
+                   the film sees that much more light while the printer keeps its normal setting; the print of
+                   Lightroom's white becomes display white again and the gray balance is redone. (Tried in 1.8 with
+                   the chart curve, which squeezed Lightroom's highlights into paper white: Mark, "the +1 exposures
+                   still tend to clip"; retried with the measured curve.)
+                   Used from 0.13.0 (2026-11-30) at 2/3 stop for the "bright" profiles (build.BRIGHT_EV; the most that
+                   keeps every smoothness check within its limit: all hues 9.94 / 9.96 against 10).
+                   Curve file rewritten by measure_ramp_exports.py 1.2: below -2 stops it takes the camera-like export
+                   (3.3 stops of raw headroom; blended in from -3 to -2), whose steps increase smoothly to -6 stops; the
+                   5-stop export's steps below -3 zigzag (local slope 0.5 to 3.1) and failed the step-off-black check
+                   (3.41, limit 3). Above -2 stops the curve is unchanged.
+                   GoldPrint(..., film_ev): the film overexposed (or, negative, underexposed) by film_ev stops and the
+                   printer re-solved so middle gray prints at middle gray again - a lab printing an overexposed negative
+                   normally (Kodak E-7022: latitude -2 / +3 stops). 18% gray sits at log H = Log H Ref + film_ev x 0.301
+                   on Kodak's curves; the rest of the chain is unchanged. film_ev = 0 is identical to before.
+                   Default set back to "chart" (Mark, 2026-11-30, test profiles in Lightroom: "very negligible difference
+                   except that in one test photo, the bright white sky turned cyan"). Cause: Lightroom squeezes scene
+                   +3.8..+6.4 stops into its top 2%; undoing that sends a channel at Lightroom's ceiling to +6.4 stops
+                   while the others stay near +4, so a near-white sky (Lightroom 0.95, 0.97, 1.0) prints as cyan
+                   (Oklab L 80, C 23; "chart": L 99, C 4). The all-hue smoothness check had flagged it (17.9, limit 10).
+                   With "chart" the model equals 1.8 / 1.6 exactly; "ramp" stays available for research.
 """
 import os
 import numpy as np
 
-__version__ = "1.7"
+__version__ = "1.9"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -127,7 +168,8 @@ LAYERS = ("red", "green", "blue")                         # film layer order = c
 FILM_SENS = {"red": "cyan_forming", "green": "magenta_forming", "blue": "yellow_forming"}
 PAPER_DYES = ("cyan", "magenta", "yellow")                # dye formed by the paper's red-, green-, blue-sensitive layer
 PAPERS = {"endura": "Kodak E-4070, ENDURA Premier Paper", "edge": "Kodak E-7020, EKTACOLOR EDGE Paper"}   # data/<key>_*.csv
-INTERLAYER = np.array([0.0, 0.42, 0.0])      # 1.7: green layer only (1.6: off; 1.3-1.5: 0.15 / 0.25 / 0.10, patent minimum)
+INTERLAYER = np.array([0.0, 0.0, 0.0])       # 1.8: off as 1.6 (1.7: green 0.42; 1.3-1.5: 0.15 / 0.25 / 0.10, patent minimum)
+NEGATIVE = "status_m"                         # 1.8: "status_m" (1.0-1.6 printing path) or "spectral" (1.7 stand-in dyes)
 PRINTER_LAMP_K = 3200.0                       # 1.7: printer lamp for exposing the paper through the negative (a choice)
 
 
@@ -252,7 +294,9 @@ _LOCAL = {}                                   # 1.5: the local-fit table, comput
 
 
 # ---------------------------------------------------------------- step 1: display -> scene
-_gs = np.loadtxt(os.path.join(DATA, "adobe_standard_grayscale_measured.csv"), delimiter=",", comments="#")
+TONE_CURVE = "chart"                          # 1.9: "chart" (1.0-1.8, shipped) or "ramp" (synthetic-raw measurement; not used - see notes)
+_gs = np.loadtxt(os.path.join(DATA, "adobe_standard_grayscale_ramp.csv" if TONE_CURVE == "ramp" else
+                              "adobe_standard_grayscale_measured.csv"), delimiter=",", comments="#")
 _gs_logR, _gs_v = -_gs[:, 0], _gs[:, 1]
 _o = np.argsort(_gs_v); _gs_v, _gs_logR = _gs_v[_o], _gs_logR[_o]
 _shift = np.log10(0.18) - np.interp(MID_DISPLAY, _gs_v, _gs_logR)
@@ -274,7 +318,7 @@ def _inv_curve(x):
     return 10 ** display_to_scene_log(srgb_encode(np.maximum(x, 0)))
 
 
-def display_to_scene(lin):
+def display_to_scene(lin, black_is_zero=True):
     """Linear (decoded) Adobe Standard ProPhoto RGB -> scene-linear ProPhoto RGB (18% gray = 0.18).
     Inverse of the hue-preserving RGB tone application described in the DNG specification / SDK
     (largest and smallest channel through the curve, middle channel interpolated between them so the
@@ -283,7 +327,12 @@ def display_to_scene(lin):
     lin = np.maximum(np.asarray(lin, float), 0)
     hi, lo = lin.max(-1), lin.min(-1)
     shi, slo = _inv_curve(hi), _inv_curve(lo)
-    slo = np.where(lo <= 0, 0.0, slo)
+    if black_is_zero:                       # 1.0-1.8 and every profile with film_ev = 0 (unchanged)
+        slo = np.where(lo <= 0, 0.0, slo)
+    # 1.9, film_ev != 0: a channel at 0 is Lightroom's black - the curve's darkest value (about -7.1 stops), not zero
+    # light. With the film overexposed, -7 stops lands on the film's toe, and treating 0 as zero light made the first
+    # step off black jump (+3: 7.2 Oklab units, limit 3). At film_ev = 0 the toe is flat there either way for grays,
+    # but saturated colors with a zero channel move by up to 0.02, so the released color keeps the old rule.
     span = hi - lo
     ok = (span > 1e-12)[..., None]
     t = np.where(ok, (lin - lo[..., None]) / np.where(ok, span[..., None], 1.0), 0.0)
@@ -345,10 +394,12 @@ def local_film_map(film_sens):
 
 # ---------------------------------------------------------------- the model
 class GoldPrint:
-    def __init__(self, paper="endura"):
+    def __init__(self, paper="endura", warm_cc=0.0, exposure_ev=0.0, film_ev=0.0):
         if paper not in PAPERS:
             raise ValueError(f"unknown paper {paper!r}; one of {sorted(PAPERS)}")
         self.paper = paper
+        self.film_ev = float(film_ev)                   # 1.9: film overexposed this many stops, printer corrected
+        self.href = LOGH_REF + self.film_ev * np.log10(2.0)     # 18% gray's log exposure on the film
         # step 2: film exposure - chromaticity polynomial (1.1); the 3x3 matrix of 1.0 is kept for reports
         self.film_sens = np.stack([10 ** log_sensitivity(f"gold200_sensitivity_{FILM_SENS[l]}.csv") for l in LAYERS])
         train = training_spectra()
@@ -409,7 +460,15 @@ class GoldPrint:
         self.neg_floor = self.negative(np.full(3, self.f_logH[0] - 1.0))        # unexposed film (minimum density)
         # step 7 + printer balance
         self.white_logR = float(display_to_scene_log(1.0))
+        self.print_shift = np.zeros(3)                  # 1.8: neutral while the printer and gray balance are solved
+        self.ev = 0.0                                   # 1.9: normal exposure while the printer is solved
         self._solve_printer()
+        if exposure_ev:                                 # 1.9: printed lighter: same printer, brighter exposure
+            self.ev = float(exposure_ev)
+            self.black, self.white = self._ends(self.printer)
+            self._gray_balance()
+        self.warm_cc = float(warm_cc)                   # 1.8: optional lab warming (Kodak CC less yellow filtration)
+        self.print_shift = np.array([0.0, 0.0, 0.01 * self.warm_cc])
 
     def _dye(self, name):
         d = read_csv(f"{self.paper}_dye_{name}.csv")
@@ -454,7 +513,7 @@ class GoldPrint:
 
     def logH_from_scene(self, scene_rgb):
         e = np.maximum(self.film_exposure(scene_rgb), 1e-7)
-        L = LOGH_REF + np.log10(e / 0.18)
+        L = self.href + np.log10(e / 0.18)
         Lc = np.maximum(L, self.f_logH.min())           # 1.4: no development below the curve, no interlayer term
         m = Lc.mean(-1, keepdims=True)                  # 1.3: interlayer effect; zero for neutrals
         return L + INTERLAYER * (Lc - (3 * m - Lc) / 2)
@@ -480,9 +539,16 @@ class GoldPrint:
         T = 10 ** -(self.neg_dmin + self.dye_amounts_neg(logH) @ self.neg_dyes)
         return -np.log10(np.maximum(T @ self.print_sens.T, 1e-12))
 
+    def printing_density(self, logH):
+        """1.8: the negative's density as the paper sees it - Kodak's Status M curves (NEGATIVE "status_m", as 1.0-1.6) or
+        1.7's spectral negative through the paper's sensitivities (NEGATIVE "spectral")."""
+        return self.film_density(logH) if NEGATIVE == "status_m" else self.negative(logH)
+
     def _ends(self, printer):
-        black = self.print_rgb(self.neg_floor.copy(), printer)
-        white = self.print_rgb(self.negative(np.full(3, LOGH_REF + self.white_logR - np.log10(0.18))), printer)
+        floor = self.f_dmin.copy() if NEGATIVE == "status_m" else self.neg_floor.copy()
+        black = self.print_rgb(floor, printer)
+        white = self.print_rgb(self.printing_density(np.full(3, self.href + self.white_logR - np.log10(0.18)
+                                                             + self.ev * np.log10(2.0))), printer)
         return black, white
 
     def _norm(self, rgb, printer):
@@ -491,7 +557,7 @@ class GoldPrint:
 
     def _solve_printer(self):
         target = float(srgb_decode(MID_DISPLAY))
-        dmid = self.negative(np.full(3, LOGH_REF))
+        dmid = self.printing_density(np.full(3, self.href))
         # start: each paper layer at its log exposure for density 0.8 under the mid-gray negative
         P0 = dmid + np.array([np.interp(0.8, self.p_D[i], self.p_logE) for i in range(3)])
         P = P0.copy()
@@ -525,8 +591,8 @@ class GoldPrint:
     # --- public
     def from_scene_raw(self, scene_rgb):
         """Scene-linear ProPhoto (18% gray = 0.18) -> display-linear ProPhoto (print, normalized), no gray balance."""
-        neg = self.negative(self.logH_from_scene(np.asarray(scene_rgb, float)))
-        return (self.print_rgb(neg, self.printer) - self.black) / (self.white - self.black)
+        neg = self.printing_density(self.logH_from_scene(np.asarray(scene_rgb, float) * 2.0 ** self.ev))
+        return (self.print_rgb(neg, self.printer + self.print_shift) - self.black) / (self.white - self.black)
 
     def from_scene(self, scene_rgb):
         """As from_scene_raw, then the gray-balance curves (grays neutral at every level)."""
@@ -541,7 +607,7 @@ class GoldPrint:
         """Profile-table input (ProPhoto, sRGB-encoded) -> output (ProPhoto, sRGB-encoded)."""
         enc = np.asarray(enc, float)
         lin = srgb_decode(np.clip(enc, 0, 1))
-        out = self.from_scene(display_to_scene(lin))
+        out = self.from_scene(display_to_scene(lin, black_is_zero=(self.film_ev == 0)))
         return srgb_encode(np.clip(out, 0, 1))
 
 

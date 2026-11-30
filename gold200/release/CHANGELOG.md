@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.13.0 - 2026-11-30
+- Back to 0.11.0's color. Mark compared, on EDGE paper, 0.11.0, 0.12.0 and other test builds with Gold 200 scans
+  online: "I think own model v.11 is mostly right. I find thin evidence for the neon greens ... it's really only that
+  green under direct sunlight" - "good enough to proceed". model.py 1.8 prints through Kodak's Status M curves with the
+  interlayer step off, as model 1.6 did; the EDGE profile table is identical to 0.11.0's (check.py compares model 1.8
+  with old/model_1.6.py at every table node: no difference). 0.12.0's spectral negative (stand-in dyes, green
+  interlayer) stays in the code as model.NEGATIVE = "spectral" with tools/standin_dyes.py and its data, unused.
+- Against 0.12.0's EDGE profile (Lightroom-default renderings): natural greens x1.15 more saturated (x1.00 against
+  Lightroom's default, no hue change; 0.12.0 x0.87), light skin about 17 degrees less rosy, blue sky about 12 degrees less
+  cyan; tone as 0.11.0.
+- New profile "Gold 200 Lab Print, warm" (Gold200_EDGE_Warm, own UUID): the EDGE print with the printer's yellow
+  filtration reduced by 2.5 CC, applied after the neutral printer and gray balance (model 1.8 warm_cc), so grays carry
+  a warm cast as in a lab print: middle gray Oklab b +1.15 x100 against the neutral profile (blue 0.435 instead of
+  0.466). Against the neutral profile: light skin about 9 degrees warmer, greens about 2 degrees toward yellow, blue sky
+  about 6 degrees toward cyan. A lab choice, offered as an option (Mark: warmth optional because it "makes the greens
+  yellower than I would expect from Gold"; "2.5 for the optional warming"). Its LUTs in sRGB, Display P3 and ProPhoto.
+- New profiles "Gold 200 Lab Print, bright" and "Gold 200 Lab Print, warm, bright" (Gold200_EDGE_Bright,
+  Gold200_EDGE_Warm_Bright, own UUIDs), with their LUTs: the same prints made 2/3 stop lighter, as a lab prints lighter
+  on request (model.py 1.9 exposure_ev; Mark: "let's say bright. This seems to match the sunny vibe that 200 is known
+  for"). Middle gray at L* 66 instead of 50; highlights ease into the paper's white (separation at L* 80-90 x0.48,
+  normal x0.90) instead of clipping as Lightroom's Exposure slider does. 2/3 stop is the most that passes every
+  smoothness check (all hues 9.94 / 9.96, limit 10). Tested before: 1/3 and 2/3 stop (Mark: "the 2/3 is probably worth
+  doing").
+- Not added: overexposure printed normally (the lab correcting the printer): at +3 stops the print changes by about 1
+  Oklab unit, mostly in bright skies (Mark: "very subtle -- only noticeable in bright blue skies"). model.py 1.9 keeps it
+  as film_ev for research.
+- Renamed: "Gold 200 + EDGE" is now "Gold 200 Lab Print" (Mark: "I don't know that most people know what EDGE is"); the
+  paper is named in the description; file name and UUID unchanged, so photos keep the profile.
+- Dropped: the Endura profile ("Gold 200 + Endura"), its LUTs and its grain presets ("G200 Grain 35mm / 120"; Mark: "not
+  sure people shooting Gold 200 are going for the fancy paper"). Delete the old files before installing. The model keeps
+  Endura's data (check.py still checks it).
+- Not added: "+1 stop" profiles (the print made one stop lighter inside the model, so the highlights would follow the film
+  and paper curves instead of Lightroom's Exposure clip). Tried in this version: middle gray at L* 73, no hard clip on a
+  gray ramp - but everything above about input L* 75 lands in the last 7 L* below paper white (separation down to x0.07),
+  the channels reach the paper's white unevenly, and photos look clipped (Mark: "the +1 exposures still tend to clip,
+  leading to ugliness"); they also failed the all-hue smoothness limit (10.9, dark magentas off the film's toe). A
+  print cannot go whiter than its paper; the bright "overexposed Gold" look online comes mostly from scanning.
+- Not changed: the reading of Lightroom's tone curve. A synthetic raw (tools/make_ramp_dng.py, measured with
+  tools/measure_ramp_exports.py 1.2 from Mark's Camera Raw exports) showed Lightroom rolls highlights off to about
+  +5.8 stops over middle gray, not +2.9 as the old chart measurement implies (data/adobe_standard_grayscale_ramp.csv).
+  Test profiles built on it (model.py 1.9, TONE_CURVE = "ramp") looked almost the same in Lightroom, but a bright white
+  sky turned cyan (Mark: "very negligible difference except that in one test photo, the bright white sky turned
+  cyan"): undoing Lightroom's squeeze of +3.8..+6.4 stops into its top 2% pushes a channel at the ceiling far past the
+  others. The all-hue smoothness check had flagged it (17.9, limit 10). The shipped curve stays the chart curve.
+- Not added: a scan profile - lab scanners' color and tone processing is not published (only described in words), so a
+  scan look would be matched by eye (Mark: left out).
+- Grain presets: one per negative format, "G200 EDGE Grain 35mm" and "G200 EDGE Grain 120", for any file size (Mark:
+  "drop the megapixel variations as being too close to each other to be worth having separate, and just go with a 35mm
+  and 120 variant"). The 12 MP and 42 MP versions were -9 % and +5 % of the 24 MP strength, under the ~15 % grain
+  difference that is just noticeable in pictures (Zwick 1977). The two presets are the former 24 MP ones renamed (Amount
+  36 / 25 at middle gray; same masks and internal IDs); the 12 MP and 42 MP presets are removed - delete the old
+  G200_*.xmp files before installing. Mask LocalGrain refitted to 0.11.0's tone curve (as 0.11.0's presets); the
+  descriptions name every Lab Print profile. On the bright profiles the masks follow the normal print's grain-vs-tone
+  curve, at most 1.29 8-bit levels from the bright print's own (README, Known limits).
+- model.py 1.9 (TONE_CURVE "chart" shipped / "ramp" research, exposure_ev for tests; with "chart" identical to 1.8 and
+  1.6; 1.8 kept as old/model_1.8.py; 1.7 kept as old/model_1.7.py), tools/make_ramp_dng.py 1.3 (with tools/dcp_read.py 1.0, our own DCP reader; 1.2 kept) and
+  tools/measure_ramp_exports.py 1.2 (1.1 kept), check.py header rule for the ramp data, presets.py 1.7 (EDGE only, one preset per format; 1.6 and 1.5 kept), check.py 0.13.0 (model equals 1.6
+  at every node, interlayer off and Status M negative, warm cast measured on the warm profile, smoothness on both shipped
+  profiles - all-hue 7.7 against the limit of 10 - and no Endura file shipped; 0.12.0 kept), tools/compare_film_maps.py
+  1.3 (print stage through printing_density(); 1.2 kept), build.py 0.13.0 (PROFILES carry warm_cc and print_ev; make_model()).
+
 ## 0.12.0 - 2026-11-28
 - Gold 200's character from data (Mark, 2026-11-28: "if we can't extract the character and signature colors/tones of
   Gold 200, this is kind of a futile exercise" - 0.11.0 was close to Adobe Standard). The negative is now a spectrum

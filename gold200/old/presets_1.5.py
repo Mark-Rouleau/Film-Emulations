@@ -1,0 +1,333 @@
+"""presets.py - Gold 200 grain presets (written into release/Presets/ by build.py).
+
+Method (1.1, Mark 2026-11-27): Kodak's Print Grain Index (PGI) scale is anchored on a viewer's visibility threshold -
+Kodak E-58: PGI 25 is "the approximate visual threshold for graininess", 2 units are one just-noticeable difference;
+Kodak patent US 5,629,769: a 6 % change in granularity is 2 units. So grain that rates PGI p is 1.06 ** ((p - 25) / 2)
+times the granularity that is just visible. Mark measured, in Lightroom, the Grain Amount at which grain just becomes
+visible on a flat 24 MP middle-gray image at Fit (image 19 in. wide, viewed from 25 in.):
+    Size 14: 60   Size 25: 50   Size 40: 40   Size 55: 35   Size 70: 28        (Frequency 50)
+That view equals a print 19 x 14 / 25 = 10.6 in. wide at Kodak's 14 in. viewing distance: 7.5x for 35 mm (36 mm
+long side), 4.8x for 120 (56 mm). Kodak E-7022's PGI for Gold 200, interpolated on log magnification:
+    35 mm: 44 at 4.4x, 64 at 8.8x -> 59.4 at 7.5x -> 2.73 x threshold
+    120:   33 at 2.6x, 44 at 4.4x, 64 at 8.8x -> 46.7 at 4.8x -> 1.88 x threshold
+Lightroom's Grain Amount scales linearly with granularity (Kodachrome's measurement at Size 14,
+kodachrome/src/make_presets.py 1.14) - assumed to hold at Size 70.
+File-size tiers: T-MAX's measurement of Lightroom (tmax100/grain/mp_grain_measured.json), Amount x0.7328 at 12 MP and
+x1.1905 at 42 MP (measured at Size 14; assumed to hold at Size 70).
+
+1.5 (Mark 2026-11-28: "all the presets looked too strong"): the links above measured at Size 70 from Mark's Lightroom
+exports of flat middle-gray files (tools/measure_grain_exports.py 1.0; numbers at Mark's Fit view, a 27 in. 4K screen,
+image 3100 px wide, weighted by the eye's contrast sensitivity at 25 in.):
+  - grain strength is exactly proportional to Amount, 0.1224 8-bit levels per unit (Amount 14-100), and every Amount
+    uses the same grain pattern;
+  - Lightroom scales the grain with the image, so at Fit 12 / 24 / 42 MP differ only in strength: to match 24 MP,
+    12 MP needs x0.909 and 42 MP x1.050 (not x0.7328 / x1.1905);
+  - local (mask) grain is a separate pattern with the same texture; per unit it is 1.42x global (full-size export
+    of "G200 Grain 35mm 24MP" measured as Amount 86 instead of 76; Mark's match at Fit: 68 to 100).
+  - the threshold: Mark's slider value 28 was well above two blind tests on the same grain at his Fit scale
+    (tools/grain_threshold_test/, page 1.2): forced choice against a smooth patch, 75 % correct at Amount 9;
+    yes / no with smooth catch patches (no false alarms in 48), seen half the time at Amount 13.1. The yes / no value
+    - grain noticed on its own, as in a photo, closest to Kodak's "visual threshold for graininess" - is the anchor
+    from 1.5. Kodak's own table supports the 6 % per 2 units scale (35 mm 4x6 -> 8x10 and 120 4.4x -> 8.8x: 20 units for
+    twice the magnification, i.e. twice the print granularity: 7 % per 2 units).
+
+Grain across tones (1.2, Mark 2026-11-27: grain should "behave correctly based on the luminosity values"): T-MAX's
+method (tmax100/grain.py), on this film's own print model:
+    print graininess(tone) ~ |d v_out / d D_neg| x sigma_D(D_neg),   sigma_D ~ sqrt(D_neg)   (Selwyn, as T-MAX)
+with D_neg the green layer's density (Kodak E-58: green weighs most in visual granularity) and v_out the print's
+display value from model.py. The paper's steep middle and flat ends make grain strongest around middle gray
+(peak x1.02 at input L* 56), about 0.3x at L* 20 and 0.4x at L* 90, and almost none in the deepest shadows. The
+curve's slope is smoothed over 0.1 log exposure (1/3 stop): the digitized curves are piecewise linear, so their raw
+slope is jagged. Realized as in T-MAX: a global Amount plus overlapping luminance-range masks (LocalGrain) on input
+L* (1.3: three masks - shadows, midtones, highlights - fitted by tools/fit_masks.py) (Lightroom's range masks read the image before the profile; grain is added after it), Lightroom behavior as
+measured for T-MAX (local grain 1.25x global per unit; masks add; trapezoid feathers; b < c; ends at 0.005 / 0.995).
+The Amounts below are the values at middle gray, where Mark's thresholds were measured.
+
+Choices (no Kodak data): grain Size 70 - Kodak publishes no grain-clump size; Size 14 (Kodachrome's) cannot reach
+Gold's grain within Lightroom's Amount limit of 100, Size 55 fails at 42 MP (Amount 114), Size 70 fits (91). The
+reference view is Mark's full-screen view; smaller views show less grain, as smaller prints of real film do. Not
+modeled: colored dye-cloud grain (Lightroom grain is
+monochrome), different clump size for 120 (same Size; the Amount carries the difference). Kodak gives no
+granularity curve for Gold, so sigma_D follows Selwyn's law, as for T-MAX.
+
+Revision history
+  1.0  2026-11-26  first version (Gold 200 0.2.0): level anchored on Kodachrome 64's grain (Amount 21, Size 14) - too
+                   weak (Mark: Gold's grain is "pretty visible at standard viewing distances. These, not so much").
+                   Kept as old/presets_1.0.py.
+  1.1  2026-11-27  level from Mark's visibility thresholds and Kodak's PGI scale; Size 70 (Gold 200 0.3.0).
+                   Kept as old/presets_1.1.py.
+  1.2  2026-11-27  grain varies with tone (luminance-range masks); Gold 200 0.4.0. Kept as old/presets_1.2.py.
+  1.3  2026-11-27  three masks instead of six (fit 0.34 levels, was 0.73); Gold 200 0.5.0. Kept as old/presets_1.3.py.
+  1.4  2026-11-27  grain presets for the EDGE print too (Gold 200 0.7.0): the grain-vs-tone curve is computed per paper
+                   (EDGE's softer print keeps more grain in the highlights and deep shadows: x0.56 vs x0.40 at L* 90,
+                   x0.19 vs x0.09 at L* 10) with its own three fitted masks (tools/fit_masks.py 1.1); Endura's masks
+                   fit EDGE only within 1.09 levels. Presets "G200 EDGE Grain <format> <size>". Same level at middle
+                   gray (Kodak's PGI is not given per paper). Endura presets unchanged. Kept as old/presets_1.4.py.
+  1.5  2026-11-28  Lightroom links measured at Size 70 and the threshold from Mark's blind yes / no test (13.1, was
+                   the slider's 28): Amount at middle gray 35 mm 33 / 36 / 37, 120 22 / 25 / 26 (12 / 24 / 42 MP;
+                   were 56 / 76 / 91 and 39 / 53 / 63); file-size factors x0.909 / x1.050; mask gain 1.42 (Gold 200 0.8.0).
+"""
+import hashlib, math, os, sys
+import numpy as np
+from xml.etree import ElementTree as ET
+
+GROUP = "Gold 200"
+THRESHOLDS = {14: 60, 25: 50, 40: 40, 55: 35, 70: 28}           # Mark, 2026-11-27, slider (record only, not used from 1.5)
+THRESHOLD = 13.1                # 1.5: Mark, 2026-11-28, yes / no test at Fit, Size 70: grain seen half the time
+LEVELS_PER_AMOUNT = 0.1224      # 1.5: measured at Size 70 at Fit (8-bit levels of grain per Amount unit)
+VIEW_WIDTH_IN, VIEW_DISTANCE_IN, KODAK_DISTANCE_IN = 19.0, 25.0, 14.0
+SIZE, FREQUENCY = 70, 50                                        # CHOICE (see above)
+PGI = {"35mm": (36.0, {4.4: 44, 8.8: 64}), "120": (56.0, {2.6: 33, 4.4: 44, 8.8: 64})}   # Kodak E-7022
+TIERS = [("12MP", 0.909, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"),
+         ("42MP", 1.050, "files of about 33 MP and up")]       # 1.5: measured at Size 70 (were 0.7328 / 1.1905)
+GRAIN_KEYS = ("GrainAmount", "GrainSize", "GrainFrequency")
+
+
+def magnification(fmt):
+    return VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN * 25.4 / PGI[fmt][0]
+
+
+def pgi_at(fmt, m):
+    tab = PGI[fmt][1]; ks = sorted(tab)
+    lo = max([k for k in ks[:-1] if k <= m] or [ks[0]]); hi = ks[ks.index(lo) + 1]
+    return tab[lo] + (tab[hi] - tab[lo]) * math.log(m / lo) / math.log(hi / lo)
+
+
+def factor(fmt):
+    """granularity of Gold at the reference view, in multiples of the just-visible granularity"""
+    return 1.06 ** ((pgi_at(fmt, magnification(fmt)) - 25) / 2)
+
+
+# ---------------------------------------------------------------- grain across tones
+LR_LOCAL_GAIN = 1.42            # 1.5: measured at Size 70 (tools/measure_grain_exports.py); 1.25 was T-MAX's at Size 14
+PLATEAU, END_LO, END_HI = 0.02, 0.005, 0.995                      # tmax100/grain.py: Lightroom mask rules
+# 1.3: three masks with free trapezoids (tools/fit_masks.py 1.0) instead of 1.2's six on a fixed L* grid (Mark: "six
+# seems excessive"). Worst fit error 0.34 8-bit levels at the strongest preset (1.2: 0.73). (name, LumRange a b c d)
+RANGES_BY_PAPER = {
+    "endura": [("Grain shadows", (0.049, 0.152, 0.413, 0.675)),
+               ("Grain midtones", (0.152, 0.471, 0.660, 0.973)),
+               ("Grain highlights", (0.445, 0.764, 0.990, 0.995))],
+    # 1.4: fitted to the EDGE print's curve (tools/fit_masks.py 1.1, "3 edge"); the broad mask carries most of it
+    "edge": [("Grain shadows", (0.171, 0.408, 0.602, 0.707)),
+             ("Grain midtones", (0.005, 0.437, 0.735, 0.995)),
+             ("Grain highlights", (0.429, 0.779, 0.994, 0.995))],
+}
+RANGES = RANGES_BY_PAPER["endura"]
+PAPER_LABEL = {"endura": "Endura", "edge": "EDGE"}
+SMOOTH_LOG = 0.1
+_CURVES = {}
+
+
+def lstar(v):
+    import model as MD
+    y = MD.srgb_decode(np.asarray(v, float))
+    return np.where(y > 0.008856, 116 * np.cbrt(y) - 16, 903.3 * y) / 100
+
+
+def tone_curve(paper="endura"):
+    """(input L* grid, graininess relative to middle gray) from the film + print model on `paper`."""
+    if paper not in _CURVES:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import model as MD
+        m = MD.GoldPrint(paper)
+        s = np.linspace(np.log10(0.18) - 3.2, m.white_logR, 3000)                # scene log reflectance, neutral
+        Dn = m.film_density(np.repeat((MD.LOGH_REF + s - np.log10(0.18))[:, None], 3, 1))[:, 1]
+        vout = MD.srgb_encode(m.from_scene(np.repeat(10 ** s[:, None], 3, 1)))[:, 1]
+        grid = np.linspace(0, 1, 20001)
+        vin = np.interp(s, MD.display_to_scene_log(grid), grid)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            g = np.nan_to_num(np.abs(np.gradient(vout) / np.gradient(Dn))) * np.sqrt(Dn)
+        n = int(4 * SMOOTH_LOG / (s[1] - s[0])); k = np.exp(-0.5 * (np.arange(-n, n + 1) * (s[1] - s[0]) / SMOOTH_LOG) ** 2)
+        g = np.convolve(np.pad(g, n, mode="edge"), k / k.sum(), mode="valid")
+        r = g / np.interp(MD.MID_DISPLAY, vin, g)
+        L = lstar(vin); o = np.argsort(L)
+        _CURVES[paper] = (L[o], r[o])
+    return _CURVES[paper]
+
+
+def _w(i, L, paper="endura"):
+    a, b, c, d = RANGES_BY_PAPER[paper][i][1]
+    return np.interp(L, [a, b, c, d], [0, 1, 1, 0], left=0, right=0)
+
+
+def _mid_display():
+    import model as MD
+    return MD.MID_DISPLAY
+
+
+def target(mid_amount, L, paper="endura"):
+    Lc, rc = tone_curve(paper)
+    return mid_amount * np.interp(L, Lc, rc)
+
+
+def design(mid_amount, paper="endura"):
+    """Global Amount 1 + LocalGrain per mask (least squares over input L* 0.02-0.98, middle gray held)."""
+    L = np.linspace(0.02, 0.98, 400); want = target(mid_amount, L, paper); base = 1.0
+    L = np.r_[L, float(lstar(_mid_display()))]; want = np.r_[want, mid_amount]
+    wt = np.r_[np.ones(len(L) - 1), 200.0]
+    H = np.stack([_w(i, L, paper) for i in range(len(RANGES_BY_PAPER[paper]))], 1) * 100 * LR_LOCAL_GAIN
+    local, *_ = np.linalg.lstsq(H * wt[:, None], (want - base) * wt, rcond=None)
+    return base, np.round(np.clip(local, -1, 1), 4)
+
+
+def effective(base, local, L, paper="endura"):
+    tot = np.full_like(np.asarray(L, float), base)
+    for i, c in enumerate(local):
+        tot = tot + c * 100 * LR_LOCAL_GAIN * _w(i, L, paper)
+    return tot
+
+
+def presets():
+    """{name: (description, settings)}; settings may hold "_local" (LocalGrain per knot)."""
+    out = {}
+    for paper in ("endura", "edge"):
+        for fmt, label in (("35mm", "35 mm"), ("120", "120 (6x6)")):
+            f, p = factor(fmt), pgi_at(fmt, magnification(fmt))
+            for tier, k, rng in TIERS:
+                mid = THRESHOLD * f * k
+                base, local = design(mid, paper)
+                assert round(mid) <= 100, (fmt, tier, mid)
+                use = "" if paper == "endura" else " For the Gold 200 + EDGE profile."
+                desc = (f"Gold 200 grain, {label} negative, for {rng} (Amount {mid:.0f} at middle gray, Size {SIZE}).{use} Strength from "
+                        f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "
+                        f"{VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN:.1f} in. wide print at 14 in.): {p:.0f}, {f:.2f}x the grain "
+                        "that is just noticeable, set from a measured visibility threshold (blind test). Across tones it follows the film and print "
+                        f"{'' if paper == 'endura' else 'on EDGE paper '}(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
+                        "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
+                        "the Masking panel first (applied presets add masks). Grain layer.")
+                name = f"G200 Grain {fmt} {tier}" if paper == "endura" else f"G200 EDGE Grain {fmt} {tier}"
+                out[name] = (desc, {"GrainAmount": f"{base:.0f}", "GrainSize": str(SIZE),
+                                    "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2), "_paper": paper})
+    out["G200 Grain Off"] = ("Grain back to default (Amount 0). Also clears your own grain settings. It cannot remove masks: "
+                             "delete the 'Grain shadows / midtones / highlights' masks in the Masking panel. Profile untouched.",
+                             {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"})
+    return out
+
+
+def _id(s):
+    return hashlib.md5(("gold200-preset:" + s).encode()).hexdigest().upper()
+
+
+def _mask_xml(name, local, paper="endura"):
+    out = []
+    ranges = RANGES_BY_PAPER[paper]
+    for i, c in enumerate(local):
+        if abs(c) < 0.0005:
+            continue
+        a, b, cc, d = ranges[i][1]
+        out.append(f'''     <rdf:li>
+      <rdf:Description
+       crs:What="Correction"
+       crs:CorrectionAmount="1"
+       crs:CorrectionActive="true"
+       crs:CorrectionName="{ranges[i][0]}"
+       crs:CorrectionSyncID="{_id(name + 'c' + str(i))}"
+       crs:LocalExposure="0"
+       crs:LocalHue="0"
+       crs:LocalSaturation="0"
+       crs:LocalContrast="0"
+       crs:LocalClarity="0"
+       crs:LocalSharpness="0"
+       crs:LocalBrightness="0"
+       crs:LocalToningHue="0"
+       crs:LocalToningSaturation="0"
+       crs:LocalExposure2012="0"
+       crs:LocalContrast2012="0"
+       crs:LocalHighlights2012="0"
+       crs:LocalShadows2012="0"
+       crs:LocalWhites2012="0"
+       crs:LocalBlacks2012="0"
+       crs:LocalClarity2012="0"
+       crs:LocalDehaze="0"
+       crs:LocalLuminanceNoise="0"
+       crs:LocalMoire="0"
+       crs:LocalDefringe="0"
+       crs:LocalTemperature="0"
+       crs:LocalTint="0"
+       crs:LocalTexture="0"
+       crs:LocalGrain="{c:.4f}"
+       crs:LocalCurveRefineSaturation="100">
+      <crs:CorrectionMasks>
+       <rdf:Seq>
+        <rdf:li>
+         <rdf:Description
+          crs:What="Mask/RangeMask"
+          crs:MaskActive="true"
+          crs:MaskName="Luminance Range {i + 1}"
+          crs:MaskBlendMode="0"
+          crs:MaskInverted="false"
+          crs:MaskSyncID="{_id(name + 'm' + str(i))}"
+          crs:MaskValue="1">
+         <crs:CorrectionRangeMask
+          crs:Version="3"
+          crs:Type="2"
+          crs:Invert="false"
+          crs:SampleType="0"
+          crs:LumRange="{a:.6f} {b:.6f} {cc:.6f} {d:.6f}"
+          crs:LuminanceDepthSampleInfo="0 0.468750 0.832845"/>
+         </rdf:Description>
+        </rdf:li>
+       </rdf:Seq>
+      </crs:CorrectionMasks>
+      </rdf:Description>
+     </rdf:li>''')
+    return out
+
+
+def write_preset(folder, name, desc, settings, version):
+    """Header and mask format as tmax100/grain.py (validated in Lightroom Classic exports, T-MAX 0.7-0.9)."""
+    settings = dict(settings); local = settings.pop("_local", None); settings.pop("_mid", None)
+    paper = settings.pop("_paper", "endura")
+    assert len(name) <= 30 and set(settings) == set(GRAIN_KEYS), name
+    masks = _mask_xml(name, local, paper) if local is not None else []
+    attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in settings.items())
+    ver = ('   crs:Version="18.7"\n   crs:CompatibleVersion="251920384"\n   crs:ProcessVersion="15.4"' if masks
+           else '   crs:Version="15.0"')
+    # masked presets: the header fields of tmax100/grain.py's presets, as Lightroom saved them (validated for masks)
+    amount2 = '\n   crs:SupportsAmount2="True"' if masks else ""
+    shows = ('\n   crs:RequiresRGBTables="False"\n   crs:ShowInPresets="True"\n   crs:ShowInQuickActions="False"'
+             if masks else "")
+    mg = ("\n   <crs:MaskGroupBasedCorrections>\n    <rdf:Seq>\n" + "\n".join(masks) +
+          "\n    </rdf:Seq>\n   </crs:MaskGroupBasedCorrections>") if masks else ""
+    x = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py {version}">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Normal"
+   crs:Cluster=""
+   crs:UUID="{_id(name)}"{amount2}
+   crs:SupportsAmount="True"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="True"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"{shows}
+   crs:CameraModelRestriction=""
+   crs:Copyright=""
+   crs:ContactInfo=""
+{ver}
+{attrs}
+   crs:HasSettings="True">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{name}</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{GROUP}</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{desc} Version {version}.</rdf:li>
+    </rdf:Alt>
+   </crs:Description>{mg}
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+'''
+    ET.fromstring(x)
+    with open(os.path.join(folder, name.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
+        f.write(x)
