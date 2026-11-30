@@ -26,6 +26,10 @@
 - Not added: overexposure printed normally (the lab correcting the printer): at +3 stops the print changes by about 1
   Oklab unit, mostly in bright skies (Mark: "very subtle -- only noticeable in bright blue skies"). model.py 1.9 keeps it
   as film_ev for research.
+- New: the guide, Gold200_for_Lightroom_Guide.pdf (5 pages; make_guide.py 1.0; Mark: "lets build it and the guide"):
+  Part 1 using it (quick start, the four profiles and which to pick, bright profile vs the Exposure slider, grain,
+  LUTs, installing and upgrading, tips and limits, questions), Part 2 how the profiles were made (Gold 200 in brief, the
+  model step by step, choices, tried and not added, sources). Built with the release and checked byte for byte.
 - Renamed: "Gold 200 + EDGE" is now "Gold 200 Lab Print" (Mark: "I don't know that most people know what EDGE is"); the
   paper is named in the description; file name and UUID unchanged, so photos keep the profile.
 - Dropped: the Endura profile ("Gold 200 + Endura"), its LUTs and its grain presets ("G200 Grain 35mm / 120"; Mark: "not
@@ -59,7 +63,7 @@
   tools/measure_ramp_exports.py 1.2 (1.1 kept), check.py header rule for the ramp data, presets.py 1.7 (EDGE only, one preset per format; 1.6 and 1.5 kept), check.py 0.13.0 (model equals 1.6
   at every node, interlayer off and Status M negative, warm cast measured on the warm profile, smoothness on both shipped
   profiles - all-hue 7.7 against the limit of 10 - and no Endura file shipped; 0.12.0 kept), tools/compare_film_maps.py
-  1.3 (print stage through printing_density(); 1.2 kept), build.py 0.13.0 (PROFILES carry warm_cc and print_ev; make_model()).
+  1.3 (print stage through printing_density(); 1.2 kept), build.py 0.13.0 (PROFILES carry warm_cc and print_ev; make_model(); writes the guide), make_guide.py 1.0.
 
 ## 0.12.0 - 2026-11-28
 - Gold 200's character from data (Mark, 2026-11-28: "if we can't extract the character and signature colors/tones of

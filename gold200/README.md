@@ -1,20 +1,22 @@
 # Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.13.0
 
 Test version (November 29-30, 2026): the film printed on EDGE paper, plus optional warm and bright versions of that
-print, their LUTs and grain presets, for trying in Lightroom before a release. A guide is not made yet. (0.1.0-0.12.0 also had a
+print, their LUTs and grain presets, and a 5-page guide (Gold200_for_Lightroom_Guide.pdf, make_guide.py), for trying in
+Lightroom before a release. (0.1.0-0.12.0 also had a
 print on Endura Premier paper; see the CHANGELOG.)
 
 ## Where the files are
 - release/ holds the shipped files: Profiles/Gold200_EDGE.xmp, Gold200_EDGE_Warm.xmp, Gold200_EDGE_Bright.xmp and
-  Gold200_EDGE_Warm_Bright.xmp, Presets/ (grain), LUTs (cube)/
+  Gold200_EDGE_Warm_Bright.xmp, Presets/ (grain), Gold200_for_Lightroom_Guide.pdf, LUTs (cube)/
   (sRGB; Display P3 and ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
-- Build: `python3 build.py` (writes release/). Check: `python3 check.py` (must end "ALL CHECKS OK").
+- Build: `python3 build.py` (writes release/, the guide included: make_guide.py, reproducible byte for byte). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
   `tools/digitize_datasheets.py E7022.pdf E4070.pdf E7020.pdf` (the PDFs are Kodak's and are not in the repository).
 
 ## What it is
 Camera-independent Look profiles: Gold 200 color negative film, printed optically on EDGE paper ("Gold 200 Lab Print"),
-and the same print with a lab's warming ("Gold 200 Lab Print, warm"). (Named "Gold 200 + EDGE" in 0.7.0-0.12.0; renamed in 0.13.0 - Mark: most people don't know
+the same print with a lab's warming ("Gold 200 Lab Print, warm"), and both printed 2/3 stop lighter ("..., bright",
+"..., warm, bright"). (Named "Gold 200 + EDGE" in 0.7.0-0.12.0; renamed in 0.13.0 - Mark: most people don't know
 what EDGE is. The internal ID is kept, so photos using it keep their profile.) Every step comes from Kodak's data sheets -
 E-7022 (Gold 200, revised 06-23) and E-7020 (EKTACOLOR EDGE, revised 12-17); the model can also print on Endura
 Premier (E-4070, revised 3-13), which is no longer shipped:
@@ -205,9 +207,10 @@ Endura profile in 0.13.0.
 ## Install (test)
 Lightroom Classic: copy release/Profiles/*.xmp and the files in release/Presets/ into Camera Raw's Settings
 folder (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
-restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profiles are "Gold 200 +
-EDGE" and "Gold 200 Lab Print, warm" in the profile group "Gold 200"; the grain presets are in the preset group
-"Gold 200". Upgrading: quit Lightroom and delete the earlier Gold 200 files (Gold200_*.xmp, G200_*.xmp, including in
+restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profiles are "Gold 200 Lab
+Print", "Gold 200 Lab Print, warm", "Gold 200 Lab Print, bright" and "Gold 200 Lab Print, warm, bright" in the profile
+group "Gold 200"; the grain presets are in the preset group "Gold 200". The guide (Gold200_for_Lightroom_Guide.pdf)
+covers using them. Upgrading: quit Lightroom and delete the earlier Gold 200 files (Gold200_*.xmp, G200_*.xmp, including in
 subfolders) from that folder first - Lightroom can keep the old versions on import (seen with 0.4.0 -> 0.5.0: the
 old six-mask presets stayed). Photos that used "Gold 200 + Endura" need another profile chosen. A grain preset should
 add exactly three masks.

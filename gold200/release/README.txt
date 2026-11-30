@@ -22,6 +22,7 @@ CONTENTS
                 Grain follows tone like the film's prints (strongest in midtones) through three masks
                 ("Grain shadows / midtones / highlights"); to change grain presets, delete those masks in
                 the Masking panel first.
+ Gold200_for_Lightroom_Guide.pdf   the guide: which profile to use, grain, LUTs, installing, how it was made
  LUTs (cube)\   Gold200_EDGE.cube and Gold200_EDGE_Warm.cube (sRGB / Rec.709, 33 points); Display P3\ (33 points);
                 ProPhoto\ (65 points).
                 A .cube has no color-space tag: use the one that matches your document. Built on Lightroom's

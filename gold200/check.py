@@ -45,6 +45,7 @@ Revision history
                      data/adobe_standard_grayscale_ramp.csv (model.py 1.9 research curve; not used by the profiles).
                      Bright profiles (print 2/3 stop lighter): middle gray L* 65-67, grays neutral, warm cast measured
                      against the bright neutral profile, names and UUIDs; smoothness checks cover them (PMODELS).
+                     Guide (make_guide.py 1.0): rebuilt byte for byte; names the version and every profile and preset.
   0.10.0 2026-11-28  model.py 1.5 (local camera -> film fit): floor-check color changed (the old one no longer reaches
                      below the curve); smoothness measured where visible (limit 8) plus the step off black (limit 3).
   0.9.1  2026-11-28  interlayer floor (model.py 1.4) and a smoothness check through saturated greens (Mark's green
@@ -94,6 +95,9 @@ with tempfile.TemporaryDirectory() as tmp:
             else:
                 hx, vx = cube_vals(x); hy, vy = cube_vals(y)
                 ok(hx == hy and vx.shape == vy.shape and float(np.abs(vx - vy).max()) <= 2e-6, f"{sub}/{n}: identical (values within 2e-6)")
+    import make_guide as MG                 # 0.13.0: the guide is rebuilt byte for byte (reportlab invariant mode)
+    g = REL / MG.OUT_NAME
+    ok(g.exists() and g.read_bytes() == (T / MG.OUT_NAME).read_bytes(), f"{MG.OUT_NAME}: identical to a fresh build")
 for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
     ok((REL / f).is_file() and filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to gold200/{f}")
 ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
@@ -360,13 +364,22 @@ ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE_W
 ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE").hex.upper()}"' in XMP["Gold200_EDGE"] and
    "<rdf:li xml:lang=\"x-default\">Gold 200 Lab Print</rdf:li>" in XMP["Gold200_EDGE"], "profile named Gold 200 Lab Print, UUID kept from 0.7.0 (Gold 200 + EDGE)")
 
+# 0.13.0: the guide names this version, every shipped profile and grain preset, and the LUT file stems
+import make_guide as _MG, pymupdf as _pm
+_gt = " ".join(pg.get_text() for pg in _pm.open(REL / _MG.OUT_NAME)).replace("\n", " ")
+_gt = re.sub(r"\s+", " ", _gt)
+_need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + list(B.PROFILES)
+ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, the {len(B.PROFILES)} profiles, {len(PR.presets())} presets and LUT stems"
+   + ("" if all(n in _gt for n in _need) else f" - missing {[n for n in _need if n not in _gt]}"))
 # ---------------------------------------------------------------- 6. privacy / data scan
+ALLOWED_BINARY = {"release/Gold200_for_Lightroom_Guide.pdf"}   # 0.13.0: the guide only (built by make_guide.py, rebuilt and compared above)
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io)\b")
 found = []
 for p in ROOT.rglob("*"):
     if not p.is_file() or "__pycache__" in p.parts: continue
     r = str(p.relative_to(ROOT))
-    if p.suffix.lower() in (".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".dng", ".webp"): found.append(f"binary {r}")
+    if p.suffix.lower() in (".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".dng", ".webp") and r not in ALLOWED_BINARY:
+        found.append(f"binary {r}")
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace")))]
 ok(not found, f"privacy / data scan: {found or 'clean'}")

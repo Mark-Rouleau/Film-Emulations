@@ -13,6 +13,7 @@
                                     LUTs (cube)/ProPhoto/Gold200_<Paper>_ProPhoto.cube      ProPhoto, 65 points
   presets.py                     -> Presets/G200_Grain_*.xmp         grain by negative format (35 mm, 120; 0.13.0: one per format),
                                                                     plus G200 Grain Off
+  make_guide.py                  -> Gold200_for_Lightroom_Guide.pdf  the guide (0.13.0)
   LICENSE, LICENSE-CONTENT, LICENSING.md, CHANGELOG.md are copied in.
 adobe_table.py is the same file as tmax100/adobe_table.py (RGBTable encoder, own implementation).
 Requires Python 3.9+ and numpy. check.py rebuilds into a temporary folder and compares with release/.
@@ -42,7 +43,8 @@ Revision history
                      2026-11-30: "Gold 200 Lab Print, bright" and "..., warm, bright" - the print 2/3 stop lighter (model
                      1.9 exposure_ev; Mark: "let's say bright. This seems to match the sunny vibe that 200 is known
                      for"); PROFILES entries carry print_ev (BRIGHT_EV). Kept the pre-bright build.py as
-                     old/build_0.13.0_pre_bright.py.
+                     old/build_0.13.0_pre_bright.py. The guide (make_guide.py 1.0, Gold200_for_Lightroom_Guide.pdf) is
+                     written with the release.
   0.12.0 2026-11-28  profiles and LUTs from model.py 1.7 (spectral negative with stand-in dyes; green interlayer 0.42); grain presets rebuilt on the new tone curve.
   0.11.0 2026-11-28  profiles and LUTs from model.py 1.6 (interlayer step off; about 14 % less saturated).
   0.10.0 2026-11-28  profiles and LUTs from model.py 1.5 (camera -> film step: local fit; bright greens no longer print yellow).
@@ -215,6 +217,8 @@ def main():
     for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
         if os.path.exists(os.path.join(HERE, f)):
             shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
+    import make_guide                                   # 0.13.0: the guide (reproducible PDF)
+    make_guide.main(os.path.join(out, make_guide.OUT_NAME))
     print("built:", out)
 
 
