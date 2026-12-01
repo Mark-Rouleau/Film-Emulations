@@ -28,7 +28,7 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">G200 EDGE Grain 120</rdf:li>
+     <rdf:li xml:lang="x-default">G200 Grain 120</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:Group>

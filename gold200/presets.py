@@ -85,6 +85,8 @@ Revision history
                    of 50-60; x0.54 vs x0.34 at L* 20, x0.27 vs x0.52 at L* 90), at most 1.29 8-bit levels from the
                    bright print's own curve with the 35 mm preset (mask-fit tolerance 0.55; T-MAX: Mark could not see
                    1.47) - one preset set kept (Mark had just cut the presets to two), recorded as a known limit.
+                   Names "G200 Grain 35mm" / "G200 Grain 120" (Mark: "change the grain presets by removing the word
+                   EDGE"; only one paper ships); UUIDs and mask IDs still from "G200 EDGE Grain <format> 24MP".
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -219,8 +221,9 @@ def presets():
                         f"{'' if paper == 'endura' else 'on EDGE paper '}(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
                         "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
                         "the Masking panel first (applied presets add masks). Grain layer.")
-                name = f"G200 Grain {fmt}" if paper == "endura" else f"G200 EDGE Grain {fmt}"
-                key = f"{name} {tier}"                      # 1.7: IDs kept from the former 24 MP preset
+                legacy = f"G200 Grain {fmt}" if paper == "endura" else f"G200 EDGE Grain {fmt}"
+                name = f"G200 Grain {fmt}"                  # 1.7: "EDGE" dropped from the name (Mark, 2026-11-30)
+                key = f"{legacy} {tier}"                    # 1.7: IDs kept from the former 24 MP preset
                 out[name] = (desc, {"GrainAmount": f"{base:.0f}", "GrainSize": str(SIZE),
                                     "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2), "_paper": paper,
                                     "_key": key})

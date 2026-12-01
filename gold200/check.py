@@ -46,6 +46,7 @@ Revision history
                      Bright profiles (print 2/3 stop lighter): middle gray L* 65-67, grays neutral, warm cast measured
                      against the bright neutral profile, names and UUIDs; smoothness checks cover them (PMODELS).
                      Guide (make_guide.py 1.0): rebuilt byte for byte; names the version and every profile and preset.
+                     Preset names without "EDGE" (presets.py 1.7), IDs checked against the former EDGE 24 MP presets.
   0.10.0 2026-11-28  model.py 1.5 (local camera -> film fit): floor-check color changed (the old one no longer reaches
                      below the curve); smoothness measured where visible (limit 8) plus the step off black (limit 3).
   0.9.1  2026-11-28  interlayer floor (model.py 1.4) and a smoothness check through saturated greens (Mark's green
@@ -303,18 +304,19 @@ ok(PR.THRESHOLD == 13.1 and PR.LR_LOCAL_GAIN == 1.42 and [k for _, k, _ in PR.TI
    and PR.LEVELS_PER_AMOUNT == 0.1224, "grain links as measured at Size 70 (threshold 13.1, mask gain 1.42, tiers x0.909 / x1.050)")
 mid_exp = {n.replace("G200 Grain", "G200 EDGE Grain"): v for n, v in mid_exp.items()}   # same level, own masks; 0.13.0: EDGE only
 # 0.13.0 (presets.py 1.7, Mark 2026-11-30): one preset per format - the 24 MP strength, renamed, IDs kept
-mid_exp = {n[:-5]: v for n, v in mid_exp.items() if n.endswith(" 24MP")}
+mid_exp = {n[:-5].replace("G200 EDGE Grain", "G200 Grain"): v for n, v in mid_exp.items() if n.endswith(" 24MP")}   # names without "EDGE"
+_LEG = lambda n: n.replace("G200 Grain", "G200 EDGE Grain") + " 24MP"          # the former preset each one continues
 ok(PR.SHIPPED_TIER == "24MP" and abs(0.909 - 1) < 0.15 and abs(1.050 - 1) < 0.15,
    "one grain preset per format: 12 / 42 MP differ from 24 MP by -9 % / +5 %, under the ~15 % just-noticeable difference (Zwick 1977)")
 import importlib.util as _ilu
 _sp = _ilu.spec_from_file_location("presets_1_6", ROOT / "old" / "presets_1.6.py"); _P16 = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_P16)
 _old = _P16.presets()
 for n in mid_exp:
-    o = _old[n + " 24MP"][1]; c = PR.presets()[n][1]
+    o = _old[_LEG(n)][1]; c = PR.presets()[n][1]
     t = (REL / "Presets" / (n.replace(" ", "_") + ".xmp")).read_text(encoding="utf-8")
     ok({k: o[k] for k in PR.GRAIN_KEYS} == {k: c[k] for k in PR.GRAIN_KEYS} and np.array_equal(o["_local"], c["_local"])
-       and f'crs:UUID="{PR._id(n + " 24MP")}"' in t and PR._id(n + " 24MP" + "m0") in t,
-       f"{n}: same settings, masks, UUID and mask IDs as 0.13.0's former \"{n} 24MP\"")
+       and f'crs:UUID="{PR._id(_LEG(n))}"' in t and PR._id(_LEG(n) + "m0") in t,
+       f"{n}: same settings, masks, UUID and mask IDs as the former \"{_LEG(n)}\"")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
 ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)}")
 Lg = np.linspace(0.02, 0.98, 400)

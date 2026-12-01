@@ -1,8 +1,8 @@
 # Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.13.0
 
-Test version (November 29-30, 2026): the film printed on EDGE paper, plus optional warm and bright versions of that
-print, their LUTs and grain presets, and a 5-page guide (Gold200_for_Lightroom_Guide.pdf, make_guide.py), for trying in
-Lightroom before a release. (0.1.0-0.12.0 also had a
+Version 0.13.0 (November 30, 2026), the first release: the film printed on EDGE paper, plus optional warm and bright
+versions of that print, their LUTs and grain presets, and a 5-page guide (Gold200_for_Lightroom_Guide.pdf,
+make_guide.py). (0.1.0-0.12.0 were test builds and also had a
 print on Endura Premier paper; see the CHANGELOG.)
 
 ## Where the files are
@@ -116,10 +116,10 @@ are within 1-2 L*, but Lightroom's slider renders everything it puts above about
 print keeps those tones apart.
 
 ## Grain presets
-"G200 EDGE Grain 35mm" (Amount 36 at middle gray) and "G200 EDGE Grain 120" (Amount 25), and "G200 Grain Off"
+"G200 Grain 35mm" (Amount 36 at middle gray) and "G200 Grain 120" (Amount 25), and "G200 Grain Off"
 (preset group "Gold 200"), for every profile (the warm version has the same print curve; on the bright versions see
 Known limits); Size 70, Roughness 50.
-Optional: the profiles do not depend on them. The Endura grain presets ("G200 Grain 35mm / 120") were dropped with the
+Optional: the profiles do not depend on them. The Endura grain presets (named "G200 Grain 35mm / 120 <size>MP" before 0.13.0) were dropped with the
 Endura profile in 0.13.0.
 - One preset per negative format, for any file size (0.13.0; Mark: the file-size versions were "too close to each
   other to be worth having separate"). At the full-screen view, 12 MP and 42 MP files would need -9 % and +5 % of the

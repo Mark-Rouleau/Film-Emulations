@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.13.0 (November 30, 2026, test build). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.13.0 (November 30, 2026). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 4)
@@ -11,8 +11,8 @@ CONTENTS
                                                    easing into the paper's white instead of clipping
                 (Named "Gold 200 + EDGE" before 0.13.0; photos using it keep the profile.)
  Presets\       (group "Gold 200", 3) optional grain, for any of the profiles and any file size
-                G200 EDGE Grain 35mm      35 mm negative
-                G200 EDGE Grain 120       120 negative (finer)
+                G200 Grain 35mm           35 mm negative
+                G200 Grain 120            120 negative (finer)
                 G200 Grain Off            grain back to default
                 (Before 0.13.0 there was one preset per file size, 12 / 24 / 42 MP; they differed by
                 under 10 %, less than a visible step. The new presets are the former 24 MP ones.)

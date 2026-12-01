@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.13.0 - 2026-11-30
+## 0.13.0 - 2026-11-30 (first release)
+- Release wording (Mark: "guide is ok, remove the test stuff, change the grain presets by removing the word EDGE"):
+  "test build" removed from the READMEs; the grain presets are named "G200 Grain 35mm" and "G200 Grain 120" (were
+  "G200 EDGE Grain 35mm / 120" in the 0.13.0 test zips; same settings, masks and internal IDs). Delete the
+  G200_EDGE_Grain_*.xmp files if a 0.13.0 test zip was installed.
 - Back to 0.11.0's color. Mark compared, on EDGE paper, 0.11.0, 0.12.0 and other test builds with Gold 200 scans
   online: "I think own model v.11 is mostly right. I find thin evidence for the neon greens ... it's really only that
   green under direct sunlight" - "good enough to proceed". model.py 1.8 prints through Kodak's Status M curves with the

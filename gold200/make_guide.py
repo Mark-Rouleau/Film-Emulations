@@ -6,7 +6,8 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide").
+Revisions: 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
+           1.0 text corrected the same day, before release: preset names without "EDGE" (presets.py 1.7).
 Requires reportlab.
 """
 import os, sys
@@ -89,7 +90,7 @@ def story():
           "normally exposed, neutrally balanced photo.")
     NL(2, "Pick a <b>Gold 200 profile</b> in the Profile Browser (group <b>Gold 200</b>). Start with <b>Gold 200 Lab Print</b>. "
           "Lightroom sets the base rendering underneath it, so there is no need to choose Adobe Standard first.")
-    NL(3, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 EDGE Grain 35mm</b> or <b>G200 EDGE Grain 120</b>.")
+    NL(3, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 Grain 35mm</b> or <b>G200 Grain 120</b>.")
     NL(4, "Edit as usual: exposure, white balance and every other slider still work with the profile.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the film and the print: it alone sets Gold 200's color and tone, "
       "and the photo looks right with the profile and nothing else. The <b>grain presets</b> are optional; they set only the grain "
@@ -132,8 +133,8 @@ def story():
 
     P("Grain presets", H1)
     S.append(tbl([["Preset", "Grain at middle gray", "Use"],
-        ["G200 EDGE Grain 35mm", "Amount 36, Size 70, Roughness 50", "Photos meant to look like 35 mm Gold 200"],
-        ["G200 EDGE Grain 120", "Amount 25, Size 70, Roughness 50", "Medium format (6x6) - finer, as the bigger negative is enlarged less"],
+        ["G200 Grain 35mm", "Amount 36, Size 70, Roughness 50", "Photos meant to look like 35 mm Gold 200"],
+        ["G200 Grain 120", "Amount 25, Size 70, Roughness 50", "Medium format (6x6) - finer, as the bigger negative is enlarged less"],
         ["G200 Grain Off", "Amount 0", "Removes the global grain (see below for the masks)"]],
         [1.7, 2.2, 3.1]))
     for t in ["<b>Strength from Kodak's data.</b> Kodak rates Gold 200's grain with its Print Grain Index. At a full-screen view (like a "
