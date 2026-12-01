@@ -130,7 +130,7 @@ def main():
               abs(ramp_of(f("d76-soft"), 0.466) - ramp_of(f("d76-ei100"), 0.466)) < 1 / 255,
               f"{film}: Soft opens shadows, calms highlights, keeps middle gray")
     groups = sorted({p["group"] for p in report["profiles"]})
-    check(groups == ["TMax 100 Normal", "TMax 100 Push+2", "TMax 100 Soft"],
+    check(groups == ["TMax 100 Normal", "TMax 100 Pushed", "TMax 100 Soft"],
           f"profile groups, in Lightroom's order: {groups}")
 
     # name order: within each group, alphabetical order must equal the intended order

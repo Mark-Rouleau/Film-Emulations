@@ -7,7 +7,10 @@ From the review against the Gold 200 methodology (Mark: "do 2 and 4").
   at 220). Same reasoning as the T-MAX Developer profiles (0.10.0) and Gold 200's underexposure test. Moved to
   build.RETIRED_DEVS; tests check they are not shipped. The grain presets keep d76-ei200 in their fit (tone curve
   only), so their settings are unchanged. Upgrade note: keep tmax100_d76-ei200_*.xmp if you still want them.
-  Push+2 (8.25 min, up to 16.5 levels from Normal) stays. 15 profiles in three groups: Normal, Push+2, Soft.
+  Push+2 (8.25 min, up to 16.5 levels from Normal) stays. 15 profiles in three groups: Normal, Pushed, Soft.
+- Push+2 renamed "Pushed" (Mark: "let's change push+2 to just pushed"), now the only push: profiles "TMax100 D76
+  Pushed" [+ filter], group "TMax 100 Pushed", cubes TMax100_D76_Pushed*.cube. Same files (tmax100_d76-ei400_*.xmp),
+  tables and UUIDs, so photos edited with Push+2 keep their look; the guide says it is two stops (EI 400).
 - LUTs in three color spaces (cube.py 1.1; 1.0 kept as old/cube_1_0.py), as Kodachrome and Gold 200: cubes/ sRGB
   (33 points, values unchanged), cubes/Display P3/ (33 points) and cubes/ProPhoto/ (ProPhoto RGB as documents use it:
   ROMM, gamma 1.8; 65 points - at 33 points the Red filter was up to 10 levels off between nodes, at 65 points 5.7).
@@ -18,7 +21,7 @@ From the review against the Gold 200 methodology (Mark: "do 2 and 4").
 - Guide 1.12: three groups; the Push+1 rows removed; LUT section with a boxed "Results depend on the app" warning
   (project decision: LUTs stay built on Lightroom's rendering) and a table of the three spaces; upgrade note.
 - Compared with 0.17.2: the 15 remaining profiles, the 6 presets and the 15 sRGB cubes are identical apart from the
-  version stamp (tables, UUIDs, settings and cube values unchanged); all tests 0 failures.
+  version stamp and the Pushed names (tables, UUIDs, settings and cube values unchanged); all tests 0 failures.
 
 ## Repository only (2026-11-28, no release)
 - Top-level README: a license line near the top (profiles, presets, LUTs and guides CC BY-NC 4.0; code MIT; GitHub's

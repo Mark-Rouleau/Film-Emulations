@@ -8,7 +8,7 @@
 
 ## Install
 Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_v0.18.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Push+2", "Soft"), the three
+TMax100_for_Lightroom_v0.18.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the three
 grain presets, the acutance, edge burn and reset presets (all in the preset group "TMax 100"). The guide PDF is in
 the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder (0.18.0 retired the Push+1
 profiles; keep tmax100_d76-ei200_*.xmp if you still want them).

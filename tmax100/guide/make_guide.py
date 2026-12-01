@@ -144,7 +144,7 @@ def build():
         ["1. Install", "In the Develop module choose <b>File › Import Develop Profiles and Presets…</b> and select "
          f"<b>TMax100_for_Lightroom_v{RELEASE}.zip</b>. One step installs all profiles and presets; Lightroom skips "
          "the .cube LUTs and the guide, which are in the same zip."],
-        ["2. Check", "The Profile Browser shows three groups, <b>TMax 100 Normal</b>, <b>Push+2</b> and "
+        ["2. Check", "The Profile Browser shows three groups, <b>TMax 100 Normal</b>, <b>Pushed</b> and "
          "<b>Soft</b>; the Presets panel shows <b>TMax 100</b> "
          "with the acutance, edge burn, grain and reset presets."],
         ["3. Pick a profile", "Open a raw file and leave its own settings at their defaults. In the Profile Browser, open "
@@ -175,7 +175,7 @@ def build():
         "<b>Use the filter profiles instead of the B&amp;W Mix panel</b> for film-accurate color-to-gray "
         "conversion. Exposure for the filter factor is compensated automatically.",
         "<b>Amount slider:</b> below 100% blends color back in; above 100% exaggerates the filter and tone.",
-        "<b>Exposure means what it says.</b> For Push+2, edit as if you had metered at EI 400; "
+        "<b>Exposure means what it says.</b> For Pushed (two stops, EI 400), edit as if you had metered at EI 400; "
         "the profile then shows Kodak's shadow loss and extra contrast for that push.",
     ])]
 
@@ -186,7 +186,7 @@ def build():
              "d76-ei400": "Hard and graphic: shadows block up, highlights brighten.",
              "d76-soft": "The Normal negative printed on softer grade-1 paper: opens shadows and lower midtones, "
                          "calms highlights, same middle gray."}
-    names = {"d76-ei100": "TMax100 D76 Normal", "d76-ei200": "TMax100 D76 Push+1", "d76-ei400": "TMax100 D76 Push+2",
+    names = {"d76-ei100": "TMax100 D76 Normal", "d76-ei200": "TMax100 D76 Push+1", "d76-ei400": "TMax100 D76 Pushed",
              "d76-soft": "TMax100 D76 Soft"}
     for dkey, _, label, curve, ei, group, dtext in B.DEVS:
         devrows.append([f"<b>{names[dkey]}</b>", dtext.replace(" / push +1", "").replace(" / push +2", ""),

@@ -23,22 +23,22 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TMax100 D76 Push+2 Yellow</rdf:li>
+     <rdf:li xml:lang="x-default">TMax100 D76 Pushed Yellow</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TMax100 D76 Push+2 Yellow</rdf:li>
+     <rdf:li xml:lang="x-default">TMax100 D76 Pushed Yellow</rdf:li>
     </rdf:Alt>
    </crs:ShortName>
    <crs:SortName>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TMax100 D76 Push+2 Yellow</rdf:li>
+     <rdf:li xml:lang="x-default">TMax100 D76 Pushed Yellow</rdf:li>
     </rdf:Alt>
    </crs:SortName>
    <crs:Group>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TMax 100 Push+2</rdf:li>
+     <rdf:li xml:lang="x-default">TMax 100 Pushed</rdf:li>
     </rdf:Alt>
    </crs:Group>
    <crs:Description>

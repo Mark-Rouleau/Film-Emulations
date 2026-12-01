@@ -213,10 +213,11 @@ LABELS = {"none": "", "yellow": " Yellow", "red": " Red", "green": " Green", "bl
 # The D-76 / EI 100 set keeps the v0.3.0 names, so Lightroom sees the same profiles.
 # Tuple: (file key, legacy name suffix [UUID key, v0.3/v0.4 names], display label, curve, EI, group, text)
 # Display names are built to sort correctly in Lightroom's alphabetical Profile Browser:
-#   TMax100 <dev> Normal < Push+2 < Soft; within each, unfiltered first, then filters A-Z.
+#   TMax100 <dev> Normal < Pushed < Soft; within each, unfiltered first, then filters A-Z.
 DEVS = [
     ("d76-ei100", "", "D76 Normal", "tmax100_d76_6p5min.csv", 100, "TMax 100 Normal", "D-76 6.5 min, EI 100"),
-    ("d76-ei400", " EI400", "D76 Push+2", "tmax100_d76_8p25min.csv", 400, "TMax 100 Push+2", "D-76 8.25 min, EI 400 / push +2"),
+    ("d76-ei400", " EI400", "D76 Pushed", "tmax100_d76_8p25min.csv", 400, "TMax 100 Pushed", "D-76 8.25 min, EI 400 / push +2"),
+    # 0.18.0: "Push+2" renamed "Pushed" (Mark, 2026-12-01), the only push left; UUID unchanged (legacy key " EI400")
     ("d76-soft", " Soft", "D76 Soft", "tmax100_d76_6p5min.csv", 100, "TMax 100 Soft", "D-76 6.5 min, EI 100, printed on grade-1 paper"),
 ]
 # 0.16.0: one profile group per development (Mark). Soft = Normal negative printed on a softer grade-1 paper
