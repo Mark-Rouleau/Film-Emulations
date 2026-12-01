@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_guide.py 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
+"""make_guide.py 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
 
 Figures are drawn from data/ and the build modules (no third-party images). Revision history lives in
 the project CHANGELOG.md; bump GUIDE_VERSION with every content change.
@@ -25,9 +25,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image,
                                 KeepTogether, ListFlowable, ListItem)
 
-GUIDE_VERSION = "1.11"
+GUIDE_VERSION = "1.12"
 RELEASE = B.VERSION
-DATE = "November 25, 2026"
+DATE = "December 1, 2026"
 OUT = os.path.join(HERE, "TMax100_for_Lightroom_Guide.pdf")
 FIG = os.path.join(HERE, "fig"); os.makedirs(FIG, exist_ok=True)
 
@@ -144,7 +144,7 @@ def build():
         ["1. Install", "In the Develop module choose <b>File › Import Develop Profiles and Presets…</b> and select "
          f"<b>TMax100_for_Lightroom_v{RELEASE}.zip</b>. One step installs all profiles and presets; Lightroom skips "
          "the .cube LUTs and the guide, which are in the same zip."],
-        ["2. Check", "The Profile Browser shows four groups, <b>TMax 100 Normal</b>, <b>Push+1</b>, <b>Push+2</b> and "
+        ["2. Check", "The Profile Browser shows three groups, <b>TMax 100 Normal</b>, <b>Pushed</b> and "
          "<b>Soft</b>; the Presets panel shows <b>TMax 100</b> "
          "with the acutance, edge burn, grain and reset presets."],
         ["3. Pick a profile", "Open a raw file and leave its own settings at their defaults. In the Profile Browser, open "
@@ -159,7 +159,9 @@ def build():
     story += [Spacer(1, 4), P("<b>Upgrading from an earlier version:</b> close Lightroom, delete every file starting with "
               "<i>tmax</i> from Camera Raw's Settings folder (Windows: <i>%APPDATA%\\Adobe\\CameraRaw\\Settings</i>; "
               "Mac: <i>~/Library/Application Support/Adobe/CameraRaw/Settings</i>), restart, then import. "
-              "Photos already edited keep their look: profiles keep the same internal IDs across releases.", "small")]
+              "Photos already edited keep their look: profiles keep the same internal IDs across releases. "
+              "Release 0.18.0 retired the Push+1 profiles (Kodak develops EI 200 like EI 100, so they were within "
+              "4 levels of Normal); keep the files <i>tmax100_d76-ei200_*.xmp</i> if you still want them.", "small")]
 
     # ---- how to use together
     story += [P("How the pieces fit", "h1")]
@@ -173,7 +175,7 @@ def build():
         "<b>Use the filter profiles instead of the B&amp;W Mix panel</b> for film-accurate color-to-gray "
         "conversion. Exposure for the filter factor is compensated automatically.",
         "<b>Amount slider:</b> below 100% blends color back in; above 100% exaggerates the filter and tone.",
-        "<b>Exposure means what it says.</b> For Push+1 and Push+2, edit as if you had metered at EI 200 or EI 400; "
+        "<b>Exposure means what it says.</b> For Pushed (two stops, EI 400), edit as if you had metered at EI 400; "
         "the profile then shows Kodak's shadow loss and extra contrast for that push.",
     ])]
 
@@ -181,11 +183,10 @@ def build():
     story += [P("Choosing a development", "h1")]
     devrows = [["Profile", "Kodak development", "Look", "Shadow room vs EI"]]
     looks = {"d76-ei100": "The standard T-MAX 100 look: full tonal range, open midtones.",
-             "d76-ei200": "Almost the same as Normal with slightly darker shadows. Kodak keeps the same time.",
              "d76-ei400": "Hard and graphic: shadows block up, highlights brighten.",
              "d76-soft": "The Normal negative printed on softer grade-1 paper: opens shadows and lower midtones, "
                          "calms highlights, same middle gray."}
-    names = {"d76-ei100": "TMax100 D76 Normal", "d76-ei200": "TMax100 D76 Push+1", "d76-ei400": "TMax100 D76 Push+2",
+    names = {"d76-ei100": "TMax100 D76 Normal", "d76-ei200": "TMax100 D76 Push+1", "d76-ei400": "TMax100 D76 Pushed",
              "d76-soft": "TMax100 D76 Soft"}
     for dkey, _, label, curve, ei, group, dtext in B.DEVS:
         devrows.append([f"<b>{names[dkey]}</b>", dtext.replace(" / push +1", "").replace(" / push +2", ""),
@@ -194,7 +195,7 @@ def build():
     story += [P("Shadow room is the film speed implied by Kodak's curve compared with the EI you shoot at: "
                 "negative means shadows go black sooner. All times are Kodak's small-tank times at 68 °F (20 °C).", "small")]
     story += [KeepTogether([img(fig_tone(), 3.3 * inch),
-              P("Figure 1. Tone curves of the four profile sets: input is Lightroom's Adobe Standard rendering, output "
+              P("Figure 1. Tone curves of the three profile sets: input is Lightroom's Adobe Standard rendering, output "
                 "is the print. Middle gray, white and black stay anchored; the film shapes everything between.", "cap")])]
 
     story += [P("Choosing a filter", "h1")]
@@ -227,7 +228,7 @@ def build():
         "scales its grain with the image only partly, so the 12MP, 24MP and 42MP presets set the strength (measured: "
         "×0.73, ×1.00, ×1.19) that makes grain look the same relative to the frame at any resolution. "
         "A heavily cropped photo counts as a smaller file.",
-        "<b>The same presets for every profile.</b> The four profile sets differ by at most about 1.5 levels of grain "
+        "<b>The same presets for every profile.</b> The profile sets differ by at most about 1.5 levels of grain "
         "(out of 255), too little to see in side-by-side tests, so one set of presets covers them all.",
         "<b>Subtle by design.</b> T-MAX 100 is one of the finest-grained films made (Kodak RMS granularity 8). "
         "Grain shows mainly at 100% view or in crops. Use the preset's Amount slider to taste.",
@@ -235,7 +236,7 @@ def build():
         "the grain follows the new brightness, which is usually what you want.",
     ])]
     story += [KeepTogether([img(fig_grain(), 3.3 * inch),
-              P("Figure 3. Grain strength across tones at 24 MP: the four profile sets as modeled from Kodak's data (gray) and "
+              P("Figure 3. Grain strength across tones at 24 MP: the three profile sets as modeled from Kodak's data (gray) and "
                 "the preset as Lightroom applies it, predicted from measured Lightroom behavior and confirmed on test "
                 "exports (black).", "cap")])]
 
@@ -268,19 +269,31 @@ def build():
 
     # ---- LUTs
     story += [P("Using the LUTs in other software", "h1")]
-    story += [P("The <b>cubes</b> folder in the release zip holds every profile as a standard 33-point .cube LUT, built from the "
-                "same model and checked against the Lightroom profiles (they agree within 0.3 levels of 255). Use them in "
+    story += [table([["<b>Results depend on the app.</b> The LUTs are built on Lightroom's rendering of the raw file "
+                       "(Adobe Standard). Other programs render raw files their own way, so the same LUT can look "
+                       "different there, sometimes interestingly so. For results that match Lightroom, use the profiles."]],
+                     [W]), Spacer(1, 5)]
+    story += [P("The <b>cubes</b> folder in the release zip holds every profile as a standard .cube LUT, built from the "
+                "same model and checked against the Lightroom profiles. Use them in "
                 "Photoshop (Color Lookup adjustment), Affinity Photo, Capture One, DaVinci Resolve or any program that "
                 "reads .cube files.")]
+    story += [table([
+        ["Folder", "Color space", "Use in"],
+        ["cubes", "sRGB / Rec.709, sRGB curve, 33 points", "sRGB documents, Rec.709 video"],
+        ["cubes/Display P3", "Display P3, sRGB curve, 33 points", "Display P3 documents"],
+        ["cubes/ProPhoto", "ProPhoto RGB, gamma 1.8, 65 points", "ProPhoto RGB documents"],
+    ], [1.45 * inch, 2.6 * inch, W - 4.05 * inch]), Spacer(1, 5)]
     story += [bullets([
-        "<b>Input and output are sRGB.</b> Apply the LUT to an sRGB image or an sRGB document.",
+        "<b>Match the document's color space.</b> A .cube file has no color-space tag; the program hands it the "
+        "document's numbers. The sRGB LUT used in a ProPhoto document misplaces grays by up to about 4 L* "
+        "(mostly in the shadows), and filtered colors shift too.",
         "<b>Start from a neutral rendering</b> of the raw file, similar to Lightroom's Adobe Standard, with your "
         "exposure set. The tone curve was calibrated against Adobe Standard, so a punchier camera rendering "
         "adds its contrast on top.",
         "<b>The LUT does the conversion.</b> Don't convert to black and white first, or the filter has no "
         "color left to work on.",
-        "<b>Not included:</b> grain and acutance, which are Lightroom presets. Colors outside sRGB are clipped "
-        "before the LUT, so very saturated colors under strong filters can differ slightly from Lightroom.",
+        "<b>Not included:</b> grain and acutance, which are Lightroom presets. The sRGB and Display P3 LUTs see "
+        "only colors inside their space; the ProPhoto LUT sees the same colors as the Lightroom profile.",
     ])]
 
     # ---- about the film

@@ -5,7 +5,7 @@ import xml.dom.minidom as M
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import grain as G, tone as T
-from build import DEVS
+from build import DEVS, RETIRED_DEVS
 from grain import GRAIN_GROUPS, GRAIN_TIERS
 
 FAIL = []
@@ -16,7 +16,8 @@ def check(c, m):
 rep = {r["file"]: r for r in json.load(open(os.path.join(HERE, "grain_report.json")))}
 files = sorted(glob.glob(os.path.join(HERE, "presets", "tmax100_grain_*.xmp")))
 check(len(files) == len(GRAIN_GROUPS) * len(GRAIN_TIERS), f"{len(GRAIN_GROUPS) * len(GRAIN_TIERS)} grain presets present ({len(files)})")
-covered = sorted([m for g in GRAIN_GROUPS for m in g[2]] + [m for v in G.GRAIN_ALSO_COVERS.values() for m in v])
+retired = {d[0] for d in RETIRED_DEVS}          # fit-only members (0.18.0: Push+1)
+covered = sorted([m for g in GRAIN_GROUPS for m in g[2] if m not in retired] + [m for v in G.GRAIN_ALSO_COVERS.values() for m in v])
 check(covered == sorted(d[0] for d in DEVS), "every development variant has exactly one grain preset")
 names = []
 for f in files:

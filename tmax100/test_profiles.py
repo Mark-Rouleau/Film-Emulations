@@ -125,14 +125,12 @@ def main():
         for r in RETIRED_DEVS:
             gone = not glob.glob(os.path.join(HERE, "profiles", f"{film}_{r[0]}_*.xmp"))
             check(gone, f"{film}: retired development {r[0]} is not shipped")
-        check(ramp_of(f("d76-ei200"), 40 / 255) <= ramp_of(f("d76-ei100"), 40 / 255),
-              f"{film}: EI 200 has no more shadow than EI 100")
         check(ramp_of(f("d76-soft"), 57 / 255) > ramp_of(f("d76-ei100"), 57 / 255) + 4 / 255 and
               ramp_of(f("d76-soft"), 185 / 255) < ramp_of(f("d76-ei100"), 185 / 255) - 4 / 255 and
               abs(ramp_of(f("d76-soft"), 0.466) - ramp_of(f("d76-ei100"), 0.466)) < 1 / 255,
               f"{film}: Soft opens shadows, calms highlights, keeps middle gray")
     groups = sorted({p["group"] for p in report["profiles"]})
-    check(groups == ["TMax 100 Normal", "TMax 100 Push+1", "TMax 100 Push+2", "TMax 100 Soft"],
+    check(groups == ["TMax 100 Normal", "TMax 100 Pushed", "TMax 100 Soft"],
           f"profile groups, in Lightroom's order: {groups}")
 
     # name order: within each group, alphabetical order must equal the intended order

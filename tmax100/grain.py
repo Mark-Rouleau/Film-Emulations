@@ -22,7 +22,7 @@ amount plus overlapping triangular masks (a partition of unity in L*), i.e. piec
 import json, os, uuid
 import numpy as np
 import tone as T
-from build import DEVS, VERSION
+from build import DEVS, RETIRED_DEVS, VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIGMA_1 = 0.008
@@ -49,6 +49,8 @@ END_LO, END_HI = 0.005, 0.995
 # One preset group for grain and acutance (0.14.0, Mark).
 PRESET_GROUP = "TMax 100"
 
+# Fit members are tone curves, not shipped profiles: d76-ei200 (Push+1, retired in 0.18.0) stays in the fit so the
+# grain presets are unchanged (byte-identical apart from the version stamp).
 GRAIN_GROUPS = [
     ("all", "TMax100 Grain", ["d76-ei100", "d76-ei200", "d76-ei400"],
      "all TMax100 profiles"),
@@ -106,7 +108,7 @@ def v_in_for_lstar(L):
 
 def group_tones(members):
     from build import tone_for
-    d = {k: (c, e) for k, _, _, c, e, _, _ in DEVS}
+    d = {k: (c, e) for k, _, _, c, e, _, _ in DEVS + RETIRED_DEVS}
     return [tone_for(m, *d[m]) for m in members]
 
 def group_target(tones, v_in):

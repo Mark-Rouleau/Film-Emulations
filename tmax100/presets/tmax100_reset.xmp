@@ -53,7 +53,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Sets Texture, Grain and Post-Crop Vignette back to Lightroom defaults. Presets cannot delete masks: remove the two grain masks in the Masking panel. Profile and other settings are left alone. v0.17.2</rdf:li>
+     <rdf:li xml:lang="x-default">Sets Texture, Grain and Post-Crop Vignette back to Lightroom defaults. Presets cannot delete masks: remove the two grain masks in the Masking panel. Profile and other settings are left alone. v0.18.0</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>
