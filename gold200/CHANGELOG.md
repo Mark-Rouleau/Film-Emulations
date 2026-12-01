@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.1 - 2026-12-01
+- ProPhoto LUTs fixed (Mark: "lets fix Gold's prophoto lut"). 0.13.0's LUTs (cube)/ProPhoto/*.cube used ProPhoto
+  primaries with the sRGB curve, Lightroom's internal encoding; ProPhoto RGB documents in Photoshop and other apps use
+  ROMM gamma 1.8 (ISO 22028-2), as the Kodachrome and T-MAX ProPhoto LUTs do. Used in a ProPhoto document, the 0.13.0
+  LUTs were off from the profile by Oklab x100 median 2.1, p99 6.8 (about 1 is just noticeable). Now median 0.04,
+  p99 0.22-0.26 (same check as the sRGB LUT; check.py 157 PASS, was 149). build.py: CURVE per space, romm_decode / romm_encode; SPACE_NOTE.
+- check.py: the Display P3 and ProPhoto LUTs are now checked against the profile in their own space and curve (before,
+  only the sRGB LUT was; the others were only compared with a rebuild). The 0.13.0 ProPhoto LUTs fail the new check.
+- Unchanged: profiles (tables, UUIDs), sRGB and Display P3 LUT values, presets (version stamp only). Guide 1.1:
+  "gamma 1.8" in the LUT section, version and month. release/README.txt: the LUT line now covers all four profiles
+  (it named two).
+
 ## 0.13.0 - 2026-11-30 (first release)
 - Release wording (Mark: "guide is ok, remove the test stuff, change the grain presets by removing the word EDGE"):
   "test build" removed from the READMEs; the grain presets are named "G200 Grain 35mm" and "G200 Grain 120" (were

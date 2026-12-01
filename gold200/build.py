@@ -61,7 +61,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "0.13.0"
+VERSION = "0.13.1"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
@@ -116,9 +116,18 @@ TO_PROPHOTO = {"sRGB": MD.XYZ_TO_PROPHOTO @ BRADFORD_D65_D50 @ SRGB_TO_XYZ,
                "Display P3": MD.XYZ_TO_PROPHOTO @ BRADFORD_D65_D50 @ P3_TO_XYZ,
                "ProPhoto": np.eye(3)}
 CUBE_SPACES = (("sRGB", 33, ""), ("Display P3", 33, "Display P3"), ("ProPhoto", 65, "ProPhoto"))
+# 0.13.1: the ProPhoto LUT is encoded as ProPhoto RGB documents are (ROMM / ISO 22028-2: gamma 1.8 with a linear toe),
+# as the Kodachrome and T-MAX ProPhoto LUTs; 0.13.0 used the sRGB curve (Lightroom's internal encoding), which a
+# Photoshop / other-app ProPhoto document does not use.
+def romm_decode(v):
+    v = np.asarray(v, float); return np.where(v < 16 / 512, v / 16, v ** 1.8)
+def romm_encode(v):
+    v = np.asarray(v, float); return np.where(v < 1 / 512, v * 16, np.maximum(v, 0) ** (1 / 1.8))
+CURVE = {"sRGB": (MD.srgb_decode, MD.srgb_encode), "Display P3": (MD.srgb_decode, MD.srgb_encode),
+         "ProPhoto": (romm_decode, romm_encode)}
 SPACE_NOTE = {"sRGB": "Input and output: sRGB-encoded (sRGB / Rec.709 primaries). Colors past sRGB are clipped.",
               "Display P3": "Input and output: Display P3 (P3 primaries, D65, sRGB curve). Colors past P3 are clipped.",
-              "ProPhoto": "Input and output: ProPhoto RGB primaries (D50) with the sRGB curve, as Lightroom's profile tables."}
+              "ProPhoto": "Input and output: ProPhoto RGB (ROMM: D50, gamma 1.8), as ProPhoto RGB documents."}
 
 
 def xml_esc(s):
@@ -179,14 +188,15 @@ def write_xmp(path, name, desc, binary, key):
 
 
 def cube_values(model, space, n):
-    """LUT in `space`: input image in that space (sRGB curve) -> output in that space."""
+    """LUT in `space`: input image in that space (that space's curve) -> output in that space."""
     g = np.linspace(0, 1, n)
     B_, G_, R_ = np.meshgrid(g, g, g, indexing="ij")                # red fastest in the file
     x = np.stack([R_.ravel(), G_.ravel(), B_.ravel()], 1)
     M = TO_PROPHOTO[space]
-    pp = MD.srgb_decode(x) @ M.T
+    dec, enc = CURVE[space]
+    pp = dec(x) @ M.T
     out = MD.srgb_decode(model(MD.srgb_encode(np.clip(pp, 0, 1)))) @ np.linalg.inv(M).T
-    return MD.srgb_encode(np.clip(out, 0, 1))
+    return enc(np.clip(out, 0, 1))
 
 
 def write_cube(path, title, vals, n, note):

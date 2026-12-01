@@ -1,6 +1,6 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.13.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.13.1
 
-Version 0.13.0 (November 30, 2026), the first release: the film printed on EDGE paper, plus optional warm and bright
+Version 0.13.1 (December 1, 2026; 0.13.0 of November 30 was the first release - 0.13.1 corrects the ProPhoto LUTs): the film printed on EDGE paper, plus optional warm and bright
 versions of that print, their LUTs and grain presets, and a 5-page guide (Gold200_for_Lightroom_Guide.pdf,
 make_guide.py). (0.1.0-0.12.0 were test builds and also had a
 print on Endura Premier paper; see the CHANGELOG.)

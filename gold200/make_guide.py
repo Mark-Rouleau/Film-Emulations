@@ -6,7 +6,7 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
+Revisions: 1.1 2026-12-01 (Gold 200 0.13.1: ProPhoto LUTs are gamma 1.8, as ProPhoto RGB documents). 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
            1.0 text corrected the same day, before release: preset names without "EDGE" (presets.py 1.7).
 Requires reportlab.
 """
@@ -23,7 +23,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B                                          # VERSION, INSPIRED, TM_NOTICE, profile names
 
-GUIDE_VERSION = "1.0"
+GUIDE_VERSION = "1.1"
 OUT_NAME = "Gold200_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE.replace("Kodak, Gold, Endura, Ektacolor and Edge", "Kodak, Gold, Endura, Ektacolor, Edge and VISION3") +
       " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -79,7 +79,7 @@ def story():
                                  ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                  ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
     P("Gold 200 for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=GOLD))
-    P(f"{B.INSPIRED} &nbsp;|&nbsp; Version {B.VERSION} &nbsp;|&nbsp; Guide {GUIDE_VERSION} &nbsp;|&nbsp; November 2026",
+    P(f"{B.INSPIRED} &nbsp;|&nbsp; Version {B.VERSION} &nbsp;|&nbsp; Guide {GUIDE_VERSION} &nbsp;|&nbsp; December 2026",
       ParagraphStyle("st", parent=BODY, alignment=1, textColor=colors.gray))
     P("<b>Contents</b>", ParagraphStyle("ch", parent=C, spaceBefore=4, spaceAfter=2)); S.append(toc)
 
@@ -161,7 +161,7 @@ def story():
               "(normal contrast and saturation, white balance neutral) - not to log or flat video, not on top of a punchy camera style.",
               "<b>Lens correction first,</b> where the app does not correct vignetting automatically: the print's contrast deepens dark corners.",
               "<b>The version that matches the document.</b> A .cube cannot say which color space it is in. Use the sRGB set in sRGB documents and "
-              "Rec.709 video, the Display P3 set in Display P3 documents and the ProPhoto set in ProPhoto documents. The print's wide colors are "
+              "Rec.709 video, the Display P3 set in Display P3 documents and the ProPhoto set (gamma 1.8) in ProPhoto RGB documents. The print's wide colors are "
               "in the Display P3 and ProPhoto versions.",
               "<b>Photoshop:</b> Layer &gt; New Adjustment Layer &gt; Color Lookup &gt; Load 3D LUT. <b>Affinity Photo:</b> a LUT adjustment layer. "
               "<b>Video:</b> the sRGB set, after any log-to-Rec.709 conversion. Lower the layer opacity to dial the look back."]:
