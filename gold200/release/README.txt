@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.13.0 (November 30, 2026). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 0.13.1 (December 1, 2026). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 4)
@@ -23,8 +23,8 @@ CONTENTS
                 ("Grain shadows / midtones / highlights"); to change grain presets, delete those masks in
                 the Masking panel first.
  Gold200_for_Lightroom_Guide.pdf   the guide: which profile to use, grain, LUTs, installing, how it was made
- LUTs (cube)\   Gold200_EDGE.cube and Gold200_EDGE_Warm.cube (sRGB / Rec.709, 33 points); Display P3\ (33 points);
-                ProPhoto\ (65 points).
+ LUTs (cube)\   one per profile: sRGB / Rec.709 (33 points); Display P3\ (33 points);
+                ProPhoto\ (ProPhoto RGB, gamma 1.8, 65 points; fixed in 0.13.1 - reinstall these if you use them).
                 A .cube has no color-space tag: use the one that matches your document. Built on Lightroom's
                 rendering; other apps can give different results.
  CHANGELOG.md, LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profile, presets and LUTs CC BY-NC 4.0)

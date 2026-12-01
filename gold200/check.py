@@ -35,6 +35,9 @@ Revision history
   0.12.0 2026-11-28  model.py 1.7: stand-in dye data (sources, stated fit and Status M errors, monotone amounts); interlayer
                      green-only 0.42; all-hue smoothness away from black.
   0.11.0 2026-11-28  interlayer values checked as off (model.py 1.6).
+  0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
+                     ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
+                     median 0.021, p99 0.068).
   0.13.0 2026-11-29  model.py 1.8: Status M negative and interlayer off checked; model output identical to old/model_1.6.py
                      at every table node (0.11.0's color); per-profile models (build.make_model): grays neutral for the
                      neutral profile, a measured warm cast for the warm one ("Gold 200 Lab Print, warm"); smoothness on the shipped
@@ -283,6 +286,20 @@ for stem, (pname, paper, _, _w, _ev) in B.PROFILES.items():
     via_cube = MD.srgb_decode(trilinear(cv.reshape(33, 33, 33, 3).transpose(2, 1, 0, 3), 33, srgb))
     d = np.linalg.norm(oklab(np.clip(via_profile, 0, 1)) - oklab(via_cube), axis=1)
     ok(np.median(d) < 0.002 and np.percentile(d, 99) < 0.02, f"{stem}: sRGB LUT vs profile on sRGB colors: Oklab median {np.median(d):.4f}, p99 {np.percentile(d, 99):.4f}")
+    # 0.13.1: the Display P3 and ProPhoto LUTs against the profile, each in its own space and curve (ProPhoto RGB
+    # documents use ROMM gamma 1.8; 0.13.0's ProPhoto LUTs used the sRGB curve and fail this check)
+    S_INV = np.linalg.inv(B.TO_PROPHOTO["sRGB"])
+    for space, n_pts, sub in B.CUBE_SPACES[1:]:
+        dec, enc = B.CURVE[space]; Ms = B.TO_PROPHOTO[space]
+        x = rng.random((20000, 3))                                     # anywhere in the document's space
+        pp_in = dec(x) @ Ms.T
+        out_s = MD.srgb_decode(trilinear(tab, 33, MD.srgb_encode(np.clip(pp_in, 0, 1)))) @ np.linalg.inv(Ms).T
+        ref = np.clip(out_s, 0, 1) @ Ms.T @ S_INV.T                     # profile result, clipped to the space, as linear sRGB
+        _, cv = cube_vals(REL / "LUTs (cube)" / sub / f"{stem}_{space.replace(' ', '')}.cube")
+        got = dec(trilinear(cv.reshape(n_pts, n_pts, n_pts, 3).transpose(2, 1, 0, 3), n_pts, x)) @ Ms.T @ S_INV.T
+        d = np.linalg.norm(oklab(ref) - oklab(got), axis=1)
+        ok(np.median(d) < 0.002 and np.percentile(d, 99) < 0.02,
+           f"{stem}: {space} LUT vs profile in {space} documents: Oklab median {np.median(d):.4f}, p99 {np.percentile(d, 99):.4f}")
     out_pp = MD.srgb_decode(mm(MD.srgb_encode(MD.srgb_decode(srgb) @ M.T)))
     xyz = out_pp @ (np.linalg.inv(B.BRADFORD_D65_D50) @ MD.PROPHOTO_TO_XYZ).T
     past = lambda P: np.mean(np.any((xyz @ np.linalg.inv(P).T < -0.002) | (xyz @ np.linalg.inv(P).T > 1.002), 1))
