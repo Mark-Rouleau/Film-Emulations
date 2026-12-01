@@ -1,0 +1,36 @@
+# Kodak publication E-4070, KODAK PROFESSIONAL ENDURA Premier Paper, revised 3-13; read from the PDF's vector paths by tools/digitize_datasheets.py
+# Spectral sensitivity, magenta-forming layer: log10 of 1 / exposure (erg/cm2); effective exposure 0.5 s, RA-4.
+# Kodak gives no density criterion on this chart; only relative values between wavelengths are used.
+wavelength_nm,log_sensitivity
+425.0000,-0.8693
+430.0000,-0.8255
+435.0000,-0.7679
+440.0000,-0.6852
+445.0000,-0.5954
+450.0000,-0.5351
+455.0000,-0.4474
+460.0000,-0.3654
+465.0000,-0.3094
+470.0000,-0.2435
+475.0000,-0.1751
+480.0000,-0.0677
+485.0000,0.0768
+490.0000,0.2068
+495.0000,0.3018
+500.0000,0.4105
+505.0000,0.4385
+510.0000,0.4378
+515.0000,0.4282
+520.0000,0.4110
+525.0000,0.4487
+530.0000,0.5535
+535.0000,0.6533
+540.0000,0.8101
+545.0000,1.0046
+550.0000,1.1380
+555.0000,0.8952
+560.0000,0.1587
+565.0000,-0.5171
+570.0000,-0.9603
+575.0000,-1.2008
+580.0000,-1.4522
