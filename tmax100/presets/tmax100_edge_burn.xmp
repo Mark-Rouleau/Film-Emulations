@@ -49,7 +49,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Darkroom edge burning: edges and corners a little darker, following the crop (Post-Crop Vignette, Color Priority). A printing technique and a matter of taste, not film data; use the Amount slider. v0.17.2</rdf:li>
+     <rdf:li xml:lang="x-default">Darkroom edge burning: edges and corners a little darker, following the crop (Post-Crop Vignette, Color Priority). A printing technique and a matter of taste, not film data; use the Amount slider. v0.18.0</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

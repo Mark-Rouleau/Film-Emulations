@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.18.0 - 2026-12-01
+From the review against the Gold 200 methodology (Mark: "do 2 and 4").
+- Push+1 profiles retired (5 profiles and their cubes). Kodak gives EI 200 the same D-76 time as EI 100, so Push+1
+  was the Normal negative one stop under, printed normally: at most 3.7 levels from Normal (-3.3 at input 50, +2.3
+  at 220). Same reasoning as the T-MAX Developer profiles (0.10.0) and Gold 200's underexposure test. Moved to
+  build.RETIRED_DEVS; tests check they are not shipped. The grain presets keep d76-ei200 in their fit (tone curve
+  only), so their settings are unchanged. Upgrade note: keep tmax100_d76-ei200_*.xmp if you still want them.
+  Push+2 (8.25 min, up to 16.5 levels from Normal) stays. 15 profiles in three groups: Normal, Push+2, Soft.
+- LUTs in three color spaces (cube.py 1.1; 1.0 kept as old/cube_1_0.py), as Kodachrome and Gold 200: cubes/ sRGB
+  (33 points, values unchanged), cubes/Display P3/ (33 points) and cubes/ProPhoto/ (ProPhoto RGB as documents use it:
+  ROMM, gamma 1.8; 65 points - at 33 points the Red filter was up to 10 levels off between nodes, at 65 points 5.7).
+  Reason: a .cube has no color-space tag, and the sRGB LUT in a ProPhoto document misplaces grays by up to ~4 L*.
+  test_cubes.py 1.1 (1.0 in old/): each new LUT matches the model across its whole space, grays follow the tone curve
+  in that space's encoding, and it agrees with the sRGB LUT on sRGB colors (Display P3 / ProPhoto p99 at most 1.9 /
+  1.1 levels). package.py checks 45 cubes.
+- Guide 1.12: three groups; the Push+1 rows removed; LUT section with a boxed "Results depend on the app" warning
+  (project decision: LUTs stay built on Lightroom's rendering) and a table of the three spaces; upgrade note.
+- Compared with 0.17.2: the 15 remaining profiles, the 6 presets and the 15 sRGB cubes are identical apart from the
+  version stamp (tables, UUIDs, settings and cube values unchanged); all tests 0 failures.
+
 ## Repository only (2026-11-28, no release)
 - Top-level README: a license line near the top (profiles, presets, LUTs and guides CC BY-NC 4.0; code MIT; GitHub's
   "MIT" label covers the code only). The top-level LICENSE was briefly renamed LICENSE-CODE (ddc3e99) and renamed

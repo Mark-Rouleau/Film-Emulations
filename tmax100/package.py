@@ -30,10 +30,15 @@ for lf in ("LICENSING.md", "LICENSE", "LICENSE-CONTENT"):      # 0.17.0
 # .cube LUTs for other software. 0.13.0 shipped them in a separate zip; Mark confirmed Lightroom's
 # importer ignores .cube files, so since 0.13.1 they are in the main zip.
 open(os.path.join("cubes", "README.txt"), "w").write(
-    f"TMax100 .cube LUTs, release {VERSION}\n\nOne 33-point 3D LUT per Lightroom profile, same model. Input and output are "
-    "sRGB-encoded.\nApply to a neutral rendering of a raw file (similar to Lightroom's Adobe Standard) with "
-    "your own exposure;\nthe LUT does the black-and-white conversion, filter and film tone. Grain and "
-    "acutance are not included.\nSee TMax100_for_Lightroom_Guide.pdf, 'Using the LUTs in other software'.\n")
+    f"TMax100 .cube LUTs, release {VERSION}\n\nEach Lightroom profile as a 3D LUT, same model, in three color spaces "
+    "(0.18.0).\nA .cube file has no color-space tag: pick the version that matches your document.\n"
+    "  cubes/              sRGB / Rec.709 (sRGB curve), 33 points - sRGB documents and Rec.709 video\n"
+    "  cubes/Display P3/   Display P3 (sRGB curve), 33 points - Display P3 documents\n"
+    "  cubes/ProPhoto/     ProPhoto RGB (gamma 1.8), 65 points - ProPhoto RGB documents\n"
+    "Results depend on the app: the LUTs are built on Lightroom's Adobe Standard rendering, and other apps'\n"
+    "raw rendering can differ. Apply to a neutral rendering of a raw file with your own exposure; the LUT does\n"
+    "the black-and-white conversion, filter and film tone. Grain and acutance are not included.\n"
+    "See TMax100_for_Lightroom_Guide.pdf, 'Using the LUTs in other software'.\n")
 shutil.copytree("cubes", os.path.join(stage, "cubes"))
 install = f"dist/TMax100_for_Lightroom_v{VERSION}.zip"
 subprocess.run(["zip", "-q", "-r", os.path.abspath(install), "profiles", "presets", "cubes", os.path.basename(GUIDE), "LICENSING.md", "LICENSE", "LICENSE-CONTENT"],
@@ -45,7 +50,7 @@ source_items = ["README.md", "CHANGELOG.md", "build.py", "tone.py", "adobe_table
 source_items += sorted(glob.glob("data/*")) + sorted(glob.glob("regress_*/profiles/*.xmp.baseline"))
 # previews/ dropped from the source in 0.17.0: it holds third-party comparison renders and a third-party test chart's chart (third-party).
 source_items += ["LICENSING.md", "LICENSE", "LICENSE-CONTENT"]
-source_items += ["grain.py", "test_grain.py", "grain_report.json", "acutance.py", "extras.py", "cube.py", "test_cubes.py"] + sorted(f for f in glob.glob("grain/*") if os.path.isfile(f))
+source_items += ["grain.py", "test_grain.py", "grain_report.json", "acutance.py", "extras.py", "cube.py", "test_cubes.py"] + sorted(glob.glob("old/*.py")) + sorted(f for f in glob.glob("grain/*") if os.path.isfile(f))
 source_items += ["guide/make_guide.py", "guide/TMax100_for_Lightroom_Guide.pdf"] + sorted(glob.glob("guide/fig/*.png"))
 source = f"dist/{NAME}_v{VERSION}_source.zip"
 with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as z:
@@ -66,7 +71,10 @@ cub = [n for n in names if n.startswith("cubes/") and n.endswith(".cube")]
 other = [n for n in names if n not in prof and n not in pre and n not in cub]
 if len(prof) != n_prof: fail.append(f"install zip must hold {n_prof} profiles/*.xmp, found {len(prof)}")
 if len(pre) != n_pre: fail.append(f"install zip must hold {n_pre} presets/*.xmp, found {len(pre)}")
-if len(cub) != n_prof: fail.append(f"install zip must hold {n_prof} cubes/*.cube, found {len(cub)}")
+if len(cub) != 3 * n_prof: fail.append(f"install zip must hold {3 * n_prof} .cube files (3 color spaces), found {len(cub)}")   # 0.18.0
+for sub, sfx in (("cubes/Display P3/", "_DisplayP3.cube"), ("cubes/ProPhoto/", "_ProPhoto.cube")):
+    k = [n for n in cub if n.startswith(sub) and n.endswith(sfx)]
+    if len(k) != n_prof: fail.append(f"install zip must hold {n_prof} {sub}*{sfx}, found {len(k)}")
 LIC = ["LICENSING.md", "LICENSE", "LICENSE-CONTENT"]
 if sorted(other) != sorted([os.path.basename(GUIDE), "cubes/README.txt"] + LIC):
     fail.append(f"install zip extra files must be only the guide, cubes/README.txt and license files, found {other}")

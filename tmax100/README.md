@@ -1,4 +1,4 @@
-# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v0.17.2
+# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v0.18.0
 
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
@@ -8,12 +8,16 @@
 
 ## Install
 Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_v0.17.2.zip. That installs the 20 profiles (groups "TMax 100 Normal", "Push+1", "Push+2", "Soft"), the three
+TMax100_for_Lightroom_v0.18.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Push+2", "Soft"), the three
 grain presets, the acutance, edge burn and reset presets (all in the preset group "TMax 100"). The guide PDF is in
-the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder.
+the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder (0.18.0 retired the Push+1
+profiles; keep tmax100_d76-ei200_*.xmp if you still want them).
 
 ## LUTs for other software
-The cubes/ folder in the release zip: every profile as a 33-point .cube (sRGB in/out), same model; see the guide.
+The cubes/ folder in the release zip: every profile as a .cube, same model, in three color spaces (0.18.0):
+cubes/ sRGB (33 points), cubes/Display P3/ (33 points), cubes/ProPhoto/ (ProPhoto RGB, gamma 1.8, 65 points).
+A .cube has no color-space tag: use the one that matches the document. Results depend on the app (the LUTs are
+built on Lightroom's Adobe Standard rendering); see the guide.
 Lightroom ignores the .cube files when importing the zip.
 
 ## Grain and acutance presets (optional)
