@@ -1,11 +1,14 @@
-Kodachrome for Lightroom - Release 1.35 (November 27, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 1.35 (November 27, 2026), plus Kodachrome 2.0 work in progress (not released).
+Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
- Profiles\  (group "Kodachrome", 3)
+ Profiles\  (group "Kodachrome", 5)
             1939-1955 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
+            1974-2010 KC Slide K25                   Kodachrome 25 from Kodak's data (2.0 work in progress) - Display P3
+            1974-2010 KC Slide K64                   Kodachrome 64 from Kodak's data (2.0 work in progress) - Display P3
  Presets\   "Kodachrome (KC)" (4): KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (7): one-click era looks (profile + presets), see the guide's Era recipes section

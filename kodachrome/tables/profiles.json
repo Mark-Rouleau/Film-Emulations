@@ -19,5 +19,23 @@
   "profile_table": "1956-2010_KC_Slide_P3.npy",
   "primaries": 3,
   "gamma": 1
+ },
+ "1974-2010_KC_Slide_K25": {
+  "name": "1974-2010 KC Slide K25",
+  "group": "Kodachrome",
+  "description": "Kodachrome 25 as a scanned slide, rendered from Kodak's published data for the film (E-55 datasheet: spectral sensitivities, characteristic curves, dye spectra; Status A densitometry per ANSI/ISO 5-3), with the camera-to-film method of this repository's Gold 200 model. Tone and grays as the 1956-2010 KC Slide (tone from Kodak's K64 data). Small measured corrections toward slide archives (openly licensed Flickr scans, Library of Congress Margolies, Indiana University Cushman): greens' saturation x0.89, skin saturation x1.27, skin hue 7.5 degrees toward pink (to K64's), yellows 11.9 degrees toward orange - Kodak's data alone gave fuller foliage, paler and yellower skin and lemon yellows than the slides show. Wide color: a Display P3 table; colors past P3 are moved to its edge at the same lightness and hue. Kodachrome 2.0 work in progress (2026-12-02).",
+  "gamut": "extend",
+  "profile_table": "1974-2010_KC_Slide_K25_P3.npy",
+  "primaries": 3,
+  "gamma": 1
+ },
+ "1974-2010_KC_Slide_K64": {
+  "name": "1974-2010 KC Slide K64",
+  "group": "Kodachrome",
+  "description": "Kodachrome 64 as a scanned slide, rendered from Kodak's published data for the film (E-55 datasheet: spectral sensitivities, characteristic curves, dye spectra; Status A densitometry per ANSI/ISO 5-3), with the camera-to-film method of this repository's Gold 200 model. Tone and grays as the 1956-2010 KC Slide (tone from Kodak's K64 data). Small measured corrections toward slide archives (openly licensed Flickr scans, Library of Congress Margolies, Indiana University Cushman): greens' saturation x0.87, skin saturation x1.20, yellows 9.2 degrees toward orange - Kodak's data alone gave fuller foliage, paler and yellower skin and lemon yellows than the slides show. Wide color: a Display P3 table; colors past P3 are moved to its edge at the same lightness and hue. Kodachrome 2.0 work in progress (2026-12-02).",
+  "gamut": "extend",
+  "profile_table": "1974-2010_KC_Slide_K64_P3.npy",
+  "primaries": 3,
+  "gamma": 1
  }
 }

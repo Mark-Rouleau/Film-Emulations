@@ -7,6 +7,8 @@
   1a. (1.31) LUT folders are compared recursively. Top-level sRGB cubes byte for byte; Display P3 / ProPhoto cubes by value: header lines
      exactly, numbers within 2e-6 (they are computed; another machine's floating point may round the last printed digit differently).
   1b. License files: LICENSE, LICENSE-CONTENT, LICENSING.md in release/, identical to the repository's own (1.29.1).
+  1c. (2.0 work) The Kodachrome 25 / 64 tables reproduce from Kodak's data: src/make_kodak_tables.py --check recomputes
+     them with src/kodak_model.py and compares with tables/ (max difference under 1e-6).
   2. Guide: same text as release/ (PDF bytes carry a timestamp, so the extracted text is compared; needs pypdf).
   3. Name check: no truncated or retired profile names ("KC Slid", "KC Shee", "KC Slide v.1" ...) in descriptions, README, guide.
   4. Privacy / data scan over the whole repository: no e-mail addresses, no Kodak K3 target file, no untraced third-party
@@ -40,6 +42,8 @@ for sub in ("Profiles", "LUTs (cube)", "Presets", "Recipes"):
     print(f"{sub}: {len(a)} files, differing: {diff or 'none'}"); bad += bool(diff)
 lic = [f for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md") if not (REL / f).is_file() or not filecmp.cmp(REL / f, ROOT / f, shallow=False)]
 print("license files in release/:", "OK" if not lic else f"missing or different: {lic}"); bad += bool(lic)
+kt = subprocess.run([sys.executable, str(ROOT / "src" / "make_kodak_tables.py"), "--check"], capture_output=True, text=True)   # 2.0 work
+print(kt.stdout.strip().splitlines()[-1] if kt.stdout.strip() else kt.stderr[-300:]); bad += kt.returncode != 0
 def pdf_text(p):
     from pypdf import PdfReader
     return " ".join(" ".join(pg.extract_text() for pg in PdfReader(p).pages).split())

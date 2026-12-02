@@ -2,6 +2,23 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.0 work in progress (December 2, 2026, branch kodachrome-2.0, not released)
+
+```
+ * NEW profiles 1974-2010 KC Slide K25 and 1974-2010 KC Slide K64 (Display P3 tables, with sRGB / Display P3 / ProPhoto
+   LUTs): Kodachrome 25 and 64 rendered from Kodak's published data (E-55: spectral sensitivities, characteristic
+   curves, dye spectra; Status A densitometry per ANSI/ISO 5-3) with the camera-to-film method of the Gold 200 model,
+   tone and grays as the 1956-2010 KC Slide, and small measured corrections toward slide archives: greens' saturation
+   x0.87 / x0.89 (K64 / K25), skin saturation x1.20 / x1.27 (K25 skin hue 7.5 degrees toward pink, to K64's), yellows
+   9.2 / 11.9 degrees toward orange. Colors past Display P3 are moved to its edge at the same lightness and hue.
+ * src/kodak_model.py 1.0 and src/make_kodak_tables.py 1.0 build the four tables; check.py verifies that they
+   reproduce (1c). tools/statusa_map.py 1.0 fits data/kodachrome25_statusA_map.csv and kodachrome64_statusA_map.csv
+   (Status A density -> dye amounts, within 0.0025 density) from a local copy of the standard's table, which is not
+   included. CREDITS.md updated.
+ * Planned before release (Mark, December 2): five profiles - 1938-1951 KC Sheet, an early profile to 1954, a middle
+   profile 1955-1973, and these two; recipes, guide and README to follow. The existing profiles are unchanged.
+```
+
 ## Repository only (November 28, 2026, no release)
 
 ```
