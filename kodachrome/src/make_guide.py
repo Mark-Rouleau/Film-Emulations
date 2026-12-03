@@ -1,4 +1,7 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.0 = guide 1.53).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.0 = guide 1.54).
+1.54 (2026-12-03): one grain preset again, KC Grain (Kodachrome 64's measured grain for files of about 24 MP; Mark: "it does add a
+kind of analog effect ... let's keep it simple"): row in the Presets table, grain sentence removed from "Not included, on purpose", FAQ
+"Why no grain settings?" -> "Why is the grain so subtle?", mask tip names KC Grain. 1.53 kept as make_guide_v1.53.py.
 1.53 (2026-12-02): FAQ question reworded - the profiles now include K25 and K64, so it asks why there is no separate profile for
 Kodachrome II and X (Mark: "edit the FAQ-- we now have K25 and 64"); answer reordered to match; install tip: keep the old 1956-2010 KC Slide for photos edited with it. 1.52 kept as make_guide_v1.52.py.
 1.52 (2026-12-02, Kodachrome 2.0 work): five profiles - 1939-1954 KC Slide (renamed from 1939-1955), 1938-1951 KC Sheet, 1955-1973 KC
@@ -127,13 +130,12 @@ S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Classic Slide", "Exposure -0.33, Texture +10, Clarity +5 (tone is left to the profile, which is measured)", "Kodachrome was usually exposed a little under for density and color (common practice); Kodak's sharpness curves show edge effects that made it look crisp."],
   ["KC Old Lens", "Lens distortion -4, lens vignetting -15; Texture +5, Clarity 0; Glow: Diffusion 30, Range 25, Spread 75", "Uncoated 1940s lenses: mild barrel distortion, corner falloff, slightly softer detail (KC Classic Slide minus 5 - apply after it) and a soft glow around bright areas (veiling flare). Glow needs Lightroom Classic 16."],
   ["KC Projector Fading 20 min", "Color Grading: highlight and global wheels hue 97, saturation 11 / 4; luminance highlights +15, global +9, midtones -1. The effect is linear in projection time: Amount 50 = about 10 min, 150 = about 30 min, 200 = about 40 min", "Projector fading, from Wilhelm's measured loss of Kodachrome's magenta dye (1993, ch. 6): light tones turn green, pale skies teal, shadows barely change. 20 minutes is Wilhelm's limit for critical viewing; side by side the change shows from about 10. Optional - the profiles show unfaded slides. Apply after the profile."],
-  ["KC Reset All", "Returns everything the KC presets set to default, glow and fading included", "Leaves profile, white balance and masks alone (grain masks from older releases: delete them in the Masking panel)."],
+  ["KC Grain", "Grain Amount 21, Size 14, Roughness 50; a highlight mask (luminance range) lowers it in the brightest tones", "Kodachrome 64's grain as Kodak measured it (RMS granularity 10, E-55), matched at mid-gray on a file of about 24 MP; Kodachrome 25's (9) is too close to tell apart. Film grain fades in the highlights; Lightroom's does not, hence the mask. Barely visible at 100 % - a touch of analog texture. Optional; raise Amount for more."],
+  ["KC Reset All", "Returns everything the KC presets set to default, grain, glow and fading included", "Leaves profile, white balance and masks alone (delete a KC Grain mask in the Masking panel)."],
   ["Print presets (4)", "Tone curve, saturation, a few color tweaks", "See next section. KC Reset Print clears them."]],
   [1.35, 2.55, 3.1]))
 P("Not included, on purpose: a Daylight white-balance preset (it read as a wrong white balance, because the profiles already assume a balanced slide) "
-  "and separate crisp/old-lens/tone presets (they pulled against each other). No grain preset either: Kodachrome was famously fine-grained, and "
-  "grain at its measured strength (Kodak E-55) stays below what can be seen at normal viewing sizes - in a visibility test it needed about three "
-  "times that strength to show at a full-screen view - so it added nothing. Add Lightroom grain yourself if you want a visible texture.")
+  "and separate crisp/old-lens/tone presets (they pulled against each other).")
 P("Era recipes", H1)
 P("Which combination fits a slide from a given decade. Apply the pieces yourself, or use the one-click recipe "
   "(group <b>Kodachrome Recipes (KC)</b>), which applies the profile and presets together.")
@@ -195,7 +197,7 @@ for t in ["<b>Photoshop:</b> Layer &gt; New Adjustment Layer &gt; Color Lookup, 
 kl0 = len(S)
 P("Tips and known limits", H1)
 for t in ["Lightroom presets set fixed values: applying one again changes nothing, and it replaces your own values for the same sliders.",
-          "A preset cannot delete a mask. The KC Grain presets of earlier releases added a highlight mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
+          "A preset cannot delete a mask. KC Grain (and the grain presets of earlier releases) adds a highlight mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
           "Resets also clear your own edits to the same sliders.",
           "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes. Exception: keep 1956-2010 KC Slide (no longer included) if photos you edited with it should keep their look.",
           "Era recipes overwrite the profile and every KC slider.",
@@ -220,10 +222,10 @@ for t in ["faded by projection, which turns light skies teal;",
     BL(t)
 P("The profiles follow Kodak's film data and archive measurements instead: a typical clear sky sits slightly toward violet compared with a "
   "modern camera, and turns teal only as the sky gets brighter, as the film did. If you want the faded-slide look, use KC Projector Fading 20 min.")
-P("Why no grain settings?", Q)
-P("Kodachrome was famously fine-grained. At its measured strength the grain is invisible at normal viewing sizes - in testing it needed about "
-  "three times that strength to show at all at a full-screen view - so a grain preset would add nothing you could see. If you want visible "
-  "texture, add Lightroom's grain yourself.")
+P("Why is the grain so subtle?", Q)
+P("Kodachrome was famously fine-grained. KC Grain sets the grain at its measured strength (Kodak's data, for a file of about 24 MP), which is "
+  "barely visible at 100 % - in testing it needed about three times that strength to show at a full-screen view. It still adds a little "
+  "analog texture that a clean digital file lacks. If you want visible grain, raise the preset's Amount.")
 P("I like the projector-fading look, but I want more or less than 20 minutes of projection.", Q)
 P("Use the preset's Amount slider. The effect scales linearly with projection time: Amount 50 = about 10 minutes, 150 = about 30 minutes, "
   "and 200 (the maximum) = about 40 minutes.")

@@ -1,6 +1,11 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 1.34 = make_presets 1.33; 1.32 kept as make_presets_v1.32.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.0 = make_presets 1.34; 1.33 kept as make_presets_v1.33.py,
+1.32 as make_presets_v1.32.py,
 1.31 as make_presets_v1.31.py,
 1.30 as make_presets_v1.30.py).
+1.34 (2026-12-03): one grain preset again, KC Grain = the 1.32 KC Grain 24MP settings (Kodachrome 64, Amount 21, Size 14,
+highlight mask LocalGrain -0.09) and its internal ID. Mark: "even though it's barely visible at 100%, it does add a kind of
+analog effect that is missing from pure digital, but let's keep it simple-- k25 and k64 are too close together to bother with,
+and let's just do one size, hovering around the 24 mp range." The 12 MP / 42 MP versions stay out.
 1.33 (2026-11-27): no grain presets. Kodachrome's grain at its measured strength is below visibility at normal viewing (Mark's
 threshold test: Size 14 grain needs Amount 60 to show at a full-screen view; KC grain was 21) - Mark: "let's just drop the grain.
 even on really clean images it's essentially invisible". KC Reset All still clears grain (older releases' presets set it).
@@ -17,7 +22,7 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   SLIDE  KC Classic Slide           Exposure, Highlights, Shadows, Whites, Blacks, Texture, Clarity, Dehaze
   PRINT  KC Gallery / Type R / Internegative Print, KC Reset Print   tone curve, Saturation, Vibrance, HSL
   OPTIC  KC Old Lens                lens distortion, vignetting, Texture / Clarity (mask-free), Glow (LrC 16)
-  GRAIN  KC Grain 12MP / 24MP / 42MP grain with a highlight luminance-range mask (written from a Lightroom-saved template)
+  GRAIN  KC Grain (1.34; 1.32: 12MP / 24MP / 42MP) grain with a highlight luminance-range mask (written from a Lightroom-saved template)
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
@@ -53,6 +58,7 @@ GRAIN = {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"}
 MP_TIERS = [("12MP", 0.7328, "files up to about 16 MP"), ("24MP", 1.0, "files of about 16-33 MP"), ("42MP", 1.1905, "files of about 33 MP and up")]
 GRAIN_FILMS = [("K64", 21, -0.09, "Kodachrome 64", 10)]   # 1.32: K25 (19, -0.08, RMS 9) merged into K64 - see the docstring
 LEGACY_UUID_NAME = {"KC Grain 24MP": "KC Grain K64", "KC Grain 12MP": "KC Grain K64 12MP", "KC Grain 42MP": "KC Grain K64 42MP"}   # 1.32: IDs of the K64 versions
+LEGACY_UUID_NAME["KC Grain"] = "KC Grain K64"   # 1.34: the single preset keeps the 24 MP / K64 ID, so it replaces either on upgrade
 GRAIN_TIERS = {}
 for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
     for _t, _k, _range in MP_TIERS:
@@ -64,6 +70,15 @@ for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
             f"24 MP), so this file-size version uses Amount {_a}. A luminance-range mask fades the grain in the highlights as film "
             f"does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.",
             {"GrainAmount": str(_a), "GrainSize": "14", "GrainFrequency": "50", "_rangemask": ("0.660000 0.950000 1.000000 1.000000", f"{_l:.2f}")})
+# 1.34: one preset, the 24 MP tier only (Mark: "just do one size, hovering around the 24 mp range")
+GRAIN_ONE = {"KC Grain": ("Kodachrome (KC)",
+    "Kodachrome grain, measured: matches Kodak's RMS granularity for Kodachrome 64 (10, E-55) at mid-gray on a file of about "
+    "24 MP. Kodachrome 25 (9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), "
+    "so this preset covers both. Lightroom's grain looks a little stronger on smaller files and weaker on larger ones at the same "
+    "setting; use Amount to adjust. A luminance-range mask fades the grain in the highlights as film does (to about half in the "
+    "brightest tones); applying it twice adds a second mask. Subtle on purpose: at the film's real strength it is barely visible "
+    "at 100 %. Optional - the profiles look right without it. KC Reset All sets grain back to 0 (delete the mask in the Masking panel). Grain layer.",
+    GRAIN_TIERS["KC Grain 24MP"][2])}
 # 1.29: GLOW layer (LrC 16). Off = amount 0; other values inert at amount 0.
 GLOW = {"Glow": "0", "GlowRange": "50", "GlowSpread": "50", "GlowWarmth": "0", "GlowStyle": "0", "GlowDirection": "0", "GlowDirectionalSoftness": "50"}
 LOCAL0 = ["LocalExposure2012", "LocalContrast2012", "LocalHighlights2012", "LocalShadows2012", "LocalWhites2012",
@@ -181,6 +196,7 @@ P = {
   "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). KC Reset All undoes it.",
       {**layer(OPTIC, LensManualDistortionAmount="-4", VignetteAmount="-15"), **layer(GLOW, Glow="30", GlowRange="25", GlowSpread="75"), "Texture": "+5", "Clarity2012": "0"}),
   # 1.33: **GRAIN_TIERS removed (no grain presets); GRAIN stays in KC Reset All and the recipes (they set grain to 0)
+  **GRAIN_ONE,   # 1.34: one grain preset (24 MP settings)
   "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),

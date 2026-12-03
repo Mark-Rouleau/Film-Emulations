@@ -8,7 +8,7 @@ CONTENTS
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (4): KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, KC Reset All
+ Presets\   "Kodachrome (KC)" (5): KC Classic Slide, KC Old Lens, KC Grain, KC Projector Fading 20 min, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
@@ -24,8 +24,11 @@ CHANGED SINCE 1.35
  * 1956-2010 KC Slide is no longer included (1955-1973 carries its color, with lighter foliage).
  * Recipes: KC 1955-1973 Slide, KC 1974-2010 K25 Slide and KC 1974-2010 K64 Slide replace KC 1960s-2000s Slide;
    KC 1970s Gallery Print K25 and K64 replace KC 1970s Gallery Print; KC 1960s-70s Lab Print now uses 1955-1973.
- * Guide 1.53: the new profiles and recipes, the corrected era explanation, and how the K25 / K64 profiles were made.
-   Presets and the 1938-1951 KC Sheet LUTs unchanged.
+ * Grain is back as one optional preset, KC Grain: Kodachrome's measured grain for files of about 24 MP (the former
+   KC Grain 24MP, same settings and internal ID). Barely visible at 100 %, it adds a little analog texture; raise
+   its Amount for more. Kodachrome 25 and 64 are too close to need separate grain.
+ * Guide 1.54: the new profiles, recipes and grain preset, the corrected era explanation, and how the K25 / K64
+   profiles were made. The other presets and the 1938-1951 KC Sheet LUTs unchanged.
 
 UPGRADING FROM 1.35 (and earlier)
  1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1939-1955_KC_Slide.xmp - the new
@@ -34,7 +37,9 @@ UPGRADING FROM 1.35 (and earlier)
     Lightroom alongside the new profiles. Otherwise delete it.
  2. Start Lightroom. Import all five files in Profiles\ (Profile Browser > Import Profiles).
  3. Delete the group "Kodachrome Recipes (KC)" and import all ten files in Recipes\.
- 4. Replace your copy of the guide and, if you use them, the LUTs. Presets: nothing to do.
+ 4. Import KC Grain from Presets\ (into "Kodachrome (KC)"). If you still have KC Grain 12MP, 24MP or 42MP from
+    Release 1.32 or 1.33, delete them first (the new KC Grain replaces KC Grain 24MP). Other presets: nothing to do.
+ 5. Replace your copy of the guide and, if you use them, the LUTs.
  Photos edited with 1939-1955 KC Slide switch to 1939-1954 KC Slide automatically (same profile).
  FROM 1.34 OR OLDER: also follow the earlier upgrade steps below for presets, using this release's files.
 

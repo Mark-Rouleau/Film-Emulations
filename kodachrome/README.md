@@ -11,7 +11,7 @@ slides look, built from measurements of real slides rather than from memory of h
 | Folder | What it is |
 |---|---|
 | `release/Profiles/` | 5 camera profiles (group "Kodachrome"): **1939-1954 KC Slide**, **1938-1951 KC Sheet**, **1955-1973 KC Slide**, **1974-2010 KC Slide K25** and **1974-2010 KC Slide K64** (the last three Display P3: they hold colors beyond sRGB). 1955-1973, K25 and K64 often look almost identical, because the data say they should |
-| `release/Presets/` | 8 presets: KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, the print looks, and resets |
+| `release/Presets/` | 9 presets: KC Classic Slide, KC Old Lens, KC Grain, KC Projector Fading 20 min, the print looks, and resets |
 | `release/Recipes/` | 10 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1955-1973 Slide, KC 1974-2010 K64 Slide |
 | `release/LUTs (cube)/` | the same five looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
 | `release/Kodachrome_for_Lightroom_Guide.pdf` | 12-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
@@ -62,10 +62,11 @@ scanner's own color, or edited before posting. The profiles follow Kodak's film 
 a typical clear sky sits slightly toward violet compared with a modern camera, and turns teal only as the sky gets
 brighter, as the film did. If you want the faded-slide look, use KC Projector Fading 20 min.
 
-**Why no grain settings?**
-Kodachrome was famously fine-grained. At its measured strength the grain is invisible at normal viewing sizes - in
-testing it needed about three times that strength to show at all at a full-screen view - so a grain preset would add
-nothing you could see. If you want visible texture, add Lightroom's grain yourself.
+**Why is the grain so subtle?**
+Kodachrome was famously fine-grained. KC Grain sets the grain at its measured strength (Kodak's data, for a file of
+about 24 MP), which is barely visible at 100 % - in testing it needed about three times that strength to show at a
+full-screen view. It still adds a little analog texture that a clean digital file lacks. If you want visible grain,
+raise the preset's Amount.
 
 **I like the projector-fading look, but I want more or less than 20 minutes of projection.**
 Use the preset's Amount slider. The effect scales linearly with projection time: Amount 50 = about 10 minutes,
