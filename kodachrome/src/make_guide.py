@@ -1,4 +1,6 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.0 = guide 1.52).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.0 = guide 1.53).
+1.53 (2026-12-02): FAQ question reworded - the profiles now include K25 and K64, so it asks why there is no separate profile for
+Kodachrome II and X (Mark: "edit the FAQ-- we now have K25 and 64"); answer reordered to match; install tip: keep the old 1956-2010 KC Slide for photos edited with it. 1.52 kept as make_guide_v1.52.py.
 1.52 (2026-12-02, Kodachrome 2.0 work): five profiles - 1939-1954 KC Slide (renamed from 1939-1955), 1938-1951 KC Sheet, 1955-1973 KC
 Slide, 1974-2010 KC Slide K25 and K64 (1956-2010 dropped); ten recipes; a note that 1955-1973, K25 and K64 often look almost identical
 because the data does (Mark); FAQ rewritten; Part 2: era section corrected (the mid-1950s change is in skies, not greens - 2026
@@ -195,20 +197,21 @@ P("Tips and known limits", H1)
 for t in ["Lightroom presets set fixed values: applying one again changes nothing, and it replaces your own values for the same sliders.",
           "A preset cannot delete a mask. The KC Grain presets of earlier releases added a highlight mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
           "Resets also clear your own edits to the same sliders.",
-          "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes.",
+          "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes. Exception: keep 1956-2010 KC Slide (no longer included) if photos you edited with it should keep their look.",
           "Era recipes overwrite the profile and every KC slider.",
           "Some blue/violet flowers recorded pinker on film because they reflect far-red light. Cameras filter that light out, so no profile can recreate it."]:
     BL(t)
 S[kl0:] = [KeepTogether(S[kl0:])]
 P("FAQ", H1)                                                                                             # 1.51
 Q = ParagraphStyle("faq_q", parent=B, fontName="Helvetica-Bold", spaceBefore=6, spaceAfter=1, keepWithNext=1)
-P("Why these profiles? Why not one each for Kodachrome, Kodachrome II, X, 25, 64 and so on?", Q)
-P("Because they follow what the data can tell apart. One photographer's slides from 1940 to 1969 (the Cushman collection) show one clear "
-  "change, in the mid-1950s - mainly richer skies - most likely the K-11 process of 1955, not a new film; Kodachrome II softened the skies "
-  "a little again from 1962, too little and too thinly sampled for a profile of its own. Kodachrome 25 and 64 (1974-2010) are the only "
-  "Kodachromes Kodak published full data for, so each has its own profile built from that data. Hence 1939-1954, 1955-1973, K25 and K64, "
-  "plus the 4x5 sheet film used for portraits and studio work. The three later profiles often look almost identical, because the data "
-  "says they should. Details: Eras, in Part 2.")
+P("Why is there a profile for Kodachrome 25 and 64, but not for Kodachrome II or Kodachrome X?", Q)
+P("Because the profiles follow what the data can tell apart. Kodachrome 25 and 64 (1974-2010) are the only Kodachromes Kodak published "
+  "full data for, so each has its own profile built from that data. For the earlier films there are only the slides themselves: one "
+  "photographer's slides from 1940 to 1969 (the Cushman collection) show one clear change, in the mid-1950s - mainly richer skies - most "
+  "likely the K-11 process of 1955, not a new film. Kodachrome II softened the skies a little again from 1962, too little and too thinly "
+  "sampled for a profile of its own, so 1955-1973 covers Kodachrome, Kodachrome II and X. Hence 1939-1954, 1955-1973, K25 and K64, plus "
+  "the 4x5 sheet film used for portraits and studio work. The three later profiles often look almost identical, because the data says "
+  "they should. Details: Eras, in Part 2.")
 P("Why are the skies different from what I see in online scans?", Q)
 P("Most online scans differ from the slide in at least one way:")
 for t in ["faded by projection, which turns light skies teal;",

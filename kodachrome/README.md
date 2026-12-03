@@ -47,13 +47,14 @@ exaggerating them.
 
 ## FAQ
 
-**Why these profiles? Why not one each for Kodachrome, Kodachrome II, X, 25, 64 and so on?**
-Because they follow what the data can tell apart. One photographer's slides from 1940 to 1969 (the Cushman collection)
-show one clear change, in the mid-1950s - mainly richer skies - most likely the K-11 process of 1955, not a new film;
-Kodachrome II softened the skies a little again from 1962, too little and too thinly sampled for a profile of its own.
-Kodachrome 25 and 64 (1974-2010) are the only Kodachromes Kodak published full data for, so each has its own profile
-built from that data. Hence 1939-1954, 1955-1973, K25 and K64, plus the 4x5 sheet film used for portraits and studio
-work. The three later profiles often look almost identical, because the data says they should.
+**Why is there a profile for Kodachrome 25 and 64, but not for Kodachrome II or Kodachrome X?**
+Because the profiles follow what the data can tell apart. Kodachrome 25 and 64 (1974-2010) are the only Kodachromes
+Kodak published full data for, so each has its own profile built from that data. For the earlier films there are only
+the slides themselves: one photographer's slides from 1940 to 1969 (the Cushman collection) show one clear change, in
+the mid-1950s - mainly richer skies - most likely the K-11 process of 1955, not a new film. Kodachrome II softened the
+skies a little again from 1962, too little and too thinly sampled for a profile of its own, so 1955-1973 covers
+Kodachrome, Kodachrome II and X. Hence 1939-1954, 1955-1973, K25 and K64, plus the 4x5 sheet film used for portraits
+and studio work. The three later profiles often look almost identical, because the data says they should.
 
 **Why are the skies different from what I see in online scans?**
 Most online scans differ from the slide in at least one way: faded by projection (which turns light skies teal), the
