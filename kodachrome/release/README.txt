@@ -3,16 +3,15 @@ Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
- Profiles\  (group "Kodachrome", 6)
-            1939-1955 KC Slide                       35 mm slide, original Kodachrome era
+ Profiles\  (group "Kodachrome", 5)
+            1939-1954 KC Slide                       35 mm slide, original Kodachrome era (renamed from 1939-1955; same profile)
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
-            1956-2010 KC Slide                       Kodachrome (K-11 process), II, 25, 64 - wide color (Display P3)
             1955-1973 KC Slide                       Kodachrome, II, X (2.0 work in progress) - Display P3
             1974-2010 KC Slide K25                   Kodachrome 25 from Kodak's data (2.0 work in progress) - Display P3
             1974-2010 KC Slide K64                   Kodachrome 64 from Kodak's data (2.0 work in progress) - Display P3
  Presets\   "Kodachrome (KC)" (4): KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
- Recipes\   "Kodachrome Recipes (KC)" (7): one-click era looks (profile + presets), see the guide's Era recipes section
+ Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
  in subfolders - see the guide's section on the LUTs),
  CHANGELOG.md (changes per release)

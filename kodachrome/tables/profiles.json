@@ -1,6 +1,6 @@
 {
- "1939-1955_KC_Slide": {
-  "name": "1939-1955 KC Slide",
+ "1939-1954_KC_Slide": {
+  "name": "1939-1954 KC Slide",
   "group": "Kodachrome",
   "description": "1939-1955 Kodachrome, 35 mm slide. Color fitted to Library of Congress FSA/OWI and Indiana University Cushman 1946-55 slides (scan casts removed); sky, foliage and face signatures set to the median archive; skin matched to early slides. Kodachrome gamut limit (Kodak Q-60 K3 data). Vivid reds: the red gamut ceiling is raised x1.25 over Kodak's Q-60 K3 target, matching the most vivid reds of slides from a private family collection; ordinary reds unchanged. Tone as Release 1.15 (the 1.16 shadow lift is withdrawn). Saturated crimson reds no longer turn toward magenta (moved toward scarlet, as flags and signs in slides show); lips unchanged. Muted reds (browns, brick, earth, flushed skin) up to 17 percent less saturated, in line with the 1956-2010 profile; vivid reds unchanged. Warm colors' saturation follows the camera's in proportion up to moderate saturation, so skin matches early slides and ruddy patches are not exaggerated; vivid reds unchanged. Skies drift toward teal as they get brighter and lean violet when darker, as the film did with exposure (Kodak's film data, Cushman slides); oranges and yellows turn more golden when lighter and redder when darker, as on the slides (confirmed by the Spektrafilm Kodachrome 64 model). Saturated reds are a little deeper than the camera records them (darker at the same saturation), set to red against white on flags and stop signs in slides and to Kodak's film data. Release 1.29 (2026-11-22).",
   "gamut": "extend"
@@ -10,15 +10,6 @@
   "group": "Kodachrome",
   "description": "Kodachrome Professional 4x5 sheet film, 1938-1951. Color as 1939-1955 KC Slide; denser tone from the OWI 4x5 transparencies. Kodachrome gamut limit (Kodak Q-60 K3 data). Vivid reds: the red gamut ceiling is raised x1.25 over Kodak's Q-60 K3 target, matching the most vivid reds of slides from a private family collection; ordinary reds unchanged. Tone as Release 1.15 (the 1.16 shadow lift is withdrawn). Saturated crimson reds no longer turn toward magenta (moved toward scarlet, as flags and signs in slides show) and saturated reds are slightly lighter and richer; lips unchanged. Muted reds (browns, brick, earth, flushed skin) up to 17 percent less saturated, in line with the 1956-2010 profile; vivid reds unchanged. Warm colors' saturation follows the camera's in proportion up to moderate saturation, so skin matches early slides and ruddy patches are not exaggerated; vivid reds unchanged. Skies drift toward teal as they get brighter and lean violet when darker, as the film did with exposure (Kodak's film data, Cushman slides); oranges and yellows turn more golden when lighter and redder when darker, as on the slides (confirmed by the Spektrafilm Kodachrome 64 model). Release 1.27 (2026-11-21).",
   "gamut": "extend"
- },
- "1956-2010_KC_Slide": {
-  "name": "1956-2010 KC Slide",
-  "group": "Kodachrome",
-  "description": "Kodachrome II / 25 / 64 as a scanned slide. Color fitted to three archives (Creative Commons scans, Cushman 1956-61, Margolies 1974-2008; scan casts removed); sky and foliage signatures set to the median archive; tone from Kodak's K64 data. Kodachrome gamut limit (Kodak Q-60 K3 data). Vivid reds: the red gamut ceiling is raised x1.15 over Kodak's Q-60 K3 target, matching the most vivid reds of the Margolies and Cushman 1956-61 archives; ordinary reds unchanged. Vivid greens restored toward two samples of post-1961 Kodachrome scans; typical greens unchanged. Shadow toe follows Kodak's published Kodachrome 64 curve smoothly down to black (the 1.16 shadow lift is withdrawn). Saturated crimson reds no longer turn toward magenta (moved toward scarlet, as flags and signs in slides show); lips and skin unchanged. Skies drift toward teal as they get brighter and lean violet when darker, as the film did with exposure (Kodak's film data, Cushman slides); oranges and yellows turn more golden when lighter and redder when darker, as on the slides (confirmed by the Spektrafilm Kodachrome 64 model). Saturated reds are a little deeper than the camera records them (darker at the same saturation), set to red against white on flags and stop signs in slides and to Kodak's film data. Wide color: a Display P3 table - inside sRGB it renders as before; colors at the sRGB edge may go further, as far as Kodak's own Kodachrome data reach (Q-60 K3 target, film model from Kodak's datasheets). Release 1.30 (2026-11-23).",
-  "gamut": "extend",
-  "profile_table": "1956-2010_KC_Slide_P3.npy",
-  "primaries": 3,
-  "gamma": 1
  },
  "1974-2010_KC_Slide_K25": {
   "name": "1974-2010 KC Slide K25",

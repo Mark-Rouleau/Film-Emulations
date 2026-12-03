@@ -19,6 +19,12 @@ Changes per release, newest first. Each release's README.txt has the install and
    relative lightness the slide archives show (dark greens lifted most; saturation and hue kept). src/make_middle_tables.py
    1.0 builds it from the 1956-2010 tables; check.py verifies it reproduces (1d). Mark (December 2): 1955-1973, K25 and
    K64 are "very similar but distinct enough for their own profiles".
+ * 1956-2010 KC Slide dropped from the release (Mark: drop it; its table stays in tables/ as the source of 1955-1973 and of
+   the K25 / K64 tone). Photos edited with it keep their look only while the old profile file stays installed - the release
+   notes must say so. 1939-1955 KC Slide renamed 1939-1954 KC Slide (same table, same internal ID, so edited photos keep it).
+ * Recipes (make_recipes 1.24; 1.23 kept): KC 1960s-2000s Slide -> KC 1955-1973 Slide, KC 1974-2010 K25 Slide and KC 1974-2010
+   K64 Slide; KC 1960s-70s Lab Print now on 1955-1973; KC 1970s Gallery Print -> KC 1970s Gallery Print K25 / K64 (Mark: "split
+   by era, add K25 and K64 recipes"). 10 recipes. The others only show the early profile's new name; settings unchanged.
  * Planned before release (Mark, December 2): five profiles - 1938-1951 KC Sheet, an early profile to 1954, a middle
    profile 1955-1973, and these two; recipes, guide and README to follow. The existing profiles are unchanged.
 ```
