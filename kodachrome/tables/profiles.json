@@ -37,5 +37,14 @@
   "profile_table": "1974-2010_KC_Slide_K64_P3.npy",
   "primaries": 3,
   "gamma": 1
+ },
+ "1955-1973_KC_Slide": {
+  "name": "1955-1973 KC Slide",
+  "group": "Kodachrome",
+  "description": "Kodachrome (K-11 process, from 1956 including Kodachrome Professional) and Kodachrome II / X as a scanned slide. The 1956-2010 KC Slide with one measured change: foliage lightened to the relative lightness slide archives show (Flickr scans, Indiana University Cushman 1955-69, Library of Congress Margolies), dark greens lifted most, their saturation and hue kept. Inside Cushman's own slides the mid-1950s-1960s colors differ from 1946-54 as this profile differs from 1939-1955 (greens about 2 degrees bluer and 5 % richer). Wide color: a Display P3 table. Kodachrome 2.0 work in progress (2026-12-02).",
+  "gamut": "extend",
+  "profile_table": "1955-1973_KC_Slide_P3.npy",
+  "primaries": 3,
+  "gamma": 1
  }
 }

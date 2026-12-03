@@ -15,6 +15,10 @@ Changes per release, newest first. Each release's README.txt has the install and
    reproduce (1c). tools/statusa_map.py 1.0 fits data/kodachrome25_statusA_map.csv and kodachrome64_statusA_map.csv
    (Status A density -> dye amounts, within 0.0025 density) from a local copy of the standard's table, which is not
    included. CREDITS.md updated.
+ * NEW profile 1955-1973 KC Slide (Display P3 table, with LUTs): the 1956-2010 KC Slide with foliage lightened to the
+   relative lightness the slide archives show (dark greens lifted most; saturation and hue kept). src/make_middle_tables.py
+   1.0 builds it from the 1956-2010 tables; check.py verifies it reproduces (1d). Mark (December 2): 1955-1973, K25 and
+   K64 are "very similar but distinct enough for their own profiles".
  * Planned before release (Mark, December 2): five profiles - 1938-1951 KC Sheet, an early profile to 1954, a middle
    profile 1955-1973, and these two; recipes, guide and README to follow. The existing profiles are unchanged.
 ```
