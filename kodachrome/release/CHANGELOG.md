@@ -25,6 +25,10 @@ Changes per release, newest first. Each release's README.txt has the install and
  * Recipes (make_recipes 1.24; 1.23 kept): KC 1960s-2000s Slide -> KC 1955-1973 Slide, KC 1974-2010 K25 Slide and KC 1974-2010
    K64 Slide; KC 1960s-70s Lab Print now on 1955-1973; KC 1970s Gallery Print -> KC 1970s Gallery Print K25 / K64 (Mark: "split
    by era, add K25 and K64 recipes"). 10 recipes. The others only show the early profile's new name; settings unchanged.
+ * Guide 1.52 (make_guide 1.52; 1.51 kept): the five profiles and ten recipes; a note that 1955-1973, K25 and K64 often look
+   almost identical because the data does (Mark); FAQ rewritten; Part 2 era section corrected (the mid-1950s change is in
+   skies, not greens - 2026 re-measurement of 1,300 Cushman slides); new section on the K25 / K64 profiles from Kodak's
+   data; a note on profile names in the release history; sources. 12 pages. kodachrome/README.md updated to match.
  * Planned before release (Mark, December 2): five profiles - 1938-1951 KC Sheet, an early profile to 1954, a middle
    profile 1955-1973, and these two; recipes, guide and README to follow. The existing profiles are unchanged.
 ```
