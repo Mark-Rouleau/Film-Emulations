@@ -6,15 +6,15 @@ project is not affiliated with, sponsored or endorsed by Eastman Kodak Company o
 Camera profiles and develop presets for Adobe Lightroom Classic that render digital photos the way Kodachrome
 slides look, built from measurements of real slides rather than from memory of how Kodachrome "should" look.
 
-**Current release: 1.35 (November 27, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
+**Current release: 2.0 (December 2, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
 
 | Folder | What it is |
 |---|---|
-| `release/Profiles/` | 3 camera profiles (group "Kodachrome"): **1939-1955 KC Slide**, **1938-1951 KC Sheet**, **1956-2010 KC Slide** (Display P3: holds colors beyond sRGB as far as Kodak's film data reach) |
+| `release/Profiles/` | 5 camera profiles (group "Kodachrome"): **1939-1954 KC Slide**, **1938-1951 KC Sheet**, **1955-1973 KC Slide**, **1974-2010 KC Slide K25** and **1974-2010 KC Slide K64** (the last three Display P3: they hold colors beyond sRGB). 1955-1973, K25 and K64 often look almost identical, because the data say they should |
 | `release/Presets/` | 8 presets: KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, the print looks, and resets |
-| `release/Recipes/` | 7 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1960s-2000s Slide |
-| `release/LUTs (cube)/` | the same three looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
-| `release/Kodachrome_for_Lightroom_Guide.pdf` | 10-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
+| `release/Recipes/` | 10 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1955-1973 Slide, KC 1974-2010 K64 Slide |
+| `release/LUTs (cube)/` | the same five looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
+| `release/Kodachrome_for_Lightroom_Guide.pdf` | 12-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
 
 Install steps are in [`release/README.txt`](release/README.txt). KC Old Lens, KC Reset All and the recipes need
 Lightroom Classic 16 (they use the Glow panel); the profiles and the other presets work in earlier versions.
@@ -47,11 +47,14 @@ exaggerating them.
 
 ## FAQ
 
-**Why only three profiles? Why not one each for Kodachrome, Kodachrome II, 25, 64 and so on?**
-Because the slides show only one clear change. One photographer's slides from 1940 to 1969 (the Cushman collection)
-show the look stepping once, in the mid-1950s - greens get richer - most likely the K-11 process of 1955, not a new
-film. Kodachrome II (1961) and the K-14 films (1974) left no comparable step in the data. So there is one slide profile
-for 1939-1955, one for 1956-2010, and a third for the 4x5 sheet film used for portraits and studio work.
+**Why is there a profile for Kodachrome 25 and 64, but not for Kodachrome II or Kodachrome X?**
+Because the profiles follow what the data can tell apart. Kodachrome 25 and 64 (1974-2010) are the only Kodachromes
+Kodak published full data for, so each has its own profile built from that data. For the earlier films there are only
+the slides themselves: one photographer's slides from 1940 to 1969 (the Cushman collection) show one clear change, in
+the mid-1950s - mainly richer skies - most likely the K-11 process of 1955, not a new film. Kodachrome II softened the
+skies a little again from 1962, too little and too thinly sampled for a profile of its own, so 1955-1973 covers
+Kodachrome, Kodachrome II and X. Hence 1939-1954, 1955-1973, K25 and K64, plus the 4x5 sheet film used for portraits
+and studio work. The three later profiles often look almost identical, because the data says they should.
 
 **Why are the skies different from what I see in online scans?**
 Most online scans differ from the slide in at least one way: faded by projection (which turns light skies teal), the
@@ -73,20 +76,22 @@ Use the preset's Amount slider. The effect scales linearly with projection time:
 The profiles are 33×33×33 look tables fitted to color statistics of Kodachrome slides: Library of Congress FSA/OWI
 (1939-45) and John Margolies (1974-2008) slides, the Indiana University Charles W. Cushman collection,
 about 200 Creative Commons scans, and a private collection of family slides. Tone and grain come from Kodak's
-published datasheets (E-55, E-88). The guide explains the main findings: why there are two slide eras, how skies,
+published datasheets (E-55, E-88). The guide explains the main findings: how the slide eras were set, how the K25 / K64 profiles are built from Kodak's data, how skies,
 oranges and yellows shift with exposure, and what was tested and left out.
 
 Design rules the files are checked against: grays stay neutral and monotonic, no hue reversals, no vignette or grain
 in the profiles, colors follow the slide data, and colors beyond sRGB only where Kodak's measurements of the film reach
-(1956-2010 KC Slide; Kodak's Q-60 K3 target and datasheets).
+(1955-1973, K25 and K64; Kodak's Q-60 K3 target and datasheets).
 
 ## Repository layout
 
 ```
 release/   the shipped Lightroom files (what users download)
-tables/    the three profile tables (float32 .npy) + names and descriptions (profiles.json) - the source of the profiles;
-           1956-2010_KC_Slide_P3.npy is that profile's Display P3 table (its sRGB LUT is built from the sRGB table, its
-           Display P3 and ProPhoto LUTs from the P3 table)
+tables/    the profile tables (float32 .npy) + names and descriptions (profiles.json) - the source of the profiles; *_P3.npy
+           are Display P3 profile tables (sRGB LUTs are built from the sRGB tables, Display P3 and ProPhoto LUTs from the P3
+           tables). 1956-2010_KC_Slide*.npy is no longer shipped (Release 2.0); it is the source of 1955-1973 and of the
+           K25 / K64 tone. 1955-1973 tables: src/make_middle_tables.py; K25 / K64: src/make_kodak_tables.py
+           (src/kodak_model.py, Kodak's E-55 data, data/kodachrome*_statusA_map.csv from tools/statusa_map.py)
 src/       generators: hald_cube.py (xmp / cube writer), lut_spaces.py (Display P3 / ProPhoto LUTs), make_presets.py,
            make_recipes.py, make_guide.py, notice.py
 tools/     compare_release.py (wording-only release check)

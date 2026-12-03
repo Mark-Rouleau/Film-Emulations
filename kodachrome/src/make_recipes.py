@@ -1,5 +1,8 @@
-"""make_recipes.py OUT_DIR - writes the seven "Kodachrome Recipes (KC)" presets (Release 1.33 = make_recipes 1.23; 1.22 kept as
-make_recipes_v1.22.py). 1.23 (2026-11-27): KC 1974-2010 K25 dropped - with K25 grain merged into the shared KC Grain presets it would only
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (2.0 work = make_recipes 1.24; 1.23 kept as
+make_recipes_v1.23.py). 1.24 (2026-12-02, Kodachrome 2.0 work): 1956-2010 KC Slide dropped (Mark: "2" - drop it), so its three
+recipes move to the new profiles, split by era with K25 and K64 versions (Mark: "split by era, add K25 and K64 recipes"):
+KC 1960s-2000s Slide -> KC 1955-1973 Slide, KC 1974-2010 K25 Slide, KC 1974-2010 K64 Slide; KC 1960s-70s Lab Print -> 1955-1973;
+KC 1970s Gallery Print -> KC 1970s Gallery Print K25 / K64; 1939-1955 KC Slide renamed 1939-1954 (same table). 1.23 (2026-11-27): KC 1974-2010 K25 dropped - with K25 grain merged into the shared KC Grain presets it would only
 be KC 1960s-2000s Slide + 24 MP grain (Mark: "Drop it"). Earlier:
 each recipe = one KC profile (embedded as a Look, read from $KC_PROFILES) + the named KC presets, built from
 make_presets.py's own layer definitions, so a recipe always equals profile + the named presets. History: CHANGELOG.md."""
@@ -15,8 +18,8 @@ P0, SLIDE, PRINT, OPTIC, GRAIN, GLOW = ns["P"], ns["SLIDE"], ns["PRINT"], ns["OP
 import os
 assert os.environ.get("KC_PROFILES"), "set KC_PROFILES to the folder with the three profile .xmp files"
 _PD = Path(os.environ["KC_PROFILES"])
-PROF = {"Std": _PD / "1939-1955_KC_Slide.xmp", "Dense": _PD / "1938-1951_KC_Sheet.xmp", "Slide": _PD / "1956-2010_KC_Slide.xmp"}
-PROF["K25"] = PROF["Slide"]   # 1.12: Kodak Data extras removed
+PROF = {"Std": _PD / "1939-1954_KC_Slide.xmp", "Dense": _PD / "1938-1951_KC_Sheet.xmp", "Mid": _PD / "1955-1973_KC_Slide.xmp",
+        "K25": _PD / "1974-2010_KC_Slide_K25.xmp", "K64": _PD / "1974-2010_KC_Slide_K64.xmp"}   # 1.24
 def look_xml(p):
     t = p.read_text(encoding="utf-8"); g = lambda k: re.search(rf'crs:{k}="([^"]*)"', t).group(1)
     name = re.search(r'<crs:Name>.*?x-default">([^<]*)<', t, re.S).group(1); grp = re.search(r'<crs:Group>.*?x-default">([^<]*)<', t, re.S).group(1)
@@ -52,13 +55,16 @@ OLD = {k: v for k, v in P0["KC Old Lens"][2].items() if k in OPTIC or k in GLOW 
 CLASSIC = S("KC Classic Slide"); EARLY_SLIDE = {**CLASSIC, "Exposure2012": "0.00"}
 G = "Kodachrome Recipes (KC)"
 R = [  # name, profile, slide layer, print layer, old lens?, description
- ("KC 1940s Slide", "Std", CLASSIC, dict(PRINT), True, "1939-1955 KC Slide + KC Old Lens (uncoated lenses, 1939 to ~1946; its glow needs Lightroom Classic 16) + KC Classic Slide."),
+ ("KC 1940s Slide", "Std", CLASSIC, dict(PRINT), True, "1939-1954 KC Slide + KC Old Lens (uncoated lenses, 1939 to ~1946; its glow needs Lightroom Classic 16) + KC Classic Slide."),
  ("KC 1940s Sheet Film", "Dense", dict(SLIDE), dict(PRINT), False, "1938-1951 KC Sheet: 4x5 Kodachrome Professional sheet film (1938-51). No slide or lens presets."),
- ("KC 1950s Slide", "Std", CLASSIC, dict(PRINT), False, "1939-1955 KC Slide + KC Classic Slide (coated lenses). For slides from 1956 on use KC 1960s-2000s Slide."),
- ("KC 1950s-60s Album Print", "Std", dict(SLIDE), PR("KC Internegative Print"), False, "1939-1955 KC Slide + KC Internegative Print: the drugstore print from a slide."),
- ("KC 1960s-2000s Slide", "Slide", CLASSIC, dict(PRINT), False, "1956-2010 KC Slide + KC Classic Slide. Also for late-1950s slides (from 1956: richer greens)."),
- ("KC 1960s-70s Lab Print", "Slide", dict(SLIDE), PR("KC Type R Print"), False, "1956-2010 KC Slide + KC Type R Print: the lab print made straight from the slide."),
- ("KC 1970s Gallery Print", "Slide", dict(SLIDE), PR("KC Gallery Print"), False, "1956-2010 KC Slide + KC Gallery Print: an exhibition print from the slide."),
+ ("KC 1950s Slide", "Std", CLASSIC, dict(PRINT), False, "1939-1954 KC Slide + KC Classic Slide (coated lenses). For slides from 1955 on use KC 1955-1973 Slide."),
+ ("KC 1950s-60s Album Print", "Std", dict(SLIDE), PR("KC Internegative Print"), False, "1939-1954 KC Slide + KC Internegative Print: the drugstore print from a slide."),
+ ("KC 1955-1973 Slide", "Mid", CLASSIC, dict(PRINT), False, "1955-1973 KC Slide + KC Classic Slide: Kodachrome, Kodachrome II and X, 1955 to 1973."),
+ ("KC 1974-2010 K25 Slide", "K25", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K25 + KC Classic Slide: Kodachrome 25, 1974 to 2010."),
+ ("KC 1974-2010 K64 Slide", "K64", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K64 + KC Classic Slide: Kodachrome 64, 1974 to 2010."),
+ ("KC 1960s-70s Lab Print", "Mid", dict(SLIDE), PR("KC Type R Print"), False, "1955-1973 KC Slide + KC Type R Print: the lab print made straight from the slide."),
+ ("KC 1970s Gallery Print K25", "K25", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K25 + KC Gallery Print: an exhibition print from a Kodachrome 25 slide."),
+ ("KC 1970s Gallery Print K64", "K64", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K64 + KC Gallery Print: an exhibition print from a Kodachrome 64 slide."),
 ]
 P = {}; LOOK = {}
 for name, prof, sl, pr, old, desc in R:
