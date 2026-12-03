@@ -2,37 +2,32 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 2.0 work in progress (December 2, 2026, branch kodachrome-2.0, not released)
+## 2.0 (December 2, 2026)
 
 ```
- * NEW profiles 1974-2010 KC Slide K25 and 1974-2010 KC Slide K64 (Display P3 tables, with sRGB / Display P3 / ProPhoto
-   LUTs): Kodachrome 25 and 64 rendered from Kodak's published data (E-55: spectral sensitivities, characteristic
-   curves, dye spectra; Status A densitometry per ANSI/ISO 5-3) with the camera-to-film method of the Gold 200 model,
-   tone and grays as the 1956-2010 KC Slide, and small measured corrections toward slide archives: greens' saturation
-   x0.87 / x0.89 (K64 / K25), skin saturation x1.20 / x1.27 (K25 skin hue 7.5 degrees toward pink, to K64's), yellows
-   9.2 / 11.9 degrees toward orange. Colors past Display P3 are moved to its edge at the same lightness and hue.
- * src/kodak_model.py 1.0 and src/make_kodak_tables.py 1.0 build the four tables; check.py verifies that they
-   reproduce (1c). tools/statusa_map.py 1.0 fits data/kodachrome25_statusA_map.csv and kodachrome64_statusA_map.csv
-   (Status A density -> dye amounts, within 0.0025 density) from a local copy of the standard's table, which is not
-   included. CREDITS.md updated.
- * NEW profile 1955-1973 KC Slide (Display P3 table, with LUTs): the 1956-2010 KC Slide with foliage lightened to the
-   relative lightness the slide archives show (dark greens lifted most; saturation and hue kept). src/make_middle_tables.py
-   1.0 builds it from the 1956-2010 tables; check.py verifies it reproduces (1d). Mark (December 2): 1955-1973, K25 and
-   K64 are "very similar but distinct enough for their own profiles".
- * 1956-2010 KC Slide dropped from the release (Mark: drop it; its table stays in tables/ as the source of 1955-1973 and of
-   the K25 / K64 tone). Photos edited with it keep their look only while the old profile file stays installed - the release
-   notes must say so. 1939-1955 KC Slide renamed 1939-1954 KC Slide (same table, same internal ID, so edited photos keep it).
- * Recipes (make_recipes 1.24; 1.23 kept): KC 1960s-2000s Slide -> KC 1955-1973 Slide, KC 1974-2010 K25 Slide and KC 1974-2010
-   K64 Slide; KC 1960s-70s Lab Print now on 1955-1973; KC 1970s Gallery Print -> KC 1970s Gallery Print K25 / K64 (Mark: "split
-   by era, add K25 and K64 recipes"). 10 recipes. The others only show the early profile's new name; settings unchanged.
- * Guide 1.53 (make_guide 1.53; 1.52 and 1.51 kept; 1.53 rewords the FAQ question - the profiles now include K25 and
-   K64, so it asks why Kodachrome II and X have no separate profile; the install tip says to keep the old
-   1956-2010 KC Slide for photos edited with it): the five profiles and ten recipes; a note that 1955-1973, K25 and K64 often look
-   almost identical because the data does (Mark); FAQ rewritten; Part 2 era section corrected (the mid-1950s change is in
-   skies, not greens - 2026 re-measurement of 1,300 Cushman slides); new section on the K25 / K64 profiles from Kodak's
-   data; a note on profile names in the release history; sources. 12 pages. kodachrome/README.md updated to match.
- * Planned before release (Mark, December 2): five profiles - 1938-1951 KC Sheet, an early profile to 1954, a middle
-   profile 1955-1973, and these two; recipes, guide and README to follow. The existing profiles are unchanged.
+ * NEW lineup of five profiles. The later Kodachrome is now three profiles instead of one:
+   - 1955-1973 KC Slide (Kodachrome, Kodachrome II and X): the color of the former 1956-2010 KC Slide, with foliage
+     lightened to the relative lightness the slide archives show (dark greens lifted most; saturation and hue kept).
+   - 1974-2010 KC Slide K25 and 1974-2010 KC Slide K64: Kodachrome 25 and 64 rendered from Kodak's published data for
+     each film (E-55: spectral sensitivities, characteristic curves, dye spectra; Status A densitometry per ANSI/ISO 5-3)
+     with the camera-to-film method of this project's Gold 200 model; tone and grays as 1955-1973; small corrections
+     measured against slide archives: greens' saturation x0.87 / x0.89 (K64 / K25), skin saturation x1.20 / x1.27
+     (K25's skin hue 7.5 degrees toward pink, to K64's), yellows 9.2 / 11.9 degrees toward orange. K25's more violet
+     skies come from Kodak's K25 data and match the Kodachrome 25 slides of the Margolies archive.
+   - All three are Display P3 tables; colors past Display P3 are moved to its edge at the same lightness and hue.
+     They often look almost identical, because the data say they should.
+ * 1939-1955 KC Slide renamed 1939-1954 KC Slide (same profile and internal ID - edited photos keep it).
+   1938-1951 KC Sheet unchanged.
+ * 1956-2010 KC Slide is no longer included. Photos edited with it keep their look as long as its file stays
+   installed - see UPGRADING in README.txt.
+ * Recipes (10): KC 1960s-2000s Slide replaced by KC 1955-1973 Slide, KC 1974-2010 K25 Slide and KC 1974-2010 K64 Slide;
+   KC 1960s-70s Lab Print now uses 1955-1973; KC 1970s Gallery Print replaced by KC 1970s Gallery Print K25 and K64.
+   The other recipes show the early profile's new name only; their settings are unchanged. Presets unchanged.
+ * Guide 1.53 (12 pages): the new profiles and recipes; the era section corrected (the mid-1950s change measured in
+   1,300 of Cushman's slides is mainly in skies, not greens); a new section on the K25 / K64 profiles; FAQ updated.
+ * Build: src/kodak_model.py 1.0, src/make_kodak_tables.py 1.0, src/make_middle_tables.py 1.0, tools/statusa_map.py 1.0
+   (Status A density -> dye maps; only the fitted numbers are included, not the standard's table), make_recipes 1.24,
+   make_guide 1.53 (earlier versions kept); check.py verifies the new tables reproduce. CREDITS.md updated.
 ```
 
 ## 1.35 (November 27, 2026)

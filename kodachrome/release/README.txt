@@ -1,14 +1,13 @@
-Kodachrome for Lightroom - Release 1.35 (November 27, 2026), plus Kodachrome 2.0 work in progress (not released).
-Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.0 (December 2, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
  Profiles\  (group "Kodachrome", 5)
-            1939-1954 KC Slide                       35 mm slide, original Kodachrome era (renamed from 1939-1955; same profile)
+            1939-1954 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
-            1955-1973 KC Slide                       Kodachrome, II, X (2.0 work in progress) - Display P3
-            1974-2010 KC Slide K25                   Kodachrome 25 from Kodak's data (2.0 work in progress) - Display P3
-            1974-2010 KC Slide K64                   Kodachrome 64 from Kodak's data (2.0 work in progress) - Display P3
+            1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
+            1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
+            1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
  Presets\   "Kodachrome (KC)" (4): KC Classic Slide, KC Old Lens, KC Projector Fading 20 min, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
@@ -17,10 +16,32 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 1.35
+ * Five profiles. The later Kodachrome is now three: 1955-1973 KC Slide (Kodachrome, II and X) and two profiles built
+   from Kodak's published data, 1974-2010 KC Slide K25 and 1974-2010 KC Slide K64, with small corrections measured
+   against slide archives. These three often look almost identical - that is what the data show. 1939-1955 KC Slide
+   is now called 1939-1954 KC Slide (same profile). 1938-1951 KC Sheet is unchanged.
+ * 1956-2010 KC Slide is no longer included (1955-1973 carries its color, with lighter foliage).
+ * Recipes: KC 1955-1973 Slide, KC 1974-2010 K25 Slide and KC 1974-2010 K64 Slide replace KC 1960s-2000s Slide;
+   KC 1970s Gallery Print K25 and K64 replace KC 1970s Gallery Print; KC 1960s-70s Lab Print now uses 1955-1973.
+ * Guide 1.53: the new profiles and recipes, the corrected era explanation, and how the K25 / K64 profiles were made.
+   Presets and the 1938-1951 KC Sheet LUTs unchanged.
+
+UPGRADING FROM 1.35 (and earlier)
+ 1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1939-1955_KC_Slide.xmp - the new
+    1939-1954 KC Slide has the same internal ID, so both cannot be installed.
+    1956-2010 KC Slide: KEEP its file if you have photos edited with it and want them to keep their look; it stays in
+    Lightroom alongside the new profiles. Otherwise delete it.
+ 2. Start Lightroom. Import all five files in Profiles\ (Profile Browser > Import Profiles).
+ 3. Delete the group "Kodachrome Recipes (KC)" and import all ten files in Recipes\.
+ 4. Replace your copy of the guide and, if you use them, the LUTs. Presets: nothing to do.
+ Photos edited with 1939-1955 KC Slide switch to 1939-1954 KC Slide automatically (same profile).
+ FROM 1.34 OR OLDER: also follow the earlier upgrade steps below for presets, using this release's files.
+
+---- Release 1.35 notes ----
 CHANGED SINCE 1.34 - guide only
- * Guide 1.51: an introduction page ("Kodachrome: my white whale") at the front and an FAQ at the end of Part 1 (why
-   three profiles, why skies differ from online scans, why no grain, other projection times). The same text is in the
-   repository's kodachrome/README.md. Profiles, LUTs, presets and recipes unchanged - nothing to reinstall.
+ * Guide 1.51: an introduction page ("Kodachrome: my white whale") at the front and an FAQ at the end of Part 1. Profiles,
+   LUTs, presets and recipes unchanged.
 
 ---- Release 1.34 notes ----
 CHANGED SINCE 1.33
