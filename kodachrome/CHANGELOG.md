@@ -22,16 +22,17 @@ Changes per release, newest first. Each release's README.txt has the install and
    installed - see UPGRADING in README.txt.
  * Recipes (10): KC 1960s-2000s Slide replaced by KC 1955-1973 Slide, KC 1974-2010 K25 Slide and KC 1974-2010 K64 Slide;
    KC 1960s-70s Lab Print now uses 1955-1973; KC 1970s Gallery Print replaced by KC 1970s Gallery Print K25 and K64.
-   The other recipes show the early profile's new name only; their settings are unchanged.
+   Every recipe now also includes KC Grain (grain settings and highlight mask; Mark: "let's add grain to all the
+   recipes"); otherwise the other recipes show the early profile's new name only.
  * NEW preset KC Grain: grain is back as one optional preset - Kodachrome 64's measured grain (Kodak E-55, RMS 10)
    for files of about 24 MP, Amount 21, Size 14, with the highlight mask; the former KC Grain 24MP of Release 1.32-1.33
    (same settings and internal ID). Kodachrome 25 (RMS 9) is too close to need its own; no 12 / 42 MP versions.
    Barely visible at 100 %, it adds a little analog texture (Mark: "keep it simple"). Other presets unchanged.
- * Guide 1.54 (12 pages): the new profiles, recipes and grain preset; FAQ "Why is the grain so subtle?"; the era section corrected (the mid-1950s change measured in
+ * Guide 1.55 (12 pages): the new profiles, recipes and grain preset; FAQ "Why is the grain so subtle?"; the era section corrected (the mid-1950s change measured in
    1,300 of Cushman's slides is mainly in skies, not greens); a new section on the K25 / K64 profiles; FAQ updated.
  * Build: src/kodak_model.py 1.0, src/make_kodak_tables.py 1.0, src/make_middle_tables.py 1.0, tools/statusa_map.py 1.0
-   (Status A density -> dye maps; only the fitted numbers are included, not the standard's table), make_recipes 1.24,
-   make_presets 1.34, make_guide 1.54 (earlier versions kept); check.py verifies the new tables reproduce. CREDITS.md updated.
+   (Status A density -> dye maps; only the fitted numbers are included, not the standard's table), make_recipes 1.25,
+   make_presets 1.34, make_guide 1.55 (earlier versions kept); check.py verifies the new tables reproduce. CREDITS.md updated.
 ```
 
 ## Repository only (November 28, 2026, no release)

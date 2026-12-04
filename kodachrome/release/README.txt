@@ -26,8 +26,8 @@ CHANGED SINCE 1.35
    KC 1970s Gallery Print K25 and K64 replace KC 1970s Gallery Print; KC 1960s-70s Lab Print now uses 1955-1973.
  * Grain is back as one optional preset, KC Grain: Kodachrome's measured grain for files of about 24 MP (the former
    KC Grain 24MP, same settings and internal ID). Barely visible at 100 %, it adds a little analog texture; raise
-   its Amount for more. Kodachrome 25 and 64 are too close to need separate grain.
- * Guide 1.54: the new profiles, recipes and grain preset, the corrected era explanation, and how the K25 / K64
+   its Amount for more. Kodachrome 25 and 64 are too close to need separate grain. Every recipe includes it.
+ * Guide 1.55: the new profiles, recipes and grain preset, the corrected era explanation, and how the K25 / K64
    profiles were made. The other presets and the 1938-1951 KC Sheet LUTs unchanged.
 
 UPGRADING FROM 1.35 (and earlier)

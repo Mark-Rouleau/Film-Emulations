@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="8E8545E3E94CA54D7F21C8F0D8A6193E"
+   crs:UUID="BD0E3058CAE9AC846B7E7B28BAF9AF61"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
@@ -17,6 +17,7 @@
    crs:ContactInfo=""
    crs:Version="19.0"
    crs:CompatibleVersion="302383104"
+   crs:ProcessVersion="15.4"
    crs:Exposure2012="0.00"
    crs:Highlights2012="0"
    crs:Shadows2012="0"
@@ -46,8 +47,8 @@
    crs:GlowStyle="0"
    crs:GlowDirection="0"
    crs:GlowDirectionalSoftness="50"
-   crs:GrainAmount="0"
-   crs:GrainSize="25"
+   crs:GrainAmount="21"
+   crs:GrainSize="14"
    crs:GrainFrequency="50"
    crs:HasSettings="True">
    <crs:Name>
@@ -62,7 +63,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Recipe: 1974-2010 KC Slide K64 + KC Gallery Print: an exhibition print from a Kodachrome 64 slide. Profile: 1974-2010 KC Slide K64.</rdf:li>
+     <rdf:li xml:lang="x-default">Recipe: 1974-2010 KC Slide K64 + KC Gallery Print: an exhibition print from a Kodachrome 64 slide. Includes KC Grain. Profile: 1974-2010 KC Slide K64.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>
@@ -80,6 +81,66 @@
      <rdf:li>255, 249</rdf:li>
     </rdf:Seq>
    </crs:ToneCurvePV2012>
+   <crs:MaskGroupBasedCorrections>
+    <rdf:Seq>
+     <rdf:li>
+      <rdf:Description
+       crs:What="Correction"
+       crs:CorrectionAmount="1"
+       crs:CorrectionActive="true"
+       crs:CorrectionName="KC 1970s Gallery Print K64 highlights"
+       crs:CorrectionSyncID="059B820F6C78547DFAA5953EF9BEDD89"
+       crs:LocalExposure="0"
+       crs:LocalHue="0"
+       crs:LocalSaturation="0"
+       crs:LocalContrast="0"
+       crs:LocalClarity="0"
+       crs:LocalSharpness="0"
+       crs:LocalBrightness="0"
+       crs:LocalToningHue="240"
+       crs:LocalToningSaturation="0"
+       crs:LocalExposure2012="0"
+       crs:LocalContrast2012="0"
+       crs:LocalHighlights2012="0"
+       crs:LocalShadows2012="0"
+       crs:LocalWhites2012="0"
+       crs:LocalBlacks2012="0"
+       crs:LocalClarity2012="0"
+       crs:LocalDehaze="0"
+       crs:LocalLuminanceNoise="0"
+       crs:LocalMoire="0"
+       crs:LocalDefringe="0"
+       crs:LocalTemperature="0"
+       crs:LocalTint="0"
+       crs:LocalTexture="0"
+       crs:LocalGrain="-0.09"
+       crs:LocalCurveRefineSaturation="100">
+      <crs:CorrectionMasks>
+       <rdf:Seq>
+        <rdf:li>
+         <rdf:Description
+          crs:What="Mask/RangeMask"
+          crs:MaskActive="true"
+          crs:MaskName="Luminance Range 1"
+          crs:MaskBlendMode="0"
+          crs:MaskInverted="false"
+          crs:MaskSyncID="AAF5B07F0D4E1690E5D3559B4BE4F1D0"
+          crs:MaskValue="1">
+         <crs:CorrectionRangeMask
+          crs:Version="3"
+          crs:Type="2"
+          crs:Invert="false"
+          crs:SampleType="0"
+          crs:LumRange="0.660000 0.950000 1.000000 1.000000"
+          crs:LuminanceDepthSampleInfo="0 0.277344 0.498534"/>
+         </rdf:Description>
+        </rdf:li>
+       </rdf:Seq>
+      </crs:CorrectionMasks>
+      </rdf:Description>
+     </rdf:li>
+    </rdf:Seq>
+   </crs:MaskGroupBasedCorrections>
    <crs:Look>
     <rdf:Description
      crs:Name="1974-2010 KC Slide K64"

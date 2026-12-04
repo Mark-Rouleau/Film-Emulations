@@ -1,4 +1,6 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.0 = guide 1.54).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.0 = guide 1.55).
+1.55 (2026-12-03): every era recipe includes KC Grain (Mark: "let's add grain to all the recipes"): Presets column of the recipe
+table and the note under it. 1.54 kept as make_guide_v1.54.py.
 1.54 (2026-12-03): one grain preset again, KC Grain (Kodachrome 64's measured grain for files of about 24 MP; Mark: "it does add a
 kind of analog effect ... let's keep it simple"): row in the Presets table, grain sentence removed from "Not included, on purpose", FAQ
 "Why no grain settings?" -> "Why is the grain so subtle?", mask tip names KC Grain. 1.53 kept as make_guide_v1.53.py.
@@ -140,17 +142,18 @@ P("Era recipes", H1)
 P("Which combination fits a slide from a given decade. Apply the pieces yourself, or use the one-click recipe "
   "(group <b>Kodachrome Recipes (KC)</b>), which applies the profile and presets together.")
 S.append(tbl([["Your slide is from...", "Profile", "Presets", "One-click recipe"],
-  ["1939 to ~1946 (uncoated lenses)", "1939-1954 KC Slide", "KC Old Lens + KC Classic Slide", "KC 1940s Slide"],
-  ["1940s sheet film (4x5 portraits, studio)", "1938-1951 KC Sheet", "none", "KC 1940s Sheet Film"],
-  ["1950s, to 1954 (coated lenses)", "1939-1954 KC Slide", "KC Classic Slide", "KC 1950s Slide"],
-  ["1950s-60s family album print", "1939-1954 KC Slide", "KC Internegative Print", "KC 1950s-60s Album Print"],
-  ["1955-1973 (Kodachrome, II, X)", "1955-1973 KC Slide", "KC Classic Slide", "KC 1955-1973 Slide"],
-  ["1974-2010, Kodachrome 25", "1974-2010 KC Slide K25", "KC Classic Slide", "KC 1974-2010 K25 Slide"],
-  ["1974-2010, Kodachrome 64", "1974-2010 KC Slide K64", "KC Classic Slide", "KC 1974-2010 K64 Slide"],
-  ["1960s-70s lab print", "1955-1973 KC Slide", "KC Type R Print", "KC 1960s-70s Lab Print"],
-  ["1970s gallery print (K25 or K64)", "1974-2010 KC Slide K25 or K64", "KC Gallery Print", "KC 1970s Gallery Print K25 / K64"]],
+  ["1939 to ~1946 (uncoated lenses)", "1939-1954 KC Slide", "KC Old Lens + KC Classic Slide + KC Grain", "KC 1940s Slide"],
+  ["1940s sheet film (4x5 portraits, studio)", "1938-1951 KC Sheet", "KC Grain", "KC 1940s Sheet Film"],
+  ["1950s, to 1954 (coated lenses)", "1939-1954 KC Slide", "KC Classic Slide + KC Grain", "KC 1950s Slide"],
+  ["1950s-60s family album print", "1939-1954 KC Slide", "KC Internegative Print + KC Grain", "KC 1950s-60s Album Print"],
+  ["1955-1973 (Kodachrome, II, X)", "1955-1973 KC Slide", "KC Classic Slide + KC Grain", "KC 1955-1973 Slide"],
+  ["1974-2010, Kodachrome 25", "1974-2010 KC Slide K25", "KC Classic Slide + KC Grain", "KC 1974-2010 K25 Slide"],
+  ["1974-2010, Kodachrome 64", "1974-2010 KC Slide K64", "KC Classic Slide + KC Grain", "KC 1974-2010 K64 Slide"],
+  ["1960s-70s lab print", "1955-1973 KC Slide", "KC Type R Print + KC Grain", "KC 1960s-70s Lab Print"],
+  ["1970s gallery print (K25 or K64)", "1974-2010 KC Slide K25 or K64", "KC Gallery Print + KC Grain", "KC 1970s Gallery Print K25 / K64"]],
   [1.75, 1.75, 2.0, 1.5]))
-P("Recipes overwrite the profile and every KC slider (slide, lens, glow and print). KC 1940s Slide includes KC Old Lens's glow "
+P("Recipes overwrite the profile and every KC slider (slide, lens, glow, grain and print). Every recipe includes KC Grain and its "
+  "highlight mask; applying a second recipe adds a second mask (delete extras in the Masking panel). KC 1940s Slide includes KC Old Lens's glow "
   "(Lightroom Classic 16). For slides from about 1953-57 try both 1939-1954 and 1955-1973: the change between them falls in the "
   "mid 1950s and cannot be dated to the year.")
 P("Print presets", H1)

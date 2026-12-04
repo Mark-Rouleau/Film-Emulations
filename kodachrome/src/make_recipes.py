@@ -1,5 +1,6 @@
-"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (2.0 work = make_recipes 1.24; 1.23 kept as
-make_recipes_v1.23.py). 1.24 (2026-12-02, Kodachrome 2.0 work): 1956-2010 KC Slide dropped (Mark: "2" - drop it), so its three
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (2.0 work = make_recipes 1.25; 1.24 kept as
+make_recipes_v1.24.py, 1.23 as make_recipes_v1.23.py). 1.25 (2026-12-03): every recipe includes KC Grain (its grain
+settings and highlight mask, as the preset; Mark: "let's add grain to all the recipes"). 1.24 (2026-12-02, Kodachrome 2.0 work): 1956-2010 KC Slide dropped (Mark: "2" - drop it), so its three
 recipes move to the new profiles, split by era with K25 and K64 versions (Mark: "split by era, add K25 and K64 recipes"):
 KC 1960s-2000s Slide -> KC 1955-1973 Slide, KC 1974-2010 K25 Slide, KC 1974-2010 K64 Slide; KC 1960s-70s Lab Print -> 1955-1973;
 KC 1970s Gallery Print -> KC 1970s Gallery Print K25 / K64; 1939-1955 KC Slide renamed 1939-1954 (same table). 1.23 (2026-11-27): KC 1974-2010 K25 dropped - with K25 grain merged into the shared KC Grain presets it would only
@@ -52,6 +53,7 @@ def look_xml(p):
 def S(n): return {k: v for k, v in P0[n][2].items() if k in SLIDE}
 def PR(n): return {k: v for k, v in P0[n][2].items() if k in PRINT}
 OLD = {k: v for k, v in P0["KC Old Lens"][2].items() if k in OPTIC or k in GLOW or k in ("Texture", "Clarity2012")}   # glow cand 1.1: mask-free
+KCG = {k: v for k, v in P0["KC Grain"][2].items() if k in GRAIN}; KCG_MASK = P0["KC Grain"][2]["_rangemask"]   # 1.25
 CLASSIC = S("KC Classic Slide"); EARLY_SLIDE = {**CLASSIC, "Exposure2012": "0.00"}
 G = "Kodachrome Recipes (KC)"
 R = [  # name, profile, slide layer, print layer, old lens?, description
@@ -69,9 +71,9 @@ R = [  # name, profile, slide layer, print layer, old lens?, description
 P = {}; LOOK = {}
 for name, prof, sl, pr, old, desc in R:
     assert len(name) <= 30, name
-    s = {**SLIDE, **sl, **PRINT, **pr, **(OLD if old else {**OPTIC, **GLOW}), **GRAIN}   # 1.2: grain layer (1.23: K25 grain gone)
+    s = {**SLIDE, **sl, **PRINT, **pr, **(OLD if old else {**OPTIC, **GLOW}), **KCG, "_rangemask": KCG_MASK}   # 1.2: grain layer (1.23: K25 grain gone; 1.25: KC Grain in every recipe)
     pn, lx = look_xml(PROF[prof]); LOOK[name] = lx
-    P[name] = (G, f"Recipe: {desc} Profile: {pn}.", s)
+    P[name] = (G, f"Recipe: {desc} Includes KC Grain. Profile: {pn}.", s)   # 1.25: names the grain
 ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 for name, lx in LOOK.items():
