@@ -1,5 +1,7 @@
 """make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.1 = guide 1.56).
 1.56 (2026-12-05): KC Fill Flash row in the Presets table (Mark's fill-flash preset); KC Reset All row and the mask tip name its mask.
+Quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders left at zero, then white balance,
+then the profile and the optional presets (five steps, were four).
 Subtitle Release 2.1. 1.55 kept as make_guide_v1.55.py.
 1.55 (2026-12-03): every era recipe includes KC Grain (Mark: "let's add grain to all the recipes"): Presets column of the recipe
 table and the note under it. 1.54 kept as make_guide_v1.54.py.
@@ -108,10 +110,11 @@ S.append(PageBreak())
 P("<b>Contents</b>", ParagraphStyle("ch", parent=C, spaceBefore=4, spaceAfter=2)); S.append(TOC)
 P("PART 1 &nbsp;\u00b7&nbsp; USING IT", PART)
 P("Quick start", H1)
-NL(1, "Set the <b>white balance</b> so that grays are neutral - the profiles assume a properly balanced slide - and leave the tone sliders at zero.")
-NL(2, "Pick one <b>Kodachrome profile</b> - this is the slide; Lightroom automatically uses Adobe Standard as its starting point.")
-NL(3, "Optionally add <b>KC Classic Slide</b> and/or <b>KC Old Lens</b> (Old Lens after Classic Slide), or use an era recipe (Era recipes, below).")
-NL(4, "Optionally add <b>one</b> print preset - this is the print made from the slide.")
+NL(1, "Correct the <b>exposure</b> first, with Lightroom's Exposure slider only, so the midtones look right; leave Contrast, Highlights, Shadows, Whites and Blacks at zero - the profile supplies Kodachrome's tone.")
+NL(2, "Then set the <b>white balance</b> so that grays are neutral - the profiles assume a properly balanced slide.")
+NL(3, "Pick one <b>Kodachrome profile</b> - this is the slide; Lightroom automatically uses Adobe Standard as its starting point.")
+NL(4, "Optionally add <b>KC Classic Slide</b> and/or <b>KC Old Lens</b> (Old Lens after Classic Slide), or use an era recipe (Era recipes, below).")
+NL(5, "Optionally add <b>one</b> print preset - this is the print made from the slide.")
 P("Each preset has an Amount slider; presets of the same kind replace each other rather than stacking.")
 P("<b>How the pieces fit together.</b> The <b>profile</b> is the film: it alone sets the Kodachrome color and tone, measured from slides, and "
   "the photo looks right with the profile and nothing else. The <b>presets</b> are optional extras for how a slide was shot or shown - exposure habit "

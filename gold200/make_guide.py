@@ -6,7 +6,8 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.2 2026-12-05 (Gold 200 0.14.0: G200 Fill Flash - a "Fill flash" section after the grain presets; 1.1 kept as old/make_guide_1.1.py).
+Revisions: 1.2 2026-12-05 (Gold 200 0.14.0: G200 Fill Flash - a "Fill flash" section after the grain presets; quick start reordered (Mark):
+           exposure first with the Exposure slider only, other tone sliders at zero, then white balance, profile, presets; 1.1 kept as old/make_guide_1.1.py).
            1.1 2026-12-01 (Gold 200 0.13.1: ProPhoto LUTs are gamma 1.8, as ProPhoto RGB documents). 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
            1.0 text corrected the same day, before release: preset names without "EDGE" (presets.py 1.7).
 Requires reportlab.
@@ -87,12 +88,14 @@ def story():
     # ------------------------------------------------------------------ PART 1
     P("PART 1 &nbsp;·&nbsp; USING IT", PART)
     P("Quick start", H1)
-    NL(1, "Set the <b>white balance</b> so that grays are neutral, and leave the tone sliders at zero. The profiles expect a "
-          "normally exposed, neutrally balanced photo.")
-    NL(2, "Pick a <b>Gold 200 profile</b> in the Profile Browser (group <b>Gold 200</b>). Start with <b>Gold 200 Lab Print</b>. "
+    NL(1, "Correct the <b>exposure</b> first, with Lightroom's Exposure slider only, so the midtones look right; leave Contrast, Highlights, Shadows, Whites and Blacks at zero - "
+          "the profile supplies the film and print's tone.")
+    NL(2, "Then set the <b>white balance</b> so that grays are neutral. The profiles expect a normally exposed, neutrally balanced photo.")
+    NL(3, "Pick a <b>Gold 200 profile</b> in the Profile Browser (group <b>Gold 200</b>). Start with <b>Gold 200 Lab Print</b>. "
           "Lightroom sets the base rendering underneath it, so there is no need to choose Adobe Standard first.")
-    NL(3, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 Grain 35mm</b> or <b>G200 Grain 120</b>.")
-    NL(4, "Edit as usual: exposure, white balance and every other slider still work with the profile.")
+    NL(4, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 Grain 35mm</b> or <b>G200 Grain 120</b>, and "
+          "<b>G200 Fill Flash</b> where a near subject needs it.")
+    NL(5, "Only then make any creative changes; every slider still works with the profile, but the tone sliders reshape the film's curve.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the film and the print: it alone sets Gold 200's color and tone, "
       "and the photo looks right with the profile and nothing else. The <b>grain presets</b> are optional; they set only the grain "
       "sliders and three grain masks. The <b>LUTs</b> carry the profiles to other apps.")

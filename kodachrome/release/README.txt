@@ -25,6 +25,9 @@ CHANGED SINCE 2.0
    Depth Range masking. Flash power: the Fill Flash mask's Amount slider (Masking panel). It is a starting point: move or rotate the radial, change the depth mask's feathering or
    widen the radial's feather to suit each photo. To remove it, delete its mask in the Masking panel.
  * KC Reset All's description and the guide's mask tip mention the new mask. Guide 1.56 (Presets table).
+ * Guide quick start in a new order: correct the exposure first with the Exposure slider only (leave Contrast,
+   Highlights, Shadows, Whites and Blacks at zero - the profile supplies the tone), then white balance, then the
+   profile and the optional presets.
    Profiles, LUTs, recipes and the other presets unchanged.
 
 UPGRADING FROM 2.0

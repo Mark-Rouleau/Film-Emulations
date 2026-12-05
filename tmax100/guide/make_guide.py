@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_guide.py 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
+"""make_guide.py 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders at zero, then white balance (new step), then the profile; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
 
 Figures are drawn from data/ and the build modules (no third-party images). Revision history lives in
 the project CHANGELOG.md; bump GUIDE_VERSION with every content change.
@@ -147,12 +147,14 @@ def build():
         ["2. Check", "The Profile Browser shows three groups, <b>TMax 100 Normal</b>, <b>Pushed</b> and "
          "<b>Soft</b>; the Presets panel shows <b>TMax 100</b> "
          "with the acutance, edge burn, grain and reset presets."],
-        ["3. Pick a profile", "Open a raw file and leave its own settings at their defaults. In the Profile Browser, open "
-         "<b>TMax 100 Normal</b> and click a profile. Start with <b>TMax100 D76 Normal</b>; try <b>Soft</b> for gentler "
-         "midtones."],
-        ["4. Set exposure", "Use Lightroom's Exposure slider so the midtones look right. The profiles keep middle gray where "
-         "Lightroom puts it and shape the shadows and highlights the way the film and print would."],
-        ["5. Grain and acutance (optional)", "Apply the <b>TMax100 Grain</b> preset for your file size: <b>12MP</b> (up to about 16 MP), "
+        ["3. Set exposure", "Open a raw file and correct the exposure first, with Lightroom's Exposure slider only, so the "
+         "midtones look right. Leave Contrast, Highlights, Shadows, Whites and Blacks at zero: the profiles keep middle gray "
+         "where Lightroom puts it and shape the shadows and highlights the way the film and print would."],
+        ["4. White balance", "Then set the white balance so that grays are neutral. The filter profiles assume a balanced "
+         "photo: a warmer or cooler balance acts like an extra color filter on the gray tones."],
+        ["5. Pick a profile", "In the Profile Browser, open <b>TMax 100 Normal</b> and click a profile. Start with "
+         "<b>TMax100 D76 Normal</b>; try <b>Soft</b> for gentler midtones."],
+        ["6. Grain and acutance (optional)", "Apply the <b>TMax100 Grain</b> preset for your file size: <b>12MP</b> (up to about 16 MP), "
          "<b>24MP</b> (about 16-33 MP) or <b>42MP</b> (about 33 MP and up). Add <b>TMax100 Acutance</b> for the film's "
          "edge crispness. Each preset's Amount slider scales it."],
     ], [1.45 * inch, W - 1.45 * inch])]

@@ -47,9 +47,10 @@ INSTALL (Lightroom Classic / Camera Raw)
  From 0.13.0 there is no Endura print and no Endura grain presets; photos that used "Gold 200 + Endura" need
  another profile chosen.
  A grain preset should add exactly three masks: "Grain shadows", "Grain midtones", "Grain highlights".
- Pick "Gold 200 Lab Print" (or its warm or bright versions) in the Profile Browser (group "Gold 200"). Set white balance so
- grays are neutral; the profile sets the look, no other settings are needed. Add a grain preset for your
- negative size if you want grain.
+ Order of work: correct the exposure first with Lightroom's Exposure slider only (leave Contrast, Highlights,
+ Shadows, Whites and Blacks at zero - the profile supplies the tone); then set white balance so grays are neutral;
+ then pick "Gold 200 Lab Print" (or its warm or bright versions) in the Profile Browser (group "Gold 200"). The profile
+ sets the look, no other settings are needed. Add a grain preset for your negative size if you want grain.
 
 Kodak, Gold, Endura, Ektacolor, Edge and VISION3 are trademarks of their respective owners. This independent project is not affiliated with,
 sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of

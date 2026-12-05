@@ -13,7 +13,9 @@
 - The preset's description, the guide, README.md and release/README.txt say it is a starting point: move or rotate the
   radial, change the depth mask's feathering or widen the radial's feather to suit each photo (Mark). Flash power is the
   Fill Flash mask's Amount slider; the same places say so (Mark).
-- Guide 1.2 (1.1 kept in old/): a "Fill flash" section after the grain presets. README.md and release/README.txt
+- Guide 1.2 (1.1 kept in old/): a "Fill flash" section after the grain presets. Quick start reordered (Mark): correct the exposure first with the Exposure slider only and leave the other tone sliders
+  (Contrast, Highlights, Shadows, Whites, Blacks) at zero, then set white balance, then pick the profile and the optional presets. release/README.txt
+  gives the same order. README.md and release/README.txt
   describe the preset.
 - Unchanged: profiles, LUTs and grain presets (version stamp only).
 

@@ -20,6 +20,8 @@ Changes per release, newest first. Each release's README.txt has the install and
  * KC Reset All: description says to delete a KC Grain or KC Fill Flash mask (it named KC Old Lens's old mask);
    settings and internal ID unchanged.
  * Guide 1.56: KC Fill Flash row in the Presets table; KC Reset All row and the mask tip name its mask. Subtitle 2.1.
+ * Guide: Quick start reordered (Mark): correct the exposure first with the Exposure slider only and leave the other tone sliders
+   (Contrast, Highlights, Shadows, Whites, Blacks) at zero, then set white balance, then pick the profile and the optional presets.
  * make_presets 1.35 (1.34 kept), make_guide 1.56 (1.55 kept). Profiles, LUTs, recipes and the other presets
    byte-identical to 2.0.
 ```
