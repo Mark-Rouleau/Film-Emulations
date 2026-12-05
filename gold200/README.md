@@ -160,6 +160,10 @@ Endura profile in 0.13.0.
   smaller prints of real film do.
 - Not modeled: colored dye-cloud grain (Lightroom's grain is monochrome), a different clump size for 120.
 
+## No acutance preset
+Kodachrome (KC Classic Slide) and T-MAX 100 (TMax100 Acutance) set their crispness from Kodak's MTF curves. Kodak's Gold 200
+data sheet (E-7022) has no MTF curve, so Gold 200 has no acutance preset: there is no film data to set one from.
+
 ## Fill flash preset (0.14.0)
 G200 Fill Flash is Mark's preset, reviewed with him and shared with Kodachrome (KC Fill Flash, 2.1) and T-MAX 100
 (TMax100 Fill Flash, 0.19.0). Its mask intersects Lightroom's Depth Range (the nearest ~47 % of each photo's depth,

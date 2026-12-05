@@ -1,4 +1,6 @@
-"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (2.0 work = make_recipes 1.25; 1.24 kept as
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.1 = make_recipes 1.26; 1.25 kept as
+make_recipes_v1.25.py. 1.26 (2026-12-05): descriptions end "Version <RELEASE>." (make_presets 1.35's loop) and the generator label
+says make_recipes.py 1.26 (it said 1.15). Settings unchanged. 2.0 work = make_recipes 1.25; 1.24 kept as
 make_recipes_v1.24.py, 1.23 as make_recipes_v1.23.py). 1.25 (2026-12-03): every recipe includes KC Grain (its grain
 settings and highlight mask, as the preset; Mark: "let's add grain to all the recipes"). 1.24 (2026-12-02, Kodachrome 2.0 work): 1956-2010 KC Slide dropped (Mark: "2" - drop it), so its three
 recipes move to the new profiles, split by era with K25 and K64 versions (Mark: "split by era, add K25 and K64 recipes"):
@@ -77,7 +79,7 @@ for name, prof, sl, pr, old, desc in R:
 ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.15", f.read_text(encoding="utf-8"), count=1)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.26", f.read_text(encoding="utf-8"), count=1)
     x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1); ET.fromstring(x)
     f.write_text(x, encoding="utf-8", newline="\n")
 import shutil; shutil.rmtree(out / "_tmp", ignore_errors=True)

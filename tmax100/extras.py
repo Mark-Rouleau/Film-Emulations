@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Extra presets (v0.15.0; fill flash v0.19.0): darkroom edge burn, a reset and a fill flash. All in the "TMax 100"
-preset group. (0.18.0's version kept as old/extras_0_18_0.py.)
+preset group. (0.18.0's version kept as old/extras_0_18_0.py.) 0.19.0 also: descriptions end "Version <version>." (was
+"v<version>"), as Gold 200's.
 
 TMax100 Fill Flash (v0.19.0) - Mark's fill-flash preset, as KC Fill Flash (Kodachrome 2.1) and G200 Fill Flash (Gold 200
     0.14.0): a Depth Range mask (near subjects) intersected with a large radial whose handles sit inside the frame;
@@ -89,7 +90,7 @@ def write(path, name, settings, amount, desc, version):
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">{desc} v{version}</rdf:li>
+     <rdf:li xml:lang="x-default">{desc} Version {version}.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>
@@ -127,7 +128,7 @@ def fill_flash_xmp(version):
                  ('crs:Top="-0.049021"', f'crs:Top="{FILL_RADIAL[0]:.6f}"'), ('crs:Left="-0.183945"', f'crs:Left="{FILL_RADIAL[1]:.6f}"'),
                  ('crs:Bottom="1.031279"', f'crs:Bottom="{FILL_RADIAL[2]:.6f}"'), ('crs:Right="1.106377"', f'crs:Right="{FILL_RADIAL[3]:.6f}"'),
                  ('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>',
-                  f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{FILL_DESC} v{version}</rdf:li>')]:
+                  f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{FILL_DESC} Version {version}.</rdf:li>')]:
         assert t.count(a) == 1, a
         t = t.replace(a, b)
     return t

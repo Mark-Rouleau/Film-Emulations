@@ -91,6 +91,8 @@ Revision history
                    him (as KC Fill Flash, Kodachrome 2.1, and TMax100 Fill Flash, T-MAX 0.19.0): written as a copy of his
                    Lightroom-saved file (data/lrc_fill_flash_template.xmp) with names, IDs, values and description
                    replaced - see fill_flash_xmp. Grain presets unchanged. Kept as old/presets_1.7.py.
+                   Also (preset review with Mark, same release): G200 Grain Off has no Amount slider (SupportsAmount False,
+                   as the other films' resets - a partial reset means nothing).
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -329,7 +331,7 @@ def write_preset(folder, name, desc, settings, version):
    crs:PresetType="Normal"
    crs:Cluster=""
    crs:UUID="{_id(key)}"{amount2}
-   crs:SupportsAmount="True"
+   crs:SupportsAmount="{'False' if name == 'G200 Grain Off' else 'True'}"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
    crs:SupportsHighDynamicRange="True"

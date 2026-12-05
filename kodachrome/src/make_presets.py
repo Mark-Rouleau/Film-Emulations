@@ -3,6 +3,12 @@
 1.32 as make_presets_v1.32.py,
 1.31 as make_presets_v1.31.py,
 1.30 as make_presets_v1.30.py).
+1.35 (2026-12-05), also (preset review with Mark, same release): every preset and recipe description ends "Version <RELEASE>."
+(as Gold 200's); KC Reset All and KC Reset Print have no Amount slider (SupportsAmount False, as TMax100 Reset - a partial reset means
+nothing); KC Grain no longer sets Post-Crop Vignette (its Lightroom-saved template carried PostCropVignetteAmount 0 and
+OverrideLookVignette False, so applying KC Grain cleared a vignette the user had set - both lines are dropped from the output, the
+template file stays as Lightroom saved it); the files' generator label says make_presets.py 1.35 (it said 1.23 since 1.23); KC Grain's
+description gives the measured file-size effect; KC Classic Slide, KC Old Lens and the print presets say which parts are choices.
 1.35 (2026-12-05): new KC Fill Flash (Mark's preset, reviewed): a depth range intersected with a large radial, Exposure +0.77 and
 Shadows +85, neutral color. Written as an exact copy of Mark's Lightroom-saved preset (data/lrc_fill_flash_template.xmp), as the grain
 template is; see fill_flash_xmp below. KC Reset All's description names the Fill Flash mask. Same function in gold200/presets.py and
@@ -31,6 +37,9 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
+RELEASE = "2.1"            # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
+LABEL = "make_presets.py 1.35"
+RESETS = ("KC Reset All", "KC Reset Print")   # 1.35: no Amount slider
 from pathlib import Path
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 G, GP = "Kodachrome (KC)", "Kodachrome Prints (KC)"
@@ -79,8 +88,8 @@ for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
 GRAIN_ONE = {"KC Grain": ("Kodachrome (KC)",
     "Kodachrome grain, measured: matches Kodak's RMS granularity for Kodachrome 64 (10, E-55) at mid-gray on a file of about "
     "24 MP. Kodachrome 25 (9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), "
-    "so this preset covers both. Lightroom's grain looks a little stronger on smaller files and weaker on larger ones at the same "
-    "setting; use Amount to adjust. A luminance-range mask fades the grain in the highlights as film does (to about half in the "
+    "so this preset covers both. At this grain size Lightroom shows the same setting about 36 % stronger on a 12 MP file and 16 % "
+    "weaker on a 42 MP file (measured); one preset for every file size is a choice for simplicity - use Amount 15 for 12 MP or 25 for 42 MP to match. A luminance-range mask fades the grain in the highlights as film does (to about half in the "
     "brightest tones); applying it twice adds a second mask. Subtle on purpose: at the film's real strength it is barely visible "
     "at 100 %. Optional - the profiles look right without it. KC Reset All sets grain back to 0 (delete the mask in the Masking panel). Grain layer.",
     GRAIN_TIERS["KC Grain 24MP"][2])}
@@ -196,9 +205,9 @@ def mask_xml(name, local):
 def layer(base, **kv):
     assert set(kv) <= set(base), set(kv) - set(base); return {**base, **kv}
 P = {
-  "KC Classic Slide": (G, "Kodachrome slide habits on top of the profile's measured tone: a third of a stop under (the common practice for dense, saturated slides) and Kodachrome's crisp acutance (Texture +10, Clarity +5; Kodak's MTF curves exceed 100% at 7-10 cycles/mm - edge effects). No extra highlight/shadow shaping: the profile's tone is measured. Slide layer.",
+  "KC Classic Slide": (G, "Kodachrome slide habits on top of the profile's measured tone: a third of a stop under (the common practice for dense, saturated slides - a shooting habit, not film data) and Kodachrome's crisp acutance (Texture +10, Clarity +5; Kodak's MTF curves exceed 100% at 7-10 cycles/mm - edge effects). No extra highlight/shadow shaping: the profile's tone is measured. Slide layer.",
       layer(SLIDE, Exposure2012="-0.33", Texture="+10", Clarity2012="+5")),
-  "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). KC Reset All undoes it.",
+  "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). Lens character, not Kodachrome data: the amounts are a choice for a typical uncoated lens. KC Reset All undoes it.",
       {**layer(OPTIC, LensManualDistortionAmount="-4", VignetteAmount="-15"), **layer(GLOW, Glow="30", GlowRange="25", GlowSpread="75"), "Texture": "+5", "Clarity2012": "0"}),
   # 1.33: **GRAIN_TIERS removed (no grain presets); GRAIN stays in KC Reset All and the recipes (they set grain to 0)
   **GRAIN_ONE,   # 1.34: one grain preset (24 MP settings)
@@ -206,13 +215,13 @@ P = {
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
   "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain or KC Fill Flash mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW}),
-  "KC Gallery Print": (GP, "Exhibition print from a Kodachrome slide: a generic gallery-print look, not one specific material. Deep but open blacks, firm mid-tones, a gentle shoulder, neutral paper white; colors as the slide apart from a slight saturation lift. Tone curve fitted to scans of 203 museum prints (161 dye transfers, 42 Cibachromes), so it includes how museums photograph prints. Ilford's published figures for Ilfochrome point to a print closer to the slide than this. Print layer.",
+  "KC Gallery Print": (GP, "Exhibition print from a Kodachrome slide: a generic gallery-print look, not one specific material. Deep but open blacks, firm mid-tones, a gentle shoulder, neutral paper white; colors as the slide apart from a slight saturation lift (a judgment). Tone curve fitted to scans of 203 museum prints (161 dye transfers, 42 Cibachromes), so it includes how museums photograph prints. Ilford's published figures for Ilfochrome point to a print closer to the slide than this. Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 11), (16, 16), (32, 28), (64, 54), (96, 89), (128, 133), (160, 174), (192, 204), (224, 225), (240, 240), (255, 249)],
             Saturation="+5")),
-  "KC Type R Print": (GP, "Type R: direct reversal color print from the slide on chromogenic (Ektachrome-type) paper, the standard lab print from slides from 1954. Contrasty like a straight Cibachrome but shorter Dmax (~2.2) and ordinary color-print dyes: slightly orange yellow that muddies greens. Curve from print_model.py (gamma 1.2). Print layer.",
+  "KC Type R Print": (GP, "Type R: direct reversal color print from the slide on chromogenic (Ektachrome-type) paper, the standard lab print from slides from 1954. Contrasty like a straight Cibachrome but shorter Dmax (~2.2) and ordinary color-print dyes: slightly orange yellow that muddies greens. Curve from print_model.py (gamma 1.2); the color tweaks are a judgment. Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 37), (16, 37), (32, 38), (64, 55), (96, 91), (128, 128), (160, 165), (192, 202), (224, 229), (240, 245), (255, 255)],
             Saturation="+2", HueAdjustmentYellow="-6", SaturationAdjustmentGreen="-8")),
-  "KC Internegative Print": (GP, "Drugstore/lab C-print from a slide via an internegative: low contrast (gamma ~0.85), muddy lifted shadows, dull highlights, muted color, orange-leaning yellow muddying greens. Curve hand-set around print_model.py gamma 0.85 (the model can't hold mid-gray and paper white together at that gamma). Print layer.",
+  "KC Internegative Print": (GP, "Drugstore/lab C-print from a slide via an internegative: low contrast (gamma ~0.85), muddy lifted shadows, dull highlights, muted color, orange-leaning yellow muddying greens (color tweaks a judgment). Curve hand-set around print_model.py gamma 0.85 (the model can't hold mid-gray and paper white together at that gamma). Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 43), (32, 56), (64, 79), (96, 112), (128, 141), (160, 170), (192, 198), (224, 219), (255, 239)],
             Saturation="-12", HueAdjustmentYellow="-6", SaturationAdjustmentGreen="-10")),
   "KC Reset Print": (GP, "Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used. Also clears your own edits to these. Profile untouched.", dict(PRINT)),
@@ -231,14 +240,14 @@ for name, (grp, desc, s) in P.items():
         ver = '19.0"\n   crs:CompatibleVersion="302383104' + ('"\n   crs:ProcessVersion="15.4' if rm else "")
     attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in s.items())
     seq = "" if not curve else ("\n   <crs:ToneCurvePV2012>\n    <rdf:Seq>\n" + "".join(f"     <rdf:li>{a}, {b}</rdf:li>\n" for a, b in curve) + "    </rdf:Seq>\n   </crs:ToneCurvePV2012>")
-    x = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.23">
+    x = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="{LABEL}">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
    crs:UUID="{uuid}"
-   crs:SupportsAmount="True"
+   crs:SupportsAmount="{'False' if name in RESETS else 'True'}"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
    crs:SupportsHighDynamicRange="True"
@@ -263,7 +272,7 @@ for name, (grp, desc, s) in P.items():
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">{desc}</rdf:li>
+     <rdf:li xml:lang="x-default">{desc} Version {RELEASE}.</rdf:li>
     </rdf:Alt>
    </crs:Description>{seq}{seq_mask}
   </rdf:Description>
@@ -285,7 +294,9 @@ def _from_template(name, grp, desc, st, rm):
     for k in ("GrainAmount", "GrainSize", "GrainFrequency"): t = _re.sub(rf'crs:{k}="[^"]*"', f'crs:{k}="{st[k]}"', t)
     t = t.replace('<rdf:li xml:lang="x-default">Grain Mask Test</rdf:li>', f'<rdf:li xml:lang="x-default">{name}</rdf:li>')
     t = t.replace('<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{grp}</rdf:li>')
-    t = t.replace('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc}</rdf:li>')
+    t = t.replace('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc} Version {RELEASE}.</rdf:li>')
+    for line in ('   crs:PostCropVignetteAmount="0"\n', '   crs:OverrideLookVignette="False"\n'):   # 1.35: grain must not clear the user's vignette
+        assert t.count(line) == 1, line; t = t.replace(line, "")
     t = t.replace('crs:CorrectionSyncID="59A9B8DA4C3A6242A8623B83E3F3B95B"', f'crs:CorrectionSyncID="{h("c")}"').replace('crs:MaskSyncID="044B815D9B6AE346A061A794877F2C2B"', f'crs:MaskSyncID="{h("m")}"')
     t = t.replace('crs:LocalGrain="-0.5"', f'crs:LocalGrain="{rm[1]}"').replace('crs:LumRange="0.000000 0.000000 0.638298 0.638298"', f'crs:LumRange="{rm[0]}"')
     ET.fromstring(t); return t
@@ -331,7 +342,7 @@ def fill_flash_xmp(name, grp, desc, key):
                  ('crs:Top="-0.049021"', f'crs:Top="{FILL_RADIAL[0]:.6f}"'), ('crs:Left="-0.183945"', f'crs:Left="{FILL_RADIAL[1]:.6f}"'),
                  ('crs:Bottom="1.031279"', f'crs:Bottom="{FILL_RADIAL[2]:.6f}"'), ('crs:Right="1.106377"', f'crs:Right="{FILL_RADIAL[3]:.6f}"'),
                  ('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>',
-                  f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc}</rdf:li>')]:
+                  f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc} Version {RELEASE}.</rdf:li>')]:
         assert t.count(a) == 1, a; t = t.replace(a, b)
     ET.fromstring(t); return t
 if __name__ != "recipes":   # make_recipes.py execs this file's preset loop and everything after it (as __name__ "recipes")

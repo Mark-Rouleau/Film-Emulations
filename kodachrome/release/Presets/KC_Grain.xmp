@@ -25,8 +25,6 @@
    crs:GrainAmount="21"
    crs:GrainSize="14"
    crs:GrainFrequency="50"
-   crs:PostCropVignetteAmount="0"
-   crs:OverrideLookVignette="False"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
@@ -50,7 +48,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Kodachrome grain, measured: matches Kodak's RMS granularity for Kodachrome 64 (10, E-55) at mid-gray on a file of about 24 MP. Kodachrome 25 (9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), so this preset covers both. Lightroom's grain looks a little stronger on smaller files and weaker on larger ones at the same setting; use Amount to adjust. A luminance-range mask fades the grain in the highlights as film does (to about half in the brightest tones); applying it twice adds a second mask. Subtle on purpose: at the film's real strength it is barely visible at 100 %. Optional - the profiles look right without it. KC Reset All sets grain back to 0 (delete the mask in the Masking panel). Grain layer.</rdf:li>
+     <rdf:li xml:lang="x-default">Kodachrome grain, measured: matches Kodak's RMS granularity for Kodachrome 64 (10, E-55) at mid-gray on a file of about 24 MP. Kodachrome 25 (9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), so this preset covers both. At this grain size Lightroom shows the same setting about 36 % stronger on a 12 MP file and 16 % weaker on a 42 MP file (measured); one preset for every file size is a choice for simplicity - use Amount 15 for 12 MP or 25 for 42 MP to match. A luminance-range mask fades the grain in the highlights as film does (to about half in the brightest tones); applying it twice adds a second mask. Subtle on purpose: at the film's real strength it is barely visible at 100 %. Optional - the profiles look right without it. KC Reset All sets grain back to 0 (delete the mask in the Masking panel). Grain layer. Version 2.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

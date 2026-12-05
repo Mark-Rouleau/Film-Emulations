@@ -17,6 +17,8 @@
   (Contrast, Highlights, Shadows, Whites, Blacks) at zero, then set white balance, then pick the profile and the optional presets. release/README.txt
   gives the same order. README.md and release/README.txt
   describe the preset.
+- Preset review (Mark: "make sure they are normalized and consistent"): G200 Grain Off has no Amount slider (as the other
+  films' resets). The guide and README.md say why there is no acutance preset (E-7022 has no MTF curve).
 - Unchanged: profiles, LUTs and grain presets (version stamp only).
 
 ## 0.13.1 - 2026-12-01

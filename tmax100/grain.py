@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Grain presets: Lightroom grain shaped by luminance-range masks so print graininess follows the film.
+0.19.0 (2026-12-05, preset review with Mark): descriptions end "Version <VERSION>." (as Gold 200's; was "v<VERSION>") and say
+the overall strength (PEAK_AMOUNT) is a choice. Settings unchanged. 0.18.0's file kept as old/grain_0_18_0.py.
 
 Model (per development variant):
   print graininess(v_out) ~ |d v_out / d D_neg| * sigma_D(D_neg)
@@ -296,8 +298,8 @@ def main():
             name = gname + tsuffix
             assert len(name) <= 30, name
             desc = (f"35mm grain for {used_with}, {tdesc} (amount x{factor:.2f} vs 24 MP so grain looks the same "
-                    f"relative to the frame). Strength follows print graininess from Kodak RMS 8 and the tone model; "
-                    f"masks read pre-profile L*. v{VERSION}")
+                    f"relative to the frame). How grain changes across tones follows print graininess from Kodak RMS 8 and "
+                    f"the tone model; the overall strength (peak Amount {PEAK_AMOUNT:.0f}) is a choice. Masks read pre-profile L*. Version {VERSION}.")
             fn = f"tmax100_grain_{gkey}_{tkey}.xmp"
             write_preset(os.path.join(out, fn), name, PRESET_GROUP, desc, base, local,
                          uuid_key=legacy)

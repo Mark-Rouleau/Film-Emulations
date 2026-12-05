@@ -16,7 +16,12 @@
 - Guide 1.13 (1.12 kept as old/make_guide_1_12.py): section "Edge burn, fill flash and reset"; mask tip. Quick start reordered (Mark): correct the exposure first with the Exposure slider only and leave the other tone sliders
   (Contrast, Highlights, Shadows, Whites, Blacks) at zero, then set white balance, then pick the profile and the optional presets.
   White balance is a new step: on the filter profiles a warm or cool balance acts like an extra color filter.
-- Compared with 0.18.0: the 15 profiles, the 6 other presets and the 45 cubes identical apart from the version stamp;
+- Preset review (Mark: "make sure they are normalized and consistent"): preset descriptions end "Version 0.19.0."
+  (as Gold 200's and Kodachrome's; they ended "v0.18.0"); the grain presets' description says the overall strength
+  (peak Amount 35) is a choice, while its shape across tones comes from Kodak's data. grain.py and acutance.py 0.18.0
+  copies kept in old/. Settings and IDs unchanged.
+- Compared with 0.18.0: the 15 profiles and the 45 cubes identical apart from the version stamp; the 6 other presets
+  differ only in their descriptions;
   all tests 0 failures; package.py passes.
 
 ## 0.18.0 - 2026-12-01

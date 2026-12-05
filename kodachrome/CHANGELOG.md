@@ -22,8 +22,17 @@ Changes per release, newest first. Each release's README.txt has the install and
  * Guide 1.56: KC Fill Flash row in the Presets table; KC Reset All row and the mask tip name its mask. Subtitle 2.1.
  * Guide: Quick start reordered (Mark): correct the exposure first with the Exposure slider only and leave the other tone sliders
    (Contrast, Highlights, Shadows, Whites, Blacks) at zero, then set white balance, then pick the profile and the optional presets.
- * make_presets 1.35 (1.34 kept), make_guide 1.56 (1.55 kept). Profiles, LUTs, recipes and the other presets
-   byte-identical to 2.0.
+ * Preset review (Mark: "make sure they are normalized and consistent"):
+   - KC Grain no longer resets Post-Crop Vignette. Its Lightroom-saved template carried a vignette of 0, so applying it
+     cleared any vignette you had set (since 1.18). Settings and internal ID otherwise unchanged.
+   - KC Reset All and KC Reset Print have no Amount slider (as TMax100 Reset; a partial reset means nothing).
+   - Every preset and recipe description ends "Version 2.1." (as Gold 200's presets), so a preset can be traced to its release.
+   - KC Grain's description and the guide give the measured file-size effect (x1.36 on 12 MP, x0.84 on 42 MP) and the
+     Amounts that match (15 / 25); one preset for every file size is a choice.
+   - KC Classic Slide (the -1/3 stop), KC Old Lens and the print presets' color tweaks are labeled as choices, not film data.
+   - Generator labels in the files: make_presets.py 1.35, make_recipes.py 1.26 (they said 1.23 and 1.15).
+   - make_recipes 1.26 (1.25 kept). Settings and internal IDs of every preset and recipe unchanged.
+ * make_presets 1.35 (1.34 kept), make_guide 1.56 (1.55 kept). Profiles and LUTs byte-identical to 2.0.
 ```
 
 ## 2.0 (December 2, 2026)

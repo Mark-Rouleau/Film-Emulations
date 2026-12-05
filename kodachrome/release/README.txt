@@ -28,10 +28,14 @@ CHANGED SINCE 2.0
  * Guide quick start in a new order: correct the exposure first with the Exposure slider only (leave Contrast,
    Highlights, Shadows, Whites and Blacks at zero - the profile supplies the tone), then white balance, then the
    profile and the optional presets.
-   Profiles, LUTs, recipes and the other presets unchanged.
+   Profiles and LUTs unchanged.
+ * Preset fixes: KC Grain no longer clears a post-crop vignette you have set; KC Reset All and KC Reset Print have no
+   Amount slider; every preset and recipe description ends with its version; KC Grain gives the Amounts for 12 MP (15)
+   and 42 MP (25) files; choices that are not film data are labeled. Settings otherwise unchanged.
 
 UPGRADING FROM 2.0
- 1. Import KC Fill Flash and KC Reset All from Presets\ (into "Kodachrome (KC)"; replace KC Reset All when asked).
+ 1. Import every file in Presets\ and Recipes\ again (replace when asked) - descriptions changed, and KC Grain and
+    the resets were fixed. Same internal IDs, so photos keep their settings.
  2. Replace your copy of the guide.
  FROM 1.35 OR OLDER: first follow the 2.0 steps below, using this release's files.
 

@@ -44,7 +44,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">T-MAX 100 edge effect: Kodak MTF shows up to +13% response for medium-fine detail. Sets global Texture to +15 (replaces the photo's Texture value). Works at any resolution. v0.19.0</rdf:li>
+     <rdf:li xml:lang="x-default">T-MAX 100 edge effect: Kodak MTF shows up to +13% response for medium-fine detail. Sets global Texture to +15 (replaces the photo's Texture value). Works at any resolution. Version 0.19.0.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>
