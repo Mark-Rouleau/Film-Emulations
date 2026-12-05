@@ -6,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import grain as G, tone as T
 from build import DEVS, RETIRED_DEVS
-from grain import GRAIN_GROUPS, GRAIN_TIERS
+from grain import GRAIN_GROUPS, GRAIN_TIERS, GRAIN_FORMATS
 
 FAIL = []
 def check(c, m):
@@ -15,7 +15,7 @@ def check(c, m):
 
 rep = {r["file"]: r for r in json.load(open(os.path.join(HERE, "grain_report.json")))}
 files = sorted(glob.glob(os.path.join(HERE, "presets", "tmax100_grain_*.xmp")))
-check(len(files) == len(GRAIN_GROUPS) * len(GRAIN_TIERS), f"{len(GRAIN_GROUPS) * len(GRAIN_TIERS)} grain presets present ({len(files)})")
+check(len(files) == len(GRAIN_GROUPS) * len(GRAIN_FORMATS), f"{len(GRAIN_GROUPS) * len(GRAIN_FORMATS)} grain presets present, one per format ({len(files)})")
 retired = {d[0] for d in RETIRED_DEVS}          # fit-only members (0.18.0: Push+1)
 covered = sorted([m for g in GRAIN_GROUPS for m in g[2] if m not in retired] + [m for v in G.GRAIN_ALSO_COVERS.values() for m in v])
 check(covered == sorted(d[0] for d in DEVS), "every development variant has exactly one grain preset")
@@ -52,25 +52,34 @@ for f in files:
     err = np.abs(got - want).max() / r["factor"]          # in 24 MP-equivalent amount units (what is seen)
     check(err < 3.0, f"{b}: predicted grain amount within 3 of target, 24 MP-equivalent (max err {err:.2f} = {err*G.LR_STD_PER_AMOUNT:.2f} levels)")
 check(len(set(names)) == len(names), "grain preset names unique")
-# tiers: names sort small -> large MP; frame-relative grain equal after the tier factor (measured views)
-import json as _j
+# 0.19.0: one preset per format (35mm, 120), as Gold 200. The tier factors stay as the record of the Size 14 measurement.
+import json as _j, math as _m
 mm = _j.load(open(os.path.join(HERE, "grain", "mp_grain_measured.json")))
-tn = [r["name"] for r in rep.values() if r["group"] == "all"]
-check(sorted(tn) == [G.GRAIN_GROUPS[0][1] + t[1] for t in GRAIN_TIERS], f"tier names sort in MP order {sorted(tn)}")
-for r in rep.values():
+for tk, *_ in GRAIN_TIERS:
+    f = G._tier_factor(tk)
     for vw in ("view_std_1500px", "view_std_3000px"):
-        eq = mm[vw][r["tier"]] * r["factor"] / mm[vw]["24mp"]
-        check(abs(eq - 1) < 0.05, f"{r['file']}: frame-relative grain at {vw[9:13]} px view within 5% of 24 MP ({eq:.3f})")
-uu = {r["tier"]: re.search(r'crs:UUID="([0-9A-F]+)"', open(os.path.join(HERE, "presets", r["file"])).read()).group(1)
-      for r in rep.values()}
-check(uu["24mp"] == G._id("TMax100 Grain"), "24MP tier keeps the 0.9/0.10 'TMax100 Grain' UUID (replaces it)")
+        eq = mm[vw][tk] * f / mm[vw]["24mp"]
+        check(abs(eq - 1) < 0.05, f"record: {tk} tier factor x{f:.3f} equalizes frame-relative grain at {vw[9:13]} px within 5% ({eq:.3f})")
+tn = sorted(r["name"] for r in rep.values() if r["group"] == "all")
+check(tn == ["TMax100 Grain 120", "TMax100 Grain 35mm"], f"grain presets per format: {tn}")
+fr = {r["tier"]: r for r in rep.values()}
+check(abs(fr["35mm"]["factor"] - 1) < 1e-4 and abs(fr["120"]["factor"] - 1.06 ** (10 * _m.log2(36 / 56))) < 1e-4
+      and abs(fr["120"]["factor"] - 0.6898) < 0.001,
+      f"120 = 35mm x{fr['120']['factor']:.3f} (Kodak PGI: 20 units per doubling of magnification, 6x6 vs 35 mm; Gold 200's own ratio 0.690)")
+old24 = os.path.join(HERE, "old", "tmax100_grain_all_24mp_0_18_0.xmp")
+x35 = open(os.path.join(HERE, "presets", fr["35mm"]["file"])).read()
+if os.path.exists(old24):
+    strip = lambda t: re.sub(r"<crs:(Name|Description)>.*?</crs:\1>", "", t, flags=re.S)
+    check(strip(open(old24).read()).replace("0.18.0", "0.19.0") == strip(x35),
+          "TMax100 Grain 35mm = 0.18.0's TMax100 Grain 24MP (settings, masks, UUID, mask IDs) apart from name and description")
+check(re.search(r'crs:UUID="([0-9A-F]+)"', x35).group(1) == G._id("TMax100 Grain"), "35mm keeps the 0.9/0.10 'TMax100 Grain' UUID (replaces the 24MP preset)")
 # masks must not stack beyond Lightroom's linear range anywhere (v0.7.0 failure mode)
 for r in rep.values():
     Lg = np.linspace(0, 1, 501)
     tot = G.lr_effective_amount(r["base"], np.array(r["local"]), Lg)
     check(tot.max() <= 55, f"{r['file']}: combined effective amount <= 55 everywhere (max {tot.max():.1f})")
 # reference strength
-r = rep["tmax100_grain_all_24mp.xmp"]
+r = rep["tmax100_grain_all_35mm.xmp"]   # 0.19.0: the former 24 MP preset
 check(abs(max(r["knot_targets"]) - G.PEAK_AMOUNT) < 4.0, f"peak amount ~ {G.PEAK_AMOUNT} ({max(r['knot_targets']):.1f})")
 # the two presets must be distinguishable (else they should merge)
 vv = np.linspace(0.04, 0.96, 47)
@@ -101,8 +110,8 @@ grp = lambda x: re.search(r"<crs:Group>.*?<rdf:li[^>]*>([^<]*)<", x, re.S).group
 allp = sorted(glob.glob(os.path.join(HERE, "presets", "*.xmp")))
 check({grp(open(f).read()) for f in allp} == {G.PRESET_GROUP}, f"all presets in one group '{G.PRESET_GROUP}'")
 pn = sorted(re.search(r"<crs:Name>.*?<rdf:li[^>]*>([^<]*)<", open(f).read(), re.S).group(1) for f in allp)
-check(pn == ["TMax100 Acutance", "TMax100 Edge Burn", "TMax100 Fill Flash", "TMax100 Grain 12MP", "TMax100 Grain 24MP",
-            "TMax100 Grain 42MP", "TMax100 Reset"], f"preset group order: {pn}")
+check(pn == ["TMax100 Acutance", "TMax100 Edge Burn", "TMax100 Fill Flash", "TMax100 Grain 120", "TMax100 Grain 35mm",
+            "TMax100 Reset"], f"preset group order: {pn}")
 # extras: edge burn touches only the post-crop vignette; reset covers every setting the other presets set
 import extras as X
 def keys(x):

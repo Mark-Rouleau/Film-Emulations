@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="6EF12C625C54552998BC80E63D603649"
+   crs:UUID="30993262301259BF9866963298D7B82D"
    crs:SupportsAmount2="True"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
@@ -28,7 +28,7 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TMax100 Grain 12MP</rdf:li>
+     <rdf:li xml:lang="x-default">TMax100 Grain 120</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
@@ -48,7 +48,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">35mm grain for all TMax100 profiles, files up to about 16 MP (amount x0.73 vs 24 MP so grain looks the same relative to the frame). How grain changes across tones follows print graininess from Kodak RMS 8 and the tone model; the overall strength (peak Amount 35) is a choice. Masks read pre-profile L*. Version 0.19.0.</rdf:li>
+     <rdf:li xml:lang="x-default">Grain for all TMax100 profiles, a 120 (6x6) negative - finer, as the bigger negative is enlarged less (x0.69, Kodak's Print Grain Index scale), for any file size (one preset per format, as Gold 200; Lightroom shows the same setting somewhat stronger on small files and weaker on large ones - use Amount to fine-tune). How grain changes across tones follows print graininess from Kodak RMS 8 and the tone model; the overall strength (peak Amount 35 for 35 mm) is a choice. Masks read pre-profile L*. Version 0.19.0.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>
@@ -59,7 +59,7 @@
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
        crs:CorrectionName="Grain midtones"
-       crs:CorrectionSyncID="02100CCC8C5E504D994F83A423F905FC"
+       crs:CorrectionSyncID="8473B6DAA92F53398865A22A4879B988"
        crs:LocalExposure="0"
        crs:LocalHue="0"
        crs:LocalSaturation="0"
@@ -83,7 +83,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="0.1929"
+       crs:LocalGrain="0.1810"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
@@ -94,7 +94,7 @@
           crs:MaskName="Luminance Range 2"
           crs:MaskBlendMode="0"
           crs:MaskInverted="false"
-          crs:MaskSyncID="B548484A13225B318AD258BEA3EAA64E"
+          crs:MaskSyncID="4202BF1DA2E95A62A972473B44CDD93B"
           crs:MaskValue="1">
          <crs:CorrectionRangeMask
           crs:Version="3"
@@ -115,7 +115,7 @@
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
        crs:CorrectionName="Grain highlights"
-       crs:CorrectionSyncID="ADA01757BC8A55EEB3FF09335134EF46"
+       crs:CorrectionSyncID="A72C5476037E5F76947107B901B3DB6D"
        crs:LocalExposure="0"
        crs:LocalHue="0"
        crs:LocalSaturation="0"
@@ -139,7 +139,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="0.0617"
+       crs:LocalGrain="0.0577"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
@@ -150,7 +150,7 @@
           crs:MaskName="Luminance Range 3"
           crs:MaskBlendMode="0"
           crs:MaskInverted="false"
-          crs:MaskSyncID="5717A0134C1058C791AAA9BB0262C1AA"
+          crs:MaskSyncID="2E8EFA6B1C6A5582AB75B43A69283694"
           crs:MaskValue="1">
          <crs:CorrectionRangeMask
           crs:Version="3"

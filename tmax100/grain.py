@@ -72,6 +72,21 @@ def _tier_factor(k):
     a = np.mean([m["view_std_1500px"]["24mp"] / m["view_std_1500px"][k],
                  m["view_std_3000px"]["24mp"] / m["view_std_3000px"][k]])
     return float(a)
+# 0.19.0 (Mark, 2026-12-05: "collapse the number of tmax grains to 35 and 120 film", then "Tmax100 grain 35mm, not 24mp"):
+# one preset per negative format, as Gold 200. "TMax100 Grain 35mm" = the former 24 MP preset (same settings, UUID from
+# "TMax100 Grain"); "TMax100 Grain 120" = the same at x0.690: a 6x6 negative (56 mm long side) is enlarged 36/56 as much
+# for the same picture, and Kodak's Print Grain Index scale gives 20 units per doubling of magnification at ~6 % per 2
+# units (the rule of gold200/presets.py; it gives Gold 200's own 35mm / 120 ratio, 0.690). The 12 / 42 MP presets are
+# retired. Open (recorded, not measured): the file-size effect at Size 25. At Size 14 it is x1.36 / x0.84 (12 / 42 MP,
+# above the ~15 % just-noticeable step), at Size 70 x1.10 / x0.95 (below); Mark's Size 25 exports will say which applies.
+# GRAIN_TIERS stays as the record of the Size 14 measurement (tests check it), GRAIN_FORMATS selects what is built.
+import math as _m
+PGI_FACTOR_120 = 1.06 ** ((20 * _m.log2(36 / 56)) / 2)
+GRAIN_FORMATS = [   # (key, name suffix, tier whose settings scale, factor, description, legacy name for UUID)
+    ("35mm", " 35mm", "24mp", 1.0, "a 35 mm negative", "TMax100 Grain"),
+    ("120", " 120", "24mp", PGI_FACTOR_120, "a 120 (6x6) negative - finer, as the bigger negative is enlarged less "
+     f"(x{PGI_FACTOR_120:.2f}, Kodak's Print Grain Index scale)", None),
+]
 GRAIN_TIERS = [   # (key, name suffix, reference width px, description, legacy name for UUID)
     ("12mp", " 12MP", 4240, "files up to about 16 MP", None),
     ("24mp", " 24MP", 6000, "files of about 16-33 MP", "TMax100 Grain"),
@@ -160,7 +175,7 @@ def lr_effective_amount(base, local, L):
 def _id(s):
     return uuid.uuid5(uuid.NAMESPACE_URL, "tmax-grain:" + s).hex.upper()
 
-def write_preset(path, name, group, desc, base, local, uuid_key=None):
+def write_preset(path, name, group, desc, base, local, uuid_key=None, sync_key=None):
     masks = []
     for i, c in enumerate(local):
         if abs(c) < 0.0005:
@@ -172,7 +187,7 @@ def write_preset(path, name, group, desc, base, local, uuid_key=None):
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
        crs:CorrectionName="{MASK_NAMES[i]}"
-       crs:CorrectionSyncID="{_id(name + 'c' + str(i))}"
+       crs:CorrectionSyncID="{_id((sync_key or name) + 'c' + str(i))}"
        crs:LocalExposure="0"
        crs:LocalHue="0"
        crs:LocalSaturation="0"
@@ -207,7 +222,7 @@ def write_preset(path, name, group, desc, base, local, uuid_key=None):
           crs:MaskName="Luminance Range {i + 1}"
           crs:MaskBlendMode="0"
           crs:MaskInverted="false"
-          crs:MaskSyncID="{_id(name + 'm' + str(i))}"
+          crs:MaskSyncID="{_id((sync_key or name) + 'm' + str(i))}"
           crs:MaskValue="1">
          <crs:CorrectionRangeMask
           crs:Version="3"
@@ -294,17 +309,18 @@ def main():
     report = []
     for gkey, gname, members, used_with in GRAIN_GROUPS:
         tones = group_tones(members)
-        for tkey, tsuffix, width, tdesc, legacy in GRAIN_TIERS:
-            factor = _tier_factor(tkey)
+        for tkey, tsuffix, tier, fmt_factor, tdesc, legacy in GRAIN_FORMATS:      # 0.19.0: per format, not file size
+            factor = _tier_factor(tier) * fmt_factor
             base, local, targets = design(tones, factor)
             name = gname + tsuffix
             assert len(name) <= 30, name
-            desc = (f"35mm grain for {used_with}, {tdesc} (amount x{factor:.2f} vs 24 MP so grain looks the same "
-                    f"relative to the frame). How grain changes across tones follows print graininess from Kodak RMS 8 and "
-                    f"the tone model; the overall strength (peak Amount {PEAK_AMOUNT:.0f}) is a choice. Masks read pre-profile L*. Version {VERSION}.")
+            desc = (f"Grain for {used_with}, {tdesc}, for any file size (one preset per format, as Gold 200; Lightroom shows "
+                    f"the same setting somewhat stronger on small files and weaker on large ones - use Amount to fine-tune). "
+                    f"How grain changes across tones follows print graininess from Kodak RMS 8 and the tone model; the overall "
+                    f"strength (peak Amount {PEAK_AMOUNT:.0f} for 35 mm) is a choice. Masks read pre-profile L*. Version {VERSION}.")
             fn = f"tmax100_grain_{gkey}_{tkey}.xmp"
             write_preset(os.path.join(out, fn), name, PRESET_GROUP, desc, base, local,
-                         uuid_key=legacy)
+                         uuid_key=legacy, sync_key=gname + " 24MP" if tkey == "35mm" else None)   # 0.19.0: 35mm keeps the 24 MP preset's mask IDs
             report.append(dict(file=fn, name=name, group=gkey, tier=tkey, factor=round(factor, 4),
                                members=members, base=base, local=[round(float(c), 4) for c in local],
                                knot_targets=[round(float(t), 2) for t in targets]))

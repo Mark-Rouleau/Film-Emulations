@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_guide.py 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders at zero, then white balance (new step), then the profile; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
+"""make_guide.py 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; grain presets per format, TMax100 Grain 35mm / 120 (were 12MP / 24MP / 42MP); quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders at zero, then white balance (new step), then the profile; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
 
 Figures are drawn from data/ and the build modules (no third-party images). Revision history lives in
 the project CHANGELOG.md; bump GUIDE_VERSION with every content change.
@@ -105,7 +105,7 @@ def fig_tone():
     fig.tight_layout(pad=0.3); p = os.path.join(FIG, "tone.png"); fig.savefig(p); plt.close(fig); return p
 
 def fig_grain():
-    rep = [r for r in json.load(open(os.path.join(ROOT, "grain_report.json"))) if r["tier"] == "24mp"][0]
+    rep = [r for r in json.load(open(os.path.join(ROOT, "grain_report.json"))) if r["tier"] == "35mm"][0]   # 1.13: the 35mm preset (= the former 24 MP preset)
     v = np.linspace(0.0, 1.0, 400); L = G.lstar(v)
     fig, ax = plt.subplots(figsize=(3.35, 2.0), dpi=300)
     for dkey, _, label, curve, ei, _, _ in B.DEVS:
@@ -154,8 +154,7 @@ def build():
          "photo: a warmer or cooler balance acts like an extra color filter on the gray tones."],
         ["5. Pick a profile", "In the Profile Browser, open <b>TMax 100 Normal</b> and click a profile. Start with "
          "<b>TMax100 D76 Normal</b>; try <b>Soft</b> for gentler midtones."],
-        ["6. Grain and acutance (optional)", "Apply the <b>TMax100 Grain</b> preset for your file size: <b>12MP</b> (up to about 16 MP), "
-         "<b>24MP</b> (about 16-33 MP) or <b>42MP</b> (about 33 MP and up). Add <b>TMax100 Acutance</b> for the film's "
+        ["6. Grain and acutance (optional)", "Apply the <b>TMax100 Grain</b> preset for your negative size: <b>35mm</b> or <b>120</b> (finer). Add <b>TMax100 Acutance</b> for the film's "
          "edge crispness. Each preset's Amount slider scales it."],
     ], [1.45 * inch, W - 1.45 * inch])]
     story += [Spacer(1, 4), P("<b>Upgrading from an earlier version:</b> close Lightroom, delete every file starting with "
@@ -163,7 +162,9 @@ def build():
               "Mac: <i>~/Library/Application Support/Adobe/CameraRaw/Settings</i>), restart, then import. "
               "Photos already edited keep their look: profiles keep the same internal IDs across releases. "
               "Release 0.18.0 retired the Push+1 profiles (Kodak develops EI 200 like EI 100, so they were within "
-              "4 levels of Normal); keep the files <i>tmax100_d76-ei200_*.xmp</i> if you still want them.", "small")]
+              "4 levels of Normal); keep the files <i>tmax100_d76-ei200_*.xmp</i> if you still want them. Release 0.19.0 "
+              "replaced the 12MP / 24MP / 42MP grain presets with <b>35mm</b> and <b>120</b> (35mm is the former 24MP, so "
+              "photos using it keep their grain).", "small")]
 
     # ---- how to use together
     story += [P("How the pieces fit", "h1")]
@@ -226,10 +227,11 @@ def build():
                 "midtones, fading in deep shadows and toward white, as grain does on a real print. Lightroom's own grain "
                 "is the same strength everywhere, so each preset shapes it with two luminance-range masks.")]
     story += [bullets([
-        "<b>Pick the preset for your file size.</b> Film grain has a fixed size relative to the frame. Lightroom "
-        "scales its grain with the image only partly, so the 12MP, 24MP and 42MP presets set the strength (measured: "
-        "×0.73, ×1.00, ×1.19) that makes grain look the same relative to the frame at any resolution. "
-        "A heavily cropped photo counts as a smaller file.",
+        "<b>Pick the preset for your negative size.</b> <b>TMax100 Grain 120</b> is 0.69 times <b>35mm</b>: a 6x6 negative "
+        "is enlarged about two-thirds as much for the same picture, and Kodak's Print Grain Index scale (20 units per doubling "
+        "of enlargement) puts its grain at 0.69 times. One preset per format covers every file size, as in Gold 200; "
+        "Lightroom shows the same setting somewhat stronger on small files and weaker on large ones, so use the Amount "
+        "slider to fine-tune (a heavily cropped photo counts as a smaller file).",
         "<b>The same presets for every profile.</b> The profile sets differ by at most about 1.5 levels of grain "
         "(out of 255), too little to see in side-by-side tests, so one set of presets covers them all.",
         "<b>Subtle by design.</b> T-MAX 100 is one of the finest-grained films made (Kodak RMS granularity 8). "
@@ -238,7 +240,7 @@ def build():
         "the grain follows the new brightness, which is usually what you want.",
     ])]
     story += [KeepTogether([img(fig_grain(), 3.3 * inch),
-              P("Figure 3. Grain strength across tones at 24 MP: the three profile sets as modeled from Kodak's data (gray) and "
+              P("Figure 3. Grain strength across tones, TMax100 Grain 35mm on a 24 MP file: the three profile sets as modeled from Kodak's data (gray) and "
                 "the preset as Lightroom applies it, predicted from measured Lightroom behavior and confirmed on test "
                 "exports (black).", "cap")])]
 
@@ -353,8 +355,8 @@ def build():
         "<b>Lightroom grain is generic noise</b>: right strength and tone dependence, not the film's grain structure.",
         "<b>Very saturated colors under strong filters</b> can show slightly lifted blacks (up to about 7% of the range) "
         "from the profile table's interpolation.",
-        "<b>Grain tiers are three steps</b> (12, 24, 42 MP). A file between two tiers can be up to about 10% off; "
-        "use the Amount slider to fine-tune.",
+        "<b>One grain preset per format, any file size:</b> on very small or very large files grain can look somewhat "
+        "stronger or weaker; use the Amount slider to fine-tune.",
         "<b>Leave Treatment on Color</b>; Lightroom's own Black &amp; White conversion can defeat the filters.",
         "<b>Acutance replaces your Texture setting</b> and Edge Burn your post-crop vignette; set your own after applying them.",
         "<b>Presets can't delete masks.</b> Removing grain completely means deleting its two masks by hand (the same for "

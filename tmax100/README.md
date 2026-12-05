@@ -8,12 +8,13 @@
 
 ## Install
 Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_v0.19.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the three
-grain presets, the acutance, edge burn, fill flash (0.19.0) and reset presets (all in the preset group "TMax 100").
+TMax100_for_Lightroom_v0.19.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
+grain presets (35mm, 120), the acutance, edge burn, fill flash (0.19.0) and reset presets (all in the preset group "TMax 100").
 TMax100 Fill Flash lights near subjects like an on-camera fill flash half a stop under the ambient light (Depth Range
 mask intersected with a radial; needs a recent Lightroom with Depth Range masking); it is a photo technique and a
 starting point - the Fill Flash mask's Amount slider sets the flash power; move or rotate the radial, change the depth mask's feathering or widen the radial's feather per photo. The guide PDF is in
-the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder (0.18.0 retired the Push+1
+the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder (0.19.0 replaced the 12MP / 24MP / 42MP
+grain presets with 35mm / 120; 0.18.0 retired the Push+1
 profiles; keep tmax100_d76-ei200_*.xmp if you still want them).
 
 ## LUTs for other software
@@ -24,7 +25,7 @@ built on Lightroom's Adobe Standard rendering); see the guide.
 Lightroom ignores the .cube files when importing the zip.
 
 ## Grain and acutance presets (optional)
-Grain by file size: "TMax100 Grain 12MP" (up to ~16 MP), "24MP" (~16-33 MP), "42MP" (~33 MP and up);
+Grain by negative size (0.19.0): "TMax100 Grain 35mm" and "TMax100 Grain 120" (0.69x, finer), for any file size;
 strength varies with tone via two luminance-range masks. "TMax100 Acutance" sets global Texture +15
 (T-MAX's edge effect). Both work with every profile and with each other.
 

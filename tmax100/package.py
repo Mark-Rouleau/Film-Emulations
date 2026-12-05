@@ -2,7 +2,7 @@
 """Build the release zips and verify their contents.
 
   dist/TMax100_for_Lightroom_v<ver>.zip  - everything, one zip (0.12.0, Mark): profiles/ (15),
-        presets/ (grain tiers + acutance), cubes/ (.cube LUTs; Lightroom ignores them, Mark 0.13.1)
+        presets/ (grain per format + acutance), cubes/ (.cube LUTs; Lightroom ignores them, Mark 0.13.1)
         and the guide PDF. Install with Lightroom Classic's
         File > Import Develop Profiles and Presets (imports XMP profiles and presets from a zip).
   dist/TMax100_BW_profiles_v<ver>_source.zip - source, data, tests, baselines, docs; contains NO .xmp,
@@ -58,11 +58,11 @@ with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(p, p)
 
 # verification
-from grain import GRAIN_GROUPS, GRAIN_TIERS
+from grain import GRAIN_GROUPS, GRAIN_TIERS, GRAIN_FORMATS
 fail = []
 n_prof = len(FILTERS) * len(DEVS) * len(FILMS)
 import extras
-n_pre = len(GRAIN_GROUPS) * len(GRAIN_TIERS) + 1 + len(extras.PRESETS) + 1   # + acutance + edge burn, reset + fill flash (0.19.0)
+n_pre = len(GRAIN_GROUPS) * len(GRAIN_FORMATS) + 1 + len(extras.PRESETS) + 1   # + acutance + edge burn, reset + fill flash (0.19.0)
 with zipfile.ZipFile(install) as z:
     names = [n for n in z.namelist() if not n.endswith("/")]
 prof = [n for n in names if n.startswith("profiles/") and n.endswith(".xmp")]

@@ -1,32 +1,9 @@
 [
  {
-  "file": "tmax100_grain_all_12mp.xmp",
-  "name": "TMax100 Grain 12MP",
+  "file": "tmax100_grain_all_35mm.xmp",
+  "name": "TMax100 Grain 35mm",
   "group": "all",
-  "tier": "12mp",
-  "factor": 0.7328,
-  "members": [
-   "d76-ei100",
-   "d76-ei200",
-   "d76-ei400"
-  ],
-  "base": 1.0,
-  "local": [
-   0.0,
-   0.1929,
-   0.0617
-  ],
-  "knot_targets": [
-   2.33,
-   23.32,
-   8.23
-  ]
- },
- {
-  "file": "tmax100_grain_all_24mp.xmp",
-  "name": "TMax100 Grain 24MP",
-  "group": "all",
-  "tier": "24mp",
+  "tier": "35mm",
   "factor": 1.0,
   "members": [
    "d76-ei100",
@@ -46,26 +23,26 @@
   ]
  },
  {
-  "file": "tmax100_grain_all_42mp.xmp",
-  "name": "TMax100 Grain 42MP",
+  "file": "tmax100_grain_all_120.xmp",
+  "name": "TMax100 Grain 120",
   "group": "all",
-  "tier": "42mp",
-  "factor": 1.1905,
+  "tier": "120",
+  "factor": 0.6898,
   "members": [
    "d76-ei100",
    "d76-ei200",
    "d76-ei400"
   ],
-  "base": 2.0,
+  "base": 1.0,
   "local": [
    0.0,
-   0.3095,
-   0.0976
+   0.181,
+   0.0577
   ],
   "knot_targets": [
-   3.79,
-   37.89,
-   13.36
+   2.2,
+   21.95,
+   7.74
   ]
  }
 ]

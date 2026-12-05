@@ -13,6 +13,17 @@
   (data/lrc_fill_flash_template.xmp.txt - .txt so the source zip holds no importable .xmp; 0.18.0's extras.py kept as
   old/extras_0_18_0.py); test_grain.py checks its values, mask and that only 16 lines differ; package.py expects 7
   presets.
+- Grain presets per negative format, as Gold 200 (Mark: "collapse the number of tmax grains to 35 and 120 film", then
+  "Tmax100 grain 35mm, not 24mp"): "TMax100 Grain 35mm" (the former "TMax100 Grain 24MP": same settings, masks, UUID and
+  mask IDs, file tmax100_grain_all_35mm.xmp) and the new "TMax100 Grain 120" at x0.690 (a 6x6 negative is enlarged 36/56
+  as much; Kodak's Print Grain Index scale, 20 units per doubling of magnification - the rule and the ratio of Gold 200's
+  35mm / 120 presets; peak Amount 24 vs 35). "TMax100 Grain 12MP" and "42MP" retired. Not yet measured: Lightroom's
+  file-size effect at grain Size 25 (at Size 14 it is x1.36 / x0.84 for 12 / 42 MP, at Size 70 x1.10 / x0.95); Mark's
+  flat-gray exports will show whether one preset per format is within the ~15 % visible step; descriptions and guide say
+  to fine-tune with Amount meanwhile. grain.py: GRAIN_FORMATS (GRAIN_TIERS kept as the record of the Size 14
+  measurement); test_grain.py checks the two presets, the 0.690 factor and that 35mm equals 0.18.0's 24 MP preset
+  (old/tmax100_grain_all_24mp_0_18_0.xmp) apart from name and description; package.py expects 6 presets.
+  0.18.0 copies of test_grain.py and package.py in old/.
 - Guide 1.13 (1.12 kept as old/make_guide_1_12.py): section "Edge burn, fill flash and reset"; mask tip. Quick start reordered (Mark): correct the exposure first with the Exposure slider only and leave the other tone sliders
   (Contrast, Highlights, Shadows, Whites, Blacks) at zero, then set white balance, then pick the profile and the optional presets.
   White balance is a new step: on the filter profiles a warm or cool balance acts like an extra color filter.
@@ -22,9 +33,9 @@
   "Grain midtones" and "Grain highlights" (were "Grain L* 60" / "Grain L* 95"), as Gold 200's; still two - the fewest that
   fit (the shadow mask fits to about zero), the rule Gold 200 now follows too. grain.py and acutance.py 0.18.0
   copies kept in old/. Settings and IDs unchanged.
-- Compared with 0.18.0: the 15 profiles and the 45 cubes identical apart from the version stamp; the 6 other presets
-  differ only in their descriptions;
-  all tests 0 failures; package.py passes.
+- Compared with 0.18.0: the 15 profiles and the 45 cubes identical apart from the version stamp; acutance, edge burn and
+  reset differ only in their descriptions; TMax100 Grain 35mm = the former 24MP apart from name, description and mask
+  names; all tests 0 failures; package.py passes.
 
 ## 0.18.0 - 2026-12-01
 From the review against the Gold 200 methodology (Mark: "do 2 and 4").
