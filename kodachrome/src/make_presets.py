@@ -312,7 +312,7 @@ FILL_DESC = ("Fill flash: light added to near subjects, falling off toward the f
              "parts of the subject more, as added light does. No color change: flash on daylight film is neutral. A photo technique, not "
              "film data; strength chosen in test photos. The mask intersects Depth Range (the nearest part of each photo's depth, so on a "
              "scene with no near subject the foreground gets the light) with a large radial; needs a recent Lightroom "
-             "with Depth Range masking (made in Lightroom Classic 16). Amount scales it. A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.")
+             "with Depth Range masking (made in Lightroom Classic 16). Flash power: the Fill Flash mask's Amount slider in the Masking panel (lower for a weaker flash, higher for a stronger one). A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.")
 def fill_flash_xmp(name, grp, desc, key):
     """Mark's Lightroom-saved preset with only name, group, description, IDs, mask Amount, local Exposure / Shadows / Temperature and
     the radial's Left / Right replaced (each replacement must match exactly once)."""

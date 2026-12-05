@@ -156,9 +156,9 @@ def story():
       "Its mask intersects Lightroom's Depth Range (the nearest part of each photo's depth) with a large radial. Exposure +0.77 is the "
       "light a flash about half a stop under the ambient light adds where the sun already falls; Shadows +85 lifts the shaded parts of "
       "the subject more, as added light does. No color change: flash on daylight film is neutral. It is a photo technique, not film "
-      "data, and its strength was chosen in test photos; use Amount to adjust. On a scene with no near subject the foreground gets the "
+      "data, and its strength was chosen in test photos. On a scene with no near subject the foreground gets the "
       "light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill Flash mask in the Masking panel.")
-    P("<b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.")
+    P("<b>Flash power</b> is the Fill Flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.")
 
     P("Using the LUTs in other apps", H1)
     P("The folder <b>LUTs (cube)</b> holds the four profiles as .cube files: <b>sRGB</b> (top of the folder - also right for Rec.709 "

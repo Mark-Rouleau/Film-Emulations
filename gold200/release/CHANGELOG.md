@@ -11,7 +11,8 @@
   "KC Flash Photography". presets.py 1.8 (1.7 kept in old/) writes it from Mark's Lightroom-saved file
   (data/lrc_fill_flash_template.xmp); check.py checks its values, mask and that only 16 lines differ from his file.
 - The preset's description, the guide, README.md and release/README.txt say it is a starting point: move or rotate the
-  radial, change the depth mask's feathering or widen the radial's feather to suit each photo (Mark).
+  radial, change the depth mask's feathering or widen the radial's feather to suit each photo (Mark). Flash power is the
+  Fill Flash mask's Amount slider; the same places say so (Mark).
 - Guide 1.2 (1.1 kept in old/): a "Fill flash" section after the grain presets. README.md and release/README.txt
   describe the preset.
 - Unchanged: profiles, LUTs and grain presets (version stamp only).

@@ -15,6 +15,7 @@ CONTENTS
                                           Depth Range intersected with a radial; Exposure +0.77, Shadows +85,
                                           no color change). A photo technique, not film data; strength chosen
                                           in test photos. Needs a recent Lightroom with Depth Range masking.
+                                          Flash power: the Fill Flash mask's Amount slider.
                                           A starting point: move or rotate the radial, change the depth
                                           mask's feathering or widen the radial's feather to suit each photo.
                                           To remove it, delete its "Fill Flash" mask in the Masking panel.

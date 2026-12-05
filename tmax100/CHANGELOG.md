@@ -9,7 +9,7 @@
   2, 1.5, 1 and 0.5 stops (2 was "overly subtle"); Shadows +85 judged by eye, not measured. Mark's draft (Exposure +1.00
   at mask Amount 133, Temperature +20 - on these Treatment-Color profiles a color filter) changed to the above. Its
   description, the guide and README.md call it a starting point: move or rotate the radial, change the depth mask's
-  feathering or widen the radial's feather (Mark). extras.py writes it from Mark's Lightroom-saved file
+  feathering or widen the radial's feather (Mark); flash power is the Fill Flash mask's Amount slider (Mark). extras.py writes it from Mark's Lightroom-saved file
   (data/lrc_fill_flash_template.xmp.txt - .txt so the source zip holds no importable .xmp; 0.18.0's extras.py kept as
   old/extras_0_18_0.py); test_grain.py checks its values, mask and that only 16 lines differ; package.py expects 7
   presets.

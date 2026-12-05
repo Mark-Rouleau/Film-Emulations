@@ -266,9 +266,9 @@ def build():
         "edges of the frame: a mask of Lightroom's Depth Range (the nearest part of each photo's depth) intersected with a "
         "large radial. Exposure +0.77 is the light a flash about half a stop under the ambient adds where the sun already "
         "falls; Shadows +85 lifts the shaded parts of the subject more, as added light does. A photo technique, not film "
-        "data; its strength was chosen in test photos (use Amount). On a scene with no near subject the foreground gets "
+        "data; its strength was chosen in test photos. On a scene with no near subject the foreground gets "
         "the light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill Flash mask. "
-        "<b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.",
+        "<b>Flash power</b> is the Fill Flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.",
         "<b>TMax100 Reset</b> sets Texture, Grain and Post-Crop Vignette back to Lightroom's defaults and leaves the "
         "profile and your other settings alone. <b>It cannot remove masks:</b> Lightroom presets can only add them. "
         "To take grain off completely, also delete the two grain masks (named \"Grain L* ...\") in the Masking panel.",

@@ -16,6 +16,7 @@ Changes per release, newest first. Each release's README.txt has the install and
    (src/data/lrc_fill_flash_template.xmp) with only names, IDs, these values and the description replaced.
  * The preset's description, the guide and README.txt say it is a starting point: move or rotate the radial, change
    the depth mask's feathering or widen the radial's feather to suit each photo (Mark).
+   Flash power is the Fill Flash mask's Amount slider; the description, guide and README.txt say so (Mark).
  * KC Reset All: description says to delete a KC Grain or KC Fill Flash mask (it named KC Old Lens's old mask);
    settings and internal ID unchanged.
  * Guide 1.56: KC Fill Flash row in the Presets table; KC Reset All row and the mask tip name its mask. Subtitle 2.1.

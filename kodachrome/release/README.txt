@@ -22,7 +22,7 @@ CHANGED SINCE 2.0
    (a mask: Lightroom's Depth Range intersected with a large radial). Exposure +0.77 - what a flash half a stop under
    the ambient light adds - plus Shadows +85, because added light lifts the shaded parts of a subject most. No color
    change. A photo technique, not film data; the strength was chosen in test photos. Needs a recent Lightroom with
-   Depth Range masking. It is a starting point: move or rotate the radial, change the depth mask's feathering or
+   Depth Range masking. Flash power: the Fill Flash mask's Amount slider (Masking panel). It is a starting point: move or rotate the radial, change the depth mask's feathering or
    widen the radial's feather to suit each photo. To remove it, delete its mask in the Masking panel.
  * KC Reset All's description and the guide's mask tip mention the new mask. Guide 1.56 (Presets table).
    Profiles, LUTs, recipes and the other presets unchanged.

@@ -168,7 +168,7 @@ of added light: a flash u stops under the ambient light raises sunlit parts by l
 more, so the preset uses Exposure log2(1 + 2^-u) plus a local Shadows lift. Mark chose u = 0.5 from test presets at 2,
 1.5, 1 and 0.5 stops (2 was "overly subtle"): Exposure +0.77, Shadows +85 (Shadows judged by eye, not measured). No
 color change: flash on daylight film is neutral (Mark's draft had a warm Temperature +20). A photo technique, not film
-data, and a starting point: users can move or rotate the radial, change the depth mask's feathering or widen the
+data, and a starting point: the Fill Flash mask's Amount slider sets the flash power, and users can move or rotate the radial, change the depth mask's feathering or widen the
 radial's feather for each photo (Mark). presets.py 1.8 writes it as a copy of Mark's Lightroom-saved file (data/lrc_fill_flash_template.xmp) with only
 names, IDs, these values, the radial and the description replaced; check.py checks the values and that only those 16
 lines differ.
