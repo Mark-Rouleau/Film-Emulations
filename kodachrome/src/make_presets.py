@@ -8,7 +8,11 @@
 nothing); KC Grain no longer sets Post-Crop Vignette (its Lightroom-saved template carried PostCropVignetteAmount 0 and
 OverrideLookVignette False, so applying KC Grain cleared a vignette the user had set - both lines are dropped from the output, the
 template file stays as Lightroom saved it); the files' generator label says make_presets.py 1.35 (it said 1.23 since 1.23); KC Grain's
-description gives the measured file-size effect; KC Classic Slide, KC Old Lens and the print presets say which parts are choices.
+description gives the measured file-size effect; KC Classic Slide, KC Old Lens and the print presets say which parts are choices;
+KC Grain's mask is named "Grain highlights" (was Lightroom's default "Mask 1"), and so is the recipes' grain mask (was
+"<recipe name> highlights"), as the other films' grain masks. It stays one mask:
+the target is grain fading to ~45 % at Y .90 (grain_measure.py, a private research script), which one highlight mask meets; the full
+grain-vs-tone curve is not in the repository, so the mask was not refitted by the other films' rule (fewest masks within 0.5 levels).
 1.35 (2026-12-05): new KC Fill Flash (Mark's preset, reviewed): a depth range intersected with a large radial, Exposure +0.77 and
 Shadows +85, neutral color. Written as an exact copy of Mark's Lightroom-saved preset (data/lrc_fill_flash_template.xmp), as the grain
 template is; see fill_flash_xmp below. KC Reset All's description names the Fill Flash mask. Same function in gold200/presets.py and
@@ -111,7 +115,7 @@ def range_mask_xml(name, lumrange, grain):
        crs:What="Correction"
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
-       crs:CorrectionName="{name} highlights"
+       crs:CorrectionName="Grain highlights"
        crs:CorrectionSyncID="{g('c')}"
        crs:LocalExposure="0"
        crs:LocalHue="0"
@@ -295,6 +299,7 @@ def _from_template(name, grp, desc, st, rm):
     t = t.replace('<rdf:li xml:lang="x-default">Grain Mask Test</rdf:li>', f'<rdf:li xml:lang="x-default">{name}</rdf:li>')
     t = t.replace('<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{grp}</rdf:li>')
     t = t.replace('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc} Version {RELEASE}.</rdf:li>')
+    t = t.replace('crs:CorrectionName="Mask 1"', 'crs:CorrectionName="Grain highlights"')   # 1.35: named by role, as the other films' grain masks
     for line in ('   crs:PostCropVignetteAmount="0"\n', '   crs:OverrideLookVignette="False"\n'):   # 1.35: grain must not clear the user's vignette
         assert t.count(line) == 1, line; t = t.replace(line, "")
     t = t.replace('crs:CorrectionSyncID="59A9B8DA4C3A6242A8623B83E3F3B95B"', f'crs:CorrectionSyncID="{h("c")}"').replace('crs:MaskSyncID="044B815D9B6AE346A061A794877F2C2B"', f'crs:MaskSyncID="{h("m")}"')

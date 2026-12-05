@@ -273,7 +273,7 @@ def build():
         "<b>Flash power</b> is the Fill Flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.",
         "<b>TMax100 Reset</b> sets Texture, Grain and Post-Crop Vignette back to Lightroom's defaults and leaves the "
         "profile and your other settings alone. <b>It cannot remove masks:</b> Lightroom presets can only add them. "
-        "To take grain off completely, also delete the two grain masks (named \"Grain L* ...\") in the Masking panel.",
+        "To take grain off completely, also delete the two grain masks (\"Grain midtones\" and \"Grain highlights\") in the Masking panel.",
     ])]
 
     # ---- LUTs

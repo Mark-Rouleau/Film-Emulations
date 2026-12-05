@@ -1,6 +1,6 @@
 """make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.1 = guide 1.56).
 1.56 (2026-12-05): KC Fill Flash row in the Presets table (Mark's fill-flash preset); KC Reset All row and the mask tip name its mask.
-KC Grain row: the measured file-size effect and the Amounts that match 12 / 42 MP files. Quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders left at zero, then white balance,
+mask tip names the masks (\"Grain highlights\", \"Fill Flash\"); KC Grain row: the measured file-size effect and the Amounts that match 12 / 42 MP files. Quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders left at zero, then white balance,
 then the profile and the optional presets (five steps, were four).
 Subtitle Release 2.1. 1.55 kept as make_guide_v1.55.py.
 1.55 (2026-12-03): every era recipe includes KC Grain (Mark: "let's add grain to all the recipes"): Presets column of the recipe
@@ -206,7 +206,7 @@ for t in ["<b>Photoshop:</b> Layer &gt; New Adjustment Layer &gt; Color Lookup, 
 kl0 = len(S)
 P("Tips and known limits", H1)
 for t in ["Lightroom presets set fixed values: applying one again changes nothing, and it replaces your own values for the same sliders.",
-          "A preset cannot delete a mask. KC Grain (and the grain presets of earlier releases) adds a highlight mask, and KC Fill Flash a Fill Flash mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
+          "A preset cannot delete a mask. KC Grain and every era recipe add a \"Grain highlights\" mask (earlier releases' grain presets added one too), and KC Fill Flash a \"Fill Flash\" mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
           "Resets also clear your own edits to the same sliders.",
           "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes. Exception: keep 1956-2010 KC Slide (no longer included) if photos you edited with it should keep their look.",
           "Era recipes overwrite the profile and every KC slider.",

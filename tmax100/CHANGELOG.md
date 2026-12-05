@@ -18,7 +18,9 @@
   White balance is a new step: on the filter profiles a warm or cool balance acts like an extra color filter.
 - Preset review (Mark: "make sure they are normalized and consistent"): preset descriptions end "Version 0.19.0."
   (as Gold 200's and Kodachrome's; they ended "v0.18.0"); the grain presets' description says the overall strength
-  (peak Amount 35) is a choice, while its shape across tones comes from Kodak's data. grain.py and acutance.py 0.18.0
+  (peak Amount 35) is a choice, while its shape across tones comes from Kodak's data. Grain masks named by role,
+  "Grain midtones" and "Grain highlights" (were "Grain L* 60" / "Grain L* 95"), as Gold 200's; still two - the fewest that
+  fit (the shadow mask fits to about zero), the rule Gold 200 now follows too. grain.py and acutance.py 0.18.0
   copies kept in old/. Settings and IDs unchanged.
 - Compared with 0.18.0: the 15 profiles and the 45 cubes identical apart from the version stamp; the 6 other presets
   differ only in their descriptions;

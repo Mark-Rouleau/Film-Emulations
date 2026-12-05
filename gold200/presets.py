@@ -83,7 +83,7 @@ Revision history
                    Print profile (warm and bright too). On the bright prints (2/3 stop lighter) the masks follow the
                    normal print's grain-vs-tone curve: grain on the bright print peaks lower (input L* 40-50 instead
                    of 50-60; x0.54 vs x0.34 at L* 20, x0.27 vs x0.52 at L* 90), at most 1.29 8-bit levels from the
-                   bright print's own curve with the 35 mm preset (mask-fit tolerance 0.55; T-MAX: Mark could not see
+                   bright print's own curve with the 35 mm preset (1.8's two masks: 1.23 by the same measure as 1.38 for 1.7's three; mask-fit tolerance 0.55; T-MAX: Mark could not see
                    1.47) - one preset set kept (Mark had just cut the presets to two), recorded as a known limit.
                    Names "G200 Grain 35mm" / "G200 Grain 120" (Mark: "change the grain presets by removing the word
                    EDGE"; only one paper ships); UUIDs and mask IDs still from "G200 EDGE Grain <format> 24MP".
@@ -91,7 +91,9 @@ Revision history
                    him (as KC Fill Flash, Kodachrome 2.1, and TMax100 Fill Flash, T-MAX 0.19.0): written as a copy of his
                    Lightroom-saved file (data/lrc_fill_flash_template.xmp) with names, IDs, values and description
                    replaced - see fill_flash_xmp. Grain presets unchanged. Kept as old/presets_1.7.py.
-                   Also (preset review with Mark, same release): G200 Grain Off has no Amount slider (SupportsAmount False,
+                   Also (preset review with Mark, same release): grain presets with two masks, "Grain midtones" and
+                   "Grain highlights" (were three; see RANGES_BY_PAPER["edge"]) - one rule for every film: the fewest
+                   masks that fit the grain-vs-tone curve within the tolerance at the shipped strength; G200 Grain Off has no Amount slider (SupportsAmount False,
                    as the other films' resets - a partial reset means nothing).
 """
 import hashlib, math, os, sys
@@ -137,9 +139,13 @@ RANGES_BY_PAPER = {
                ("Grain midtones", (0.152, 0.471, 0.660, 0.973)),
                ("Grain highlights", (0.445, 0.764, 0.990, 0.995))],
     # 1.4: fitted to the EDGE print's curve (tools/fit_masks.py 1.1, "3 edge"); the broad mask carries most of it
-    "edge": [("Grain shadows", (0.171, 0.408, 0.602, 0.707)),
-             ("Grain midtones", (0.005, 0.437, 0.735, 0.995)),
-             ("Grain highlights", (0.429, 0.779, 0.994, 0.995))],
+    # 1.8 (Gold 200 0.14.0, mask normalization with Mark: "go ahead"): two masks, as T-MAX. The three masks of 1.4 were
+    # needed when the grain was strong (0.7.0: Amount 91 at middle gray, two masks 0.95 levels off); at 0.8.0's strength
+    # (Amount 36 / 25) two masks fit within 0.25 levels (35 mm; the 0.55 tolerance stays). Fitted with tools/fit_masks.py
+    # 1.2 "2 edge" (c <= 0.994 so every mask has a falloff, like 1.4's highlight mask). 1.4's three masks:
+    # shadows (0.171, 0.408, 0.602, 0.707), midtones (0.005, 0.437, 0.735, 0.995), highlights (0.429, 0.779, 0.994, 0.995).
+    "edge": [("Grain midtones", (0.005, 0.537, 0.635, 0.981)),
+             ("Grain highlights", (0.628, 0.953, 0.974, 0.995))],
 }
 RANGES = RANGES_BY_PAPER["endura"]
 PAPER_LABEL = {"endura": "Endura", "edge": "EDGE"}
@@ -224,8 +230,8 @@ def presets():
                         f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "
                         f"{VIEW_WIDTH_IN * KODAK_DISTANCE_IN / VIEW_DISTANCE_IN:.1f} in. wide print at 14 in.): {p:.0f}, {f:.2f}x the grain "
                         "that is just noticeable, set from a measured visibility threshold (blind test). Across tones it follows the film and print "
-                        f"{'' if paper == 'endura' else 'on EDGE paper '}(strongest in the midtones, fading in highlights and deep shadows) through three luminance-range masks "
-                        "('Grain shadows', 'Grain midtones', 'Grain highlights'). Grain size is a choice (Kodak gives none). To change grain presets, delete those three masks in "
+                        f"{'' if paper == 'endura' else 'on EDGE paper '}(strongest in the midtones, fading in highlights and deep shadows) through {len(RANGES_BY_PAPER[paper])} luminance-range masks "
+                        f"({', '.join(repr(n) for n, _ in RANGES_BY_PAPER[paper])}). Grain size is a choice (Kodak gives none). To change grain presets, delete those masks in "
                         "the Masking panel first (applied presets add masks). Grain layer.")
                 legacy = f"G200 Grain {fmt}" if paper == "endura" else f"G200 EDGE Grain {fmt}"
                 name = f"G200 Grain {fmt}"                  # 1.7: "EDGE" dropped from the name (Mark, 2026-11-30)
@@ -234,7 +240,7 @@ def presets():
                                     "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2), "_paper": paper,
                                     "_key": key})
     out["G200 Grain Off"] = ("Grain back to default (Amount 0). Also clears your own grain settings. It cannot remove masks: "
-                             "delete the 'Grain shadows / midtones / highlights' masks in the Masking panel. Profile untouched.",
+                             "delete the 'Grain ...' masks in the Masking panel. Profile untouched.",
                              {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"})
     return out
 

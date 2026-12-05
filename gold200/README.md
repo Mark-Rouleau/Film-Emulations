@@ -130,11 +130,12 @@ Endura profile in 0.13.0.
 - Across tones: grain follows the film and print, as for T-MAX (tmax100/grain.py): print graininess ~ |d print value /
   d negative density| x sqrt(negative density) (Selwyn's law; Kodak gives no granularity curve for Gold), from this
   film's print model, green layer (E-58: green weighs most). Strongest around middle gray; the soft EDGE print keeps
-  more grain at the ends (about x0.5 at L* 90, x0.2 at L* 10). Built as a small global Amount plus three
-  luminance-range masks ("Grain shadows", "Grain midtones", "Grain highlights", shapes fitted by tools/fit_masks.py)
+  more grain at the ends (about x0.5 at L* 90, x0.2 at L* 10). Built as a small global Amount plus two
+  luminance-range masks ("Grain midtones", "Grain highlights"; shapes fitted by tools/fit_masks.py; three masks
+  before 0.14.0, needed only while the grain was stronger - see the CHANGELOG)
   that add LocalGrain; they read the image before the profile, as Lightroom's range masks do (check.py: fit within
   0.55 8-bit levels).
-- Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the three "Grain ..." masks in the
+- Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the "Grain ..." masks in the
   Masking panel before applying another grain preset. G200 Grain Off resets only the global grain.
 - How the strength is set: Kodak's Print Grain Index (PGI) scale starts at the viewer - 25 is "the approximate visual
   threshold for graininess" and 2 units are one just-noticeable difference (Kodak E-58), a 6 % change in granularity
@@ -230,7 +231,7 @@ group "Gold 200"; the grain presets are in the preset group "Gold 200". The guid
 covers using them. Upgrading: quit Lightroom and delete the earlier Gold 200 files (Gold200_*.xmp, G200_*.xmp, including in
 subfolders) from that folder first - Lightroom can keep the old versions on import (seen with 0.4.0 -> 0.5.0: the
 old six-mask presets stayed). Photos that used "Gold 200 + Endura" need another profile chosen. A grain preset should
-add exactly three masks.
+add exactly two masks.
 
 ## License
 Code MIT (LICENSE); profile, presets and LUTs CC BY-NC 4.0 (LICENSE-CONTENT); data traces are facts from Kodak's data sheets,

@@ -58,7 +58,7 @@
        crs:What="Correction"
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
-       crs:CorrectionName="Mask 1"
+       crs:CorrectionName="Grain highlights"
        crs:CorrectionSyncID="263F8A618A73CCB34FCD00A42832B21E"
        crs:LocalExposure="0"
        crs:LocalHue="0"

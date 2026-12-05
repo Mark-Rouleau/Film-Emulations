@@ -35,7 +35,9 @@ Revision history
   0.12.0 2026-11-28  model.py 1.7: stand-in dye data (sources, stated fit and Status M errors, monotone amounts); interlayer
                      green-only 0.42; all-hue smoothness away from black.
   0.11.0 2026-11-28  interlayer values checked as off (model.py 1.6).
-  0.14.0 2026-12-05  G200 Fill Flash: values (Amount 100, Exposure = log2(1 + 2^-0.5), Shadows +85, no color), Mark's mask
+  0.14.0 2026-12-05  grain presets: two masks (EDGE), refitted, still within the 0.55-level tolerance; the comparison with the
+                     former 24 MP presets checks global settings, UUID and mask IDs only.
+                     G200 Fill Flash: values (Amount 100, Exposure = log2(1 + 2^-0.5), Shadows +85, no color), Mark's mask
                      (depth range, intersected radial, centered inside the frame, feather 74) and only 16 lines changed from his file; named in the guide.
   0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
                      ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
@@ -335,9 +337,9 @@ _old = _P16.presets()
 for n in mid_exp:
     o = _old[_LEG(n)][1]; c = PR.presets()[n][1]
     t = (REL / "Presets" / (n.replace(" ", "_") + ".xmp")).read_text(encoding="utf-8")
-    ok({k: o[k] for k in PR.GRAIN_KEYS} == {k: c[k] for k in PR.GRAIN_KEYS} and np.array_equal(o["_local"], c["_local"])
+    ok({k: o[k] for k in PR.GRAIN_KEYS} == {k: c[k] for k in PR.GRAIN_KEYS}
        and f'crs:UUID="{PR._id(_LEG(n))}"' in t and PR._id(_LEG(n) + "m0") in t,
-       f"{n}: same settings, masks, UUID and mask IDs as the former \"{_LEG(n)}\"")
+       f"{n}: same global settings, UUID and mask IDs as the former \"{_LEG(n)}\" (masks refitted in 0.14.0: two)")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
 ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)} (and {PR.FILL_NAME})")
 Lg = np.linspace(0.02, 0.98, 400)
@@ -353,7 +355,7 @@ for n, want_mid in mid_exp.items():
     ok(abs(mid_eff - want_mid) <= 1.5 and st["GrainSize"] == "70", f"{n}: effective Amount {mid_eff:.1f} at middle gray (rule {want_mid}), Size {st['GrainSize']}")
     lv = err * PR.LEVELS_PER_AMOUNT
     ok(lv <= FIT_LEVELS[paper], f"{n}: masks fit the {paper} tone curve within {lv:.2f} 8-bit levels (<= {FIT_LEVELS[paper]}; T-MAX: Mark could not see 1.47)")
-    ok(eff.max() <= 100 and len(rng) == 3 and all(a < b < c < d for a, b, c, d in rng) and
+    ok(eff.max() <= 100 and len(rng) == len(PR.RANGES_BY_PAPER[paper]) == (2 if paper == "edge" else 3) and all(a < b < c < d for a, b, c, d in rng) and
        min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
        f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
 st, loc, rng = got["G200 Grain Off"]

@@ -19,7 +19,14 @@
   describe the preset.
 - Preset review (Mark: "make sure they are normalized and consistent"): G200 Grain Off has no Amount slider (as the other
   films' resets). The guide and README.md say why there is no acutance preset (E-7022 has no MTF curve).
-- Unchanged: profiles, LUTs and grain presets (version stamp only).
+- Grain masks normalized across the films (Mark: "go ahead"): G200 Grain 35mm and 120 now add two masks, "Grain
+  midtones" and "Grain highlights" (were three: shadows, midtones, highlights). One rule for every film: the fewest
+  masks that fit the film's grain-vs-tone curve within the tolerance at the shipped strength. Three were needed when
+  the grain was strong (0.7.0, Amount 91 at middle gray: two masks were 0.95 levels off); at 0.8.0's strength two fit
+  within 0.32 levels (35 mm) / 0.24 (120), tolerance 0.55. On the bright prints the largest difference from their own
+  grain curve is 1.23 levels (was 1.38 by the same measure). Strength at middle gray, global settings, UUIDs and mask
+  IDs unchanged. tools/fit_masks.py 1.2 (1.1 in old/tools/): masks keep a falloff at the white end.
+- Unchanged: profiles, LUTs (version stamp only).
 
 ## 0.13.1 - 2026-12-01
 - ProPhoto LUTs fixed (Mark: "lets fix Gold's prophoto lut"). 0.13.0's LUTs (cube)/ProPhoto/*.cube used ProPhoto

@@ -28,8 +28,8 @@ CONTENTS
                 Strength from Kodak's Print Grain Index for Gold 200 at a full-screen view, set from a
                 measured visibility threshold (blind test); grain size is a choice. Smaller views show
                 less grain.
-                Grain follows tone like the film's prints (strongest in midtones) through three masks
-                ("Grain shadows / midtones / highlights"); to change grain presets, delete those masks in
+                Grain follows tone like the film's prints (strongest in midtones) through two masks
+                ("Grain midtones / highlights"); to change grain presets, delete those masks in
                 the Masking panel first.
  Gold200_for_Lightroom_Guide.pdf   the guide: which profile to use, grain, LUTs, installing, how it was made
  LUTs (cube)\   one per profile: sRGB / Rec.709 (33 points); Display P3\ (33 points);
@@ -46,7 +46,8 @@ INSTALL (Lightroom Classic / Camera Raw)
  G200_*.xmp, also inside subfolders such as "Gold 200"); Lightroom can keep the old versions when you import.
  From 0.13.0 there is no Endura print and no Endura grain presets; photos that used "Gold 200 + Endura" need
  another profile chosen.
- A grain preset should add exactly three masks: "Grain shadows", "Grain midtones", "Grain highlights".
+ A grain preset should add exactly two masks: "Grain midtones", "Grain highlights" (0.13.x presets added three;
+ delete those from photos before applying a new grain preset).
  Order of work: correct the exposure first with Lightroom's Exposure slider only (leave Contrast, Highlights,
  Shadows, Whites and Blacks at zero - the profile supplies the tone); then set white balance so grays are neutral;
  then pick "Gold 200 Lab Print" (or its warm or bright versions) in the Profile Browser (group "Gold 200"). The profile

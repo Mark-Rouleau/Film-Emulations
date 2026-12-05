@@ -30,6 +30,9 @@ Changes per release, newest first. Each release's README.txt has the install and
    - KC Grain's description and the guide give the measured file-size effect (x1.36 on 12 MP, x0.84 on 42 MP) and the
      Amounts that match (15 / 25); one preset for every file size is a choice.
    - KC Classic Slide (the -1/3 stop), KC Old Lens and the print presets' color tweaks are labeled as choices, not film data.
+   - KC Grain's mask and the recipes' grain mask are named "Grain highlights" (were "Mask 1" / "<recipe> highlights"), as T-MAX's and Gold 200's grain masks are named by
+     role. It stays one mask (grain fades to about half in the brightest tones); the grain-vs-tone curve behind it
+     comes from a research script outside the repository, so it was not refitted.
    - Generator labels in the files: make_presets.py 1.35, make_recipes.py 1.26 (they said 1.23 and 1.15).
    - make_recipes 1.26 (1.25 kept). Settings and internal IDs of every preset and recipe unchanged.
  * make_presets 1.35 (1.34 kept), make_guide 1.56 (1.55 kept). Profiles and LUTs byte-identical to 2.0.

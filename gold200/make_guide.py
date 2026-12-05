@@ -6,7 +6,7 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.2 2026-12-05 (Gold 200 0.14.0: G200 Fill Flash - a "Fill flash" section after the grain presets; no-acutance note in the grain list (no MTF data); quick start reordered (Mark):
+Revisions: 1.2 2026-12-05 (Gold 200 0.14.0: G200 Fill Flash - a "Fill flash" section after the grain presets; no-acutance note in the grain list (no MTF data); two grain masks (were three); quick start reordered (Mark):
            exposure first with the Exposure slider only, other tone sliders at zero, then white balance, profile, presets; 1.1 kept as old/make_guide_1.1.py).
            1.1 2026-12-01 (Gold 200 0.13.1: ProPhoto LUTs are gamma 1.8, as ProPhoto RGB documents). 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
            1.0 text corrected the same day, before release: preset names without "EDGE" (presets.py 1.7).
@@ -98,7 +98,7 @@ def story():
     NL(5, "Only then make any creative changes; every slider still works with the profile, but the tone sliders reshape the film's curve.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the film and the print: it alone sets Gold 200's color and tone, "
       "and the photo looks right with the profile and nothing else. The <b>grain presets</b> are optional; they set only the grain "
-      "sliders and three grain masks. The <b>LUTs</b> carry the profiles to other apps.")
+      "sliders and two grain masks. The <b>LUTs</b> carry the profiles to other apps.")
 
     P("Profiles (Profile Browser &gt; Gold 200)", H1)
     S.append(tbl([["Profile", "What it is"],
@@ -147,11 +147,11 @@ def story():
               "<b>Any file size.</b> Lightroom scales grain with the image, so 12 MP and 42 MP files would need only -9 % and +5 % of this "
               "Amount, below the difference anyone can see in pictures. One preset per format covers every file size.",
               "<b>Grain follows tone,</b> as on a print from a negative: strongest in the midtones, fading in the highlights and the deepest "
-              "shadows. Each preset adds three masks (\"Grain shadows\", \"Grain midtones\", \"Grain highlights\") to do this.",
-              "<b>Changing grain presets:</b> a preset cannot delete masks, so delete the three \"Grain ...\" masks in the Masking panel "
+              "shadows. Each preset adds two masks (\"Grain midtones\", \"Grain highlights\") to do this.",
+              "<b>Changing grain presets:</b> a preset cannot delete masks, so delete the two \"Grain ...\" masks in the Masking panel "
               "before applying another grain preset. G200 Grain Off resets only the global grain.",
               "<b>On the bright profiles</b> the masks follow the normal print. On the lighter print, grain would peak in slightly darker "
-              "tones; the largest difference is about 1.3 levels out of 255, below what was visible in earlier tests.",
+              "tones; the largest difference is about 1.2 levels out of 255, below what was visible in earlier tests.",
               "<b>No sharpness (acutance) preset.</b> Kodak's Gold 200 data sheet gives no MTF curve, so there is no film data to set one "
               "from (the other films' acutance settings come from Kodak's MTF curves)."]:
         BL(t)

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Grain presets: Lightroom grain shaped by luminance-range masks so print graininess follows the film.
 0.19.0 (2026-12-05, preset review with Mark): descriptions end "Version <VERSION>." (as Gold 200's; was "v<VERSION>") and say
-the overall strength (PEAK_AMOUNT) is a choice. Settings unchanged. 0.18.0's file kept as old/grain_0_18_0.py.
+the overall strength (PEAK_AMOUNT) is a choice; masks named by role, "Grain midtones" / "Grain highlights" (were
+"Grain L* 60" / "Grain L* 95"), as Gold 200's. Settings and mask IDs unchanged. 0.18.0's file kept as old/grain_0_18_0.py.
 
 Model (per development variant):
   print graininess(v_out) ~ |d v_out / d D_neg| * sigma_D(D_neg)
@@ -34,6 +35,7 @@ PLATEAU = 0.02                      # every mask needs b < c: a zero-width plate
 PEAK_AMOUNT = 35.0                  # D-76 Normal peak, Mark's choice ("moderate")
 GRAIN_SIZE, GRAIN_ROUGHNESS = 25, 50
 KNOTS = np.array([0.05, 0.60, 0.95])   # L* knots: shadows / midtone peak / highlights (v0.9.0)
+MASK_NAMES = ("Grain shadows", "Grain midtones", "Grain highlights")   # 0.19.0: named by role as Gold 200's (were "Grain L* 5 / 60 / 95"); mask IDs unchanged
 # Fit error vs mask count for the single preset (max, 8-bit levels): 3 masks 0.47, 9 masks 0.18; the
 # shadow mask fits to ~0 and is dropped (MIN_LOCAL), leaving 2 masks. Lightroom prediction error on
 # validation exports is ~0.3 levels and Mark could not see a 1.47-level difference, so 2-3 suffice.
@@ -169,7 +171,7 @@ def write_preset(path, name, group, desc, base, local, uuid_key=None):
        crs:What="Correction"
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
-       crs:CorrectionName="Grain L* {KNOTS[i]*100:.0f}"
+       crs:CorrectionName="{MASK_NAMES[i]}"
        crs:CorrectionSyncID="{_id(name + 'c' + str(i))}"
        crs:LocalExposure="0"
        crs:LocalHue="0"
