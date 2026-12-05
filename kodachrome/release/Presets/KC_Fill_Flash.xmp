@@ -1,0 +1,132 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00        ">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Normal"
+   crs:Cluster=""
+   crs:UUID="790507A65785A2C23DF6A3E3B23FB560"
+   crs:SupportsAmount2="True"
+   crs:SupportsAmount="True"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="True"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:RequiresRGBTables="False"
+   crs:ShowInPresets="True"
+   crs:ShowInQuickActions="False"
+   crs:CameraModelRestriction=""
+   crs:Copyright=""
+   crs:ContactInfo=""
+   crs:Version="19.0.1"
+   crs:CompatibleVersion="302186496"
+   crs:ProcessVersion="15.4"
+   crs:HasSettings="True">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">KC Fill Flash</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:ShortName>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default"/>
+    </rdf:Alt>
+   </crs:ShortName>
+   <crs:SortName>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default"/>
+    </rdf:Alt>
+   </crs:SortName>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Kodachrome (KC)</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Fill flash: light added to near subjects, falling off toward the frame edges, like an on-camera flash about half a stop under the ambient light. Exposure +0.77 is what that light adds where the sun already falls; Shadows +85 lifts the shaded parts of the subject more, as added light does. No color change: flash on daylight film is neutral. A photo technique, not film data; strength chosen in test photos. The mask intersects Depth Range (the nearest part of each photo's depth, so on a scene with no near subject the foreground gets the light) with a large radial; needs a recent Lightroom with Depth Range masking (made in Lightroom Classic 16). Amount scales it. A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.</rdf:li>
+    </rdf:Alt>
+   </crs:Description>
+   <crs:MaskGroupBasedCorrections>
+    <rdf:Seq>
+     <rdf:li>
+      <rdf:Description
+       crs:What="Correction"
+       crs:CorrectionAmount="1"
+       crs:CorrectionActive="true"
+       crs:CorrectionName="Fill Flash"
+       crs:CorrectionSyncID="60BB1F8B93815DDA418BA22D0E0201DA"
+       crs:LocalExposure="0"
+       crs:LocalHue="0"
+       crs:LocalSaturation="0"
+       crs:LocalContrast="0"
+       crs:LocalClarity="0"
+       crs:LocalSharpness="0"
+       crs:LocalBrightness="0"
+       crs:LocalToningHue="240"
+       crs:LocalToningSaturation="0"
+       crs:LocalExposure2012="0.192500"
+       crs:LocalContrast2012="0"
+       crs:LocalHighlights2012="0"
+       crs:LocalShadows2012="0.85"
+       crs:LocalWhites2012="0"
+       crs:LocalBlacks2012="0"
+       crs:LocalClarity2012="0"
+       crs:LocalDehaze="0"
+       crs:LocalLuminanceNoise="0"
+       crs:LocalMoire="0"
+       crs:LocalDefringe="0"
+       crs:LocalTemperature="0"
+       crs:LocalTint="0"
+       crs:LocalTexture="0"
+       crs:LocalGrain="0"
+       crs:LocalGlow="0"
+       crs:LocalCurveRefineSaturation="100">
+      <crs:CorrectionMasks>
+       <rdf:Seq>
+        <rdf:li>
+         <rdf:Description
+          crs:What="Mask/RangeMask"
+          crs:MaskActive="true"
+          crs:MaskName="Depth Range 1"
+          crs:MaskBlendMode="0"
+          crs:MaskInverted="false"
+          crs:MaskSyncID="98E83F1D9D84D1F578DE01EBC02AB114"
+          crs:MaskValue="1">
+         <crs:CorrectionRangeMask
+          crs:Version="4"
+          crs:Type="-1"
+          crs:Invert="false"
+          crs:SampleType="0"
+          crs:DepthRange="0.000000 0.000000 0.468646 0.722772"
+          crs:LuminanceDepthSampleInfo="0 0.189192 0.808155"/>
+         </rdf:Description>
+        </rdf:li>
+        <rdf:li
+         crs:What="Mask/CircularGradient"
+         crs:MaskActive="true"
+         crs:MaskName="Radial Gradient 1"
+         crs:MaskBlendMode="1"
+         crs:MaskInverted="true"
+         crs:MaskSyncID="B635F7ECF7E0F0BE0215C7B9272971B4"
+         crs:MaskValue="0"
+         crs:Top="0.020000"
+         crs:Left="0.020000"
+         crs:Bottom="0.980000"
+         crs:Right="0.980000"
+         crs:Angle="0"
+         crs:Midpoint="50"
+         crs:Roundness="0"
+         crs:Feather="74"
+         crs:Flipped="false"
+         crs:Version="2"/>
+       </rdf:Seq>
+      </crs:CorrectionMasks>
+      </rdf:Description>
+     </rdf:li>
+    </rdf:Seq>
+   </crs:MaskGroupBasedCorrections>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>

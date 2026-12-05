@@ -1,4 +1,4 @@
-"""make_guide.py 1.0 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
+"""make_guide.py 1.2 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
 
 Layout as the Kodachrome guide (kodachrome/src/make_guide.py 1.44+): title, contents, Part 1 "Using it" (quick start,
 the pieces, profiles, which profile, grain, LUTs, installing, tips and limits, FAQ), Part 2 "Background" (Gold 200 in
@@ -6,7 +6,8 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.1 2026-12-01 (Gold 200 0.13.1: ProPhoto LUTs are gamma 1.8, as ProPhoto RGB documents). 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
+Revisions: 1.2 2026-12-05 (Gold 200 0.14.0: G200 Fill Flash - a "Fill flash" section after the grain presets; 1.1 kept as old/make_guide_1.1.py).
+           1.1 2026-12-01 (Gold 200 0.13.1: ProPhoto LUTs are gamma 1.8, as ProPhoto RGB documents). 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
            1.0 text corrected the same day, before release: preset names without "EDGE" (presets.py 1.7).
 Requires reportlab.
 """
@@ -23,7 +24,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B                                          # VERSION, INSPIRED, TM_NOTICE, profile names
 
-GUIDE_VERSION = "1.1"
+GUIDE_VERSION = "1.2"
 OUT_NAME = "Gold200_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE.replace("Kodak, Gold, Endura, Ektacolor and Edge", "Kodak, Gold, Endura, Ektacolor, Edge and VISION3") +
       " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -149,6 +150,15 @@ def story():
               "<b>On the bright profiles</b> the masks follow the normal print. On the lighter print, grain would peak in slightly darker "
               "tones; the largest difference is about 1.3 levels out of 255, below what was visible in earlier tests."]:
         BL(t)
+
+    P("Fill flash", H1)                                                                    # 1.2 (0.14.0)
+    P("<b>G200 Fill Flash</b> lights near subjects the way an on-camera fill flash does, falling off toward the edges of the frame. "
+      "Its mask intersects Lightroom's Depth Range (the nearest part of each photo's depth) with a large radial. Exposure +0.77 is the "
+      "light a flash about half a stop under the ambient light adds where the sun already falls; Shadows +85 lifts the shaded parts of "
+      "the subject more, as added light does. No color change: flash on daylight film is neutral. It is a photo technique, not film "
+      "data, and its strength was chosen in test photos; use Amount to adjust. On a scene with no near subject the foreground gets the "
+      "light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill Flash mask in the Masking panel.")
+    P("<b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.")
 
     P("Using the LUTs in other apps", H1)
     P("The folder <b>LUTs (cube)</b> holds the four profiles as .cube files: <b>sRGB</b> (top of the folder - also right for Rec.709 "

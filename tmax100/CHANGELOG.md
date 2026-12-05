@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.19.0 - 2026-12-05
+- New preset TMax100 Fill Flash (Mark's preset, reviewed and tested with him; also KC Fill Flash in Kodachrome 2.1 and
+  G200 Fill Flash in Gold 200 0.14.0): a mask of Lightroom's Depth Range (near subjects) intersected with a large
+  radial whose handles sit 2 % inside the frame (Mark: "the outer handles should sit within the frame when possible"),
+  Exposure +0.77 and Shadows +85, Temperature 0. Light model: a flash u stops under the ambient light adds
+  log2(1 + 2^-u) stops where the sun already falls and lifts shaded parts more; Mark chose u = 0.5 from test presets at
+  2, 1.5, 1 and 0.5 stops (2 was "overly subtle"); Shadows +85 judged by eye, not measured. Mark's draft (Exposure +1.00
+  at mask Amount 133, Temperature +20 - on these Treatment-Color profiles a color filter) changed to the above. Its
+  description, the guide and README.md call it a starting point: move or rotate the radial, change the depth mask's
+  feathering or widen the radial's feather (Mark). extras.py writes it from Mark's Lightroom-saved file
+  (data/lrc_fill_flash_template.xmp.txt - .txt so the source zip holds no importable .xmp; 0.18.0's extras.py kept as
+  old/extras_0_18_0.py); test_grain.py checks its values, mask and that only 16 lines differ; package.py expects 7
+  presets.
+- Guide 1.13 (1.12 kept as old/make_guide_1_12.py): section "Edge burn, fill flash and reset"; mask tip.
+- Compared with 0.18.0: the 15 profiles, the 6 other presets and the 45 cubes identical apart from the version stamp;
+  all tests 0 failures; package.py passes.
+
 ## 0.18.0 - 2026-12-01
 From the review against the Gold 200 methodology (Mark: "do 2 and 4").
 - Push+1 profiles retired (5 profiles and their cubes). Kodak gives EI 200 the same D-76 time as EI 100, so Push+1

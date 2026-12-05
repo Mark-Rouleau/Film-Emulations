@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.0 (December 2, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.1 (December 5, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -8,7 +8,8 @@ CONTENTS
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (5): KC Classic Slide, KC Old Lens, KC Grain, KC Projector Fading 20 min, KC Reset All
+ Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain, KC Projector Fading 20 min, KC Fill Flash,
+            KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
@@ -16,6 +17,22 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 2.0
+ * NEW preset KC Fill Flash: light from an on-camera fill flash on near subjects, falling off toward the frame edges
+   (a mask: Lightroom's Depth Range intersected with a large radial). Exposure +0.77 - what a flash half a stop under
+   the ambient light adds - plus Shadows +85, because added light lifts the shaded parts of a subject most. No color
+   change. A photo technique, not film data; the strength was chosen in test photos. Needs a recent Lightroom with
+   Depth Range masking. It is a starting point: move or rotate the radial, change the depth mask's feathering or
+   widen the radial's feather to suit each photo. To remove it, delete its mask in the Masking panel.
+ * KC Reset All's description and the guide's mask tip mention the new mask. Guide 1.56 (Presets table).
+   Profiles, LUTs, recipes and the other presets unchanged.
+
+UPGRADING FROM 2.0
+ 1. Import KC Fill Flash and KC Reset All from Presets\ (into "Kodachrome (KC)"; replace KC Reset All when asked).
+ 2. Replace your copy of the guide.
+ FROM 1.35 OR OLDER: first follow the 2.0 steps below, using this release's files.
+
+---- Release 2.0 notes ----
 CHANGED SINCE 1.35
  * Five profiles. The later Kodachrome is now three: 1955-1973 KC Slide (Kodachrome, II and X) and two profiles built
    from Kodak's published data, 1974-2010 KC Slide K25 and 1974-2010 KC Slide K64, with small corrections measured

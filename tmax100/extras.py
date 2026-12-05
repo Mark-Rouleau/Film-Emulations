@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Extra presets (v0.15.0): darkroom edge burn and a reset. Both in the "TMax 100" preset group.
+"""Extra presets (v0.15.0; fill flash v0.19.0): darkroom edge burn, a reset and a fill flash. All in the "TMax 100"
+preset group. (0.18.0's version kept as old/extras_0_18_0.py.)
+
+TMax100 Fill Flash (v0.19.0) - Mark's fill-flash preset, as KC Fill Flash (Kodachrome 2.1) and G200 Fill Flash (Gold 200
+    0.14.0): a Depth Range mask (near subjects) intersected with a large radial whose handles sit inside the frame;
+    Exposure +0.77 = log2(1 + 2^-0.5), the light a flash half a stop under the ambient adds where the sun already falls,
+    plus Shadows +85 for the shaded parts (judged by eye); Temperature 0 (on these profiles, which run with Treatment
+    Color, a temperature shift would act like a color filter). Mark chose 0.5 stop from tests at 2, 1.5, 1 and 0.5.
+    A photo technique, not film data. Written as a copy of Mark's Lightroom-saved preset
+    (data/lrc_fill_flash_template.xmp.txt - .txt so the source zip holds no importable .xmp) with only names, IDs, these values, the radial and the description replaced.
 
 TMax100 Edge Burn - darkroom practice, not film data (taste, labeled as such). Printers commonly gave the
     print's edges and corners extra exposure to hold the eye in the frame. Lightroom Post-Crop Vignette,
@@ -90,6 +99,39 @@ def write(path, name, settings, amount, desc, version):
     with open(path, "w", newline="\n") as f:
         f.write(x)
 
+FILL_FILE, FILL_NAME = "tmax100_fill_flash.xmp", "TMax100 Fill Flash"
+FILL_U, FILL_EXP, FILL_SHADOWS = 0.5, 0.77, 85
+FILL_RADIAL = (0.02, 0.02, 0.98, 0.98)   # Top, Left, Bottom, Right (Mark: "the outer handles should sit within the frame when possible")
+FILL_DESC = ("Fill flash: light added to near subjects, falling off toward the frame edges, like an on-camera flash about half a "
+             "stop under the ambient light. Exposure +0.77 is what that light adds where the sun already falls; Shadows +85 lifts "
+             "the shaded parts of the subject more, as added light does. Temperature unchanged (it would act like a color filter "
+             "on these profiles). A photo technique, not film data; strength chosen in test photos. The mask intersects Depth "
+             "Range (the nearest part of each photo's depth, so on a scene with no near subject the foreground gets the light) "
+             "with a large radial; needs a recent Lightroom with Depth Range masking (made in Lightroom Classic 16). Amount "
+             "scales it. A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.")
+
+def fill_flash_xmp(version):
+    with open(os.path.join(HERE, "data", "lrc_fill_flash_template.xmp.txt"), encoding="utf-8") as f:
+        t = f.read()
+    h = lambda k: uuid.uuid5(uuid.NAMESPACE_URL, "tmax-extra:" + FILL_NAME + k).hex.upper()
+    for a, b in [('crs:UUID="B2430C73F5DB0A44883A7A46F3239345"', f'crs:UUID="{h("")}"'),
+                 ('crs:CorrectionSyncID="B96D569CACD9334FB02B52621499E7BB"', f'crs:CorrectionSyncID="{h(":c")}"'),
+                 ('crs:MaskSyncID="0D4EF552D075C349ADE321FFE45EB3E9"', f'crs:MaskSyncID="{h(":d")}"'),
+                 ('crs:MaskSyncID="B38575C835E91B40A73D12F5A7A57757"', f'crs:MaskSyncID="{h(":r")}"'),
+                 ('>KC Flash Photography<', f'>{FILL_NAME}<'), ('>Kodachrome (KC)<', f'>{GROUP}<'),
+                 ('crs:CorrectionAmount="1.33"', 'crs:CorrectionAmount="1"'),
+                 ('crs:CorrectionName="Flash Photography"', 'crs:CorrectionName="Fill Flash"'),
+                 ('crs:LocalExposure2012="0.25"', f'crs:LocalExposure2012="{FILL_EXP / 4:.6f}"'),
+                 ('crs:LocalShadows2012="0"', f'crs:LocalShadows2012="{FILL_SHADOWS / 100:.2f}"'),
+                 ('crs:LocalTemperature="0.2"', 'crs:LocalTemperature="0"'),
+                 ('crs:Top="-0.049021"', f'crs:Top="{FILL_RADIAL[0]:.6f}"'), ('crs:Left="-0.183945"', f'crs:Left="{FILL_RADIAL[1]:.6f}"'),
+                 ('crs:Bottom="1.031279"', f'crs:Bottom="{FILL_RADIAL[2]:.6f}"'), ('crs:Right="1.106377"', f'crs:Right="{FILL_RADIAL[3]:.6f}"'),
+                 ('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>',
+                  f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{FILL_DESC} v{version}</rdf:li>')]:
+        assert t.count(a) == 1, a
+        t = t.replace(a, b)
+    return t
+
 if __name__ == "__main__":
     import sys
     sys.path.insert(0, HERE)
@@ -98,3 +140,6 @@ if __name__ == "__main__":
     for fn, name, settings, amount, desc in PRESETS:
         write(os.path.join(HERE, "presets", fn), name, settings, "True" if amount else "False", desc, VERSION)
         print(os.path.join("presets", fn))
+    with open(os.path.join(HERE, "presets", FILL_FILE), "w", newline="\n", encoding="utf-8") as f:   # 0.19.0
+        f.write(fill_flash_xmp(VERSION))
+    print(os.path.join("presets", FILL_FILE))

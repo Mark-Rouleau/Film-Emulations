@@ -1,4 +1,6 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.0 = guide 1.55).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.1 = guide 1.56).
+1.56 (2026-12-05): KC Fill Flash row in the Presets table (Mark's fill-flash preset); KC Reset All row and the mask tip name its mask.
+Subtitle Release 2.1. 1.55 kept as make_guide_v1.55.py.
 1.55 (2026-12-03): every era recipe includes KC Grain (Mark: "let's add grain to all the recipes"): Presets column of the recipe
 table and the note under it. 1.54 kept as make_guide_v1.54.py.
 1.54 (2026-12-03): one grain preset again, KC Grain (Kodachrome 64's measured grain for files of about 24 MP; Mark: "it does add a
@@ -84,7 +86,7 @@ TOC = TableOfContents(); TOC.levelStyles = [ParagraphStyle("toc0", parent=C, fon
 TOC.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
                              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
 P("Kodachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=colors.HexColor("#7a1f12")))
-P(f"{INSPIRED} &nbsp;|&nbsp; Release 2.0 &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P(f"{INSPIRED} &nbsp;|&nbsp; Release 2.1 &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
 P("Kodachrome: my white whale", H1)                                                                       # 1.51: Mark's intro
 P("After discovering hundreds of Kodachrome slides, I became obsessed with capturing the film's unique look in Lightroom. Unfortunately, "
   "the presets and profiles I found often fell short: they ended up looking either like a parody of the beloved film or something so far "
@@ -133,7 +135,8 @@ S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Old Lens", "Lens distortion -4, lens vignetting -15; Texture +5, Clarity 0; Glow: Diffusion 30, Range 25, Spread 75", "Uncoated 1940s lenses: mild barrel distortion, corner falloff, slightly softer detail (KC Classic Slide minus 5 - apply after it) and a soft glow around bright areas (veiling flare). Glow needs Lightroom Classic 16."],
   ["KC Projector Fading 20 min", "Color Grading: highlight and global wheels hue 97, saturation 11 / 4; luminance highlights +15, global +9, midtones -1. The effect is linear in projection time: Amount 50 = about 10 min, 150 = about 30 min, 200 = about 40 min", "Projector fading, from Wilhelm's measured loss of Kodachrome's magenta dye (1993, ch. 6): light tones turn green, pale skies teal, shadows barely change. 20 minutes is Wilhelm's limit for critical viewing; side by side the change shows from about 10. Optional - the profiles show unfaded slides. Apply after the profile."],
   ["KC Grain", "Grain Amount 21, Size 14, Roughness 50; a highlight mask (luminance range) lowers it in the brightest tones", "Kodachrome 64's grain as Kodak measured it (RMS granularity 10, E-55), matched at mid-gray on a file of about 24 MP; Kodachrome 25's (9) is too close to tell apart. Film grain fades in the highlights; Lightroom's does not, hence the mask. Barely visible at 100 % - a touch of analog texture. Optional; raise Amount for more."],
-  ["KC Reset All", "Returns everything the KC presets set to default, grain, glow and fading included", "Leaves profile, white balance and masks alone (delete a KC Grain mask in the Masking panel)."],
+  ["KC Fill Flash", "A mask: Depth Range (near subjects) intersected with a large radial; Exposure +0.77, Shadows +85, no color change", "An on-camera fill flash about half a stop under the ambient light: +0.77 is the light it adds where the sun already falls, and the shadows on the subject rise more, as added light does. Neutral, as flash on daylight film is. A photo technique, not film data; strength chosen in test photos. On a scene with no near subject the foreground gets the light. Needs a recent Lightroom with Depth Range masking. A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo."],
+  ["KC Reset All", "Returns everything the KC presets set to default, grain, glow and fading included", "Leaves profile, white balance and masks alone (delete a KC Grain or KC Fill Flash mask in the Masking panel)."],
   ["Print presets (4)", "Tone curve, saturation, a few color tweaks", "See next section. KC Reset Print clears them."]],
   [1.35, 2.55, 3.1]))
 P("Not included, on purpose: a Daylight white-balance preset (it read as a wrong white balance, because the profiles already assume a balanced slide) "
@@ -200,7 +203,7 @@ for t in ["<b>Photoshop:</b> Layer &gt; New Adjustment Layer &gt; Color Lookup, 
 kl0 = len(S)
 P("Tips and known limits", H1)
 for t in ["Lightroom presets set fixed values: applying one again changes nothing, and it replaces your own values for the same sliders.",
-          "A preset cannot delete a mask. KC Grain (and the grain presets of earlier releases) adds a highlight mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
+          "A preset cannot delete a mask. KC Grain (and the grain presets of earlier releases) adds a highlight mask, and KC Fill Flash a Fill Flash mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
           "Resets also clear your own edits to the same sliders.",
           "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes. Exception: keep 1956-2010 KC Slide (no longer included) if photos you edited with it should keep their look.",
           "Era recipes overwrite the profile and every KC slider.",

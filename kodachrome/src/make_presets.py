@@ -1,7 +1,12 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.0 = make_presets 1.34; 1.33 kept as make_presets_v1.33.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.1 = make_presets 1.35; 1.34 kept as make_presets_v1.34.py,
+1.33 as make_presets_v1.33.py,
 1.32 as make_presets_v1.32.py,
 1.31 as make_presets_v1.31.py,
 1.30 as make_presets_v1.30.py).
+1.35 (2026-12-05): new KC Fill Flash (Mark's preset, reviewed): a depth range intersected with a large radial, Exposure +0.77 and
+Shadows +85, neutral color. Written as an exact copy of Mark's Lightroom-saved preset (data/lrc_fill_flash_template.xmp), as the grain
+template is; see fill_flash_xmp below. KC Reset All's description names the Fill Flash mask. Same function in gold200/presets.py and
+tmax100/extras.py.
 1.34 (2026-12-03): one grain preset again, KC Grain = the 1.32 KC Grain 24MP settings (Kodachrome 64, Amount 21, Size 14,
 highlight mask LocalGrain -0.09) and its internal ID. Mark: "even though it's barely visible at 100%, it does add a kind of
 analog effect that is missing from pure digital, but let's keep it simple-- k25 and k64 are too close together to bother with,
@@ -200,7 +205,7 @@ P = {
   "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
-  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Old Lens mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW}),
+  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain or KC Fill Flash mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW}),
   "KC Gallery Print": (GP, "Exhibition print from a Kodachrome slide: a generic gallery-print look, not one specific material. Deep but open blacks, firm mid-tones, a gentle shoulder, neutral paper white; colors as the slide apart from a slight saturation lift. Tone curve fitted to scans of 203 museum prints (161 dye transfers, 42 Cibachromes), so it includes how museums photograph prints. Ilford's published figures for Ilfochrome point to a print closer to the slide than this. Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 11), (16, 16), (32, 28), (64, 54), (96, 89), (128, 133), (160, 174), (192, 204), (224, 225), (240, 240), (255, 249)],
             Saturation="+5")),
@@ -288,3 +293,47 @@ for _n, (_g, _d, _s) in P.items():
     if isinstance(_s, dict) and "_rangemask" in _s and set(_s) - {"_rangemask"} == set(GRAIN):
         (out / f"{_n.replace(' ', '_')}.xmp").write_text(_from_template(_n, _g, _d, _s, _s["_rangemask"]), encoding="utf-8", newline="\n")
         print("template-built", _n)
+
+# 1.35 (2026-12-05): KC Fill Flash. Mark made the preset in Lightroom Classic (KC_Flash_Photography.xmp, kept unchanged as
+# data/lrc_fill_flash_template.xmp): a Depth Range mask (nearest ~47 % of each photo's depth, fading out by ~72 %) intersected with a
+# large feathered radial (Lightroom stores Intersect as Subtract + Invert: MaskBlendMode 1, MaskInverted true). Reviewed and tested
+# with Mark (test 0.1, 0.2): his Exposure +1.00 at mask Amount 133 (stored 0.25 = EV / 4 - confirmed by Mark's slider readout of
+# test 0.1) and a warm Temperature +20 became: light model of added light - Exposure = log2(1 + 2^-u) for a flash u stops under the
+# ambient light (the gain where the ambient light already falls) plus a local Shadows lift for the shaded parts, which added light
+# raises most; no color shift (flash on daylight film is neutral). Mark chose u = 0.5 of 1.5 / 1.0 / 0.5 ("the .5 fill flash looks
+# best"; 0.1's u = 2 was "overly subtle"): Exposure +0.77, Shadows +85 (Shadows judged by eye, not measured). Radial centered
+# and inside the frame (FILL_RADIAL; Mark's reached past every edge, centered at x 0.46). Amount 100.
+FILL_U, FILL_EXP, FILL_SHADOWS = 0.5, 0.77, 85
+FILL_RADIAL = (0.02, 0.02, 0.98, 0.98)   # Top, Left, Bottom, Right: Mark (2026-12-05): "the radial gradient is also a little too large-- the
+# outer handles should sit within the frame when possible" - his ellipse reached past every edge; now 2 % inside each edge
+assert abs(__import__("math").log2(1 + 2 ** -FILL_U) - FILL_EXP) < 0.005
+FILL_DESC = ("Fill flash: light added to near subjects, falling off toward the frame edges, like an on-camera flash about half a stop "
+             "under the ambient light. Exposure +0.77 is what that light adds where the sun already falls; Shadows +85 lifts the shaded "
+             "parts of the subject more, as added light does. No color change: flash on daylight film is neutral. A photo technique, not "
+             "film data; strength chosen in test photos. The mask intersects Depth Range (the nearest part of each photo's depth, so on a "
+             "scene with no near subject the foreground gets the light) with a large radial; needs a recent Lightroom "
+             "with Depth Range masking (made in Lightroom Classic 16). Amount scales it. A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.")
+def fill_flash_xmp(name, grp, desc, key):
+    """Mark's Lightroom-saved preset with only name, group, description, IDs, mask Amount, local Exposure / Shadows / Temperature and
+    the radial's Left / Right replaced (each replacement must match exactly once)."""
+    t = (Path(__file__).parent / "data/lrc_fill_flash_template.xmp").read_text(encoding="utf-8")
+    h = lambda k: hashlib.md5((key + k + "fill 1.0").encode()).hexdigest().upper()
+    for a, b in [('crs:UUID="B2430C73F5DB0A44883A7A46F3239345"', f'crs:UUID="{h("u")}"'),
+                 ('crs:CorrectionSyncID="B96D569CACD9334FB02B52621499E7BB"', f'crs:CorrectionSyncID="{h("c")}"'),
+                 ('crs:MaskSyncID="0D4EF552D075C349ADE321FFE45EB3E9"', f'crs:MaskSyncID="{h("d")}"'),
+                 ('crs:MaskSyncID="B38575C835E91B40A73D12F5A7A57757"', f'crs:MaskSyncID="{h("r")}"'),
+                 ('>KC Flash Photography<', f'>{name}<'), ('>Kodachrome (KC)<', f'>{grp}<'),
+                 ('crs:CorrectionAmount="1.33"', 'crs:CorrectionAmount="1"'),
+                 ('crs:CorrectionName="Flash Photography"', 'crs:CorrectionName="Fill Flash"'),
+                 ('crs:LocalExposure2012="0.25"', f'crs:LocalExposure2012="{FILL_EXP / 4:.6f}"'),
+                 ('crs:LocalShadows2012="0"', f'crs:LocalShadows2012="{FILL_SHADOWS / 100:.2f}"'),
+                 ('crs:LocalTemperature="0.2"', 'crs:LocalTemperature="0"'),
+                 ('crs:Top="-0.049021"', f'crs:Top="{FILL_RADIAL[0]:.6f}"'), ('crs:Left="-0.183945"', f'crs:Left="{FILL_RADIAL[1]:.6f}"'),
+                 ('crs:Bottom="1.031279"', f'crs:Bottom="{FILL_RADIAL[2]:.6f}"'), ('crs:Right="1.106377"', f'crs:Right="{FILL_RADIAL[3]:.6f}"'),
+                 ('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>',
+                  f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc}</rdf:li>')]:
+        assert t.count(a) == 1, a; t = t.replace(a, b)
+    ET.fromstring(t); return t
+if __name__ != "recipes":   # make_recipes.py execs this file's preset loop and everything after it (as __name__ "recipes")
+    (out / "KC_Fill_Flash.xmp").write_text(fill_flash_xmp("KC Fill Flash", G, FILL_DESC, "KC Fill Flash"), encoding="utf-8", newline="\n")
+    print("template-built KC Fill Flash")

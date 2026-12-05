@@ -1,4 +1,4 @@
-TMax100 .cube LUTs, release 0.18.0
+TMax100 .cube LUTs, release 0.19.0
 
 Each Lightroom profile as a 3D LUT, same model, in three color spaces (0.18.0).
 A .cube file has no color-space tag: pick the version that matches your document.

@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Inspired by Kodak Gold 200 film. The warm Gold 200 Lab Print (2.5 CC less yellow printer filtration) printed 2/3 stop lighter: midtones and shadows lighten (middle gray at L* 66), highlights ease into the paper's white. Warmth and lightness are choices; the tones follow Kodak's film and EDGE paper curves (E-7022, E-7020). Wide color (ProPhoto table). Version 0.13.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Inspired by Kodak Gold 200 film. The warm Gold 200 Lab Print (2.5 CC less yellow printer filtration) printed 2/3 stop lighter: midtones and shadows lighten (middle gray at L* 66), highlights ease into the paper's white. Warmth and lightness are choices; the tones follow Kodak's film and EDGE paper curves (E-7022, E-7020). Wide color (ProPhoto table). Version 0.14.0.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

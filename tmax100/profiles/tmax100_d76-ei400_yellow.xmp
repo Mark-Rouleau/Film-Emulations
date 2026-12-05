@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Inspired by Kodak T-MAX 100 film. D-76 8.25 min, EI 400 / push +2. Yellow long-pass, 50% at 465 nm. Spectral B&amp;W + film/paper tone v0.18.0; weights R 0.344 G 0.541 B 0.115; filter factor 0.92 stops.</rdf:li>
+     <rdf:li xml:lang="x-default">Inspired by Kodak T-MAX 100 film. D-76 8.25 min, EI 400 / push +2. Yellow long-pass, 50% at 465 nm. Spectral B&amp;W + film/paper tone v0.19.0; weights R 0.344 G 0.541 B 0.115; filter factor 0.92 stops.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

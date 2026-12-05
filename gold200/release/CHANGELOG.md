@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.14.0 - 2026-12-05
+- New preset G200 Fill Flash (Mark's preset, reviewed and tested with him; also KC Fill Flash in Kodachrome 2.1 and
+  TMax100 Fill Flash in T-MAX 0.19.0): a mask of Lightroom's Depth Range (near subjects) intersected with a large radial,
+  Exposure +0.77 and Shadows +85, no color change. Light model: a flash u stops under the ambient light adds
+  log2(1 + 2^-u) stops where the sun already falls and lifts shaded parts more; Mark chose u = 0.5 from test presets
+  at 2, 1.5, 1 and 0.5 stops (2 was "overly subtle"); Shadows +85 judged by eye, not measured. Changes from Mark's
+  draft: Exposure +1.00 at mask Amount 133 and Temperature +20 replaced by the above; radial centered and pulled inside
+  the frame, 2 % from each edge (Mark: "the outer handles should sit within the frame when possible"); renamed from
+  "KC Flash Photography". presets.py 1.8 (1.7 kept in old/) writes it from Mark's Lightroom-saved file
+  (data/lrc_fill_flash_template.xmp); check.py checks its values, mask and that only 16 lines differ from his file.
+- The preset's description, the guide, README.md and release/README.txt say it is a starting point: move or rotate the
+  radial, change the depth mask's feathering or widen the radial's feather to suit each photo (Mark).
+- Guide 1.2 (1.1 kept in old/): a "Fill flash" section after the grain presets. README.md and release/README.txt
+  describe the preset.
+- Unchanged: profiles, LUTs and grain presets (version stamp only).
+
 ## 0.13.1 - 2026-12-01
 - ProPhoto LUTs fixed (Mark: "lets fix Gold's prophoto lut"). 0.13.0's LUTs (cube)/ProPhoto/*.cube used ProPhoto
   primaries with the sRGB curve, Lightroom's internal encoding; ProPhoto RGB documents in Photoshop and other apps use

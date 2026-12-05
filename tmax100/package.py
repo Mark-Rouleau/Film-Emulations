@@ -62,7 +62,7 @@ from grain import GRAIN_GROUPS, GRAIN_TIERS
 fail = []
 n_prof = len(FILTERS) * len(DEVS) * len(FILMS)
 import extras
-n_pre = len(GRAIN_GROUPS) * len(GRAIN_TIERS) + 1 + len(extras.PRESETS)   # + acutance + edge burn, reset
+n_pre = len(GRAIN_GROUPS) * len(GRAIN_TIERS) + 1 + len(extras.PRESETS) + 1   # + acutance + edge burn, reset + fill flash (0.19.0)
 with zipfile.ZipFile(install) as z:
     names = [n for n in z.namelist() if not n.endswith("/")]
 prof = [n for n in names if n.startswith("profiles/") and n.endswith(".xmp")]

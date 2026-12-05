@@ -2,6 +2,27 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.1 (December 5, 2026)
+
+```
+ * NEW preset KC Fill Flash (Mark's preset, reviewed and tested with him): a mask of Lightroom's Depth Range (the
+   nearest part of each photo's depth) intersected with a large feathered radial, with Exposure +0.77 and Shadows +85
+   and no color change. Light model: a flash u stops under the ambient light adds Exposure log2(1 + 2^-u) where the
+   sun already falls and lifts shaded parts of the subject more; Mark chose u = 0.5 from test presets at 2, 1.5, 1 and
+   0.5 stops (2 was "overly subtle"). Shadows +85 judged by eye, not measured. Neutral: flash on daylight film. Changes
+   from Mark's original: Exposure +1.00 at mask Amount 133 and a warm Temperature +20 replaced by the above; radial
+   centered and pulled inside the frame, 2 % from each edge (Mark: "the outer handles should sit within the frame
+   when possible"); name "KC Fill Flash" (was "KC Flash Photography"). Written from Mark's Lightroom-saved file
+   (src/data/lrc_fill_flash_template.xmp) with only names, IDs, these values and the description replaced.
+ * The preset's description, the guide and README.txt say it is a starting point: move or rotate the radial, change
+   the depth mask's feathering or widen the radial's feather to suit each photo (Mark).
+ * KC Reset All: description says to delete a KC Grain or KC Fill Flash mask (it named KC Old Lens's old mask);
+   settings and internal ID unchanged.
+ * Guide 1.56: KC Fill Flash row in the Presets table; KC Reset All row and the mask tip name its mask. Subtitle 2.1.
+ * make_presets 1.35 (1.34 kept), make_guide 1.56 (1.55 kept). Profiles, LUTs, recipes and the other presets
+   byte-identical to 2.0.
+```
+
 ## 2.0 (December 2, 2026)
 
 ```

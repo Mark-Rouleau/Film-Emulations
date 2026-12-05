@@ -101,7 +101,7 @@ grp = lambda x: re.search(r"<crs:Group>.*?<rdf:li[^>]*>([^<]*)<", x, re.S).group
 allp = sorted(glob.glob(os.path.join(HERE, "presets", "*.xmp")))
 check({grp(open(f).read()) for f in allp} == {G.PRESET_GROUP}, f"all presets in one group '{G.PRESET_GROUP}'")
 pn = sorted(re.search(r"<crs:Name>.*?<rdf:li[^>]*>([^<]*)<", open(f).read(), re.S).group(1) for f in allp)
-check(pn == ["TMax100 Acutance", "TMax100 Edge Burn", "TMax100 Grain 12MP", "TMax100 Grain 24MP",
+check(pn == ["TMax100 Acutance", "TMax100 Edge Burn", "TMax100 Fill Flash", "TMax100 Grain 12MP", "TMax100 Grain 24MP",
             "TMax100 Grain 42MP", "TMax100 Reset"], f"preset group order: {pn}")
 # extras: edge burn touches only the post-crop vignette; reset covers every setting the other presets set
 import extras as X
@@ -121,4 +121,20 @@ check(others <= keys(reset), f"reset covers every setting the other presets set 
 check(re.search(r'crs:GrainAmount="0"', reset) and re.search(r'crs:Texture="0"', reset)
       and re.search(r'crs:PostCropVignetteAmount="0"', reset), "reset returns Grain, Texture and vignette to 0")
 check('crs:SupportsAmount="False"' in reset, "reset has no Amount slider")
+# 0.19.0: TMax100 Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values, radial and description replaced
+import math
+ff = px["tmax100_fill_flash.xmp"]
+tpl = open(os.path.join(HERE, "data", "lrc_fill_flash_template.xmp.txt"), encoding="utf-8").read()
+v = lambda k: re.search(rf'crs:{k}="([^"]*)"', ff).group(1)
+check(v("CorrectionAmount") == "1" and abs(float(v("LocalExposure2012")) * 4 - math.log2(1 + 2 ** -X.FILL_U)) < 0.005
+      and v("LocalShadows2012") == "0.85" and v("LocalTemperature") == v("LocalTint") == v("LocalSaturation") == "0",
+      f"fill flash: Amount 100, Exposure +{float(v('LocalExposure2012')) * 4:.2f} (flash {X.FILL_U} stop under the ambient), Shadows +85, no color change")
+box = [float(v(k)) for k in ("Top", "Left", "Bottom", "Right")]
+check(all(0 < b < 1 for b in box) and abs(box[0] + box[2] - 1) < 1e-6 and abs(box[1] + box[3] - 1) < 1e-6 and v("Feather") == "74"
+      and v("DepthRange") == "0.000000 0.000000 0.468646 0.722772" and ff.count('crs:MaskBlendMode="1"') == 1,
+      f"fill flash: Mark's depth range intersected with a centered radial inside the frame {box}")
+d = [1 for a, b in zip(tpl.splitlines(), ff.splitlines()) if a != b]
+check(len(tpl.splitlines()) == len(ff.splitlines()) and len(d) == 16, f"fill flash: {len(d)} lines differ from Mark's file (16 expected)")
+from build import VERSION as _V
+check(ff == X.fill_flash_xmp(_V), "fill flash: presets/tmax100_fill_flash.xmp is what extras.py writes")
 print(f"\n{len(FAIL)} failure(s)"); sys.exit(1 if FAIL else 0)

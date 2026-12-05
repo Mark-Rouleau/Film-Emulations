@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_guide.py 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
+"""make_guide.py 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
 
 Figures are drawn from data/ and the build modules (no third-party images). Revision history lives in
 the project CHANGELOG.md; bump GUIDE_VERSION with every content change.
@@ -25,9 +25,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image,
                                 KeepTogether, ListFlowable, ListItem)
 
-GUIDE_VERSION = "1.12"
+GUIDE_VERSION = "1.13"
 RELEASE = B.VERSION
-DATE = "December 1, 2026"
+DATE = "December 5, 2026"
 OUT = os.path.join(HERE, "TMax100_for_Lightroom_Guide.pdf")
 FIG = os.path.join(HERE, "fig"); os.makedirs(FIG, exist_ok=True)
 
@@ -256,12 +256,19 @@ def build():
     ])]
 
     # ---- finishing
-    story += [P("Edge burn and reset", "h1")]
+    story += [P("Edge burn, fill flash and reset", "h1")]
     story += [bullets([
         "<b>TMax100 Edge Burn</b> darkens the edges and corners a little, the way darkroom printers gave a print's "
         "borders extra exposure to hold the eye in the frame. It uses Lightroom's Post-Crop Vignette (Color Priority), "
         "so it follows your crop. This is a printing technique and a matter of taste, not film data: use its Amount "
         "slider. It replaces any post-crop vignette already on the photo.",
+        "<b>TMax100 Fill Flash</b> lights near subjects the way an on-camera fill flash does, falling off toward the "
+        "edges of the frame: a mask of Lightroom's Depth Range (the nearest part of each photo's depth) intersected with a "
+        "large radial. Exposure +0.77 is the light a flash about half a stop under the ambient adds where the sun already "
+        "falls; Shadows +85 lifts the shaded parts of the subject more, as added light does. A photo technique, not film "
+        "data; its strength was chosen in test photos (use Amount). On a scene with no near subject the foreground gets "
+        "the light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill Flash mask. "
+        "<b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.",
         "<b>TMax100 Reset</b> sets Texture, Grain and Post-Crop Vignette back to Lightroom's defaults and leaves the "
         "profile and your other settings alone. <b>It cannot remove masks:</b> Lightroom presets can only add them. "
         "To take grain off completely, also delete the two grain masks (named \"Grain L* ...\") in the Masking panel.",
@@ -348,7 +355,8 @@ def build():
         "use the Amount slider to fine-tune.",
         "<b>Leave Treatment on Color</b>; Lightroom's own Black &amp; White conversion can defeat the filters.",
         "<b>Acutance replaces your Texture setting</b> and Edge Burn your post-crop vignette; set your own after applying them.",
-        "<b>Presets can't delete masks.</b> Removing grain completely means deleting its two masks by hand; "
+        "<b>Presets can't delete masks.</b> Removing grain completely means deleting its two masks by hand (the same for "
+        "Fill Flash's mask); "
         "applying a second grain preset adds its masks on top of the first, so delete the old ones when switching.",
     ])]
     story += [P("In progress", "h2"),

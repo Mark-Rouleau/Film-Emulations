@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Inspired by Kodak Gold 200 film. The Gold 200 Lab Print with a lab's warming: the printer's yellow filtration reduced by 2.5 CC (Kodak color-compensating units), as a lab warms a print with its filter pack. Grays carry the warm cast; a choice offered as an option, not Kodak data. Otherwise the same as Gold 200 Lab Print (Kodak E-7022 film, E-7020 EDGE paper). Wide color (ProPhoto table). Version 0.13.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Inspired by Kodak Gold 200 film. The Gold 200 Lab Print with a lab's warming: the printer's yellow filtration reduced by 2.5 CC (Kodak color-compensating units), as a lab warms a print with its filter pack. Grays carry the warm cast; a choice offered as an option, not Kodak data. Otherwise the same as Gold 200 Lab Print (Kodak E-7022 film, E-7020 EDGE paper). Wide color (ProPhoto table). Version 0.14.0.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

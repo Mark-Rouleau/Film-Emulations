@@ -1,13 +1,13 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.13.1
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.14.0
 
-Version 0.13.1 (December 1, 2026; 0.13.0 of November 30 was the first release - 0.13.1 corrects the ProPhoto LUTs): the film printed on EDGE paper, plus optional warm and bright
-versions of that print, their LUTs and grain presets, and a 5-page guide (Gold200_for_Lightroom_Guide.pdf,
+Version 0.14.0 (December 5, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 0.14.0 adds a fill-flash preset): the film printed on EDGE paper, plus optional warm and bright
+versions of that print, their LUTs, grain presets and a fill-flash preset, and a 6-page guide (Gold200_for_Lightroom_Guide.pdf,
 make_guide.py). (0.1.0-0.12.0 were test builds and also had a
 print on Endura Premier paper; see the CHANGELOG.)
 
 ## Where the files are
 - release/ holds the shipped files: Profiles/Gold200_EDGE.xmp, Gold200_EDGE_Warm.xmp, Gold200_EDGE_Bright.xmp and
-  Gold200_EDGE_Warm_Bright.xmp, Presets/ (grain), Gold200_for_Lightroom_Guide.pdf, LUTs (cube)/
+  Gold200_EDGE_Warm_Bright.xmp, Presets/ (grain, fill flash), Gold200_for_Lightroom_Guide.pdf, LUTs (cube)/
   (sRGB; Display P3 and ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/, the guide included: make_guide.py, reproducible byte for byte). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
@@ -159,6 +159,19 @@ Endura profile in 0.13.0.
   view (full screen; Kodak's 4x6 print at 14 in. would give 35 mm 24 MP Amount 23). Smaller views show less grain, as
   smaller prints of real film do.
 - Not modeled: colored dye-cloud grain (Lightroom's grain is monochrome), a different clump size for 120.
+
+## Fill flash preset (0.14.0)
+G200 Fill Flash is Mark's preset, reviewed with him and shared with Kodachrome (KC Fill Flash, 2.1) and T-MAX 100
+(TMax100 Fill Flash, 0.19.0). Its mask intersects Lightroom's Depth Range (the nearest ~47 % of each photo's depth,
+fading out by ~72 %) with a large feathered radial whose handles sit just inside the frame. Settings come from a model
+of added light: a flash u stops under the ambient light raises sunlit parts by log2(1 + 2^-u) stops and shaded parts
+more, so the preset uses Exposure log2(1 + 2^-u) plus a local Shadows lift. Mark chose u = 0.5 from test presets at 2,
+1.5, 1 and 0.5 stops (2 was "overly subtle"): Exposure +0.77, Shadows +85 (Shadows judged by eye, not measured). No
+color change: flash on daylight film is neutral (Mark's draft had a warm Temperature +20). A photo technique, not film
+data, and a starting point: users can move or rotate the radial, change the depth mask's feathering or widen the
+radial's feather for each photo (Mark). presets.py 1.8 writes it as a copy of Mark's Lightroom-saved file (data/lrc_fill_flash_template.xmp) with only
+names, IDs, these values, the radial and the description replaced; check.py checks the values and that only those 16
+lines differ.
 
 ## Choices (where the data do not decide)
 - Paper: EDGE (Mark, 2026-11-27 added it; 2026-11-29 kept it alone). The EDGE traces are from E-7020 revised 12-17;

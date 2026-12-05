@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import adobe_table as AT
 import tone as TONE
 
-VERSION = "0.18.0"
+VERSION = "0.19.0"
 # Public wording (0.17.0, Mark): the film is named only to say what the profiles emulate ("Inspired by").
 INSPIRED = "Inspired by Kodak T-MAX 100 film"
 TM_NOTICE = ("Kodak and T-MAX are trademarks of their respective owners. This independent project is not "

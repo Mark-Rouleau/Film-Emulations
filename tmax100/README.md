@@ -1,4 +1,4 @@
-# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v0.18.0
+# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v0.19.0
 
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
@@ -8,8 +8,11 @@
 
 ## Install
 Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_v0.18.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the three
-grain presets, the acutance, edge burn and reset presets (all in the preset group "TMax 100"). The guide PDF is in
+TMax100_for_Lightroom_v0.19.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the three
+grain presets, the acutance, edge burn, fill flash (0.19.0) and reset presets (all in the preset group "TMax 100").
+TMax100 Fill Flash lights near subjects like an on-camera fill flash half a stop under the ambient light (Depth Range
+mask intersected with a radial; needs a recent Lightroom with Depth Range masking); it is a photo technique and a
+starting point - move or rotate the radial, change the depth mask's feathering or widen the radial's feather per photo. The guide PDF is in
 the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder (0.18.0 retired the Push+1
 profiles; keep tmax100_d76-ei200_*.xmp if you still want them).
 

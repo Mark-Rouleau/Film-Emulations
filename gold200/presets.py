@@ -87,6 +87,10 @@ Revision history
                    1.47) - one preset set kept (Mark had just cut the presets to two), recorded as a known limit.
                    Names "G200 Grain 35mm" / "G200 Grain 120" (Mark: "change the grain presets by removing the word
                    EDGE"; only one paper ships); UUIDs and mask IDs still from "G200 EDGE Grain <format> 24MP".
+  1.8  2026-12-05  new G200 Fill Flash (Gold 200 0.14.0), the fill-flash preset Mark made in Lightroom and reviewed with
+                   him (as KC Fill Flash, Kodachrome 2.1, and TMax100 Fill Flash, T-MAX 0.19.0): written as a copy of his
+                   Lightroom-saved file (data/lrc_fill_flash_template.xmp) with names, IDs, values and description
+                   replaced - see fill_flash_xmp. Grain presets unchanged. Kept as old/presets_1.7.py.
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -360,3 +364,56 @@ def write_preset(folder, name, desc, settings, version):
     ET.fromstring(x)
     with open(os.path.join(folder, name.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
         f.write(x)
+
+
+# 1.8 (2026-12-05): G200 Fill Flash. Mark made the preset in Lightroom Classic (KC_Flash_Photography.xmp, kept unchanged as
+# data/lrc_fill_flash_template.xmp): a Depth Range mask (nearest ~47 % of each photo's depth, fading out by ~72 %) intersected
+# with a large feathered radial (Lightroom stores Intersect as Subtract + Invert: MaskBlendMode 1, MaskInverted true).
+# Reviewed and tested with Mark (test 0.1, 0.2): his Exposure +1.00 at mask Amount 133 (stored 0.25 = EV / 4, confirmed by
+# Mark's slider readout) and warm Temperature +20 became a model of added light: Exposure = log2(1 + 2^-u) for a flash u stops
+# under the ambient light, plus a local Shadows lift for the shaded parts, which added light raises most; no color shift (flash
+# on daylight film - Gold 200 is daylight-balanced - is neutral). Mark chose u = 0.5 ("the .5 fill flash looks best"; u = 2
+# was "overly subtle"): Exposure +0.77, Shadows +85 (Shadows judged by eye, not measured). Radial centered and inside the
+# frame (FILL_RADIAL; Mark's reached past every edge). Amount 100.
+FILL_U, FILL_EXP, FILL_SHADOWS = 0.5, 0.77, 85
+FILL_RADIAL = (0.02, 0.02, 0.98, 0.98)   # Top, Left, Bottom, Right: Mark (2026-12-05): "the radial gradient is also a little too large-- the
+# outer handles should sit within the frame when possible" - his ellipse reached past every edge; now 2 % inside each edge
+FILL_NAME = "G200 Fill Flash"
+assert abs(math.log2(1 + 2 ** -FILL_U) - FILL_EXP) < 0.005
+FILL_DESC = ("Fill flash: light added to near subjects, falling off toward the frame edges, like an on-camera flash about half a stop "
+             "under the ambient light. Exposure +0.77 is what that light adds where the sun already falls; Shadows +85 lifts the shaded "
+             "parts of the subject more, as added light does. No color change: flash on daylight film is neutral. A photo technique, not "
+             "film data; strength chosen in test photos. The mask intersects Depth Range (the nearest part of each photo's depth, so on a "
+             "scene with no near subject the foreground gets the light) with a large radial; needs a recent Lightroom with Depth Range "
+             "masking (made in Lightroom Classic 16). Amount scales it. A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.")
+
+
+def fill_flash_xmp(version):
+    """Mark's Lightroom-saved preset with only name, group, description (+ version stamp), IDs, mask Amount, local Exposure /
+    Shadows / Temperature and the radial's Left / Right replaced (each replacement must match exactly once)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "lrc_fill_flash_template.xmp"), encoding="utf-8") as f:
+        t = f.read()
+    h = lambda k: _id(FILL_NAME + " " + k)
+    for a, b in [('crs:UUID="B2430C73F5DB0A44883A7A46F3239345"', f'crs:UUID="{_id(FILL_NAME)}"'),
+                 ('crs:CorrectionSyncID="B96D569CACD9334FB02B52621499E7BB"', f'crs:CorrectionSyncID="{h("c")}"'),
+                 ('crs:MaskSyncID="0D4EF552D075C349ADE321FFE45EB3E9"', f'crs:MaskSyncID="{h("d")}"'),
+                 ('crs:MaskSyncID="B38575C835E91B40A73D12F5A7A57757"', f'crs:MaskSyncID="{h("r")}"'),
+                 ('>KC Flash Photography<', f'>{FILL_NAME}<'), ('>Kodachrome (KC)<', f'>{GROUP}<'),
+                 ('crs:CorrectionAmount="1.33"', 'crs:CorrectionAmount="1"'),
+                 ('crs:CorrectionName="Flash Photography"', 'crs:CorrectionName="Fill Flash"'),
+                 ('crs:LocalExposure2012="0.25"', f'crs:LocalExposure2012="{FILL_EXP / 4:.6f}"'),
+                 ('crs:LocalShadows2012="0"', f'crs:LocalShadows2012="{FILL_SHADOWS / 100:.2f}"'),
+                 ('crs:LocalTemperature="0.2"', 'crs:LocalTemperature="0"'),
+                 ('crs:Top="-0.049021"', f'crs:Top="{FILL_RADIAL[0]:.6f}"'), ('crs:Left="-0.183945"', f'crs:Left="{FILL_RADIAL[1]:.6f}"'),
+                 ('crs:Bottom="1.031279"', f'crs:Bottom="{FILL_RADIAL[2]:.6f}"'), ('crs:Right="1.106377"', f'crs:Right="{FILL_RADIAL[3]:.6f}"'),
+                 ('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>',
+                  f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{FILL_DESC} Version {version}.</rdf:li>')]:
+        assert t.count(a) == 1, a
+        t = t.replace(a, b)
+    ET.fromstring(t)
+    return t
+
+
+def write_fill_flash(folder, version):
+    with open(os.path.join(folder, FILL_NAME.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
+        f.write(fill_flash_xmp(version))

@@ -48,7 +48,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">35mm grain for all TMax100 profiles, files of about 33 MP and up (amount x1.19 vs 24 MP so grain looks the same relative to the frame). Strength follows print graininess from Kodak RMS 8 and the tone model; masks read pre-profile L*. v0.18.0</rdf:li>
+     <rdf:li xml:lang="x-default">35mm grain for all TMax100 profiles, files of about 33 MP and up (amount x1.19 vs 24 MP so grain looks the same relative to the frame). Strength follows print graininess from Kodak RMS 8 and the tone model; masks read pre-profile L*. v0.19.0</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

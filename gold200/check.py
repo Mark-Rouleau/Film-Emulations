@@ -35,6 +35,8 @@ Revision history
   0.12.0 2026-11-28  model.py 1.7: stand-in dye data (sources, stated fit and Status M errors, monotone amounts); interlayer
                      green-only 0.42; all-hue smoothness away from black.
   0.11.0 2026-11-28  interlayer values checked as off (model.py 1.6).
+  0.14.0 2026-12-05  G200 Fill Flash: values (Amount 100, Exposure = log2(1 + 2^-0.5), Shadows +85, no color), Mark's mask
+                     (depth range, intersected radial, centered inside the frame, feather 74) and only 16 lines changed from his file; named in the guide.
   0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
                      ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
                      median 0.021, p99 0.068).
@@ -57,7 +59,7 @@ Revision history
   0.9.0  2026-11-28  model.py 1.3: Status A map files (source, size, stated error) and the interlayer effect (patent
                      values, neutrals unchanged, single-layer gradation 1 + value); README title names the version.
 """
-import filecmp, os, re, subprocess, sys, tempfile
+import filecmp, math, os, re, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
 
@@ -311,10 +313,12 @@ got = {}
 for p in sorted((REL / "Presets").glob("*.xmp")):
     t = p.read_text(encoding="utf-8")
     name = re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', t).group(1)
+    ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
+    if name == PR.FILL_NAME:                  # 0.14.0: the fill-flash preset is checked below, not as a grain preset
+        continue
     got[name] = ({k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS},
                  [float(x) for x in re.findall(r'crs:LocalGrain="([^"]*)"', t)],
                  [tuple(float(v) for v in x.split()) for x in re.findall(r'crs:LumRange="([^"]*)"', t)])
-    ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
 mid_exp = {"G200 Grain 35mm 24MP": 36, "G200 Grain 35mm 12MP": 32, "G200 Grain 35mm 42MP": 37,     # 0.8.0 (were 76 / 56 / 91)
            "G200 Grain 120 24MP": 25, "G200 Grain 120 12MP": 22, "G200 Grain 120 42MP": 26}          # 0.8.0 (were 53 / 39 / 63)
 ok(PR.THRESHOLD == 13.1 and PR.LR_LOCAL_GAIN == 1.42 and [k for _, k, _ in PR.TIERS] == [0.909, 1.0, 1.050]
@@ -335,7 +339,7 @@ for n in mid_exp:
        and f'crs:UUID="{PR._id(_LEG(n))}"' in t and PR._id(_LEG(n) + "m0") in t,
        f"{n}: same settings, masks, UUID and mask IDs as the former \"{_LEG(n)}\"")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
-ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)}")
+ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)} (and {PR.FILL_NAME})")
 Lg = np.linspace(0.02, 0.98, 400)
 for n, want_mid in mid_exp.items():
     if n not in got: continue                 # reported missing above
@@ -353,6 +357,28 @@ for n, want_mid in mid_exp.items():
        min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
        f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
 st, loc, rng = got["G200 Grain Off"]
+# 0.14.0: G200 Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values and the description replaced
+_ff = REL / "Presets" / (PR.FILL_NAME.replace(" ", "_") + ".xmp")
+_tpl = (ROOT / "data" / "lrc_fill_flash_template.xmp").read_text(encoding="utf-8")
+if _ff.exists():
+    _t = _ff.read_text(encoding="utf-8")
+    _vals = {k: re.search(rf'crs:{k}="([^"]*)"', _t).group(1) for k in ("CorrectionAmount", "LocalExposure2012", "LocalShadows2012",
+             "LocalTemperature", "LocalTint", "LocalSaturation", "MaskBlendMode", "DepthRange", "Left", "Right", "Feather")}
+    ok(_vals["CorrectionAmount"] == "1" and abs(float(_vals["LocalExposure2012"]) * 4 - math.log2(1 + 2 ** -PR.FILL_U)) < 0.005
+       and _vals["LocalShadows2012"] == "0.85" and _vals["LocalTemperature"] == _vals["LocalTint"] == _vals["LocalSaturation"] == "0",
+       f"G200 Fill Flash: Amount 100, Exposure +{float(_vals['LocalExposure2012']) * 4:.2f} (a flash {PR.FILL_U} stop under the ambient), Shadows +85, no color change")
+    _box = [float(re.search(rf'crs:{k}="([^"]*)"', _t).group(1)) for k in ("Top", "Left", "Bottom", "Right")]
+    ok(all(0 < v < 1 for v in _box) and abs(_box[0] + _box[2] - 1) < 1e-6 and abs(_box[1] + _box[3] - 1) < 1e-6,
+       f"G200 Fill Flash: radial centered with its handles inside the frame (Top / Left / Bottom / Right {_box})")
+    ok(abs(float(_vals["Left"]) + float(_vals["Right"]) - 1) < 1e-6 and _vals["DepthRange"] == "0.000000 0.000000 0.468646 0.722772"
+       and _t.count('crs:MaskBlendMode="1"') == 1 and _t.count('crs:MaskInverted="true"') == 1 and _vals["Feather"] == "74",
+       "G200 Fill Flash: Mark's depth range intersected with his radial (centered), feather 74")
+    _diff = [(a, b) for a, b in zip(_tpl.splitlines(), _t.splitlines()) if a != b]
+    ok(len(_tpl.splitlines()) == len(_t.splitlines()) and len(_diff) == 16,
+       f"G200 Fill Flash: {len(_diff)} lines differ from Mark's Lightroom-saved file (names, IDs, values, radial, description; 16 expected)")
+else:
+    ok(False, "G200 Fill Flash present")
+
 ok(st["GrainAmount"] == "0" and not loc, "G200 Grain Off: Amount 0, no masks")
 Le, re_ = PR.tone_curve("edge")
 ok(float(np.interp(0.9, Le, re_)) > float(np.interp(0.9, *PR.tone_curve())) and abs(float(np.interp(PR.lstar(MD.MID_DISPLAY), Le, re_)) - 1) < 0.01,
@@ -387,7 +413,7 @@ ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE")
 import make_guide as _MG, pymupdf as _pm
 _gt = " ".join(pg.get_text() for pg in _pm.open(REL / _MG.OUT_NAME)).replace("\n", " ")
 _gt = re.sub(r"\s+", " ", _gt)
-_need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + list(B.PROFILES)
+_need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + [PR.FILL_NAME] + list(B.PROFILES)
 ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, the {len(B.PROFILES)} profiles, {len(PR.presets())} presets and LUT stems"
    + ("" if all(n in _gt for n in _need) else f" - missing {[n for n in _need if n not in _gt]}"))
 # ---------------------------------------------------------------- 6. privacy / data scan
