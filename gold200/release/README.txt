@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 0.14.0 (December 5, 2026). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 1.0 (December 5, 2026). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 4)
@@ -11,7 +11,7 @@ CONTENTS
                                                    easing into the paper's white instead of clipping
                 (Named "Gold 200 + EDGE" before 0.13.0; photos using it keep the profile.)
  Presets\       (group "Gold 200", 4) optional, for any of the profiles
-                G200 Fill Flash           NEW in 0.14.0: an on-camera fill flash on near subjects (a mask:
+                G200 Fill Flash           NEW in 1.0: an on-camera fill flash on near subjects (a mask:
                                           Depth Range intersected with a radial; Exposure +0.77, Shadows +85,
                                           no color change). A photo technique, not film data; strength chosen
                                           in test photos. Needs a recent Lightroom with Depth Range masking.

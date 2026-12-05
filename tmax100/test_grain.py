@@ -52,7 +52,7 @@ for f in files:
     err = np.abs(got - want).max() / r["factor"]          # in 24 MP-equivalent amount units (what is seen)
     check(err < 3.0, f"{b}: predicted grain amount within 3 of target, 24 MP-equivalent (max err {err:.2f} = {err*G.LR_STD_PER_AMOUNT:.2f} levels)")
 check(len(set(names)) == len(names), "grain preset names unique")
-# 0.19.0: one preset per format (35mm, 120), as Gold 200. The tier factors stay as the record of the Size 14 measurement.
+# 1.0: one preset per format (35mm, 120), as Gold 200. The tier factors stay as the record of the Size 14 measurement.
 import json as _j, math as _m
 mm = _j.load(open(os.path.join(HERE, "grain", "mp_grain_measured.json")))
 for tk, *_ in GRAIN_TIERS:
@@ -70,7 +70,7 @@ old24 = os.path.join(HERE, "old", "tmax100_grain_all_24mp_0_18_0.xmp")
 x35 = open(os.path.join(HERE, "presets", fr["35mm"]["file"])).read()
 if os.path.exists(old24):
     strip = lambda t: re.sub(r"<crs:(Name|Description)>.*?</crs:\1>", "", t, flags=re.S)
-    check(strip(open(old24).read()).replace("0.18.0", "0.19.0") == strip(x35),
+    check(strip(open(old24).read()).replace("0.18.0", "1.0") == strip(x35),
           "TMax100 Grain 35mm = 0.18.0's TMax100 Grain 24MP (settings, masks, UUID, mask IDs) apart from name and description")
 check(re.search(r'crs:UUID="([0-9A-F]+)"', x35).group(1) == G._id("TMax100 Grain"), "35mm keeps the 0.9/0.10 'TMax100 Grain' UUID (replaces the 24MP preset)")
 # masks must not stack beyond Lightroom's linear range anywhere (v0.7.0 failure mode)
@@ -79,7 +79,7 @@ for r in rep.values():
     tot = G.lr_effective_amount(r["base"], np.array(r["local"]), Lg)
     check(tot.max() <= 55, f"{r['file']}: combined effective amount <= 55 everywhere (max {tot.max():.1f})")
 # reference strength
-r = rep["tmax100_grain_all_35mm.xmp"]   # 0.19.0: the former 24 MP preset
+r = rep["tmax100_grain_all_35mm.xmp"]   # 1.0: the former 24 MP preset
 check(abs(max(r["knot_targets"]) - G.PEAK_AMOUNT) < 4.0, f"peak amount ~ {G.PEAK_AMOUNT} ({max(r['knot_targets']):.1f})")
 # the two presets must be distinguishable (else they should merge)
 vv = np.linspace(0.04, 0.96, 47)
@@ -130,7 +130,7 @@ check(others <= keys(reset), f"reset covers every setting the other presets set 
 check(re.search(r'crs:GrainAmount="0"', reset) and re.search(r'crs:Texture="0"', reset)
       and re.search(r'crs:PostCropVignetteAmount="0"', reset), "reset returns Grain, Texture and vignette to 0")
 check('crs:SupportsAmount="False"' in reset, "reset has no Amount slider")
-# 0.19.0: TMax100 Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values, radial and description replaced
+# 1.0: TMax100 Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values, radial and description replaced
 import math
 ff = px["tmax100_fill_flash.xmp"]
 tpl = open(os.path.join(HERE, "data", "lrc_fill_flash_template.xmp.txt"), encoding="utf-8").read()

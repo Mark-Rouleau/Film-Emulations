@@ -1,6 +1,6 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v0.14.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v1.0
 
-Version 0.14.0 (December 5, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 0.14.0 adds a fill-flash preset): the film printed on EDGE paper, plus optional warm and bright
+Version 1.0 (December 5, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 1.0 adds a fill-flash preset): the film printed on EDGE paper, plus optional warm and bright
 versions of that print, their LUTs, grain presets and a fill-flash preset, and a 6-page guide (Gold200_for_Lightroom_Guide.pdf,
 make_guide.py). (0.1.0-0.12.0 were test builds and also had a
 print on Endura Premier paper; see the CHANGELOG.)
@@ -132,7 +132,7 @@ Endura profile in 0.13.0.
   film's print model, green layer (E-58: green weighs most). Strongest around middle gray; the soft EDGE print keeps
   more grain at the ends (about x0.5 at L* 90, x0.2 at L* 10). Built as a small global Amount plus two
   luminance-range masks ("Grain midtones", "Grain highlights"; shapes fitted by tools/fit_masks.py; three masks
-  before 0.14.0, needed only while the grain was stronger - see the CHANGELOG)
+  before 1.0, needed only while the grain was stronger - see the CHANGELOG)
   that add LocalGrain; they read the image before the profile, as Lightroom's range masks do (check.py: fit within
   0.55 8-bit levels).
 - Changing grain presets: Lightroom adds the masks of each preset you apply, so delete the "Grain ..." masks in the
@@ -165,9 +165,9 @@ Endura profile in 0.13.0.
 Kodachrome (KC Classic Slide) and T-MAX 100 (TMax100 Acutance) set their crispness from Kodak's MTF curves. Kodak's Gold 200
 data sheet (E-7022) has no MTF curve, so Gold 200 has no acutance preset: there is no film data to set one from.
 
-## Fill flash preset (0.14.0)
+## Fill flash preset (1.0)
 G200 Fill Flash is Mark's preset, reviewed with him and shared with Kodachrome (KC Fill Flash, 2.1) and T-MAX 100
-(TMax100 Fill Flash, 0.19.0). Its mask intersects Lightroom's Depth Range (the nearest ~47 % of each photo's depth,
+(TMax100 Fill Flash, 1.0). Its mask intersects Lightroom's Depth Range (the nearest ~47 % of each photo's depth,
 fading out by ~72 %) with a large feathered radial whose handles sit just inside the frame. Settings come from a model
 of added light: a flash u stops under the ambient light raises sunlit parts by log2(1 + 2^-u) stops and shaded parts
 more, so the preset uses Exposure log2(1 + 2^-u) plus a local Shadows lift. Mark chose u = 0.5 from test presets at 2,

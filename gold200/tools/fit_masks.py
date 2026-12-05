@@ -10,7 +10,7 @@ Revision history
   1.0  2026-11-27  first version (Gold 200 0.5.0): 2 masks 0.95 levels, 3 masks 0.51, 4 masks 0.48 (seed 3, 60 starts).
                    Kept as old/tools/fit_masks_1.0.py.
   1.2  2026-12-05  c held at or below 0.994 so every mask has a falloff (d > c), as the shipped highlight mask; "2 edge" now
-                   0.0575 of middle gray (0.25 levels at today's 35 mm preset) - Gold 200 0.14.0's two masks. 1.1 kept as
+                   0.0575 of middle gray (0.25 levels at today's 35 mm preset) - Gold 200 1.0's two masks. 1.1 kept as
                    old/tools/fit_masks_1.1.py.
   1.1  2026-11-27  optional PAPER argument (endura, edge; default endura) for the EDGE print's curve (Gold 200 0.7.0).
 """

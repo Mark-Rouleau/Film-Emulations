@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the release zips and verify their contents.
 
-  dist/TMax100_for_Lightroom_v<ver>.zip  - everything, one zip (0.12.0, Mark): profiles/ (15),
+  dist/TMax100_for_Lightroom_<ver>.zip  - ("_v<ver>" until 0.18.0) everything, one zip (0.12.0, Mark): profiles/ (15),
         presets/ (grain per format + acutance), cubes/ (.cube LUTs; Lightroom ignores them, Mark 0.13.1)
         and the guide PDF. Install with Lightroom Classic's
         File > Import Develop Profiles and Presets (imports XMP profiles and presets from a zip).
@@ -40,7 +40,7 @@ open(os.path.join("cubes", "README.txt"), "w").write(
     "the black-and-white conversion, filter and film tone. Grain and acutance are not included.\n"
     "See TMax100_for_Lightroom_Guide.pdf, 'Using the LUTs in other software'.\n")
 shutil.copytree("cubes", os.path.join(stage, "cubes"))
-install = f"dist/TMax100_for_Lightroom_v{VERSION}.zip"
+install = f"dist/TMax100_for_Lightroom_{VERSION}.zip"   # 1.0: no "v", as the other films' zips (Mark)
 subprocess.run(["zip", "-q", "-r", os.path.abspath(install), "profiles", "presets", "cubes", os.path.basename(GUIDE), "LICENSING.md", "LICENSE", "LICENSE-CONTENT"],
                check=True, cwd=stage)
 shutil.rmtree(stage)
@@ -62,7 +62,7 @@ from grain import GRAIN_GROUPS, GRAIN_TIERS, GRAIN_FORMATS
 fail = []
 n_prof = len(FILTERS) * len(DEVS) * len(FILMS)
 import extras
-n_pre = len(GRAIN_GROUPS) * len(GRAIN_FORMATS) + 1 + len(extras.PRESETS) + 1   # + acutance + edge burn, reset + fill flash (0.19.0)
+n_pre = len(GRAIN_GROUPS) * len(GRAIN_FORMATS) + 1 + len(extras.PRESETS) + 1   # + acutance + edge burn, reset + fill flash (1.0)
 with zipfile.ZipFile(install) as z:
     names = [n for n in z.namelist() if not n.endswith("/")]
 prof = [n for n in names if n.startswith("profiles/") and n.endswith(".xmp")]

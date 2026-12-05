@@ -1,7 +1,7 @@
 TITLE "TMax100 D76 Normal Yellow (ProPhoto)"
 # Inspired by Kodak T-MAX 100 film. (c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0.
 # Kodak and T-MAX are trademarks of their respective owners. This independent project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.
-# Input and output: ProPhoto RGB (ROMM: D50, gamma 1.8). Use in ProPhoto RGB documents. Model v0.19.0.
+# Input and output: ProPhoto RGB (ROMM: D50, gamma 1.8). Use in ProPhoto RGB documents. Model v1.0.
 LUT_3D_SIZE 65
 DOMAIN_MIN 0.0 0.0 0.0
 DOMAIN_MAX 1.0 1.0 1.0

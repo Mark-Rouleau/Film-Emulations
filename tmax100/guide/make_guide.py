@@ -142,7 +142,7 @@ def build():
     story += [table([
         ["Step", "What to do"],
         ["1. Install", "In the Develop module choose <b>File › Import Develop Profiles and Presets…</b> and select "
-         f"<b>TMax100_for_Lightroom_v{RELEASE}.zip</b>. One step installs all profiles and presets; Lightroom skips "
+         f"<b>TMax100_for_Lightroom_{RELEASE}.zip</b>. One step installs all profiles and presets; Lightroom skips "
          "the .cube LUTs and the guide, which are in the same zip."],
         ["2. Check", "The Profile Browser shows three groups, <b>TMax 100 Normal</b>, <b>Pushed</b> and "
          "<b>Soft</b>; the Presets panel shows <b>TMax 100</b> "
@@ -162,7 +162,7 @@ def build():
               "Mac: <i>~/Library/Application Support/Adobe/CameraRaw/Settings</i>), restart, then import. "
               "Photos already edited keep their look: profiles keep the same internal IDs across releases. "
               "Release 0.18.0 retired the Push+1 profiles (Kodak develops EI 200 like EI 100, so they were within "
-              "4 levels of Normal); keep the files <i>tmax100_d76-ei200_*.xmp</i> if you still want them. Release 0.19.0 "
+              "4 levels of Normal); keep the files <i>tmax100_d76-ei200_*.xmp</i> if you still want them. Release 1.0 "
               "replaced the 12MP / 24MP / 42MP grain presets with <b>35mm</b> and <b>120</b> (35mm is the former 24MP, so "
               "photos using it keep their grain).", "small")]
 

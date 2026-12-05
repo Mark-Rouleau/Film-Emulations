@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.14.0 - 2026-12-05
+## 1.0 - 2026-12-05
+- Version 1.0 (Mark, 2026-12-05: "normalize the versions"): the first full release, numbered like Kodachrome
+  (two-part, 2.1). This release was built as 0.14.0; nothing else about it differs.
 - New preset G200 Fill Flash (Mark's preset, reviewed and tested with him; also KC Fill Flash in Kodachrome 2.1 and
-  TMax100 Fill Flash in T-MAX 0.19.0): a mask of Lightroom's Depth Range (near subjects) intersected with a large radial,
+  TMax100 Fill Flash in T-MAX 1.0): a mask of Lightroom's Depth Range (near subjects) intersected with a large radial,
   Exposure +0.77 and Shadows +85, no color change. Light model: a flash u stops under the ambient light adds
   log2(1 + 2^-u) stops where the sun already falls and lifts shaded parts more; Mark chose u = 0.5 from test presets
   at 2, 1.5, 1 and 0.5 stops (2 was "overly subtle"); Shadows +85 judged by eye, not measured. Changes from Mark's

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Grain presets: Lightroom grain shaped by luminance-range masks so print graininess follows the film.
-0.19.0 (2026-12-05, preset review with Mark): descriptions end "Version <VERSION>." (as Gold 200's; was "v<VERSION>") and say
+1.0 (2026-12-05, preset review with Mark): descriptions end "Version <VERSION>." (as Gold 200's; was "v<VERSION>") and say
 the overall strength (PEAK_AMOUNT) is a choice; masks named by role, "Grain midtones" / "Grain highlights" (were
 "Grain L* 60" / "Grain L* 95"), as Gold 200's. Settings and mask IDs unchanged. 0.18.0's file kept as old/grain_0_18_0.py.
 
@@ -35,7 +35,7 @@ PLATEAU = 0.02                      # every mask needs b < c: a zero-width plate
 PEAK_AMOUNT = 35.0                  # D-76 Normal peak, Mark's choice ("moderate")
 GRAIN_SIZE, GRAIN_ROUGHNESS = 25, 50
 KNOTS = np.array([0.05, 0.60, 0.95])   # L* knots: shadows / midtone peak / highlights (v0.9.0)
-MASK_NAMES = ("Grain shadows", "Grain midtones", "Grain highlights")   # 0.19.0: named by role as Gold 200's (were "Grain L* 5 / 60 / 95"); mask IDs unchanged
+MASK_NAMES = ("Grain shadows", "Grain midtones", "Grain highlights")   # 1.0: named by role as Gold 200's (were "Grain L* 5 / 60 / 95"); mask IDs unchanged
 # Fit error vs mask count for the single preset (max, 8-bit levels): 3 masks 0.47, 9 masks 0.18; the
 # shadow mask fits to ~0 and is dropped (MIN_LOCAL), leaving 2 masks. Lightroom prediction error on
 # validation exports is ~0.3 levels and Mark could not see a 1.47-level difference, so 2-3 suffice.
@@ -72,7 +72,7 @@ def _tier_factor(k):
     a = np.mean([m["view_std_1500px"]["24mp"] / m["view_std_1500px"][k],
                  m["view_std_3000px"]["24mp"] / m["view_std_3000px"][k]])
     return float(a)
-# 0.19.0 (Mark, 2026-12-05: "collapse the number of tmax grains to 35 and 120 film", then "Tmax100 grain 35mm, not 24mp"):
+# 1.0 (Mark, 2026-12-05: "collapse the number of tmax grains to 35 and 120 film", then "Tmax100 grain 35mm, not 24mp"):
 # one preset per negative format, as Gold 200. "TMax100 Grain 35mm" = the former 24 MP preset (same settings, UUID from
 # "TMax100 Grain"); "TMax100 Grain 120" = the same at x0.690: a 6x6 negative (56 mm long side) is enlarged 36/56 as much
 # for the same picture, and Kodak's Print Grain Index scale gives 20 units per doubling of magnification at ~6 % per 2
@@ -309,7 +309,7 @@ def main():
     report = []
     for gkey, gname, members, used_with in GRAIN_GROUPS:
         tones = group_tones(members)
-        for tkey, tsuffix, tier, fmt_factor, tdesc, legacy in GRAIN_FORMATS:      # 0.19.0: per format, not file size
+        for tkey, tsuffix, tier, fmt_factor, tdesc, legacy in GRAIN_FORMATS:      # 1.0: per format, not file size
             factor = _tier_factor(tier) * fmt_factor
             base, local, targets = design(tones, factor)
             name = gname + tsuffix
@@ -320,7 +320,7 @@ def main():
                     f"strength (peak Amount {PEAK_AMOUNT:.0f} for 35 mm) is a choice. Masks read pre-profile L*. Version {VERSION}.")
             fn = f"tmax100_grain_{gkey}_{tkey}.xmp"
             write_preset(os.path.join(out, fn), name, PRESET_GROUP, desc, base, local,
-                         uuid_key=legacy, sync_key=gname + " 24MP" if tkey == "35mm" else None)   # 0.19.0: 35mm keeps the 24 MP preset's mask IDs
+                         uuid_key=legacy, sync_key=gname + " 24MP" if tkey == "35mm" else None)   # 1.0: 35mm keeps the 24 MP preset's mask IDs
             report.append(dict(file=fn, name=name, group=gkey, tier=tkey, factor=round(factor, 4),
                                members=members, base=base, local=[round(float(c), 4) for c in local],
                                knot_targets=[round(float(t), 2) for t in targets]))

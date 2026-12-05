@@ -6,7 +6,7 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.2 2026-12-05 (Gold 200 0.14.0: G200 Fill Flash - a "Fill flash" section after the grain presets; no-acutance note in the grain list (no MTF data); two grain masks (were three); quick start reordered (Mark):
+Revisions: 1.2 2026-12-05 (Gold 200 1.0: G200 Fill Flash - a "Fill flash" section after the grain presets; no-acutance note in the grain list (no MTF data); two grain masks (were three); quick start reordered (Mark):
            exposure first with the Exposure slider only, other tone sliders at zero, then white balance, profile, presets; 1.1 kept as old/make_guide_1.1.py).
            1.1 2026-12-01 (Gold 200 0.13.1: ProPhoto LUTs are gamma 1.8, as ProPhoto RGB documents). 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
            1.0 text corrected the same day, before release: preset names without "EDGE" (presets.py 1.7).
@@ -156,7 +156,7 @@ def story():
               "from (the other films' acutance settings come from Kodak's MTF curves)."]:
         BL(t)
 
-    P("Fill flash", H1)                                                                    # 1.2 (0.14.0)
+    P("Fill flash", H1)                                                                    # 1.2 (1.0)
     P("<b>G200 Fill Flash</b> lights near subjects the way an on-camera fill flash does, falling off toward the edges of the frame. "
       "Its mask intersects Lightroom's Depth Range (the nearest part of each photo's depth) with a large radial. Exposure +0.77 is the "
       "light a flash about half a stop under the ambient light adds where the sun already falls; Shadows +85 lifts the shaded parts of "

@@ -35,7 +35,7 @@ Revision history
   0.12.0 2026-11-28  model.py 1.7: stand-in dye data (sources, stated fit and Status M errors, monotone amounts); interlayer
                      green-only 0.42; all-hue smoothness away from black.
   0.11.0 2026-11-28  interlayer values checked as off (model.py 1.6).
-  0.14.0 2026-12-05  grain presets: two masks (EDGE), refitted, still within the 0.55-level tolerance; the comparison with the
+  1.0 2026-12-05  grain presets: two masks (EDGE), refitted, still within the 0.55-level tolerance; the comparison with the
                      former 24 MP presets checks global settings, UUID and mask IDs only.
                      G200 Fill Flash: values (Amount 100, Exposure = log2(1 + 2^-0.5), Shadows +85, no color), Mark's mask
                      (depth range, intersected radial, centered inside the frame, feather 74) and only 16 lines changed from his file; named in the guide.
@@ -316,7 +316,7 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
     t = p.read_text(encoding="utf-8")
     name = re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', t).group(1)
     ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
-    if name == PR.FILL_NAME:                  # 0.14.0: the fill-flash preset is checked below, not as a grain preset
+    if name == PR.FILL_NAME:                  # 1.0: the fill-flash preset is checked below, not as a grain preset
         continue
     got[name] = ({k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS},
                  [float(x) for x in re.findall(r'crs:LocalGrain="([^"]*)"', t)],
@@ -339,7 +339,7 @@ for n in mid_exp:
     t = (REL / "Presets" / (n.replace(" ", "_") + ".xmp")).read_text(encoding="utf-8")
     ok({k: o[k] for k in PR.GRAIN_KEYS} == {k: c[k] for k in PR.GRAIN_KEYS}
        and f'crs:UUID="{PR._id(_LEG(n))}"' in t and PR._id(_LEG(n) + "m0") in t,
-       f"{n}: same global settings, UUID and mask IDs as the former \"{_LEG(n)}\" (masks refitted in 0.14.0: two)")
+       f"{n}: same global settings, UUID and mask IDs as the former \"{_LEG(n)}\" (masks refitted in 1.0: two)")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
 ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)} (and {PR.FILL_NAME})")
 Lg = np.linspace(0.02, 0.98, 400)
@@ -359,7 +359,7 @@ for n, want_mid in mid_exp.items():
        min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
        f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
 st, loc, rng = got["G200 Grain Off"]
-# 0.14.0: G200 Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values and the description replaced
+# 1.0: G200 Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values and the description replaced
 _ff = REL / "Presets" / (PR.FILL_NAME.replace(" ", "_") + ".xmp")
 _tpl = (ROOT / "data" / "lrc_fill_flash_template.xmp").read_text(encoding="utf-8")
 if _ff.exists():

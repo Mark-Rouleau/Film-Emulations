@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""0.19.0 (2026-12-05): description ends "Version <version>." (was "v<version>"); 0.18.0 kept as old/acutance_0_18_0.py.
+"""1.0 (2026-12-05): description ends "Version <version>." (was "v<version>"); 0.18.0 kept as old/acutance_0_18_0.py.
 Acutance preset (v0.12.0): T-MAX 100's development edge effect as a global Texture setting.
 
 Kodak F-4016 MTF (data/tmax100_mtf.csv) shows +4% at 2.5 c/mm rising to +13% at 10-25 c/mm.

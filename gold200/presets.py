@@ -87,8 +87,8 @@ Revision history
                    1.47) - one preset set kept (Mark had just cut the presets to two), recorded as a known limit.
                    Names "G200 Grain 35mm" / "G200 Grain 120" (Mark: "change the grain presets by removing the word
                    EDGE"; only one paper ships); UUIDs and mask IDs still from "G200 EDGE Grain <format> 24MP".
-  1.8  2026-12-05  new G200 Fill Flash (Gold 200 0.14.0), the fill-flash preset Mark made in Lightroom and reviewed with
-                   him (as KC Fill Flash, Kodachrome 2.1, and TMax100 Fill Flash, T-MAX 0.19.0): written as a copy of his
+  1.8  2026-12-05  new G200 Fill Flash (Gold 200 1.0), the fill-flash preset Mark made in Lightroom and reviewed with
+                   him (as KC Fill Flash, Kodachrome 2.1, and TMax100 Fill Flash, T-MAX 1.0): written as a copy of his
                    Lightroom-saved file (data/lrc_fill_flash_template.xmp) with names, IDs, values and description
                    replaced - see fill_flash_xmp. Grain presets unchanged. Kept as old/presets_1.7.py.
                    Also (preset review with Mark, same release): grain presets with two masks, "Grain midtones" and
@@ -139,7 +139,7 @@ RANGES_BY_PAPER = {
                ("Grain midtones", (0.152, 0.471, 0.660, 0.973)),
                ("Grain highlights", (0.445, 0.764, 0.990, 0.995))],
     # 1.4: fitted to the EDGE print's curve (tools/fit_masks.py 1.1, "3 edge"); the broad mask carries most of it
-    # 1.8 (Gold 200 0.14.0, mask normalization with Mark: "go ahead"): two masks, as T-MAX. The three masks of 1.4 were
+    # 1.8 (Gold 200 1.0, mask normalization with Mark: "go ahead"): two masks, as T-MAX. The three masks of 1.4 were
     # needed when the grain was strong (0.7.0: Amount 91 at middle gray, two masks 0.95 levels off); at 0.8.0's strength
     # (Amount 36 / 25) two masks fit within 0.25 levels (35 mm; the 0.55 tolerance stays). Fitted with tools/fit_masks.py
     # 1.2 "2 edge" (c <= 0.994 so every mask has a falloff, like 1.4's highlight mask). 1.4's three masks:

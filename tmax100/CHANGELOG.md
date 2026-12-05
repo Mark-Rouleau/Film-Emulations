@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.19.0 - 2026-12-05
+## 1.0 - 2026-12-05
+- Version 1.0 (Mark, 2026-12-05: "normalize the versions"): the first full release, numbered like Kodachrome
+  (two-part, 2.1). This release was built as 0.19.0; nothing else about it differs.
 - New preset TMax100 Fill Flash (Mark's preset, reviewed and tested with him; also KC Fill Flash in Kodachrome 2.1 and
-  G200 Fill Flash in Gold 200 0.14.0): a mask of Lightroom's Depth Range (near subjects) intersected with a large
+  G200 Fill Flash in Gold 200 1.0): a mask of Lightroom's Depth Range (near subjects) intersected with a large
   radial whose handles sit 2 % inside the frame (Mark: "the outer handles should sit within the frame when possible"),
   Exposure +0.77 and Shadows +85, Temperature 0. Light model: a flash u stops under the ambient light adds
   log2(1 + 2^-u) stops where the sun already falls and lifts shaded parts more; Mark chose u = 0.5 from test presets at
@@ -27,7 +29,7 @@
 - Guide 1.13 (1.12 kept as old/make_guide_1_12.py): section "Edge burn, fill flash and reset"; mask tip. Quick start reordered (Mark): correct the exposure first with the Exposure slider only and leave the other tone sliders
   (Contrast, Highlights, Shadows, Whites, Blacks) at zero, then set white balance, then pick the profile and the optional presets.
   White balance is a new step: on the filter profiles a warm or cool balance acts like an extra color filter.
-- Preset review (Mark: "make sure they are normalized and consistent"): preset descriptions end "Version 0.19.0."
+- Preset review (Mark: "make sure they are normalized and consistent"): preset descriptions end "Version 1.0."
   (as Gold 200's and Kodachrome's; they ended "v0.18.0"); the grain presets' description says the overall strength
   (peak Amount 35) is a choice, while its shape across tones comes from Kodak's data. Grain masks named by role,
   "Grain midtones" and "Grain highlights" (were "Grain L* 60" / "Grain L* 95"), as Gold 200's; still two - the fewest that

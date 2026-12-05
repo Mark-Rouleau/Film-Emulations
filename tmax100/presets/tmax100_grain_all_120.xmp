@@ -48,7 +48,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Grain for all TMax100 profiles, a 120 (6x6) negative - finer, as the bigger negative is enlarged less (x0.69, Kodak's Print Grain Index scale), for any file size (one preset per format, as Gold 200; Lightroom shows the same setting somewhat stronger on small files and weaker on large ones - use Amount to fine-tune). How grain changes across tones follows print graininess from Kodak RMS 8 and the tone model; the overall strength (peak Amount 35 for 35 mm) is a choice. Masks read pre-profile L*. Version 0.19.0.</rdf:li>
+     <rdf:li xml:lang="x-default">Grain for all TMax100 profiles, a 120 (6x6) negative - finer, as the bigger negative is enlarged less (x0.69, Kodak's Print Grain Index scale), for any file size (one preset per format, as Gold 200; Lightroom shows the same setting somewhat stronger on small files and weaker on large ones - use Amount to fine-tune). How grain changes across tones follows print graininess from Kodak RMS 8 and the tone model; the overall strength (peak Amount 35 for 35 mm) is a choice. Masks read pre-profile L*. Version 1.0.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

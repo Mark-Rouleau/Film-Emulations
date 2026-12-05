@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Extra presets (v0.15.0; fill flash v0.19.0): darkroom edge burn, a reset and a fill flash. All in the "TMax 100"
-preset group. (0.18.0's version kept as old/extras_0_18_0.py.) 0.19.0 also: descriptions end "Version <version>." (was
+"""Extra presets (v0.15.0; fill flash v1.0): darkroom edge burn, a reset and a fill flash. All in the "TMax 100"
+preset group. (0.18.0's version kept as old/extras_0_18_0.py.) 1.0 also: descriptions end "Version <version>." (was
 "v<version>"), as Gold 200's.
 
-TMax100 Fill Flash (v0.19.0) - Mark's fill-flash preset, as KC Fill Flash (Kodachrome 2.1) and G200 Fill Flash (Gold 200
-    0.14.0): a Depth Range mask (near subjects) intersected with a large radial whose handles sit inside the frame;
+TMax100 Fill Flash (v1.0) - Mark's fill-flash preset, as KC Fill Flash (Kodachrome 2.1) and G200 Fill Flash (Gold 200
+    1.0): a Depth Range mask (near subjects) intersected with a large radial whose handles sit inside the frame;
     Exposure +0.77 = log2(1 + 2^-0.5), the light a flash half a stop under the ambient adds where the sun already falls,
     plus Shadows +85 for the shaded parts (judged by eye); Temperature 0 (on these profiles, which run with Treatment
     Color, a temperature shift would act like a color filter). Mark chose 0.5 stop from tests at 2, 1.5, 1 and 0.5.
@@ -141,6 +141,6 @@ if __name__ == "__main__":
     for fn, name, settings, amount, desc in PRESETS:
         write(os.path.join(HERE, "presets", fn), name, settings, "True" if amount else "False", desc, VERSION)
         print(os.path.join("presets", fn))
-    with open(os.path.join(HERE, "presets", FILL_FILE), "w", newline="\n", encoding="utf-8") as f:   # 0.19.0
+    with open(os.path.join(HERE, "presets", FILL_FILE), "w", newline="\n", encoding="utf-8") as f:   # 1.0
         f.write(fill_flash_xmp(VERSION))
     print(os.path.join("presets", FILL_FILE))
