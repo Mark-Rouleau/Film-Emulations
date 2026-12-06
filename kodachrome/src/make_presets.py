@@ -1,8 +1,11 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.1 = make_presets 1.35; 1.34 kept as make_presets_v1.34.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.1.1 = make_presets 1.36; 1.35 kept as make_presets_v1.35.py,
+1.34 as make_presets_v1.34.py,
 1.33 as make_presets_v1.33.py,
 1.32 as make_presets_v1.32.py,
 1.31 as make_presets_v1.31.py,
 1.30 as make_presets_v1.30.py).
+1.36 (2026-12-06): RELEASE "2.1.1" (the K25 white fix, kodak_model 1.1); descriptions' version stamp only - settings and
+internal IDs unchanged.
 1.35 (2026-12-05), also (preset review with Mark, same release): every preset and recipe description ends "Version <RELEASE>."
 (as Gold 200's); KC Reset All and KC Reset Print have no Amount slider (SupportsAmount False, as TMax100 Reset - a partial reset means
 nothing); KC Grain no longer sets Post-Crop Vignette (its Lightroom-saved template carried PostCropVignetteAmount 0 and
@@ -41,8 +44,8 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
-RELEASE = "2.1"            # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
-LABEL = "make_presets.py 1.35"
+RELEASE = "2.1.1"          # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
+LABEL = "make_presets.py 1.36"   # 1.36
 RESETS = ("KC Reset All", "KC Reset Print")   # 1.35: no Amount slider
 from pathlib import Path
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)

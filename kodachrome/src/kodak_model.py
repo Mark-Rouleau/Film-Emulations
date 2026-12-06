@@ -1,4 +1,4 @@
-"""kodak_model.py 1.0 - Kodachrome 25 and 64 rendered from Kodak's published data (E-55), with the methods of the
+"""kodak_model.py 1.1 - Kodachrome 25 and 64 rendered from Kodak's published data (E-55), with the methods of the
 Gold 200 model (gold200/model.py), plus small measured corrections to the slide archives. Used by
 make_kodak_tables.py to write the 1974-2010 KC Slide K25 / K64 tables.
 
@@ -15,7 +15,8 @@ Chain, for a profile-table input (Lightroom's Adobe Standard rendering: ProPhoto
   5. dyes -> color: E-55 spectral dye densities, transmittance under 5003 K -> linear ProPhoto (no dye = 1).
   6. gray balance: per channel, the neutral ramp mapped onto the 1956-2010 KC Slide's neutral ramp (tables/
      1956-2010_KC_Slide_P3.npy), so tone and grays match that profile (tone from Kodak's K64 data; black and white
-     stretched to the display's - Mark's printing decision, 2026-12-02).
+     stretched to the display's - Mark's printing decision, 2026-12-02). Where the film saturates (clear film at the
+     top, D max at the bottom) the plateau goes to the reference's white / black (1.1).
   No interlayer (interimage) effect: Kodak did not publish Kodachrome's; no grain, fading or projection flare.
 
 Measured corrections (Oklab, after step 6; each a band in hue with a chroma ramp so grays are untouched). Fitted in
@@ -36,6 +37,12 @@ Revision history
   1.0  2026-12-02  first version (Kodachrome 2.0 work), from the private research model kc_kodak_model 0.1 and the
                    test builds v1 - v3 sent to Mark (the "v3" corrections). Status A by the fitted map instead of an
                    exact solve against the standard's table (which stays out of the repository); edge handling added.
+  1.1  2026-12-06  gray balance (render): K25's clear film saturates just below Lightroom's white, and 1.0 kept the
+                   FIRST point of that plateau, so every brighter value took the reference gray where the plateau
+                   starts - K25's white was 0.9527 encoded (Oklab L 0.964), not the reference white. Plateaus in the
+                   upper half of the ramp now keep their last point (clear film -> reference white), in the lower half
+                   their first (D max -> black). K25 tables: 272 of 35,937 nodes change (highlights; white 0.9903 like
+                   K64); K64 tables identical. Found by a private tone check (2026-12-06). 1.0 kept as kodak_model_v1.0.py.
 """
 import json, os, sys
 import numpy as np
@@ -127,9 +134,11 @@ class KCSlide:
         r = self.raw(G.display_to_scene(G.srgb_decode(display_pp)))
         src, dst = self.gray; out = np.empty_like(r)
         for c in range(3):
-            o = np.argsort(src[:, c]); x, y = src[o, c], dst[o]
-            keep = np.r_[True, np.diff(x) > 1e-9]
-            out[..., c] = np.interp(r[..., c], x[keep], y[keep])
+            o = np.argsort(src[:, c], kind="stable"); x, y = src[o, c], dst[o]
+            grp = np.r_[0, np.cumsum(np.diff(x) > 1e-9)]                  # runs of (near-)equal film response
+            first = np.r_[0, np.flatnonzero(np.diff(grp)) + 1]; last = np.r_[first[1:] - 1, len(x) - 1]
+            pick = np.where(first >= len(x) // 2, last, first)            # 1.1: top plateau -> white, bottom -> black
+            out[..., c] = np.interp(r[..., c], x[first], y[pick])
         return out
 
 

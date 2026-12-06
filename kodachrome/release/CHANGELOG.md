@@ -2,6 +2,23 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.1.1 (December 6, 2026)
+
+```
+ * FIX 1974-2010 KC Slide K25: its whites never reached white - the brightest tones stopped at a light gray (0.953
+   encoded, 243 of 255 in an 8-bit file; K64 and 1955-1973 reach 0.990). Cause: Kodachrome 25's clear film saturates
+   just below Lightroom's white, and the step that maps the film's grays onto the reference tone kept the first point
+   of that flat stretch instead of the last, so everything brighter took the gray where it starts. src/kodak_model.py
+   1.1 (1.0 kept): a flat stretch at the top goes to white, at the bottom to black. 272 of 35,937 table points change,
+   all highlights (largest 2.9 Oklab x100); the K64 tables are identical. Found in a tone check against Kodak's
+   E-55 curves (2026-12-06).
+ * Rebuilt with it: the K25 profile (new internal ID, as every Kodachrome table change), the K25 LUTs (sRGB, Display
+   P3, ProPhoto) and the recipes KC 1974-2010 K25 Slide and KC 1970s Gallery Print K25.
+ * check.py 1e: every table must reach black and white (the 2.0 / 2.1 K25 table fails it).
+ * Version stamps: every preset and recipe description ends "Version 2.1.1." (make_presets 1.36; settings and internal
+   IDs unchanged); guide 1.57, subtitle only.
+```
+
 ## 2.1 (December 5, 2026)
 
 ```

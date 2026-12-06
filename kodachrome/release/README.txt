@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.1 (December 5, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.1.1 (December 6, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -17,6 +17,21 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 2.1
+ * FIX 1974-2010 KC Slide K25: its whites now reach white. In 2.0 and 2.1 the brightest tones stopped at a light gray
+   (243 of 255 in an 8-bit file), so clouds, snow and white shirts came out slightly dull. Only the highlights change;
+   K64 and the other profiles are unchanged. Rebuilt with it: the K25 LUTs and the recipes KC 1974-2010 K25 Slide and
+   KC 1970s Gallery Print K25. Descriptions now end "Version 2.1.1."
+
+UPGRADING FROM 2.1 (or 2.0)
+ 1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1974-2010_KC_Slide_K25.xmp - the
+    fixed profile has a new internal ID, so the old one would stay as a duplicate. Then import the new one from
+    Profiles\. Photos you edited with K25: select 1974-2010 KC Slide K25 again.
+ 2. Import every file in Presets\ and Recipes\ again (replace when asked). Same internal IDs.
+ 3. Replace the K25 LUTs if you use them, and your copy of the guide.
+ FROM 2.0: also follow the 2.1 steps below. FROM 1.35 OR OLDER: also the 2.0 steps.
+
+---- Release 2.1 notes ----
 CHANGED SINCE 2.0
  * NEW preset KC Fill Flash: light from an on-camera fill flash on near subjects, falling off toward the frame edges
    (a mask: Lightroom's Depth Range intersected with a large radial). Exposure +0.77 - what a flash half a stop under

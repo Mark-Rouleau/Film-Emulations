@@ -6,7 +6,7 @@ project is not affiliated with, sponsored or endorsed by Eastman Kodak Company o
 Camera profiles and develop presets for Adobe Lightroom Classic that render digital photos the way Kodachrome
 slides look, built from measurements of real slides rather than from memory of how Kodachrome "should" look.
 
-**Current release: 2.1 (December 5, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
+**Current release: 2.1.1 (December 6, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
 
 | Folder | What it is |
 |---|---|

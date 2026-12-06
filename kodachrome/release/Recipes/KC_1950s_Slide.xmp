@@ -63,7 +63,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Recipe: 1939-1954 KC Slide + KC Classic Slide (coated lenses). For slides from 1955 on use KC 1955-1973 Slide. Includes KC Grain. Profile: 1939-1954 KC Slide. Version 2.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Recipe: 1939-1954 KC Slide + KC Classic Slide (coated lenses). For slides from 1955 on use KC 1955-1973 Slide. Includes KC Grain. Profile: 1939-1954 KC Slide. Version 2.1.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>

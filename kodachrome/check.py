@@ -10,6 +10,8 @@
   1c. (2.0 work) The Kodachrome 25 / 64 tables reproduce from Kodak's data: src/make_kodak_tables.py --check recomputes
      them with src/kodak_model.py and compares with tables/ (max difference under 1e-6).
   1d. (2.0 work) The 1955-1973 KC Slide tables reproduce from the 1956-2010 tables: src/make_middle_tables.py --check.
+  1e. (2.1.1) Every table in tables/ reaches black (black node <= 0.001) and white (white node >= 0.99 in every channel;
+     the 1956-2010-based tables end at 0.990, the early ones at 1.0). 2.0 and 2.1 shipped K25 with white at 0.9527.
   2. Guide: same text as release/ (PDF bytes carry a timestamp, so the extracted text is compared; needs pypdf).
   3. Name check: no truncated or retired profile names ("KC Slid", "KC Shee", "KC Slide v.1" ...) in descriptions, README, guide.
   4. Privacy / data scan over the whole repository: no e-mail addresses, no Kodak K3 target file, no untraced third-party
@@ -47,6 +49,10 @@ kt = subprocess.run([sys.executable, str(ROOT / "src" / "make_kodak_tables.py"),
 print(kt.stdout.strip().splitlines()[-1] if kt.stdout.strip() else kt.stderr[-300:]); bad += kt.returncode != 0
 mt = subprocess.run([sys.executable, str(ROOT / "src" / "make_middle_tables.py"), "--check"], capture_output=True, text=True)   # 2.0 work
 print(mt.stdout.strip().splitlines()[-1] if mt.stdout.strip() else mt.stderr[-300:]); bad += mt.returncode != 0
+import numpy as np   # 1e (2.1.1): every table reaches black and white (2.0 / 2.1 shipped K25 with white at 0.9527)
+ends = {t.name: (float(np.load(t)[0, 0, 0].max()), float(np.load(t)[-1, -1, -1].min())) for t in sorted((ROOT / "tables").glob("*.npy"))}
+short = {n: e for n, e in ends.items() if e[0] > 1e-3 or e[1] < 0.99}
+print(f"tables reach black and white ({len(ends)}):", "OK" if not short else f"FAILED {short}"); bad += bool(short)
 def pdf_text(p):
     from pypdf import PdfReader
     return " ".join(" ".join(pg.extract_text() for pg in PdfReader(p).pages).split())

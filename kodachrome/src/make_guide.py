@@ -1,4 +1,5 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.1 = guide 1.56).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.1.1 = guide 1.57).
+1.57 (2026-12-06): subtitle Release 2.1.1 (the K25 white fix); text otherwise unchanged. 1.56 kept as make_guide_v1.56.py.
 1.56 (2026-12-05): KC Fill Flash row in the Presets table (Mark's fill-flash preset); KC Reset All row and the mask tip name its mask.
 mask tip names the masks (\"Grain highlights\", \"Fill Flash\"); KC Grain row: the measured file-size effect and the Amounts that match 12 / 42 MP files. Quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders left at zero, then white balance,
 then the profile and the optional presets (five steps, were four).
@@ -88,7 +89,7 @@ TOC = TableOfContents(); TOC.levelStyles = [ParagraphStyle("toc0", parent=C, fon
 TOC.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
                              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
 P("Kodachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=colors.HexColor("#7a1f12")))
-P(f"{INSPIRED} &nbsp;|&nbsp; Release 2.1 &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P(f"{INSPIRED} &nbsp;|&nbsp; Release 2.1.1 &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
 P("Kodachrome: my white whale", H1)                                                                       # 1.51: Mark's intro
 P("After discovering hundreds of Kodachrome slides, I became obsessed with capturing the film's unique look in Lightroom. Unfortunately, "
   "the presets and profiles I found often fell short: they ended up looking either like a parody of the beloved film or something so far "
