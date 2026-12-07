@@ -17,6 +17,10 @@ Changes per release, newest first. Each release's README.txt has the install and
  * check.py 1e: every table must reach black and white (the 2.0 / 2.1 K25 table fails it).
  * Version stamps: every preset and recipe description ends "Version 2.1.1." (make_presets 1.36; settings and internal
    IDs unchanged); guide 1.57, subtitle only.
+ * Guide 1.58: quick start step 2 offers two white balances (Mark): neutral grays for pleasing results, or Lightroom's
+   Daylight setting (5500 K, Tint +10) for authentic ones - Kodachrome was daylight film and could not be rebalanced.
+   The "Not included" line now says Lightroom's Daylight setting does what a Daylight preset would (it said such a
+   preset read as a wrong white balance).
 ```
 
 ## 2.1 (December 5, 2026)

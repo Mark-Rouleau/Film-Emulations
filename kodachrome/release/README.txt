@@ -22,6 +22,9 @@ CHANGED SINCE 2.1
    (243 of 255 in an 8-bit file), so clouds, snow and white shirts came out slightly dull. Only the highlights change;
    K64 and the other profiles are unchanged. Rebuilt with it: the K25 LUTs and the recipes KC 1974-2010 K25 Slide and
    KC 1970s Gallery Print K25. Descriptions now end "Version 2.1.1."
+ * Guide 1.58: white balance in the quick start - neutral grays for pleasing results, or Lightroom's Daylight setting
+   (5500 K, Tint +10; raw files) for authentic ones: Kodachrome was daylight film, so shade came out blue, late sun gold
+   and indoor light orange.
 
 UPGRADING FROM 2.1 (or 2.0)
  1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1974-2010_KC_Slide_K25.xmp - the

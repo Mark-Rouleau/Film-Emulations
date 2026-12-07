@@ -1,4 +1,7 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.1.1 = guide 1.57).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.1.1 = guide 1.58).
+1.58 (2026-12-06): quick start step 2 gives two white-balance choices (Mark: "a line in the guide about setting wb to 5500/+10
+(daylight) for authentic results, otherwise color balance for pleasing results"); the "Not included" line says Lightroom's own
+Daylight setting does what a Daylight preset would. 1.57 kept as make_guide_v1.57.py.
 1.57 (2026-12-06): subtitle Release 2.1.1 (the K25 white fix); text otherwise unchanged. 1.56 kept as make_guide_v1.56.py.
 1.56 (2026-12-05): KC Fill Flash row in the Presets table (Mark's fill-flash preset); KC Reset All row and the mask tip name its mask.
 mask tip names the masks (\"Grain highlights\", \"Fill Flash\"); KC Grain row: the measured file-size effect and the Amounts that match 12 / 42 MP files. Quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders left at zero, then white balance,
@@ -112,7 +115,9 @@ P("<b>Contents</b>", ParagraphStyle("ch", parent=C, spaceBefore=4, spaceAfter=2)
 P("PART 1 &nbsp;\u00b7&nbsp; USING IT", PART)
 P("Quick start", H1)
 NL(1, "Correct the <b>exposure</b> first, with Lightroom's Exposure slider only, so the midtones look right; leave Contrast, Highlights, Shadows, Whites and Blacks at zero - the profile supplies Kodachrome's tone.")
-NL(2, "Then set the <b>white balance</b> so that grays are neutral - the profiles assume a properly balanced slide.")
+NL(2, "Then set the <b>white balance</b>. For <b>pleasing</b> results, balance it so grays are neutral - the profiles assume a properly balanced slide. "
+  "For <b>authentic</b> results, use Lightroom's <b>Daylight</b> setting (5500 K, Tint +10; raw files): Kodachrome was daylight film and could not be "
+  "rebalanced, so open shade came out blue, late sun gold and indoor light orange.")
 NL(3, "Pick one <b>Kodachrome profile</b> - this is the slide; Lightroom automatically uses Adobe Standard as its starting point.")
 NL(4, "Optionally add <b>KC Classic Slide</b> and/or <b>KC Old Lens</b> (Old Lens after Classic Slide), or use an era recipe (Era recipes, below).")
 NL(5, "Optionally add <b>one</b> print preset - this is the print made from the slide.")
@@ -143,7 +148,7 @@ S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Reset All", "Returns everything the KC presets set to default, grain, glow and fading included", "Leaves profile, white balance and masks alone (delete a KC Grain or KC Fill Flash mask in the Masking panel)."],
   ["Print presets (4)", "Tone curve, saturation, a few color tweaks", "See next section. KC Reset Print clears them."]],
   [1.35, 2.55, 3.1]))
-P("Not included, on purpose: a Daylight white-balance preset (it read as a wrong white balance, because the profiles already assume a balanced slide) "
+P("Not included, on purpose: a Daylight white-balance preset (Lightroom's own Daylight setting does it - Quick start, step 2) "
   "and separate crisp/old-lens/tone presets (they pulled against each other).")
 P("Era recipes", H1)
 P("Which combination fits a slide from a given decade. Apply the pieces yourself, or use the one-click recipe "
