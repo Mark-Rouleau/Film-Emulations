@@ -2,7 +2,27 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 2.1.1 (December 6, 2026)
+## 2.2 (December 6, 2026)
+
+```
+ * NEW profile 1962-1973 KC Slide (Kodachrome II, 1961, and Kodachrome-X, 1962). The 1962 reviews (Modern Photography,
+   "35mm Daylight Kodachrome-X"; P. Leonian, "Introducing Kodachrome X") describe lighter, more normal skies, pinker
+   faces, neutral shade and blacks; inside Indiana University's Cushman slides, 1955-61 -> 1962-69: blues C/L x0.731
+   [0.682, 0.779], hue -4.7 deg; skies x0.740, -4.5 deg; reds hue -8.6 deg; skin C/L x0.905 - each also in his
+   California slides alone. The former 1955-1973 KC Slide matches his 1955-61 slides (its step from 1939-1954 equals
+   the archive's step to 1955-61, not to 1962-69), so the new profile = 1955-1961 + those changes as Oklab hue bands,
+   fitted so Mark's 53 test photos reach the archive's numbers (src/make_k2_tables.py 1.0; check.py 1f). Grays, greens,
+   yellows, black and white unchanged. Mark on the test profile: "I very much like the new profile."
+ * 1955-1973 KC Slide renamed 1955-1961 KC Slide (tables identical, same internal ID; files renamed;
+   make_middle_tables 1.1, 1.0 kept).
+ * Recipes (make_recipes 1.27, 1.26 kept): KC 1955-1973 Slide -> KC 1955-1961 Slide; NEW KC 1962-1973 Slide; KC
+   1960s-70s Lab Print moves to 1962-1973. Eleven recipes.
+ * Guide 1.59 (1.58 kept): six profiles, recipe rows, "almost identical" note (1955-1961, K25, K64; 1962-1973 the
+   exception), FAQ and Eras rewritten, new Part 2 section "Kodachrome II and X", sources.
+ * Version stamps 2.2 (make_presets 1.37, 1.36 kept). 2.1.1 below was prepared but not released; its changes ship in 2.2.
+```
+
+## 2.1.1 (December 6, 2026, not released - part of 2.2)
 
 ```
  * FIX 1974-2010 KC Slide K25: its whites never reached white - the brightest tones stopped at a light gray (0.953

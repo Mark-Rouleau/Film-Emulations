@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""make_middle_tables.py [--check] - writes the 1955-1973 KC Slide tables from the 1956-2010 KC Slide tables:
-  tables/1955-1973_KC_Slide_P3.npy   profile table (Display P3, 33 points), from tables/1956-2010_KC_Slide_P3.npy
-  tables/1955-1973_KC_Slide.npy      sRGB table (sRGB / Rec.709 LUT), from tables/1956-2010_KC_Slide.npy
+"""make_middle_tables.py [--check] - writes the 1955-1961 KC Slide tables (1.1; were 1955-1973) from the 1956-2010 KC Slide tables:
+  tables/1955-1961_KC_Slide_P3.npy   profile table (Display P3, 33 points), from tables/1956-2010_KC_Slide_P3.npy
+  tables/1955-1961_KC_Slide.npy      sRGB table (sRGB / Rec.709 LUT), from tables/1956-2010_KC_Slide.npy
 With --check nothing is written: the tables are recomputed and compared with the committed ones (max difference under
 1e-6), as check.py does.
 
@@ -22,6 +22,10 @@ hue (kodak_model.to_gamut).
 Revision history
   1.0  2026-12-02  first version (Kodachrome 2.0 work; the "1955-1973 KC Slide (test)" Mark compared on 2026-12-02:
                    "very similar but distinct enough for their own profiles").
+  1.1  2026-12-06  renamed 1955-1973 -> 1955-1961 KC Slide (file and output names only; tables identical, so the
+                   profile keeps its internal ID). Inside Cushman this profile matches the 1955-61 slides (old
+                   Kodachrome, K-11 process), not 1962-69; Kodachrome II / X got their own profile, 1962-1973 KC Slide
+                   (src/make_k2_tables.py). 1.0 kept as make_middle_tables_v1.0.py.
 """
 import os, sys
 import numpy as np
@@ -49,12 +53,12 @@ def main(check=False):
     worst = 0.0
     for space, suffix in (("Display P3", "_P3"), ("sRGB", "")):
         T, moved = lift(np.load(os.path.join(TABLES, f"1956-2010_KC_Slide{suffix}.npy")), space)
-        p = os.path.join(TABLES, f"1955-1973_KC_Slide{suffix}.npy")
+        p = os.path.join(TABLES, f"1955-1961_KC_Slide{suffix}.npy")
         if check:
             d = float(np.abs(np.load(p) - T).max()); worst = max(worst, d)
-            print(f"1955-1973 {space:10s}: max difference from committed table {d:.2e}")
+            print(f"1955-1961 {space:10s}: max difference from committed table {d:.2e}")
         else:
-            np.save(p, T); print(f"1955-1973 {space:10s}: written {os.path.basename(p)}; nodes moved to the gamut edge {moved}")
+            np.save(p, T); print(f"1955-1961 {space:10s}: written {os.path.basename(p)}; nodes moved to the gamut edge {moved}")
     if check:
         print("middle tables reproduce:", "OK" if worst < TOL else "FAILED"); return worst < TOL
     return True

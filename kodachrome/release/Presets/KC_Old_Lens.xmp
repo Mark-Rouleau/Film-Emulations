@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.36">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.37">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -42,7 +42,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). Lens character, not Kodachrome data: the amounts are a choice for a typical uncoated lens. KC Reset All undoes it. Version 2.1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). Lens character, not Kodachrome data: the amounts are a choice for a typical uncoated lens. KC Reset All undoes it. Version 2.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

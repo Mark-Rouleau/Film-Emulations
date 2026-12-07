@@ -24,7 +24,7 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">1955-1973 KC Slide</rdf:li>
+     <rdf:li xml:lang="x-default">1955-1961 KC Slide</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:Group>
@@ -34,7 +34,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Inspired by Kodak Kodachrome film. Kodachrome (K-11 process, from 1956 including Kodachrome Professional) and Kodachrome II / X as a scanned slide. The 1956-2010 KC Slide with one measured change: foliage lightened to the relative lightness slide archives show (Flickr scans, Indiana University Cushman 1955-69, Library of Congress Margolies), dark greens lifted most, their saturation and hue kept. Inside Cushman's own slides the mid-1950s-1960s colors differ from 1946-54 as this profile differs from 1939-1955 (greens about 2 degrees bluer and 5 % richer). Wide color: a Display P3 table.</rdf:li>
+     <rdf:li xml:lang="x-default">Inspired by Kodak Kodachrome film. The original ASA 10 Kodachrome in its K-11 process years (from 1955; from 1956 including Kodachrome Professional) as a scanned slide, until Kodachrome II / X (1961-62). The 1956-2010 KC Slide with one measured change: foliage lightened to the relative lightness slide archives show (Flickr scans, Indiana University Cushman 1955-69, Library of Congress Margolies), dark greens lifted most, their saturation and hue kept. Inside Cushman's own slides the mid-1950s-1960s colors differ from 1946-54 as this profile differs from 1939-1955 (greens about 2 degrees bluer and 5 % richer). Wide color: a Display P3 table. Inside Cushman this profile matches his 1955-61 slides; Release 2.2 renamed it from 1955-1973 KC Slide (same profile) and gave Kodachrome II / X its own.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>
