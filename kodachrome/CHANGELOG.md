@@ -2,7 +2,7 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 2.2 (December 7, 2026)
+## 2.2 (December 8, 2026)
 
 ```
  * NEW profile 1962-1973 KC Slide (Kodachrome II, 1961, and Kodachrome-X, 1962). The 1962 reviews (Modern Photography,
@@ -38,6 +38,19 @@ Changes per release, newest first. Each release's README.txt has the install and
    and KC 1970s Gallery Print K25 / K64; profile descriptions updated.
  * Guide 1.60 (1.59 kept): K25 / K64 section (blues paragraph, greens numbers, shadows), Kodachrome II and X section
    (what carried into K25 / K64), profile table row. 14 pages (were 13); READMEs updated.
+ * 1962-1973 KC Slide: blues and skies at a camera's saturation, hue shift kept (src/make_k2_tables.py 1.1, 1.0
+   kept; BLUE_F 0.617263 -> 0.950923, BLUE_DH +1.128073 -> -4.914871; tables rebuilt, new internal ID). Mark: "62-73
+   suddenly skies get really desaturated compared to the era before and after" / "there's a difference between lighter,
+   truer and just faded". Measured: Cushman's 1962 sky step is chroma x0.82 [0.76, 0.89] with sky lightness relative
+   to the frame unchanged (x1.00) - the whole scan got lighter, which lowers C/L (x0.74) without changing the color;
+   and 1955-1961's skies / blues sit at x1.04 / x1.02 of Lightroom's default on the test photos, so the full ratio put
+   1962-1973 at x0.74 / x0.76 of the camera. Now sky C/L x1.005, blue x0.992 of the default, blue hue -4.73 deg from
+   1955-1961; reds, skin, grays unchanged. Visibility check: 45 % of pixels past 2 in the most affected test photo;
+   previews to Mark first. K25 / K64 vs the new 1962-1973: sky C/L x1.00 / x0.97, blue hue +3.4 / -1.5 deg (inside the
+   Margolies range +0.1 to +4.7; K25 / K64 not refitted).
+ * Rebuilt with it: 1962-1973 LUTs (sRGB, Display P3, ProPhoto) and the recipes KC 1962-1973 Slide and KC 1960s-70s Lab
+   Print. Guide 1.61 (1.60 kept): profile table row, "almost identical" note, FAQ, Kodachrome II and X section ("Lighter
+   and truer, not faded").
  * Version stamps 2.2 (make_presets 1.37, 1.36 kept). 2.1.1 below was prepared but not released; its changes ship in 2.2.
 ```
 

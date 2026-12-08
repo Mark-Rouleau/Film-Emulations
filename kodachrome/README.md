@@ -6,7 +6,7 @@ project is not affiliated with, sponsored or endorsed by Eastman Kodak Company o
 Camera profiles and develop presets for Adobe Lightroom Classic that render digital photos the way Kodachrome
 slides look, built from measurements of real slides rather than from memory of how Kodachrome "should" look.
 
-**Current release: 2.2 (December 7, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
+**Current release: 2.2 (December 8, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
 
 | Folder | What it is |
 |---|---|
@@ -53,7 +53,7 @@ Because the profiles follow what the data can tell apart. Kodachrome 25 and 64 (
 Kodak published full data for, so each has its own profile built from that data. For the earlier films there are only
 the slides themselves: one photographer's slides from 1940 to 1969 (the Cushman collection) show one clear change, in
 the mid-1950s - mainly richer skies - most likely the K-11 process of 1955, not a new film - and a second one in 1962,
-when Kodachrome II and X arrived: paler, slightly more cyan blues and skies, more crimson reds, paler skin, as the
+when Kodachrome II and X arrived: truer, slightly more cyan blues and skies, more crimson reds, paler skin, as the
 reviews of the day describe them. Kodachrome II (ASA 25) and X (ASA 64) share one profile because the slides cannot
 tell them apart. Hence 1939-1954, 1955-1961, 1962-1973, K25 and K64, plus the 4x5 sheet film used for portraits and
 studio work. 1955-1961, K25 and K64 often look almost identical, because the data says they should.

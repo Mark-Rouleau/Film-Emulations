@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.2 (December 7, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.2 (December 8, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -20,13 +20,14 @@ CONTENTS
 
 CHANGED SINCE 2.1
  * NEW profile 1962-1973 KC Slide: Kodachrome II (1961) and Kodachrome-X (1962). In Indiana University's Cushman slides
-   (one photographer, one scanning) these films changed the look in 1962: blues and skies about 27 % less saturated and
-   a little more cyan, reds more crimson, skin about 10 % paler - as the reviews of the day describe them. The former
+   (one photographer, one scanning) these films changed the look in 1962: blues and skies a little more cyan and no longer
+   richer than a camera's ("lighter, truer"), reds more crimson, skin about 10 % paler - as the reviews of the day
+   describe them. The former
    1955-1973 KC Slide turned out to match the 1955-61 slides (the original Kodachrome), so it is renamed
    1955-1961 KC Slide (same profile, same internal ID).
  * Recipes: KC 1955-1973 Slide is now KC 1955-1961 Slide; NEW KC 1962-1973 Slide; KC 1960s-70s Lab Print now uses
    1962-1973. Eleven recipes.
- * Guide 1.59: six profiles, the new recipe rows, a section on Kodachrome II and X (the 1962 reviews and the slides),
+ * Guide 1.61: six profiles, the new recipe rows, a section on Kodachrome II and X (the 1962 reviews and the slides),
    the FAQ and era notes rewritten.
  * FIX 1974-2010 KC Slide K25: its whites now reach white. In 2.0 and 2.1 the brightest tones stopped at a light gray
    (243 of 255 in an 8-bit file), so clouds, snow and white shirts came out slightly dull. Only the highlights change;
@@ -39,7 +40,7 @@ CHANGED SINCE 2.1
    blues (a royal-blue shirt turns a little deeper and less violet); reds, skin and grays are unchanged.
    Also, below what most photos show: greens slightly less saturated (to the slide archives' level) and the deepest
    shadows following each film's own curve (solid black about five stops under middle gray).
-   Rebuilt with it: the K25 / K64 LUTs and the four K25 / K64 recipes. Guide 1.60.
+   Rebuilt with it: the K25 / K64 LUTs and the four K25 / K64 recipes.
  * Every preset and recipe description ends "Version 2.2."
  * Guide: white balance in the quick start - neutral grays for pleasing results, or Lightroom's Daylight setting
    (5500 K, Tint +10; raw files) for authentic ones: Kodachrome was daylight film, so shade came out blue, late sun gold

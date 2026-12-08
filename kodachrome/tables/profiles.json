@@ -41,7 +41,7 @@
  "1962-1973_KC_Slide": {
   "name": "1962-1973 KC Slide",
   "group": "Kodachrome",
-  "description": "Kodachrome II (1961, ASA 25) and Kodachrome-X (1962, ASA 64) as a scanned slide. The 1955-1961 KC Slide with the changes measured inside Indiana University's Cushman slides (one photographer, one scanning) from 1955-61 to 1962-69, also in his California slides alone: blues and skies about 27 % less saturated and about 5 degrees toward cyan, reds about 9 degrees toward crimson, skin about 10 % paler - as the 1962 reviews describe Kodachrome II / X (lighter, more normal skies, pinker faces). Grays, greens and yellows unchanged. Wide color: a Display P3 table; colors past P3 are moved to its edge at the same lightness and hue.",
+  "description": "Kodachrome II (1961, ASA 25) and Kodachrome-X (1962, ASA 64) as a scanned slide. The 1955-1961 KC Slide with the changes measured inside Indiana University's Cushman slides (one photographer, one scanning) from 1955-61 to 1962-69, also in his California slides alone: blues and skies about 5 degrees toward cyan and at a camera's saturation (the archive's paler skies come mostly from lighter scans; the old film's skies were deeper than a camera's), reds about 9 degrees toward crimson, skin about 10 % paler - as the 1962 reviews describe Kodachrome II / X (lighter, more normal skies, pinker faces). Grays, greens and yellows unchanged. Wide color: a Display P3 table; colors past P3 are moved to its edge at the same lightness and hue.",
   "gamut": "extend",
   "profile_table": "1962-1973_KC_Slide_P3.npy",
   "primaries": 3,

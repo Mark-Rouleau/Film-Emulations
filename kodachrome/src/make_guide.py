@@ -1,4 +1,6 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.2 = guide 1.60).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.2 = guide 1.61).
+1.61 (2026-12-08): 1962-1973 KC Slide's skies and blues at a camera's saturation (make_k2_tables 1.1): profile table row, "almost
+identical" note, FAQ, Kodachrome II and X section (new paragraph "Lighter and truer, not faded"). 1.60 kept as make_guide_v1.60.py.
 1.60 (2026-12-07): K25 / K64 (kodak_model 1.2): profile table row, the "Kodachrome 25 and 64 from Kodak's data" section (greens'
 numbers x0.82 / x0.84, blues 14 degrees toward cyan from the Margolies 1972-85 slides, Kodak's own harder toe in the deepest
 shadows), Kodachrome II and X section: what carried into K25 / K64. 1.59 kept as make_guide_v1.59.py.
@@ -139,7 +141,7 @@ S.append(tbl([["Profile", "What it is", "Built from"],
   ["1939-1954 KC Slide", "Original Kodachrome (ASA 10) as a scanned 35 mm slide.", "Library of Congress FSA/OWI 1939-45 slides + Indiana University Cushman slides 1946-55; skin matched to early slides; sky and warm-color drift from Kodak's film data and Cushman's slides"],
   ["1938-1951 KC Sheet", "4x5 Kodachrome Professional sheet film: the color of the 1939-1954 Slide, denser tone.", "As the 1939-1954 Slide; tone from the OWI 4x5 transparencies"],
   ["1955-1961 KC Slide", "Original Kodachrome (ASA 10) in its K-11 process years, until Kodachrome II, as a scanned 35 mm slide.", "Three archives, equal weight: ~200 Creative Commons scans, Indiana University Cushman 1956-61, Library of Congress Margolies 1974-2008; tone from Kodak's K64 datasheet; foliage lightened to the archives' relative lightness; matches Cushman's 1955-61 slides"],
-  ["1962-1973 KC Slide", "Kodachrome II (ASA 25) and Kodachrome-X (ASA 64) as a scanned 35 mm slide.", "1955-1961 KC Slide with the changes Cushman's slides show from 1962: blues and skies paler and a little more cyan, reds more crimson, skin paler"],
+  ["1962-1973 KC Slide", "Kodachrome II (ASA 25) and Kodachrome-X (ASA 64) as a scanned 35 mm slide.", "1955-1961 KC Slide with the changes Cushman's slides show from 1962: blues and skies a little more cyan and no richer than a camera's, reds more crimson, skin paler"],
   ["1974-2010 KC Slide K25", "Kodachrome 25 as a scanned 35 mm slide.", "Kodak's published data for the film (spectral sensitivity, curves, dyes); tone as 1955-1961 with Kodak's own deepest shadows; greens, skin, yellows and blues corrected toward the slide archives"],
   ["1974-2010 KC Slide K64", "Kodachrome 64 as a scanned 35 mm slide.", "As K25, with Kodak's Kodachrome 64 data"]],
   [1.75, 2.55, 2.7]))
@@ -147,7 +149,7 @@ P("<b>1955-1961, K25 and K64 often look almost identical - on purpose.</b> That 
   "1974-2010, and Kodak's own measurements of Kodachrome 25 and 64, differ only a little. The differences are in foliage, skin, yellows and deep "
   "blues, and K25's oranges are a little more golden; on many photos you will barely see them. The profiles were not pushed apart to make the "
   "choice look bigger. If you know the film, pick it; if not, any of the three is a faithful later Kodachrome. 1962-1973 is the exception: "
-  "Kodachrome II and X had paler, slightly more cyan blues and skies, more crimson reds and paler skin, and it shows.")
+  "Kodachrome II and X had truer, slightly more cyan blues and skies, more crimson reds and paler skin, and it shows.")
 P("Presets", H1)
 S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Classic Slide", "Exposure -0.33, Texture +10, Clarity +5 (tone is left to the profile, which is measured)", "Kodachrome was usually exposed a little under for density and color (common practice); Kodak's sharpness curves show edge effects that made it look crisp."],
@@ -237,7 +239,7 @@ P("Why are there profiles for Kodachrome II / X and for Kodachrome 25 and 64, bu
 P("Because the profiles follow what the data can tell apart. Kodachrome 25 and 64 (1974-2010) are the only Kodachromes Kodak published "
   "full data for, so each has its own profile built from that data. For the earlier films there are only the slides themselves: one "
   "photographer's slides from 1940 to 1969 (the Cushman collection) show one clear change, in the mid-1950s - mainly richer skies - most "
-  "likely the K-11 process of 1955, not a new film - and a second one in 1962, when Kodachrome II and X arrived: paler, slightly more cyan "
+  "likely the K-11 process of 1955, not a new film - and a second one in 1962, when Kodachrome II and X arrived: truer, slightly more cyan "
   "blues and skies, more crimson reds, paler skin, exactly as the reviews of the day describe them. Kodachrome II (ASA 25) and X (ASA 64) "
   "share one profile because the slides cannot tell them apart. Hence 1939-1954, 1955-1961, 1962-1973, K25 and K64, plus the 4x5 sheet "
   "film used for portraits and studio work. 1955-1961, K25 and K64 often look almost identical, because the data says they should. "
@@ -301,11 +303,17 @@ for t in ["<b>What the reviews said.</b> Kodachrome II (1961, ASA 25) and Kodach
           "slides alone; his shadows lose their blue tint and his blacks get lighter, as the reviews say. Greens and yellows did not change measurably. "
           "The 1955-1961 profile matches his 1955-61 slides, so 1962-1973 is that profile with these changes, fitted so test photos measured the same "
           "way reach the same numbers.",
+          "<b>Lighter and truer, not faded (Release 2.2).</b> Split into color and lightness, the skies' step is smaller than it first looks: their "
+          "color loses about 18 %, and they get no lighter relative to the rest of the slide - the whole scan gets lighter, with Kodachrome II's lighter "
+          "blacks, and that alone makes colors measure paler. And the 1955-1961 profile's skies already sit at a modern camera's saturation, not at the "
+          "deep, dark blue the reviews describe for the old film. Taking the full measured step from there made Kodachrome II's skies a quarter paler "
+          "than a camera's - faded, where the reviews say \"lighter\" and \"truer\". So 1962-1973 keeps the cyan turn and puts blues and skies at a "
+          "camera's saturation. Reds and skin follow the measured steps.",
           "<b>Not carried over.</b> The lighter blacks (black stays black, so prints use the full range) and the old film's blue shadows, which in the "
           "scans amount to about half a just-noticeable step - scanning neutralizes most of what viewers saw on the screen.",
           "<b>Into Kodachrome 25 and 64 (Release 2.2).</b> The blue hue carried over: in John Margolies' slides it is the same on Kodachrome II "
-          "(1972-73) and Kodachrome 25, so the K25 and K64 profiles now share it (see Kodachrome 25 and 64 from Kodak's data). Whether the paler blues, "
-          "crimson-leaning reds and paler skin carried over could not be measured - in that collection all colors rose and fell together from trip to trip."]:
+          "(1972-73) and Kodachrome 25, so the K25 and K64 profiles now share it (see Kodachrome 25 and 64 from Kodak's data). Whether the crimson-leaning "
+          "reds and paler skin carried over could not be measured - in that collection all colors rose and fell together from trip to trip."]:
     BL(t)
 P("Kodachrome 25 and 64 from Kodak's data (Release 2.0)", H2)
 for t in ["<b>What they are.</b> Kodak published spectral sensitivities, characteristic curves and dye spectra for Kodachrome 25 and 64 (E-55). The two profiles "
