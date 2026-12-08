@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.2 (December 6, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.2 (December 7, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -32,6 +32,14 @@ CHANGED SINCE 2.1
    (243 of 255 in an 8-bit file), so clouds, snow and white shirts came out slightly dull. Only the highlights change;
    K64 and the other profiles are unchanged. Rebuilt with it: the K25 LUTs and the recipes KC 1974-2010 K25 Slide and
    KC 1970s Gallery Print K25.
+ * CHANGED 1974-2010 KC Slide K25 and K64: blues and skies turned 14 degrees toward cyan. In John Margolies' slides at
+   the Library of Congress (one photographer, ASA 25 Kodachrome from 1972, one scanning) the blue hue is the same on
+   Kodachrome II (1972-73) and Kodachrome 25, while Kodak's data had put K25's blues more violet than Kodachrome II's -
+   so K25 now shares the 1962-1973 profile's blue hue, and K64 takes the same turn. Seen mostly in skies and strong
+   blues (a royal-blue shirt turns a little deeper and less violet); reds, skin and grays are unchanged.
+   Also, below what most photos show: greens slightly less saturated (to the slide archives' level) and the deepest
+   shadows following each film's own curve (solid black about five stops under middle gray).
+   Rebuilt with it: the K25 / K64 LUTs and the four K25 / K64 recipes. Guide 1.60.
  * Every preset and recipe description ends "Version 2.2."
  * Guide: white balance in the quick start - neutral grays for pleasing results, or Lightroom's Daylight setting
    (5500 K, Tint +10; raw files) for authentic ones: Kodachrome was daylight film, so shade came out blue, late sun gold
@@ -40,12 +48,13 @@ CHANGED SINCE 2.1
 UPGRADING FROM 2.1 (or 2.0)
  1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1955-1973_KC_Slide.xmp (the new
     1955-1961 KC Slide is the same profile with the same internal ID, so both cannot be installed) and
-    1974-2010_KC_Slide_K25.xmp (the fixed profile has a new internal ID, so the old one would stay as a duplicate).
-    Then import 1955-1961_KC_Slide.xmp, 1962-1973_KC_Slide.xmp and 1974-2010_KC_Slide_K25.xmp from Profiles\.
-    Photos you edited with K25: select 1974-2010 KC Slide K25 again. Photos edited with 1955-1973 keep their look.
+    1974-2010_KC_Slide_K25.xmp and 1974-2010_KC_Slide_K64.xmp (both changed and have new internal IDs, so the old ones
+    would stay as duplicates). Then import 1955-1961_KC_Slide.xmp, 1962-1973_KC_Slide.xmp, 1974-2010_KC_Slide_K25.xmp
+    and 1974-2010_KC_Slide_K64.xmp from Profiles\.
+    Photos you edited with K25 or K64: select the profile again. Photos edited with 1955-1973 keep their look.
  2. Delete the recipe KC 1955-1973 Slide (it is now KC 1955-1961 Slide), then import every file in Presets\ and
     Recipes\ again (replace when asked).
- 3. Replace your LUTs if you use them (1955-1973 is now 1955-1961, plus 1962-1973 and the fixed K25), and the guide.
+ 3. Replace your LUTs if you use them (1955-1973 is now 1955-1961, plus 1962-1973 and the changed K25 / K64), and the guide.
  FROM 2.0: also follow the 2.1 steps below. FROM 1.35 OR OLDER: also the 2.0 steps.
 
 ---- Release 2.1 notes ----

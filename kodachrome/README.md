@@ -6,7 +6,7 @@ project is not affiliated with, sponsored or endorsed by Eastman Kodak Company o
 Camera profiles and develop presets for Adobe Lightroom Classic that render digital photos the way Kodachrome
 slides look, built from measurements of real slides rather than from memory of how Kodachrome "should" look.
 
-**Current release: 2.2 (December 6, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
+**Current release: 2.2 (December 7, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
 
 | Folder | What it is |
 |---|---|
@@ -14,7 +14,7 @@ slides look, built from measurements of real slides rather than from memory of h
 | `release/Presets/` | 10 presets: KC Classic Slide, KC Old Lens, KC Grain, KC Projector Fading 20 min, KC Fill Flash, the print looks, and resets |
 | `release/Recipes/` | 11 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1962-1973 Slide, KC 1974-2010 K64 Slide |
 | `release/LUTs (cube)/` | the same five looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
-| `release/Kodachrome_for_Lightroom_Guide.pdf` | 13-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
+| `release/Kodachrome_for_Lightroom_Guide.pdf` | 14-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
 
 Install steps are in [`release/README.txt`](release/README.txt). KC Old Lens, KC Reset All and the recipes need
 Lightroom Classic 16 (they use the Glow panel); KC Fill Flash needs a recent Lightroom with Depth Range masking (made in

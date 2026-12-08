@@ -1,4 +1,4 @@
-"""kodak_model.py 1.1 - Kodachrome 25 and 64 rendered from Kodak's published data (E-55), with the methods of the
+"""kodak_model.py 1.2 - Kodachrome 25 and 64 rendered from Kodak's published data (E-55), with the methods of the
 Gold 200 model (gold200/model.py), plus small measured corrections to the slide archives. Used by
 make_kodak_tables.py to write the 1974-2010 KC Slide K25 / K64 tables.
 
@@ -16,20 +16,31 @@ Chain, for a profile-table input (Lightroom's Adobe Standard rendering: ProPhoto
   6. gray balance: per channel, the neutral ramp mapped onto the 1956-2010 KC Slide's neutral ramp (tables/
      1956-2010_KC_Slide_P3.npy), so tone and grays match that profile (tone from Kodak's K64 data; black and white
      stretched to the display's - Mark's printing decision, 2026-12-02). Where the film saturates (clear film at the
-     top, D max at the bottom) the plateau goes to the reference's white / black (1.1).
+     top, D max at the bottom) the plateau goes to the reference's white / black (1.1). Deep shadows (1.2): below
+     Lightroom input 0.10 the target is the film's own E-55 neutral tone (stretched: D max -> black, clear film -> the
+     reference white; exposure set so middle gray matches the reference), blended smoothly into the reference tone by
+     input 0.20 - Kodachrome's harder toe (solid black about 5 stops under middle gray); midtones, highlights, black
+     and white unchanged.
   No interlayer (interimage) effect: Kodak did not publish Kodachrome's; no grain, fading or projection flare.
 
 Measured corrections (Oklab, after step 6; each a band in hue with a chroma ramp so grays are untouched). Fitted in
 private research (2026-12-02) to slide archives - openly licensed Flickr Kodachrome scans, the Library of Congress
 Margolies collection, Indiana University's Cushman collection - against Mark's raw photos; the archive images are not
 redistributable and the fits are not rerun here, so the numbers are constants:
-  greens  (hue 110-160, tapers to 90 / 180): saturation x0.869 (K64) / x0.885 (K25) - typical foliage to the archives'
-          level (Kodak's data gave foliage ~15 % more saturation than every archive).
+  greens  (hue 110-160, tapers to 90 / 180): saturation x0.822 (K64) / x0.837 (K25) - typical foliage to the archives'
+          level (Kodak's data gave foliage ~15 % more saturation than every archive); refitted in 1.2 (was x0.869 /
+          x0.885) so green C/L on Mark's photos matches the archives' .148 by the same measure as the archive.
   skin    (hue 25-60, tapers to 5 / 80; moderate saturation only, C .03-.12, none above .18): saturation x1.198 (K64) /
           x1.268 (K25) - skin to 110 hand-checked faces in the Flickr scans; K25 also hue -7.49 deg, to K64's (Kodak's
           K25 green-sensitive curve sits ~10 nm longer and turns skin yellow; no K25-specific skin data support it).
   yellows (hue 85-105, tapers to 70 / 118): hue -9.23 (K64) / -11.91 deg (K25) - toward orange, to the archives' yellow
           hue (Kodak's data moved yellows toward lemon, the archives' yellows sit more toward orange).
+  blues   (hue 235-290, tapers to 180 / 320; 1.2): hue -14.09 deg (both films), toward cyan - in the Library of
+          Congress Margolies slides (one photographer, one scanner) the blue hue did not change from Kodachrome II
+          (1972-73) to Kodachrome 25 (1975-85), while Kodak's data put K25's blues ~13 deg more violet than the
+          1962-1973 KC Slide (Kodachrome II); fitted so K25's blue hue on Mark's photos matches that profile's plus the
+          archive's step (+0.9 deg). K64 gets the same turn (keeps Kodak's K25 / K64 difference; a separate K64 fit
+          closed it by only 1-2 deg). The wider cyan-side taper keeps the hue map monotonic.
 Output gamut: colors past the table's color space are moved to its edge at the same Oklab lightness and hue (chroma
 reduced; not clipped per channel).
 
@@ -43,6 +54,11 @@ Revision history
                    upper half of the ramp now keep their last point (clear film -> reference white), in the lower half
                    their first (D max -> black). K25 tables: 272 of 35,937 nodes change (highlights; white 0.9903 like
                    K64); K64 tables identical. Found by a private tone check (2026-12-06). 1.0 kept as kodak_model_v1.0.py.
+  1.2  2026-12-07  Kodachrome 2.2: (a) blues hue -14.09 deg (new band, both films); (b) greens refit x0.822 / x0.837
+                   (was x0.869 / x0.885); (c) film-true toe below Lightroom input 0.10 -> 0.20 (KCSlide._toe). Tested
+                   privately as "KC K25 / K64 blue test" (2026-12-07), "greens test (v4)" and "hard toe test" (2026-12-06);
+                   (b) and (c) were judged invisible and held until a visible change to these profiles. 1.1 kept as
+                   kodak_model_v1.1.py.
 """
 import json, os, sys
 import numpy as np
@@ -58,8 +74,9 @@ E55 = json.load(open(os.path.join(ROOT, "data", "kodachrome_e55.json"), encoding
 SENS_KEYS = {"red": "cyan_forming(red)", "green": "magenta_forming(green)", "blue": "yellow_forming(blue)"}
 DYE_KEYS = ("cyan", "magenta", "yellow")
 N = 33
-CORR = {"64": dict(green=0.869, skin=1.198, skin_hue=0.0, yellow_hue=-9.23),
-        "25": dict(green=0.885, skin=1.268, skin_hue=-7.49, yellow_hue=-11.91)}
+CORR = {"64": dict(green=0.822, skin=1.198, skin_hue=0.0, yellow_hue=-9.23, blue_hue=-14.09),     # 1.2: green, blue_hue
+        "25": dict(green=0.837, skin=1.268, skin_hue=-7.49, yellow_hue=-11.91, blue_hue=-14.09)}
+TOE = (0.10, 0.20)                                    # 1.2: film tone below input 0.10, reference above 0.20
 
 
 def _arr(v):
@@ -103,7 +120,21 @@ class KCSlide:
             y = self.raw(np.full((1, 3), 0.18))[0] @ G.PROPHOTO_TO_XYZ[1] / G.PROPHOTO_TO_XYZ[1].sum()
             lo, hi = (self.href, hi) if y < Ymid else (lo, self.href)  # more exposure -> lighter slide
         self.href = (lo + hi) / 2
-        self.gray = (self.raw(G.display_to_scene(np.repeat(G.srgb_decode(v)[:, None], 3, 1))), ref.mean(1))
+        self.gray = (self.raw(G.display_to_scene(np.repeat(G.srgb_decode(v)[:, None], 3, 1))), self._toe(v, ref.mean(1)))
+
+    def _toe(self, v, ref):
+        """1.2: gray target - the film's own neutral tone (E-55) in the deep shadows, the reference above (module notes)."""
+        Yw = G.PROPHOTO_TO_XYZ[1] / G.PROPHOTO_TO_XYZ[1].sum()
+        scene = G.display_to_scene(np.repeat(G.srgb_decode(v)[:, None], 3, 1))
+        Ymin = self.raw(np.full((1, 3), 1e3))[0] @ Yw; Ymax = self.raw(np.full((1, 3), 1e-6))[0] @ Yw
+        i46 = int(np.argmin(abs(v - G.MID_DISPLAY)))
+        film = lambda e: (self.raw(scene * 2.0 ** e) @ Yw - Ymax) / (Ymin - Ymax) * ref[-1]
+        lo, hi = -3.0, 3.0
+        for _ in range(40):
+            m = (lo + hi) / 2; lo, hi = (m, hi) if film(m)[i46] < ref[i46] else (lo, m)
+        F = np.maximum.accumulate(np.clip(film((lo + hi) / 2), 0, None))
+        t = np.clip((v - TOE[0]) / (TOE[1] - TOE[0]), 0, 1); w = t * t * (3 - 2 * t)      # 0 = film, 1 = reference
+        return (1 - w) * F + w * ref
 
     def exposure(self, scene):
         rgb = np.maximum(np.asarray(scene, float), 0)
@@ -166,7 +197,11 @@ def correct(o, film):
     o = _rot_scale(o, hb * _taper(Cc, .01, .03) * _taper(Cc, .18, .12), p["skin"], p["skin_hue"])
     h, Cc = _hc(o)                                                     # yellows
     hb = np.where(h < 85, _taper(h, 70, 85), np.where(h > 105, _taper(h, 118, 105), 1.0))
-    return _rot_scale(o, hb * _taper(Cc, .01, .03), 1.0, p["yellow_hue"])
+    o = _rot_scale(o, hb * _taper(Cc, .01, .03), 1.0, p["yellow_hue"])
+    h, Cc = _hc(o)                                                     # blues (1.2)
+    hb = np.where((h >= 180) & (h < 235), _taper(h, 180, 235), np.where((h >= 235) & (h <= 290), 1.0,
+                  np.where((h > 290) & (h < 320), _taper(h, 320, 290), 0.0)))
+    return _rot_scale(o, hb * _taper(Cc, .01, .03), 1.0, p["blue_hue"])
 
 
 def to_gamut(o, to_space):

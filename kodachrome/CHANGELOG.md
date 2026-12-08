@@ -2,7 +2,7 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 2.2 (December 6, 2026)
+## 2.2 (December 7, 2026)
 
 ```
  * NEW profile 1962-1973 KC Slide (Kodachrome II, 1961, and Kodachrome-X, 1962). The 1962 reviews (Modern Photography,
@@ -19,6 +19,25 @@ Changes per release, newest first. Each release's README.txt has the install and
    1960s-70s Lab Print moves to 1962-1973. Eleven recipes.
  * Guide 1.59 (1.58 kept): six profiles, recipe rows, "almost identical" note (1955-1961, K25, K64; 1962-1973 the
    exception), FAQ and Eras rewritten, new Part 2 section "Kodachrome II and X", sources.
+ * K25 and K64 (src/kodak_model.py 1.2, 1.1 kept; tables rebuilt, new internal IDs): (a) blues and skies 14.09 deg
+   toward cyan, both films. In the Library of Congress Margolies slides (one photographer, ASA 25 Kodachrome throughout,
+   one scanning) blue / sky hue from Kodachrome II (1972-73, all 20 slides) to Kodachrome 25: +0.1 / +0.9 deg (1975-77,
+   440 slides), +1.7 / +4.7 (1978-85); Kodak's data put K25 +12.7 / +11.1 deg from 1962-1973 KC Slide on the test
+   photos (that step rejected: p .002 sky, < .001 blue; slides cluster in three shoots). Fitted so K25's blue hue is
+   1962-1973's +0.9; achieved +1.4 / +0.7 (sky). K64 takes the same turn (its own fit closed the K25 / K64 gap by only
+   1-2 deg). Saturation not comparable in that archive (all colors move together between trips); reds unchanged.
+   Mark on the evidence: "Kodak's curves burned us before on greens". (b) Greens' saturation x0.822 / x0.837 (K64 /
+   K25; were x0.869 / x0.885): green C/L on the test photos .155 -> .148, the archives' level by the archive's measure.
+   (c) Deepest shadows follow each film's own E-55 curve below Lightroom input 0.10, blending into the reference tone
+   by 0.20 (solid black about 5 stops under middle gray); midtones, highlights, black and white unchanged. (b) and (c)
+   were tested in 2.0-2.1 work and judged invisible (held until a visible change to these profiles, methodology 11);
+   (a) passed the visibility gate in the borderline zone (top photo 17 % of pixels past 2), previews and test profiles
+   ("KC K25 / K64 blue test") went to Mark first. Grays neutral; the most saturated blues lose some chroma at the
+   display gamut's edge.
+ * Rebuilt with it: K25 / K64 profiles, LUTs (sRGB, Display P3, ProPhoto) and the recipes KC 1974-2010 K25 / K64 Slide
+   and KC 1970s Gallery Print K25 / K64; profile descriptions updated.
+ * Guide 1.60 (1.59 kept): K25 / K64 section (blues paragraph, greens numbers, shadows), Kodachrome II and X section
+   (what carried into K25 / K64), profile table row. 14 pages (were 13); READMEs updated.
  * Version stamps 2.2 (make_presets 1.37, 1.36 kept). 2.1.1 below was prepared but not released; its changes ship in 2.2.
 ```
 
