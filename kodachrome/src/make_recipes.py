@@ -1,7 +1,7 @@
-"""make_recipes.py OUT_DIR - writes the eleven "Kodachrome Recipes (KC)" presets (Release 2.2 = make_recipes 1.27; 1.26 kept as
-make_recipes_v1.26.py. 1.27 (2026-12-06): 1955-1973 KC Slide renamed 1955-1961 KC Slide (same profile) and Kodachrome II / X
-got its own, 1962-1973 KC Slide: KC 1955-1973 Slide -> KC 1955-1961 Slide; NEW KC 1962-1973 Slide (1962-1973 KC Slide + KC
-Classic Slide); KC 1960s-70s Lab Print moves to 1962-1973 (its slides are Kodachrome II / X). 1.25 kept as
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.1.1 = make_recipes 1.28; 1.27 kept as
+make_recipes_v1.27.py. 1.28 (2026-12-08): the 1.27 split withdrawn - back to the ten recipes of 1.26 (KC 1955-1973 Slide
+restored, KC 1962-1973 Slide removed, KC 1960s-70s Lab Print on 1955-1973 KC Slide again); 2.2 was not released. 1.26 kept as
+make_recipes_v1.26.py, 1.25 as
 make_recipes_v1.25.py. 1.26 (2026-12-05): descriptions end "Version <RELEASE>." (make_presets 1.35's loop) and the generator label
 says make_recipes.py 1.26 (it said 1.15). Settings unchanged. 2.0 work = make_recipes 1.25; 1.24 kept as
 make_recipes_v1.24.py, 1.23 as make_recipes_v1.23.py). 1.25 (2026-12-03): every recipe includes KC Grain (its grain
@@ -24,7 +24,7 @@ P0, SLIDE, PRINT, OPTIC, GRAIN, GLOW = ns["P"], ns["SLIDE"], ns["PRINT"], ns["OP
 import os
 assert os.environ.get("KC_PROFILES"), "set KC_PROFILES to the folder with the three profile .xmp files"
 _PD = Path(os.environ["KC_PROFILES"])
-PROF = {"Std": _PD / "1939-1954_KC_Slide.xmp", "Dense": _PD / "1938-1951_KC_Sheet.xmp", "Mid": _PD / "1955-1961_KC_Slide.xmp", "K2": _PD / "1962-1973_KC_Slide.xmp",   # 1.27
+PROF = {"Std": _PD / "1939-1954_KC_Slide.xmp", "Dense": _PD / "1938-1951_KC_Sheet.xmp", "Mid": _PD / "1955-1973_KC_Slide.xmp",
         "K25": _PD / "1974-2010_KC_Slide_K25.xmp", "K64": _PD / "1974-2010_KC_Slide_K64.xmp"}   # 1.24
 def look_xml(p):
     t = p.read_text(encoding="utf-8"); g = lambda k: re.search(rf'crs:{k}="([^"]*)"', t).group(1)
@@ -64,13 +64,12 @@ G = "Kodachrome Recipes (KC)"
 R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1940s Slide", "Std", CLASSIC, dict(PRINT), True, "1939-1954 KC Slide + KC Old Lens (uncoated lenses, 1939 to ~1946; its glow needs Lightroom Classic 16) + KC Classic Slide."),
  ("KC 1940s Sheet Film", "Dense", dict(SLIDE), dict(PRINT), False, "1938-1951 KC Sheet: 4x5 Kodachrome Professional sheet film (1938-51). No slide or lens presets."),
- ("KC 1950s Slide", "Std", CLASSIC, dict(PRINT), False, "1939-1954 KC Slide + KC Classic Slide (coated lenses). For slides from 1955 on use KC 1955-1961 Slide."),
+ ("KC 1950s Slide", "Std", CLASSIC, dict(PRINT), False, "1939-1954 KC Slide + KC Classic Slide (coated lenses). For slides from 1955 on use KC 1955-1973 Slide."),
  ("KC 1950s-60s Album Print", "Std", dict(SLIDE), PR("KC Internegative Print"), False, "1939-1954 KC Slide + KC Internegative Print: the drugstore print from a slide."),
- ("KC 1955-1961 Slide", "Mid", CLASSIC, dict(PRINT), False, "1955-1961 KC Slide + KC Classic Slide: the original Kodachrome, 1955 to 1961."),
- ("KC 1962-1973 Slide", "K2", CLASSIC, dict(PRINT), False, "1962-1973 KC Slide + KC Classic Slide: Kodachrome II and X, 1962 to 1973."),   # 1.27
+ ("KC 1955-1973 Slide", "Mid", CLASSIC, dict(PRINT), False, "1955-1973 KC Slide + KC Classic Slide: Kodachrome, Kodachrome II and X, 1955 to 1973."),
  ("KC 1974-2010 K25 Slide", "K25", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K25 + KC Classic Slide: Kodachrome 25, 1974 to 2010."),
  ("KC 1974-2010 K64 Slide", "K64", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K64 + KC Classic Slide: Kodachrome 64, 1974 to 2010."),
- ("KC 1960s-70s Lab Print", "K2", dict(SLIDE), PR("KC Type R Print"), False, "1962-1973 KC Slide + KC Type R Print: the lab print made straight from the slide."),
+ ("KC 1960s-70s Lab Print", "Mid", dict(SLIDE), PR("KC Type R Print"), False, "1955-1973 KC Slide + KC Type R Print: the lab print made straight from the slide."),
  ("KC 1970s Gallery Print K25", "K25", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K25 + KC Gallery Print: an exhibition print from a Kodachrome 25 slide."),
  ("KC 1970s Gallery Print K64", "K64", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K64 + KC Gallery Print: an exhibition print from a Kodachrome 64 slide."),
 ]
@@ -83,7 +82,7 @@ for name, prof, sl, pr, old, desc in R:
 ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.27", f.read_text(encoding="utf-8"), count=1)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.28", f.read_text(encoding="utf-8"), count=1)
     x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1); ET.fromstring(x)
     f.write_text(x, encoding="utf-8", newline="\n")
 import shutil; shutil.rmtree(out / "_tmp", ignore_errors=True)

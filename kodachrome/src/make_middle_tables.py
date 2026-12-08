@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""make_middle_tables.py [--check] - writes the 1955-1961 KC Slide tables (1.1; were 1955-1973) from the 1956-2010 KC Slide tables:
-  tables/1955-1961_KC_Slide_P3.npy   profile table (Display P3, 33 points), from tables/1956-2010_KC_Slide_P3.npy
-  tables/1955-1961_KC_Slide.npy      sRGB table (sRGB / Rec.709 LUT), from tables/1956-2010_KC_Slide.npy
+"""make_middle_tables.py [--check] - writes the 1955-1973 KC Slide tables from the 1956-2010 KC Slide tables:
+  tables/1955-1973_KC_Slide_P3.npy   profile table (Display P3, 33 points), from tables/1956-2010_KC_Slide_P3.npy
+  tables/1955-1973_KC_Slide.npy      sRGB table (sRGB / Rec.709 LUT), from tables/1956-2010_KC_Slide.npy
 With --check nothing is written: the tables are recomputed and compared with the committed ones (max difference under
 1e-6), as check.py does.
 
@@ -26,6 +26,10 @@ Revision history
                    profile keeps its internal ID). Inside Cushman this profile matches the 1955-61 slides (old
                    Kodachrome, K-11 process), not 1962-69; Kodachrome II / X got their own profile, 1962-1973 KC Slide
                    (src/make_k2_tables.py). 1.0 kept as make_middle_tables_v1.0.py.
+  1.2  2026-12-08  back to 1955-1973 KC Slide (file and output names as 1.0; tables identical, internal ID unchanged).
+                   The 1962-1973 profile built in 2.2 was withdrawn before release: once its skies were set to camera
+                   saturation and its red shift dropped, it differed from this profile less than K25 differs from K64
+                   (0.0 % / 7.2 % of pixels past the visibility gate). Released as 2.1.1. 1.1 kept as make_middle_tables_v1.1.py.
 """
 import os, sys
 import numpy as np
@@ -53,12 +57,12 @@ def main(check=False):
     worst = 0.0
     for space, suffix in (("Display P3", "_P3"), ("sRGB", "")):
         T, moved = lift(np.load(os.path.join(TABLES, f"1956-2010_KC_Slide{suffix}.npy")), space)
-        p = os.path.join(TABLES, f"1955-1961_KC_Slide{suffix}.npy")
+        p = os.path.join(TABLES, f"1955-1973_KC_Slide{suffix}.npy")
         if check:
             d = float(np.abs(np.load(p) - T).max()); worst = max(worst, d)
-            print(f"1955-1961 {space:10s}: max difference from committed table {d:.2e}")
+            print(f"1955-1973 {space:10s}: max difference from committed table {d:.2e}")
         else:
-            np.save(p, T); print(f"1955-1961 {space:10s}: written {os.path.basename(p)}; nodes moved to the gamut edge {moved}")
+            np.save(p, T); print(f"1955-1973 {space:10s}: written {os.path.basename(p)}; nodes moved to the gamut edge {moved}")
     if check:
         print("middle tables reproduce:", "OK" if worst < TOL else "FAILED"); return worst < TOL
     return True

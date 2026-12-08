@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.37">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.38">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -37,7 +37,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Kodachrome slide habits on top of the profile's measured tone: a third of a stop under (the common practice for dense, saturated slides - a shooting habit, not film data) and Kodachrome's crisp acutance (Texture +10, Clarity +5; Kodak's MTF curves exceed 100% at 7-10 cycles/mm - edge effects). No extra highlight/shadow shaping: the profile's tone is measured. Slide layer. Version 2.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Kodachrome slide habits on top of the profile's measured tone: a third of a stop under (the common practice for dense, saturated slides - a shooting habit, not film data) and Kodachrome's crisp acutance (Texture +10, Clarity +5; Kodak's MTF curves exceed 100% at 7-10 cycles/mm - edge effects). No extra highlight/shadow shaping: the profile's tone is measured. Slide layer. Version 2.1.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

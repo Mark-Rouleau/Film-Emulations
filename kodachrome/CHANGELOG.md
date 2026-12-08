@@ -2,7 +2,58 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 2.2 (December 8, 2026)
+## 2.1.1 (December 8, 2026)
+
+```
+ * Released instead of 2.2 (below): the 2.2 build added a 1962-1973 KC Slide for Kodachrome II / X; it was withdrawn
+   before release and merged back into 1955-1973 KC Slide, which is restored exactly as in 2.1 (same file names,
+   tables, LUTs and internal ID - byte-identical to 2.1). Why: after two of Mark's reviews of the test profile -
+   "62-73 suddenly skies get really desaturated" / "there's a difference between lighter, truer and just faded" (its
+   skies set to a camera's saturation) and "a rather jarring shift in some reds that moves it from red to magenta ...
+   I consider it suspect" (the red hue band dropped, private candidate) - what was left differed from 1955-1973 less
+   than K25 differs from K64: 0.0 % / 7.2 % of pixels past 2 (Oklab x100) on the typical / most affected test photo,
+   against 0.1 % / 19.9 % for K25 vs K64. Mark's condition was "as long as it's still distinct enough to support a
+   separate profile"; it was not, so he chose 2.1.1. Most of Cushman's 1962 sky step was the whole scan getting
+   lighter (chroma x0.82 with sky lightness relative to the frame x1.00), not a different sky color.
+ * Scripts: make_middle_tables 1.2 writes 1955-1973 again (1.1 kept); make_k2_tables 1.2 retired - exits without
+   writing, not called by build or check (1.1, 1.0 kept); check.py 1f (the 1962-1973 tables) removed; make_recipes
+   1.28 = 1.26's ten recipes (1.27 kept); profiles.json: the 1955-1973 entry as in 2.1, 1962-1973 removed.
+ * K25 and K64 (src/kodak_model.py 1.2, 1.1 kept; tables rebuilt, new internal IDs), as in the 2.2 build below:
+   (a) blues and skies 14.09 deg toward cyan, both films (Margolies: blue / sky hue unchanged from Kodachrome II,
+   1972-73, to Kodachrome 25; Kodak's data had K25 +12.7 / +11.1 deg from Cushman's Kodachrome II blues as built into
+   the 1962-1973 tables); (b) greens' saturation x0.822 / x0.837 (K64 / K25; were x0.869 / x0.885); (c) the deepest
+   shadows follow each film's own E-55 curve below Lightroom input 0.10, blending in by 0.20. Profile descriptions
+   updated ("2.1.1"). Rebuilt with it: K25 / K64 profiles, LUTs (sRGB, Display P3, ProPhoto) and the recipes KC
+   1974-2010 K25 / K64 Slide and KC 1970s Gallery Print K25 / K64.
+ * Guide 1.62 (1.61, 1.60, 1.59 kept): built from 1.58 (the 2.1.1 text below) with 1.60's K25 / K64 changes (profile
+   table row, shadows sentence, greens numbers, paragraph "Blues kept Kodachrome II's hue") and a FAQ answer on why
+   Kodachrome II / X have no profile of their own. The 1.59-1.61 Kodachrome II and X section is not carried over
+   (its findings are in the FAQ answer and the 2.2 record below). 13 pages (2.1: 12).
+ * Version stamps 2.1.1: every preset and recipe description ends "Version 2.1.1." (make_presets 1.38, 1.37 kept;
+   settings and internal IDs unchanged).
+ * Compared file by file with the kodachrome-v2.1 release: 1955-1973 KC Slide profile and its three LUTs, and the
+   1939-1954 / 1938-1951 profiles and LUTs, byte-identical; presets and the non-K25 / K64 recipes differ only in the
+   version stamp and generator label.
+ * Also in 2.1.1 (prepared December 6 as 2.1.1, then folded into the 2.2 build, now released here):
+   - FIX 1974-2010 KC Slide K25: its whites never reached white - the brightest tones stopped at a light gray (0.953
+   encoded, 243 of 255 in an 8-bit file; K64 and 1955-1973 reach 0.990). Cause: Kodachrome 25's clear film saturates
+   just below Lightroom's white, and the step that maps the film's grays onto the reference tone kept the first point
+   of that flat stretch instead of the last, so everything brighter took the gray where it starts. src/kodak_model.py
+   1.1 (1.0 kept): a flat stretch at the top goes to white, at the bottom to black. 272 of 35,937 table points change,
+   all highlights (largest 2.9 Oklab x100); the K64 tables are identical. Found in a tone check against Kodak's
+   E-55 curves (2026-12-06).
+   - Rebuilt with it: the K25 profile (new internal ID, as every Kodachrome table change), the K25 LUTs (sRGB, Display
+   P3, ProPhoto) and the recipes KC 1974-2010 K25 Slide and KC 1970s Gallery Print K25.
+   - check.py 1e: every table must reach black and white (the 2.0 / 2.1 K25 table fails it).
+   - Version stamps: every preset and recipe description ends "Version 2.1.1." (make_presets 1.36; settings and internal
+   IDs unchanged); guide 1.57, subtitle only.
+   - Guide 1.58: quick start step 2 offers two white balances (Mark): neutral grays for pleasing results, or Lightroom's
+   Daylight setting (5500 K, Tint +10) for authentic ones - Kodachrome was daylight film and could not be rebalanced.
+   The "Not included" line now says Lightroom's Daylight setting does what a Daylight preset would (it said such a
+   preset read as a wrong white balance).
+```
+
+## 2.2 (December 8, 2026, built but NOT released - withdrawn; see 2.1.1)
 
 ```
  * NEW profile 1962-1973 KC Slide (Kodachrome II, 1961, and Kodachrome-X, 1962). The 1962 reviews (Modern Photography,
@@ -51,28 +102,7 @@ Changes per release, newest first. Each release's README.txt has the install and
  * Rebuilt with it: 1962-1973 LUTs (sRGB, Display P3, ProPhoto) and the recipes KC 1962-1973 Slide and KC 1960s-70s Lab
    Print. Guide 1.61 (1.60 kept): profile table row, "almost identical" note, FAQ, Kodachrome II and X section ("Lighter
    and truer, not faded").
- * Version stamps 2.2 (make_presets 1.37, 1.36 kept). 2.1.1 below was prepared but not released; its changes ship in 2.2.
-```
-
-## 2.1.1 (December 6, 2026, not released - part of 2.2)
-
-```
- * FIX 1974-2010 KC Slide K25: its whites never reached white - the brightest tones stopped at a light gray (0.953
-   encoded, 243 of 255 in an 8-bit file; K64 and 1955-1973 reach 0.990). Cause: Kodachrome 25's clear film saturates
-   just below Lightroom's white, and the step that maps the film's grays onto the reference tone kept the first point
-   of that flat stretch instead of the last, so everything brighter took the gray where it starts. src/kodak_model.py
-   1.1 (1.0 kept): a flat stretch at the top goes to white, at the bottom to black. 272 of 35,937 table points change,
-   all highlights (largest 2.9 Oklab x100); the K64 tables are identical. Found in a tone check against Kodak's
-   E-55 curves (2026-12-06).
- * Rebuilt with it: the K25 profile (new internal ID, as every Kodachrome table change), the K25 LUTs (sRGB, Display
-   P3, ProPhoto) and the recipes KC 1974-2010 K25 Slide and KC 1970s Gallery Print K25.
- * check.py 1e: every table must reach black and white (the 2.0 / 2.1 K25 table fails it).
- * Version stamps: every preset and recipe description ends "Version 2.1.1." (make_presets 1.36; settings and internal
-   IDs unchanged); guide 1.57, subtitle only.
- * Guide 1.58: quick start step 2 offers two white balances (Mark): neutral grays for pleasing results, or Lightroom's
-   Daylight setting (5500 K, Tint +10) for authentic ones - Kodachrome was daylight film and could not be rebalanced.
-   The "Not included" line now says Lightroom's Daylight setting does what a Daylight preset would (it said such a
-   preset read as a wrong white balance).
+ * Version stamps 2.2 (make_presets 1.37, 1.36 kept). The December 6 2.1.1 items were folded in; they ship in 2.1.1 above.
 ```
 
 ## 2.1 (December 5, 2026)

@@ -1,10 +1,10 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_recipes.py 1.27">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_recipes.py 1.28">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="A24A3BDEB2C6213FD4C55C6845030580"
+   crs:UUID="10314C9E0EB6838F02CBC2ACC20ACD02"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
@@ -53,7 +53,7 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">KC 1955-1961 Slide</rdf:li>
+     <rdf:li xml:lang="x-default">KC 1955-1973 Slide</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:Group>
@@ -63,7 +63,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Recipe: 1955-1961 KC Slide + KC Classic Slide: the original Kodachrome, 1955 to 1961. Includes KC Grain. Profile: 1955-1961 KC Slide. Version 2.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Recipe: 1955-1973 KC Slide + KC Classic Slide: Kodachrome, Kodachrome II and X, 1955 to 1973. Includes KC Grain. Profile: 1955-1973 KC Slide. Version 2.1.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>
@@ -80,7 +80,7 @@
        crs:CorrectionAmount="1"
        crs:CorrectionActive="true"
        crs:CorrectionName="Grain highlights"
-       crs:CorrectionSyncID="9F7F116AD08B6EFD5728155A3AE79432"
+       crs:CorrectionSyncID="ACBEE7B3B54DF226F55353841A18384F"
        crs:LocalExposure="0"
        crs:LocalHue="0"
        crs:LocalSaturation="0"
@@ -115,7 +115,7 @@
           crs:MaskName="Luminance Range 1"
           crs:MaskBlendMode="0"
           crs:MaskInverted="false"
-          crs:MaskSyncID="E8734D09DE1F52340C5B9B0A12F70D09"
+          crs:MaskSyncID="1180D0FF1BB3C532919E7026D80B3BB9"
           crs:MaskValue="1">
          <crs:CorrectionRangeMask
           crs:Version="3"
@@ -134,7 +134,7 @@
    </crs:MaskGroupBasedCorrections>
    <crs:Look>
     <rdf:Description
-     crs:Name="1955-1961 KC Slide"
+     crs:Name="1955-1973 KC Slide"
      crs:Amount="1"
      crs:UUID="806C87C5C4C3BD2008E6FA18BC4E3EA3"
      crs:SupportsAmount="true"

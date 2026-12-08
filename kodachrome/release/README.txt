@@ -1,61 +1,47 @@
-Kodachrome for Lightroom - Release 2.2 (December 8, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.1.1 (December 8, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
- Profiles\  (group "Kodachrome", 6)
+ Profiles\  (group "Kodachrome", 5)
             1939-1954 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
-            1955-1961 KC Slide                       original Kodachrome, K-11 process years - wide color (Display P3)
-            1962-1973 KC Slide                       Kodachrome II and X - wide color (Display P3)
+            1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
  Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain, KC Projector Fading 20 min, KC Fill Flash,
             KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
- Recipes\   "Kodachrome Recipes (KC)" (11): one-click era looks (profile + presets), see the guide's Era recipes section
+ Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
  in subfolders - see the guide's section on the LUTs),
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
 CHANGED SINCE 2.1
- * NEW profile 1962-1973 KC Slide: Kodachrome II (1961) and Kodachrome-X (1962). In Indiana University's Cushman slides
-   (one photographer, one scanning) these films changed the look in 1962: blues and skies a little more cyan and no longer
-   richer than a camera's ("lighter, truer"), reds more crimson, skin about 10 % paler - as the reviews of the day
-   describe them. The former
-   1955-1973 KC Slide turned out to match the 1955-61 slides (the original Kodachrome), so it is renamed
-   1955-1961 KC Slide (same profile, same internal ID).
- * Recipes: KC 1955-1973 Slide is now KC 1955-1961 Slide; NEW KC 1962-1973 Slide; KC 1960s-70s Lab Print now uses
-   1962-1973. Eleven recipes.
- * Guide 1.61: six profiles, the new recipe rows, a section on Kodachrome II and X (the 1962 reviews and the slides),
-   the FAQ and era notes rewritten.
  * FIX 1974-2010 KC Slide K25: its whites now reach white. In 2.0 and 2.1 the brightest tones stopped at a light gray
-   (243 of 255 in an 8-bit file), so clouds, snow and white shirts came out slightly dull. Only the highlights change;
-   K64 and the other profiles are unchanged. Rebuilt with it: the K25 LUTs and the recipes KC 1974-2010 K25 Slide and
-   KC 1970s Gallery Print K25.
+   (243 of 255 in an 8-bit file), so clouds, snow and white shirts came out slightly dull.
  * CHANGED 1974-2010 KC Slide K25 and K64: blues and skies turned 14 degrees toward cyan. In John Margolies' slides at
    the Library of Congress (one photographer, ASA 25 Kodachrome from 1972, one scanning) the blue hue is the same on
-   Kodachrome II (1972-73) and Kodachrome 25, while Kodak's data had put K25's blues more violet than Kodachrome II's -
-   so K25 now shares the 1962-1973 profile's blue hue, and K64 takes the same turn. Seen mostly in skies and strong
-   blues (a royal-blue shirt turns a little deeper and less violet); reds, skin and grays are unchanged.
-   Also, below what most photos show: greens slightly less saturated (to the slide archives' level) and the deepest
-   shadows following each film's own curve (solid black about five stops under middle gray).
-   Rebuilt with it: the K25 / K64 LUTs and the four K25 / K64 recipes.
- * Every preset and recipe description ends "Version 2.2."
+   Kodachrome II (1972-73) and Kodachrome 25, while Kodak's data had put K25's blues more violet than Kodachrome II's.
+   Seen mostly in skies and strong blues (a royal-blue shirt turns a little deeper and less violet); reds, skin and
+   grays are unchanged. Also, below what most photos show: greens slightly less saturated (to the slide archives'
+   level) and the deepest shadows following each film's own curve (solid black about five stops under middle gray).
+   Rebuilt with these: the K25 / K64 LUTs and the four K25 / K64 recipes.
+ * 1939-1954 KC Slide, 1938-1951 KC Sheet and 1955-1973 KC Slide are unchanged, and so are their LUTs.
  * Guide: white balance in the quick start - neutral grays for pleasing results, or Lightroom's Daylight setting
    (5500 K, Tint +10; raw files) for authentic ones: Kodachrome was daylight film, so shade came out blue, late sun gold
-   and indoor light orange.
+   and indoor light orange. The K25 / K64 section explains the changes above, and the FAQ explains why Kodachrome II
+   and X have no profile of their own (one was built and tested, and was too close to 1955-1973 to keep).
+ * Every preset and recipe description ends "Version 2.1.1." (settings unchanged).
 
 UPGRADING FROM 2.1 (or 2.0)
- 1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1955-1973_KC_Slide.xmp (the new
-    1955-1961 KC Slide is the same profile with the same internal ID, so both cannot be installed) and
-    1974-2010_KC_Slide_K25.xmp and 1974-2010_KC_Slide_K64.xmp (both changed and have new internal IDs, so the old ones
-    would stay as duplicates). Then import 1955-1961_KC_Slide.xmp, 1962-1973_KC_Slide.xmp, 1974-2010_KC_Slide_K25.xmp
-    and 1974-2010_KC_Slide_K64.xmp from Profiles\.
-    Photos you edited with K25 or K64: select the profile again. Photos edited with 1955-1973 keep their look.
- 2. Delete the recipe KC 1955-1973 Slide (it is now KC 1955-1961 Slide), then import every file in Presets\ and
-    Recipes\ again (replace when asked).
- 3. Replace your LUTs if you use them (1955-1973 is now 1955-1961, plus 1962-1973 and the changed K25 / K64), and the guide.
+ 1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1974-2010_KC_Slide_K25.xmp and
+    1974-2010_KC_Slide_K64.xmp (both changed and have new internal IDs, so the old ones would stay as duplicates).
+    Then start Lightroom and import 1974-2010_KC_Slide_K25.xmp and 1974-2010_KC_Slide_K64.xmp from Profiles\.
+    Photos you edited with K25 or K64: select the profile again. Other profiles: nothing to do.
+ 2. Import every file in Presets\ and Recipes\ again (replace when asked) - same internal IDs, so photos keep their
+    settings.
+ 3. Replace the K25 / K64 LUTs if you use them, and the guide.
  FROM 2.0: also follow the 2.1 steps below. FROM 1.35 OR OLDER: also the 2.0 steps.
 
 ---- Release 2.1 notes ----

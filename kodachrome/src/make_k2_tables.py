@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""make_k2_tables.py [--check] - writes the 1962-1973 KC Slide tables (Kodachrome II / X) from the 1955-1961 KC Slide
+"""make_k2_tables.py 1.2 - RETIRED in Kodachrome 2.1.1 (2026-12-08): the 1962-1973 KC Slide was withdrawn before release
+and merged back into 1955-1973 KC Slide, so this script no longer runs (build.py and check.py do not call it). 1.1, the
+version that built the unreleased 2.2 tables, is kept as make_k2_tables_v1.1.py, 1.0 as make_k2_tables_v1.0.py; the
+history below is 1.1's.
+
+1.1: [--check] - writes the 1962-1973 KC Slide tables (Kodachrome II / X) from the 1955-1961 KC Slide
 tables:
   tables/1962-1973_KC_Slide_P3.npy   profile table (Display P3, 33 points), from tables/1955-1961_KC_Slide_P3.npy
   tables/1962-1973_KC_Slide.npy      sRGB table (sRGB / Rec.709 LUT), from tables/1955-1961_KC_Slide.npy
@@ -38,6 +43,10 @@ Revision history
   1.1  2026-12-08  blues and skies at the camera's saturation, hue shift kept (BLUE_F 0.617263 -> 0.950923,
                    BLUE_DH +1.128073 -> -4.914871); Kodachrome 2.2 before release. 1.0 kept as make_k2_tables_v1.0.py.
 """
+import sys
+sys.exit("make_k2_tables.py 1.2: retired in Kodachrome 2.1.1 (1962-1973 KC Slide merged into 1955-1973 KC Slide). "
+         "See make_k2_tables_v1.1.py.")
+
 import os, sys
 import numpy as np
 SRC = os.path.dirname(os.path.abspath(__file__)); TABLES = os.path.join(os.path.dirname(SRC), "tables")

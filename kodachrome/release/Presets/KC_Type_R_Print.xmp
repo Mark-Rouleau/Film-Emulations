@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.37">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.38">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -40,7 +40,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Type R: direct reversal color print from the slide on chromogenic (Ektachrome-type) paper, the standard lab print from slides from 1954. Contrasty like a straight Cibachrome but shorter Dmax (~2.2) and ordinary color-print dyes: slightly orange yellow that muddies greens. Curve from print_model.py (gamma 1.2); the color tweaks are a judgment. Print layer. Version 2.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Type R: direct reversal color print from the slide on chromogenic (Ektachrome-type) paper, the standard lab print from slides from 1954. Contrasty like a straight Cibachrome but shorter Dmax (~2.2) and ordinary color-print dyes: slightly orange yellow that muddies greens. Curve from print_model.py (gamma 1.2); the color tweaks are a judgment. Print layer. Version 2.1.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>
