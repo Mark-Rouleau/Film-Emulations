@@ -1,0 +1,210 @@
+"""make_guide.py 1.0 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
+
+Layout as the Gold 200 guide (gold200/make_guide.py 1.2): title, contents, Part 1 "Using it" (quick start, profiles,
+which profile, LUTs, installing, tips and limits, questions), Part 2 "Background" (the process in brief, how the profiles
+were made, choices, tried and not added, sources). Numbers are this version's (README.md, CHANGELOG.md, check.py).
+reportlab's invariant mode makes the PDF byte-for-byte reproducible, so check.py can rebuild and compare it.
+Usage: python3 make_guide.py [OUT.pdf]
+Revisions: 1.0 2026-12-08 first version (TC 1.0).
+"""
+import os, sys
+from reportlab import rl_config
+rl_config.invariant = 1
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, KeepTogether
+from reportlab.platypus.tableofcontents import TableOfContents
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
+from reportlab.lib.units import inch
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import build as B
+
+GUIDE_VERSION = "1.0"
+OUT_NAME = "TC_for_Lightroom_Guide.pdf"
+TM = (B.TM_NOTICE + " Nor is it affiliated with the George Eastman Museum. Adobe, Lightroom and Camera Raw are trademarks of "
+      "Adobe; the profiles are independent and not made or endorsed by Adobe.")
+LICENSE_LINE = ("Copyright 2026 Mark Rouleau. Profiles, LUTs and this guide: CC BY-NC 4.0 (no resale). Build code: MIT. "
+                "See LICENSING.md.")
+
+ss = getSampleStyleSheet()
+ACC = colors.HexColor("#8a1c2b")
+H1 = ParagraphStyle("h1", parent=ss["Heading1"], fontSize=15, spaceBefore=12, spaceAfter=5, textColor=ACC, keepWithNext=1)
+H2 = ParagraphStyle("h2", parent=ss["Heading2"], fontSize=11.5, spaceBefore=9, spaceAfter=3, keepWithNext=1)
+BODY = ParagraphStyle("b", parent=ss["BodyText"], fontSize=9.2, leading=12.2, spaceAfter=4.5)
+BUL = ParagraphStyle("bul", parent=BODY, leftIndent=12, bulletIndent=2, spaceAfter=3.5)
+NUM = ParagraphStyle("num", parent=BODY, leftIndent=16, bulletIndent=2, spaceAfter=3)
+PART = ParagraphStyle("part", parent=BODY, fontName="Helvetica-Bold", fontSize=10.5, textColor=colors.white, backColor=ACC,
+                      borderPadding=(4, 6, 4, 6), spaceBefore=6, spaceAfter=8, keepWithNext=1)
+C = ParagraphStyle("c", parent=BODY, fontSize=8.5, leading=10.5, spaceAfter=0)
+CB = ParagraphStyle("cb", parent=C, fontName="Helvetica-Bold")
+NOTE = ParagraphStyle("note", parent=BODY, backColor=colors.HexColor("#f8e9ea"), borderColor=ACC, borderWidth=0.6, borderPadding=5,
+                      spaceBefore=8, spaceAfter=10)
+SMALL = ParagraphStyle("small", parent=C, textColor=colors.gray, spaceBefore=4)
+
+
+def typo(t):
+    return t.replace(" - ", " – ")
+
+
+def tbl(rows, widths, head="#f1d9dc"):
+    t = Table([[Paragraph(typo(c), CB if i == 0 else C) for c in r] for i, r in enumerate(rows)],
+              colWidths=[w * inch for w in widths], repeatRows=1)
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(head)), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                           ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#bbbbbb")),
+                           ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+    return t
+
+
+S = []
+def P(t, st=BODY): S.append(Paragraph(typo(t), st))
+def BL(t): S.append(Paragraph(typo(t), BUL, bulletText="•"))
+def NL(n, t): S.append(Paragraph(typo(t), NUM, bulletText=f"{n}."))
+
+
+class Doc(SimpleDocTemplate):
+    def afterFlowable(self, f):
+        if isinstance(f, Paragraph) and f.style.name == "h1":
+            self.notify("TOCEntry", (0, f.getPlainText(), self.page))
+
+
+def story():
+    S.clear()
+    toc = TableOfContents()
+    toc.levelStyles = [ParagraphStyle("toc0", parent=C, fontSize=8.8, leading=10.5, leftIndent=8, spaceBefore=0, spaceAfter=0)]
+    toc.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5),
+                                 ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                 ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
+    std, dense = B.PROFILES["TC_Standard"][0], B.PROFILES["TC_Dense"][0]
+    P("TC for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=ACC))
+    P(f"{B.INSPIRED} &nbsp;|&nbsp; Version {B.VERSION} &nbsp;|&nbsp; Guide {GUIDE_VERSION} &nbsp;|&nbsp; December 2026",
+      ParagraphStyle("st", parent=BODY, alignment=1, textColor=colors.gray))
+    P("<b>Contents</b>", ParagraphStyle("ch", parent=C, spaceBefore=4, spaceAfter=2)); S.append(toc)
+
+    # ------------------------------------------------------------------ PART 1
+    P("PART 1 &nbsp;·&nbsp; USING IT", PART)
+    P("Quick start", H1)
+    NL(1, "Correct the <b>exposure</b> first, with Lightroom's Exposure slider only; leave Contrast, Highlights, Shadows, Whites and Blacks at zero - "
+          "the profile supplies the print's tone.")
+    NL(2, "Set the <b>white balance</b> so that grays are neutral. Technicolor balanced everything to daylight and printed a gray neutral.")
+    NL(3, f"Pick <b>{dense}</b> or <b>{std}</b> in the Profile Browser (group <b>TC</b>). Lightroom sets the base rendering underneath, "
+          "so there is no need to choose Adobe Standard first.")
+    NL(4, "Only then make creative changes; every slider still works with the profile.")
+    P("<b>How the pieces fit together.</b> The <b>profile</b> is the camera, the print and the projection: it alone sets the color and tone. "
+      "The <b>LUTs</b> carry the same look to other apps. There are no presets in this version.")
+
+    P("Profiles (Profile Browser &gt; TC)", H1)
+    S.append(tbl([["Profile", "What it is"],
+        [dense, "A three-strip dye-transfer print with dense, rich midtones and a dye-transfer toe: the midtones are printed half a stop "
+                "darker than TC-Standard while the upper tones stay where they are. The density is a look choice."],
+        [std, "The same print at standard density: a mid-gray chip prints where Technicolor's own 1953 measurement put it (visual density "
+              "about 0.92). Lighter midtones; the same color."]],
+        [1.6, 5.4]))
+    P("Both are wide-color profiles: the dyes can print colors beyond sRGB (for ordinary sRGB photos about 1 % of colors, "
+      "more for wide-gamut raw files), and the ProPhoto table keeps them. They are Look profiles, so they work with any camera Lightroom supports, and the Amount slider blends them.")
+
+    P("Which profile?", H1)
+    for t in [f"<b>{dense}</b> - the deep, rich look most people remember: darker midtones, strong reds, yellows and blue-violets, "
+              "greens leaning slightly toward yellow, blue skies at about Lightroom's own hue, deeper blues leaning violet. Start here.",
+              f"<b>{std}</b> - the print as Technicolor's laboratory measured its own work in 1953: lighter, more open midtones. Use it for "
+              "high-key scenes, for faces in soft light, or when the dense print looks too heavy.",
+              "Neither profile adds saturation to the scene. Technicolor's color came from the dyes and from what was put in front of the "
+              "camera: costumes, sets and makeup chosen for the process. A plain scene gives a plain picture."]:
+        BL(t)
+
+    P("Using the LUTs in other apps", H1)
+    P("Each profile also comes as a .cube LUT, built from the same table: <b>TC_Dense.cube</b> and <b>TC_Standard.cube</b> (sRGB / Rec.709, 33 points), "
+      "in Display P3 (<b>TC_Dense_DisplayP3.cube</b>, <b>TC_Standard_DisplayP3.cube</b>) and in ProPhoto RGB, gamma 1.8 "
+      "(<b>TC_Dense_ProPhoto.cube</b>, <b>TC_Standard_ProPhoto.cube</b>, 65 points). A .cube has no color-space tag: use the one that matches "
+      "your document. Apply it to an image rendered like Lightroom's Adobe Standard; other apps' raw rendering can give different results.")
+
+    P("Installing and upgrading", H1)
+    P("Copy the files in Profiles into Camera Raw's Settings folder and restart Lightroom: Windows %APPDATA%\\Adobe\\CameraRaw\\Settings; "
+      "macOS ~/Library/Application Support/Adobe/CameraRaw/Settings. When upgrading, quit Lightroom and delete the earlier TC files first; "
+      "Lightroom can keep old versions on import.")
+
+    P("Tips and known limits", H1)
+    for t in ["Expose for the midtones. Like the original process, the profile has a short, steep scale: bright skies and deep shadows "
+              "compress quickly.",
+              "If a scene looks too heavy, use the profile's Amount slider or switch to TC-Standard rather than lifting Shadows.",
+              "The blue, green and saturation corrections were fitted to one 1953 test of a three-strip print, matched by eye to Munsell "
+              "papers in steps of 2.5-5 hue units. They are good to a step or two, not exact.",
+              "Not modeled: the softer, slightly fringed image of the original prints, the faint gray key image of the 1930s, grain, "
+              "projection flare and screen falloff. Grain and sharpness presets may follow once Technicolor's own measurements are read."]:
+        BL(t)
+
+    P("Questions", H1)
+    for q, a in [("Why does my picture not look like a restored film on disc or streaming?",
+                  "Most restorations are made by scanning the three camera negatives and recombining them digitally, then graded. "
+                  "These profiles render a dye-transfer print as it was projected new."),
+                 ("Why \"TC\"?", "Technicolor is a trademark. The profiles are an independent model of the historical process; see the notice below."),
+                 ("Which era is it?", "The dyes are Technicolor's 1938-39 standards and the corrections come from a 1953 test; the camera is the "
+                                      "three-strip beam-splitter camera of the period. Old prints in archives show no clear difference in "
+                                      "saturation between the 1930s, 1940s and 1950s, so there is one profile set.")]:
+        S.append(KeepTogether([Paragraph(typo(f"<b>{q}</b>"), BODY), Paragraph(typo(a), BUL)]))
+
+    # ------------------------------------------------------------------ PART 2
+    P("PART 2 &nbsp;·&nbsp; BACKGROUND", PART)
+    P("The process in brief", H1)
+    P("The three-strip camera split the light from one lens with a prism. About a third went straight through a green filter to one "
+      "black-and-white negative (the green record). Two thirds were reflected through a magenta filter to two films running face to face, "
+      "the bipack: the front film recorded blue, the rear film, behind a red-orange layer, recorded red. Each negative made a relief "
+      "matrix that soaked up one dye - yellow from the blue record, magenta from the green record, cyan from the red record - and "
+      "transferred it onto the print one after another (imbibition, or dye transfer). The print was all dye: rich, stable color, deep blacks.")
+    P("How the profiles were made", H1)
+    for n, t in enumerate([
+        "Lightroom's rendering is taken back to scene values (the same measured Adobe Standard curve as the other films in this repository).",
+        "Camera: the filter curves are Kodak's 1928 Wratten tables (No. 32 magenta, No. 58 green); the split (2/3 to the bipack) and the "
+        "orthochromatic blue record follow American Cinematographer (January 1935); the red record's edge follows Eastman's published "
+        "data for Supersensitive Panchromatic (1931).",
+        "Print curve: logistic, overall gamma 1.85, toward the high end of the published range. TC-Standard's middle gray matches "
+        "Technicolor's 1953 measurement.",
+        "Dyes: Technicolor's own spectrophotometer curves of its standard production dyes, measured on transfers of November 1938 to "
+        "February 1939 (George Eastman Museum, Andreas papers). Gray-balanced so that a neutral prints neutral; projected at 5400 K.",
+        "Corrections: the model was compared with Technicolor's 1953 Research Department test, in which a Munsell color chart was shot "
+        "with the three-strip camera, printed by dye transfer and matched by eye to Munsell papers. Without correction the model rendered "
+        "blues too cyan, grass greens too blue-green, and yellows and blue-violets too pale. Three smooth corrections fitted to that "
+        "test fix this: hue error 3.3 -> 2.5 steps, chroma error 1.34 -> 0.78 steps over 31 chips. The green shift was set a little below the chart's best fit so that foliage does not look olive. Saturation is never pushed past what "
+        "the dyes can print."], 1):
+        NL(n, t)
+    P("Choices where the data do not decide", H1)
+    S.append(tbl([["Choice", "Value", "Why"],
+        ["Ortho cut-off of the blue record", "590 nm", "Typical orthochromatic film; Technicolor's own film is not documented."],
+        ["Green filter", "Wratten No. 58", "No primary source names the filter; No. 58 was the standard tricolor green."],
+        ["Print contrast", "gamma 1.85", "Inside the published range; chosen in testing."],
+        ["Denser midtones (TC-Dense)", "half a stop", "Chosen in testing; TC-Standard gives the measured level."],
+        ["Green shift", "20 degrees", "The 1953 chart fits best at 30; 20 keeps foliage from looking olive and is within the chart's precision."],
+        ["Projector", "5400 K", "A carbon-arc projector's light."]], [1.9, 1.2, 3.9]))
+    P("Tried and not added", H1)
+    for t in ["<b>Restoration look</b>: the camera records recombined digitally without dyes - close to a saturated digital restoration, not a print.",
+              "<b>A later camera</b> (yellow filter on the green record, 1950s): matched the 1953 chart worse than the green filter.",
+              "<b>Other dye sets</b>: a laboratory dye sample and dyes extracted from a 1949 print. Technicolor's dated 1938-39 standards were used instead.",
+              "<b>Saturation presets</b>: a +40 saturation preset was far too strong; the corrected profile replaces it.",
+              "<b>Softness and key image</b> as separate image layers: invisible at realistic strengths, or too small to be worth it."]:
+        BL(t)
+    P("Sources", H1)
+    P("Technicolor dye curves and 1953 test: 49 - [Dyes, Miscellaneous], 1940, Box AT-165, Folder 49, and Box AT-109, Folder 27, Dr. John "
+      "Andreas Collection, Technicolor collections, MID-SPP002, Moving Image Department, George Eastman Museum. "
+      "Eastman Kodak, Wratten Light Filters, 9th ed., 1928. \"Explaining Technicolor 3-Color Process\", American Cinematographer 16(1), "
+      "January 1935. Huse and Chambers, JSMPE 17, 1931. Cornwell-Clyne, Colour Cinematography, 3rd ed., 1951. Kodak, Laboratory Aim "
+      "Density (SMPTE Journal 85(10), 1976). Full history: CHANGELOG.md.", SMALL)
+    P(TM, SMALL)
+    P(LICENSE_LINE, SMALL)
+    return S
+
+
+def foot(c, d):
+    c.saveState(); c.setFont("Helvetica", 7.5); c.setFillColor(colors.gray)
+    c.drawRightString(7.75 * inch, 0.4 * inch, f"TC for Lightroom - page {d.page}"); c.restoreState()
+
+
+def main(out=None):
+    out = out or os.path.join(HERE, "release", OUT_NAME)
+    Doc(out, pagesize=letter, leftMargin=.75 * inch, rightMargin=.75 * inch, topMargin=.6 * inch, bottomMargin=.65 * inch,
+        title="TC for Lightroom", author="Mark Rouleau", subject=f"Guide {GUIDE_VERSION}, version {B.VERSION}",
+        creator="tc/make_guide.py").multiBuild(story(), onFirstPage=foot, onLaterPages=foot)
+    return out
+
+
+if __name__ == "__main__":
+    print(main(sys.argv[1] if len(sys.argv) > 1 else None))

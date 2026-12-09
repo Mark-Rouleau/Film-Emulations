@@ -14,6 +14,7 @@ repository "MIT" from the code license file; that label covers the code only. De
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 0.19.0 (December 5, 2026) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, acutance, edge burn, fill flash and reset presets, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
 | Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.1.1 (December 8, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 10 presets (one grain, a fill flash), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 13-page guide |
 | Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 0.14.0 (December 5, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), 3 grain presets (35 mm, 120, off; tone-dependent), a fill-flash preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
+| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 1.0 (December 9, 2026) | 2 profiles "TC-Dense" and "TC-Standard" (wide color), built on Technicolor's own 1938-39 dye curves, .cube LUTs in sRGB, Display P3 and ProPhoto, 3-page guide |
 
 ## Installing
 
@@ -23,6 +24,8 @@ repository "MIT" from the code license file; that label covers the code only. De
   [`kodachrome/release/README.txt`](kodachrome/release/README.txt).
 - **Gold 200:** everything is in [`gold200/release/`](gold200/release/); install steps in
   [`gold200/release/README.txt`](gold200/release/README.txt).
+- **TC:** everything is in [`tc/release/`](tc/release/); install steps in
+  [`tc/release/README.txt`](tc/release/README.txt).
 
 ## Repository layout
 
@@ -30,13 +33,14 @@ repository "MIT" from the code license file; that label covers the code only. De
 tmax100/      T-MAX 100: build code, Kodak data traces, tests, shipped profiles / presets / cubes, guide
 kodachrome/   Kodachrome: build code, profile tables, data traces, check.py, release/ (shipped files)
 gold200/      Gold 200: film + print model, Kodak data traces, check.py, release/ (shipped files)
+tc/           TC: three-strip camera + dye-transfer print model, 1938-39 dye data, check.py, release/ (shipped files)
 LICENSE       MIT - all build and test code
 LICENSE-CONTENT  CC BY-NC 4.0 - profiles, presets, recipes, LUTs, tables, guides
 LICENSING.md  which license covers what, and the trademark notice
 ```
 
 Each film keeps its own version number and CHANGELOG.md. Before a change is committed, the film's own checks must
-pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`; `kodachrome/check.py` and `gold200/check.py` (each must end "ALL CHECKS OK").
+pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`; `kodachrome/check.py`, `gold200/check.py` and `tc/check.py` (each must end "ALL CHECKS OK").
 
 ## License
 
@@ -49,4 +53,5 @@ See [LICENSING.md](LICENSING.md).
 
 The films are named only to say what the profiles emulate. Kodak, T-MAX, Kodachrome, Gold, Endura, Ektacolor, Edge and VISION3 are trademarks of their
 respective owners. This independent project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or
-Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.
+Kodak Alaris. Technicolor is a trademark of its owner; the TC profiles are an independent model of the historical
+process, not affiliated with, sponsored or endorsed by the owner of the Technicolor brand. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.
