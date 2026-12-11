@@ -1,4 +1,6 @@
-"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.1.1 = make_recipes 1.28; 1.27 kept as
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.3 = make_recipes 1.29; 1.28 kept as make_recipes_v1.28.py.
+1.29 (2026-12-11): generator label only - the recipes follow make_presets 1.39 (KC Classic Slide without Texture / Clarity, KC
+Old Lens Texture -5) and the 1955-1973 KC Slide darks (make_middle_tables 1.3). 1.27 kept as
 make_recipes_v1.27.py. 1.28 (2026-12-08): the 1.27 split withdrawn - back to the ten recipes of 1.26 (KC 1955-1973 Slide
 restored, KC 1962-1973 Slide removed, KC 1960s-70s Lab Print on 1955-1973 KC Slide again); 2.2 was not released. 1.26 kept as
 make_recipes_v1.26.py, 1.25 as
@@ -82,7 +84,7 @@ for name, prof, sl, pr, old, desc in R:
 ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.28", f.read_text(encoding="utf-8"), count=1)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.29", f.read_text(encoding="utf-8"), count=1)
     x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1); ET.fromstring(x)
     f.write_text(x, encoding="utf-8", newline="\n")
 import shutil; shutil.rmtree(out / "_tmp", ignore_errors=True)

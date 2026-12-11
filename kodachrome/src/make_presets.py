@@ -1,4 +1,4 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.1.1 = make_presets 1.38; 1.37 kept as make_presets_v1.37.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.3 = make_presets 1.39; 1.38 kept as make_presets_v1.38.py, 1.37 as make_presets_v1.37.py,
 1.36 as make_presets_v1.36.py,
 1.35 as make_presets_v1.35.py,
 1.34 as make_presets_v1.34.py,
@@ -8,6 +8,10 @@
 1.30 as make_presets_v1.30.py).
 1.37 (2026-12-06): RELEASE "2.2" (2.1.1 was prepared but not released; its changes ship in 2.2 with the new 1962-1973
 KC Slide); version stamp and generator label only.
+1.39 (2026-12-11): RELEASE "2.3" (2.2 was built and withdrawn on 2026-12-08, so the number is skipped). KC Classic Slide
+no longer sets Texture +10 / Clarity +5 (set by eye; Kodak's MTF data put Kodachrome on a 35 mm frame below a digital file
+in fine detail, and no Lightroom slider lifts only the middle detail K25 lifts - Mark chose "1": remove them); KC Old Lens
+Texture +5 -> -5 so it stays 5 softer than KC Classic Slide. 1.38 kept as make_presets_v1.38.py.
 1.38 (2026-12-08): RELEASE "2.1.1" - 2.2 withdrawn before release (1962-1973 KC Slide merged back into 1955-1973);
 version stamp and generator label only.
 1.36 (2026-12-06): RELEASE "2.1.1" (the K25 white fix, kodak_model 1.1); descriptions' version stamp only - settings and
@@ -50,8 +54,8 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
-RELEASE = "2.1.1"          # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
-LABEL = "make_presets.py 1.38"   # 1.38
+RELEASE = "2.3"            # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
+LABEL = "make_presets.py 1.39"   # 1.39
 RESETS = ("KC Reset All", "KC Reset Print")   # 1.35: no Amount slider
 from pathlib import Path
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -218,10 +222,10 @@ def mask_xml(name, local):
 def layer(base, **kv):
     assert set(kv) <= set(base), set(kv) - set(base); return {**base, **kv}
 P = {
-  "KC Classic Slide": (G, "Kodachrome slide habits on top of the profile's measured tone: a third of a stop under (the common practice for dense, saturated slides - a shooting habit, not film data) and Kodachrome's crisp acutance (Texture +10, Clarity +5; Kodak's MTF curves exceed 100% at 7-10 cycles/mm - edge effects). No extra highlight/shadow shaping: the profile's tone is measured. Slide layer.",
-      layer(SLIDE, Exposure2012="-0.33", Texture="+10", Clarity2012="+5")),
-  "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture +5, Clarity 0 (KC Classic Slide's crispness minus 5 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). Lens character, not Kodachrome data: the amounts are a choice for a typical uncoated lens. KC Reset All undoes it.",
-      {**layer(OPTIC, LensManualDistortionAmount="-4", VignetteAmount="-15"), **layer(GLOW, Glow="30", GlowRange="25", GlowSpread="75"), "Texture": "+5", "Clarity2012": "0"}),
+  "KC Classic Slide": (G, "Kodachrome slide habit on top of the profile's measured tone: a third of a stop under (the common practice for dense, saturated slides - a shooting habit, not film data). No added sharpness: measured against Kodak's MTF curves, Kodachrome on a 35 mm frame holds less fine detail than a digital file, and Lightroom's Texture / Clarity / Sharpening cannot reproduce that without side effects (Release 2.3: Texture +10 / Clarity +5 removed). No extra highlight/shadow shaping: the profile's tone is measured. Slide layer.",
+      layer(SLIDE, Exposure2012="-0.33")),
+  "KC Old Lens": (G, "Old lens character: slight barrel distortion (-4) and gentle natural corner falloff (lens vignetting -15) in the Lens Corrections panel, plus a soft glow around bright areas (Effects > Glow, Diffusion 30, range 25: the veiling flare of an uncoated lens; needs Lightroom Classic 16), and slightly softer detail: Texture -5, Clarity 0 (5 softer than KC Classic Slide, which adds none since Release 2.3 - apply KC Old Lens after KC Classic Slide; it sets these two sliders rather than adjusting them). Lens character, not Kodachrome data: the amounts are a choice for a typical uncoated lens. KC Reset All undoes it.",
+      {**layer(OPTIC, LensManualDistortionAmount="-4", VignetteAmount="-15"), **layer(GLOW, Glow="30", GlowRange="25", GlowSpread="75"), "Texture": "-5", "Clarity2012": "0"}),
   # 1.33: **GRAIN_TIERS removed (no grain presets); GRAIN stays in KC Reset All and the recipes (they set grain to 0)
   **GRAIN_ONE,   # 1.34: one grain preset (24 MP settings)
   "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
@@ -239,11 +243,17 @@ P = {
             Saturation="-12", HueAdjustmentYellow="-6", SaturationAdjustmentGreen="-10")),
   "KC Reset Print": (GP, "Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used. Also clears your own edits to these. Profile untouched.", dict(PRINT)),
 }
+# 1.39 (Release 2.3): presets and recipes whose settings changed keep their 2.1.1 internal IDs, so Lightroom replaces them on
+# import instead of adding a second copy (the ID is otherwise the MD5 of name + settings).
+PIN_UUID = {"KC Classic Slide": "109A5C4DED1FBE6E68A93514C1EA260A", "KC Old Lens": "13A91E96C9934BA8926663D4CC684D41",
+            "KC 1940s Slide": "5915C55B98E3D5BD32977507A667AE58", "KC 1950s Slide": "8E880447CFB15BFC92B5FA93013B5F17",
+            "KC 1955-1973 Slide": "10314C9E0EB6838F02CBC2ACC20ACD02", "KC 1974-2010 K25 Slide": "87E228C54078F7408731B9A14978823D",
+            "KC 1974-2010 K64 Slide": "ABFE5EA4ED6D8E29DAEFEF70B2F6D460"}
 for name, (grp, desc, s) in P.items():
     ks = set(s) - {"_mask", "_rangemask"}
     assert len(name) <= 30 and ks in (set(SLIDE), set(PRINT), set(OPTIC), set(GRAIN), set(SLIDE) | set(PRINT) | set(OPTIC), set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN), set(OPTIC) | set(GLOW), set(OPTIC) | set(GLOW) | {'Texture', 'Clarity2012'}, set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN) | set(GLOW), set(SLIDE) | set(PRINT) | set(FADE) | set(OPTIC) | set(GRAIN) | set(GLOW), set(FADE)), name   # 1.31: recipes keep the first, Reset All the second
     assert len(name) <= 30
-    uuid = hashlib.md5((name + repr(sorted(s.items()))).encode()).hexdigest().upper()
+    uuid = PIN_UUID.get(name) or hashlib.md5((name + repr(sorted(s.items()))).encode()).hexdigest().upper()
     s = dict(s); curve = s.pop("_curve", None); mk = s.pop("_mask", None); rm = s.pop("_rangemask", None)
     seq_mask = mask_xml(name, mk) if mk else range_mask_xml(name, *rm) if rm else ""
     # 1.17: a range mask needs the process/version context Lightroom wrote in its own saved preset; without it Lightroom

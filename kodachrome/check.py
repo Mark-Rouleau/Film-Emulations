@@ -13,6 +13,11 @@
   (1f, added for the unreleased 2.2, checked the 1962-1973 KC Slide tables; removed in 2.1.1 with that profile.)
   1e. (2.1.1) Every table in tables/ reaches black (black node <= 0.001) and white (white node >= 0.99 in every channel;
      the 1956-2010-based tables end at 0.990, the early ones at 1.0). 2.0 and 2.1 shipped K25 with white at 0.9527.
+  1g. (2.3) The 1955-1973 darks correction (make_middle_tables 1.3) changes only the darks: against the lift-only table,
+     gray nodes (chroma < .01) and nodes at Oklab L >= .55 are unchanged (1e-6), the chroma gain is between 1 and 2, and
+     hue (above L .05, where the encoder's clip at 0 is not involved) and lightness are unchanged where the color stays
+     inside the table's space. tools/fit_darks.py --check
+     reproduces data/kc1955_darks_fit.json when the colour-science package is installed (skipped otherwise).
   2. Guide: same text as release/ (PDF bytes carry a timestamp, so the extracted text is compared; needs pypdf).
   3. Name check: no truncated or retired profile names ("KC Slid", "KC Shee", "KC Slide v.1" ...) in descriptions, README, guide.
   4. Privacy / data scan over the whole repository: no e-mail addresses, no Kodak K3 target file, no untraced third-party
@@ -54,6 +59,28 @@ import numpy as np   # 1e (2.1.1): every table reaches black and white (2.0 / 2.
 ends = {t.name: (float(np.load(t)[0, 0, 0].max()), float(np.load(t)[-1, -1, -1].min())) for t in sorted((ROOT / "tables").glob("*.npy"))}
 short = {n: e for n, e in ends.items() if e[0] > 1e-3 or e[1] < 0.99}
 print(f"tables reach black and white ({len(ends)}):", "OK" if not short else f"FAILED {short}"); bad += bool(short)
+# 1g (2.3): the 1955-1973 darks correction changes only the darks
+import json as _json, importlib.util as _iu
+import make_middle_tables as _MT, lut_spaces as _LS
+_fit = _json.load(open(ROOT / "data" / "kc1955_darks_fit.json")); _dk = []
+for _sp, _sx in (("Display P3", "_P3"), ("sRGB", "")):
+    _A, _ = _MT.lift(np.load(ROOT / "tables" / f"1956-2010_KC_Slide{_sx}.npy"), _sp); _B = np.load(ROOT / "tables" / f"1955-1973_KC_Slide{_sx}.npy")
+    _M = _LS.P3_TO_S if _sp == "Display P3" else np.eye(3)
+    _oa = _LS.lin_ok(_LS.s_dec(_A.reshape(-1, 3)) @ _M.T); _ob = _LS.lin_ok(_LS.s_dec(_B.reshape(-1, 3)) @ _M.T)
+    _d = np.abs(_A - _B).reshape(-1, 3).max(1); _Ca = np.hypot(_oa[:, 1], _oa[:, 2]); _Cb = np.hypot(_ob[:, 1], _ob[:, 2])
+    _keep = (_Ca < .01) | (_oa[:, 0] >= .55)
+    if _d[_keep].max() > 1e-6: _dk.append(f"{_sp}: grays / L >= .55 changed {_d[_keep].max():.1e}")
+    _g = _MT.darks_gain(_oa, _fit)
+    if _g.min() < 1 - 1e-9 or _g.max() > 2 + 1e-9: _dk.append(f"{_sp}: gain outside 1-2")
+    _in = np.abs(_Cb - _Ca * _g) < 1e-4   # colors not moved to the gamut edge
+    _dh = np.abs((np.degrees(np.arctan2(_ob[:, 2], _ob[:, 1]) - np.arctan2(_oa[:, 2], _oa[:, 1])) + 180) % 360 - 180)
+    if (np.abs(_ob[_in, 0] - _oa[_in, 0]).max() > 1e-4) or (_dh[_in & (_Ca > .01) & (_oa[:, 0] > .05)].max() > 0.05): _dk.append(f"{_sp}: hue or lightness changed")   # below L .05 the encoder's clip at 0 turns hue up to 0.12 deg
+print("1955-1973 darks change only the darks:", "OK" if not _dk else f"FAILED {_dk}"); bad += bool(_dk)
+if _iu.find_spec("colour") is not None:
+    _fd = subprocess.run([sys.executable, str(ROOT / "tools" / "fit_darks.py"), "--check"], capture_output=True, text=True)
+    print(_fd.stdout.strip().splitlines()[-1] if _fd.stdout.strip() else _fd.stderr[-300:]); bad += _fd.returncode != 0
+else:
+    print("darks fit reproduces: SKIPPED (colour-science not installed)")
 def pdf_text(p):
     from pypdf import PdfReader
     return " ".join(" ".join(pg.extract_text() for pg in PdfReader(p).pages).split())

@@ -2,6 +2,49 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.3 (December 11, 2026)
+
+```
+ * 2.2 was built on December 7-8 and withdrawn before release (see 2.1.1 and the 2.2 record below), so this release
+   is numbered 2.3.
+ * 1955-1973 KC Slide: the darks (src/make_middle_tables.py 1.3, 1.2 kept; new tools/fit_darks.py 1.0 and
+   data/kc1955_darks_fit.json). After the foliage lift, chroma below Oklab L .55 x g(L, h) = 1 + A_L(h), A_L = the
+   film / profile chroma-retention ratio - 1 of the 18 ColorChecker colors at L .12-.50 (Kodak E-55 K64 chain without
+   archive corrections vs this profile, along each color's exposure path), smoothed over hue (sigma 20 deg), capped
+   x2.0; grays, midtones and highlights unchanged. Retention (chroma at L / chroma at L .55, median over colors) at
+   L .20 / .30 / .40: Kodak data 0.40 / 0.62 / 0.82; before 0.29 / 0.55 / 0.77 (Lightroom default 0.21 / 0.53 / 0.73);
+   now 0.40 / 0.60 / 0.80. On Mark's 53 test photos dark colors gain 4-11 % chroma (dark blues and greens most); family
+   medians move 0-4 % (reds 7 %), hues within 0.5 deg; visibility gate: 1 photo at 5.2 % of pixels changed by more
+   than 2 (Oklab x100, 1 % glare), 7.7-8 % without glare. Mark, on previews and the test profile "KC 1955-1973 darks
+   test": "the difference is visible and moves in the right direction" / "it's subtle but definitely moves in the
+   right direction". The table equals the tested one (same internal ID, E55F8B41...). 2,347 dark saturated nodes (P3
+   table; 2,243 sRGB) moved to the color space's edge at the same lightness and hue. Description updated. Rebuilt:
+   profile (new internal ID), its sRGB / Display P3 / ProPhoto LUTs, recipes KC 1955-1973 Slide and KC 1960s-70s Lab Print.
+ * KC Classic Slide: Texture +10 / Clarity +5 removed (Exposure -0.33 kept). Mark's 15 Lightroom exports of a test chart
+   measured each slider per detail size: Texture lifts everything finer than ~40 px by the same amount, Clarity every
+   size, Sharpening the finest pixels; Texture +10 / Clarity +5 = x1.15-1.18 at every detail size. Kodak's E-55 MTF with
+   a 35 mm frame across a digital file's width: K25 0.55 / 0.84 / 0.93 at 33 / 21 / 17 cycles/mm, peak 1.07-1.08 at
+   7-10, K64 lower with no peak above 1 - below a digital file in fine detail. No combination of the three sliders
+   reproduces that (Luminance noise reduction rejected - Mark: it depends on the image and ISO); Mark chose "1": remove
+   them. KC Old Lens: Texture +5 -> -5 (stays 5 softer than KC Classic Slide). make_presets 1.39 (1.38 kept; RELEASE
+   "2.3"; presets and recipes whose settings changed keep their 2.1.1 internal IDs - PIN_UUID), make_recipes 1.29
+   (1.28 kept; label only). Recipes following: KC 1940s Slide, KC 1950s Slide, KC 1955-1973 Slide, KC 1974-2010 K25 /
+   K64 Slide.
+ * check.py 1g: the darks change only the darks (grays and L >= .55 unchanged, gain 1-2, hue and lightness kept inside
+   the space); tools/fit_darks.py --check when colour-science is installed.
+ * Guide 1.63 (1.62 kept): 1955-1973 profile row, KC Classic Slide / KC Old Lens rows, the pieces paragraph, the LUT
+   "by hand" line, Principles "Darks keep their color" and "Sharpness". 13 pages.
+ * Compared file by file with the kodachrome-v2.1.1 release: changed only the 1955-1973 profile and its three LUTs, KC
+   Classic Slide and KC Old Lens (settings), the recipes above (settings / embedded profile), the guide, README.txt;
+   every other preset and recipe differs only in the version stamp and generator label; all preset and recipe IDs kept.
+ * Tested and not changed (private research, 2026-12-09/11): old Kodachrome's and Kodachrome II's dyes (traced from
+   Caulfield 1964) - dye differences explain part of the 1962 step, no new profile; color toward white - profiles
+   follow Kodak's shoulder; grays - Kodak's own gray scale is within about one just-noticeable step of neutral; color
+   separation - no 1939-1954 change (an apparent green compression was a measurement artifact); K25 / K64 orange-yellow
+   hue range narrower than Kodak's data, about half of it the film's (archives), the rest below visibility. Undecided:
+   K25 / K64 cyan-teal hue range (Mark's test photos have too little cyan-teal).
+```
+
 ## 2.1.1 (December 8, 2026)
 
 ```
