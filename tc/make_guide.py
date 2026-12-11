@@ -1,4 +1,4 @@
-"""make_guide.py 1.0 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
+"""make_guide.py 1.1 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
 
 Layout as the Gold 200 guide (gold200/make_guide.py 1.2): title, contents, Part 1 "Using it" (quick start, profiles,
 which profile, LUTs, installing, tips and limits, questions), Part 2 "Background" (the process in brief, how the profiles
@@ -6,6 +6,7 @@ were made, choices, tried and not added, sources). Numbers are this version's (R
 reportlab's invariant mode makes the PDF byte-for-byte reproducible, so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]
 Revisions: 1.0 2026-12-08 first version (TC 1.0).
+           1.1 2026-12-11 TC 1.1: the lightness correction (Part 2, choices table, tips); 1.0 kept as old/make_guide_1_0.py.
 """
 import os, sys
 from reportlab import rl_config
@@ -20,7 +21,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B
 
-GUIDE_VERSION = "1.0"
+GUIDE_VERSION = "1.1"
 OUT_NAME = "TC_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE + " Nor is it affiliated with the George Eastman Museum. Adobe, Lightroom and Camera Raw are trademarks of "
       "Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -100,7 +101,7 @@ def story():
         [std, "The same print at standard density: a mid-gray chip prints where Technicolor's own 1953 measurement put it (visual density "
               "about 0.92). Lighter midtones; the same color."]],
         [1.6, 5.4]))
-    P("Both are wide-color profiles: the dyes can print colors beyond sRGB (for ordinary sRGB photos about 1 % of colors, "
+    P("Both are wide-color profiles: the dyes can print colors beyond sRGB (for ordinary sRGB photos under 1 % of colors, "
       "more for wide-gamut raw files), and the ProPhoto table keeps them. They are Look profiles, so they work with any camera Lightroom supports, and the Amount slider blends them.")
 
     P("Which profile?", H1)
@@ -127,7 +128,7 @@ def story():
     for t in ["Expose for the midtones. Like the original process, the profile has a short, steep scale: bright skies and deep shadows "
               "compress quickly.",
               "If a scene looks too heavy, use the profile's Amount slider or switch to TC-Standard rather than lifting Shadows.",
-              "The blue, green and saturation corrections were fitted to one 1953 test of a three-strip print, matched by eye to Munsell "
+              "The blue, green, saturation and lightness corrections were fitted to one 1953 test of a three-strip print, matched by eye to Munsell "
               "papers in steps of 2.5-5 hue units. They are good to a step or two, not exact.",
               "Not modeled: the softer, slightly fringed image of the original prints, the faint gray key image of the 1930s, grain, "
               "projection flare and screen falloff. Grain and sharpness presets may follow once Technicolor's own measurements are read."]:
@@ -163,8 +164,11 @@ def story():
         "February 1939 (George Eastman Museum, Andreas papers). Gray-balanced so that a neutral prints neutral; projected at 5400 K.",
         "Corrections: the model was compared with Technicolor's 1953 Research Department test, in which a Munsell color chart was shot "
         "with the three-strip camera, printed by dye transfer and matched by eye to Munsell papers. Without correction the model rendered "
-        "blues too cyan, grass greens too blue-green, and yellows and blue-violets too pale. Three smooth corrections fitted to that "
-        "test fix this: hue error 3.3 -> 2.5 steps, chroma error 1.34 -> 0.78 steps over 31 chips. The green shift was set a little below the chart's best fit so that foliage does not look olive. Saturation is never pushed past what "
+        "blues too cyan, grass greens too blue-green, yellows and blue-violets too pale, and strong blues, blue-greens and greens too dark. "
+        "Four smooth corrections fitted to that test fix this: hue error 3.3 -> 2.5 steps, chroma error 1.34 -> 0.78 steps, value error "
+        "0.57 -> 0.47 steps over 31 chips (the lightness lift grows with saturation, so pale colors stay subdued and bold colors gain "
+        "lightness; neutrals are untouched). Checked by leaving each chip out of the fit in turn: the lightness correction holds up on chips "
+        "it was not fitted to (0.49); the saturation correction keeps about half of its gain, so its figure above is optimistic. The green shift was set a little below the chart's best fit so that foliage does not look olive. Saturation is never pushed past what "
         "the dyes can print."], 1):
         NL(n, t)
     P("Choices where the data do not decide", H1)
@@ -173,10 +177,13 @@ def story():
         ["Green filter", "Wratten No. 58", "No primary source names the filter; No. 58 was the standard tricolor green."],
         ["Print contrast", "gamma 1.85", "Inside the published range; chosen in testing."],
         ["Denser midtones (TC-Dense)", "half a stop", "Chosen in testing; TC-Standard gives the measured level."],
+        ["Lightness lift", "up to 10 %", "Fitted to the chart; grows with saturation (full at C/L 0.25), so foliage and skin change little."],
         ["Green shift", "20 degrees", "The 1953 chart fits best at 30; 20 keeps foliage from looking olive and is within the chart's precision."],
         ["Projector", "5400 K", "A carbon-arc projector's light."]], [1.9, 1.2, 3.9]))
     P("Tried and not added", H1)
-    for t in ["<b>Restoration look</b>: the camera records recombined digitally without dyes - close to a saturated digital restoration, not a print.",
+    for t in ["<b>A purple correction</b> (1.1 testing): the chart's two strong purple chips asked for purples about 40 degrees redder; "
+              "at that size the shift scrambled neighboring purples, so it was dropped.",
+              "<b>Restoration look</b>: the camera records recombined digitally without dyes - close to a saturated digital restoration, not a print.",
               "<b>A later camera</b> (yellow filter on the green record, 1950s): matched the 1953 chart worse than the green filter.",
               "<b>Other dye sets</b>: a laboratory dye sample and dyes extracted from a 1949 print. Technicolor's dated 1938-39 standards were used instead.",
               "<b>Saturation presets</b>: a +40 saturation preset was far too strong; the corrected profile replaces it.",

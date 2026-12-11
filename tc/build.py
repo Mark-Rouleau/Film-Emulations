@@ -13,12 +13,15 @@ Chain for each profile (Lightroom's table input = Adobe Standard rendering, ProP
      upper tones alone (a look choice).
   4. density -> gray-balanced amounts of the 1938-39 standard dyes -> 5400 K projection -> ProPhoto (CAT02).
   5. Lightroom's black and white -> 0 and 1 per channel; per-channel gray balance onto the green channel.
-  6. Three empirical corrections in Oklab, fitted to Technicolor's own 1953 Munsell-chart test of a three-strip
+  6. Four empirical corrections in Oklab, fitted to Technicolor's own 1953 Munsell-chart test of a three-strip
      print (Andreas papers, George Eastman Museum, AT-109 F27, Table VII): blues rotated toward violet, greens
-     toward yellow, and chroma scaled by hue - a boost is never carried past what the dyes can make.
+     toward yellow, chroma scaled by hue - a boost is never carried past what the dyes can make - and (1.1)
+     lightness scaled by hue for saturated colors, the lift growing with saturation (neutrals untouched).
 
 History: 1.0  2026-12-09  first release (development builder 0.14, profile "Q", with the blue correction refitted
 to the 1953 chart; research notes revisions 1-92).
+         1.1  2026-12-11  lightness by hue (LIGHT_ADJ, lightness_scale), fitted to the Munsell values of the 1953 chart
+                          (research notes revisions 102-108; 1.0 kept as old/build_1_0.py).
 """
 import sys, os, hashlib, uuid, shutil
 import numpy as np
@@ -30,7 +33,7 @@ import process as T          # tc/process.py
 import model as MD           # gold200/model.py: Adobe Standard curve, local camera fit, helpers
 import adobe_table as AT     # gold200/adobe_table.py: Lightroom RGBTable encoder
 
-VERSION = "1.0"
+VERSION = "1.1"
 INSPIRED = "Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955)"
 TM_NOTICE = ("Technicolor is a trademark of its owner. This independent project is not affiliated with, sponsored or "
              "endorsed by the owner of the Technicolor brand.")
@@ -48,14 +51,18 @@ GREEN_ROT = dict(theta=-20.0, center=150.0, half=45.0, c_ramp=0.06)   # revision
 CHROMA_ADJ = dict(centers=[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],   # revision 91 (fit_chroma_adj 0.2)
                   amps=[-0.0914, -0.0354, 0.1736, 0.353, 0.1665, -0.1771, -0.1126, -0.0633, 0.0582, 0.1711, 0.1659, 0.1968],
                   c_ramp=0.06)
+LIGHT_ADJ = dict(centers=[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],   # 1.1, revision 105 (fit_lightness_sat 0.1):
+                 amps=[0.0079, 0.0268, 0.0305, 0.0393, 0.0553, 0.0619, 0.0757,          # Munsell values of the 1953 chart; mean value
+                       0.1003, 0.1061, 0.0847, 0.0464, 0.0180],                         # error 0.57 -> 0.47 (0.49 with each chip held out)
+                 c_ramp=0.25)                                                           # the lift grows with saturation up to C/L 0.25
 GAMMA = 1.85
 
 PROFILES = {   # stem: (name, toe_mid_ev, description)
     "TC_Dense": ("TC-Dense", -0.5,
            "A three-strip dye-transfer print: three camera records (green filter and bipack behind the prism) printed "
            "with Technicolor's own 1938-39 standard dyes and projected. Dense, rich midtones with a dye-transfer toe "
-           "(half a stop denser than TC-Standard; highlights unchanged - a look choice). Blues, greens and "
-           "saturation by hue matched to Technicolor's 1953 test of a three-strip print. Grays neutral. Wide color "
+           "(half a stop denser than TC-Standard; highlights unchanged - a look choice). Blues, greens, "
+           "saturation and lightness by hue matched to Technicolor's 1953 test of a three-strip print. Grays neutral. Wide color "
            "(ProPhoto table)."),
     "TC_Standard": ("TC-Standard", None,
                     "The same three-strip dye-transfer print at standard density: middle gray prints where Technicolor's "
@@ -106,6 +113,18 @@ def chroma_scale(lab, p, cmax):
     return out.reshape(shp)
 
 
+def lightness_scale(lab, p):
+    """Oklab L x (1 + g sum_k a_k w_k(hue)), the same cos^2 kernels as chroma_scale, g = smoothstep(C/L; 0, c_ramp):
+    neutrals are untouched and the lift grows with saturation; hue and chroma kept (1.1)."""
+    lab = np.asarray(lab, float); shp = lab.shape; l = lab.reshape(-1, 3).copy()
+    C = np.hypot(l[:, 1], l[:, 2]); h = np.degrees(np.arctan2(l[:, 2], l[:, 1])) % 360
+    d = (h[:, None] - np.asarray(p["centers"], float)[None, :] + 180) % 360 - 180
+    w = np.where(np.abs(d) < 30, np.cos(np.radians(d) * 3) ** 2, 0.0)
+    x = np.clip(C / np.maximum(l[:, 0], 1e-6) / p["c_ramp"], 0, 1); g = x * x * (3 - 2 * x)
+    l[:, 0] *= 1 + g * (w @ np.asarray(p["amps"], float))
+    return l.reshape(shp)
+
+
 def von_kries(xyz, src_white, dst_white):
     M = np.linalg.inv(T._CAT02) @ np.diag((T._CAT02 @ dst_white) / (T._CAT02 @ src_white)) @ T._CAT02
     return xyz @ M.T
@@ -114,8 +133,9 @@ def von_kries(xyz, src_white, dst_white):
 class TCPrint:
     """One profile: display (sRGB-encoded ProPhoto) -> display."""
     def __init__(self, toe_mid_ev=None, toe_anchor=0.8, gamma=GAMMA, blue_rot=BLUE_ROT, green_rot=GREEN_ROT,
-                 chroma_adj=CHROMA_ADJ):
+                 chroma_adj=CHROMA_ADJ, light_adj=LIGHT_ADJ):
         self.gamma, self.blue_rot, self.green_rot, self.chroma_adj = gamma, blue_rot, green_rot, chroma_adj
+        self.light_adj = light_adj
         self.sens = T.camera_sens()
         assert self.sens.shape[1] == len(MD.WL)
         pr = T.Print()
@@ -199,6 +219,7 @@ class TCPrint:
         if self.blue_rot is not None: lab = rotate_hue(lab, self.blue_rot)
         if self.green_rot is not None: lab = rotate_hue(lab, self.green_rot)
         if self.chroma_adj is not None: lab = chroma_scale(lab, self.chroma_adj, self.dye_cmax())
+        if self.light_adj is not None: lab = lightness_scale(lab, self.light_adj)
         return MD.srgb_encode(np.clip(oklab_to_pp(lab), 0, None))
 
 

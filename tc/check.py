@@ -8,7 +8,9 @@
      the drawn maxima (magenta 1.7, yellow 1.4, cyan 2.0 within 0.02); every gray level of the print is neutral.
   3. Model (each profile): grays monotonic and neutral; middle gray where intended (TC-Standard: display middle
      gray; TC-Dense: the denser level); black -> 0, white -> 1; smoothness through saturated greens (gain <= 8), the step
-     off black (<= 3), all hues away from black (gain <= 10) - the limits of Gold 200's checks.
+     off black (<= 3), all hues away from black (gain <= 10) - the limits of Gold 200's checks. (1.1) Hue order: every
+     hue rotation keeps the order of hues (output hue rises with input hue everywhere; a folding rotation scrambles a
+     hue range - a purple test rotation did, research notes revision 108); the lightness step leaves neutrals alone.
   4. Shipped files vs model: profile table = model at every node; sRGB, Display P3 and ProPhoto LUTs vs the profile
      in their own space and curve (Oklab median < 0.002, p99 < 0.02).
   5. Version and names: VERSION heads CHANGELOG.md and appears in README.md and release/README.txt; profile names,
@@ -19,6 +21,7 @@ Informational: crossover before gray balance; share of colors past sRGB / Displa
 
 Revision history
   1.0  2026-12-08  first version.
+  1.1  2026-12-11  hue-order (fold) check of the hue rotations; lightness step leaves neutrals unchanged (1.0 kept as old/check_1_0.py).
 """
 import filecmp, os, re, subprocess, sys, tempfile, uuid
 from pathlib import Path
@@ -108,6 +111,12 @@ for stem, m in MODELS.items():
         if k.any(): worst = max(worst, float((dd / np.maximum(din, 1e-3))[k].max()))
     ok(worst <= 10, f"{stem}: smooth through all hues away from black: gain {worst:.2f} (limit 10)")
     print(f"INFO  {stem}: 18 % gray print density {m.d18:.3f}; crossover before gray balance {m.raw_crossover:.4f}")
+hh = np.arange(0, 360, 0.25); ring = np.stack([np.full_like(hh, 0.6), 0.15 * np.cos(np.radians(hh)), 0.15 * np.sin(np.radians(hh))], 1)
+for nm, rot in (("blue", B.BLUE_ROT), ("green", B.GREEN_ROT)):
+    o = B.rotate_hue(ring, rot); slope = np.diff(np.degrees(np.unwrap(np.arctan2(o[:, 2], o[:, 1])))) / 0.25
+    ok(float(slope.min()) > 0.1, f"{nm} rotation keeps hue order (lowest slope of output vs input hue {slope.min():+.2f}; must stay above 0.1)")
+grays = np.stack([np.linspace(0.05, 1, 20), np.zeros(20), np.zeros(20)], 1)
+ok(float(np.abs(B.lightness_scale(grays, B.LIGHT_ADJ) - grays).max()) == 0.0, "lightness step leaves neutrals unchanged")
 ok(abs(MODELS["TC_Standard"].mid_target - B.MID) < 1e-9, "TC-Standard: display middle gray prints at middle gray")
 ok(MODELS["TC_Dense"].mid_target < B.MID - 0.05, f"TC-Dense: midtones denser than TC-Standard (middle gray {MODELS['TC_Dense'].mid_target:.3f})")
 
@@ -183,7 +192,7 @@ for p in ROOT.rglob("*"):
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         txt = TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(txt)]
-        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r != "check.py"]
+        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

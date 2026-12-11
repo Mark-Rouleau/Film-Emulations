@@ -14,7 +14,7 @@ repository "MIT" from the code license file; that label covers the code only. De
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 0.19.0 (December 5, 2026) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, acutance, edge burn, fill flash and reset presets, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
 | Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.1.1 (December 8, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 10 presets (one grain, a fill flash), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 13-page guide |
 | Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 0.14.0 (December 5, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), 3 grain presets (35 mm, 120, off; tone-dependent), a fill-flash preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
-| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 1.0 (December 9, 2026) | 2 profiles "TC-Dense" and "TC-Standard" (wide color), built on Technicolor's own 1938-39 dye curves, .cube LUTs in sRGB, Display P3 and ProPhoto, 3-page guide |
+| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 1.1 (December 11, 2026) | 2 profiles "TC-Dense" and "TC-Standard" (wide color), built on Technicolor's own 1938-39 dye curves, .cube LUTs in sRGB, Display P3 and ProPhoto, 3-page guide |
 
 ## Installing
 
