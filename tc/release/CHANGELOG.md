@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0 - 2026-12-12
+- TC-Dense becomes **TC-Print** (same UUID, so photos edited with TC-Dense use it): its tone is fitted to Technicolor's
+  1953 report, Table IV - the measured gray scale of a three-strip print, relative to its white (data/technicolor_1953_gray_scale.csv).
+  Toe -0.5 -> -0.6 EV, fading out at display 0.95 instead of 0.80: midtones a little denser and the extra density reaches
+  higher into the light tones (middle gray 0.378 -> 0.361). Gray-scale error N9-N4 0.23 -> 0.11 Munsell value steps.
+- New **TC-Theater** (new UUID): TC-Print as an audience saw it - each color's CIECAM02 appearance on a 16 fL screen in a
+  dark room (SMPTE 196M) shown as the color with the same appearance on a monitor in a dim room (100 cd/m2, assumed).
+  Lighter shadows and midtones (middle gray 0.405), same hues and saturation, black and white unchanged.
+- **TC-Standard retired.** It printed about a Munsell value step lighter than Technicolor's measurement in the midtones
+  (gray-scale error 0.53). The 1.0 / 1.1 README, release notes and guide said it matched the 1953 report; that compared
+  the model's absolute 18 % gray density with the report's without the print's own white - corrected. Keep the old
+  TC_Standard.xmp if past edits should keep their look.
+- LUTs for both profiles in the three spaces; guide 2.0.
+- build.py 2.0: TOE_MID_EV / TOE_ANCHOR, UUID_KEY, theater_view with an own CIECAM02 (CIE 159:2004, full adaptation;
+  agrees with the colour-science package within 0.0009 at the 99th percentile on random ProPhoto colors; they differ
+  only for deep ProPhoto blues the print cannot produce, where CIECAM02's achromatic response goes below zero). check.py 2.0: TC-Print's gray scale vs the 1953 measurement (<= 0.15), CIECAM02 round
+  trip, theater step keeps grays / black / white, TC-Theater lighter than TC-Print, TC-Print keeps TC-Dense's UUID.
+  1.1 versions of build.py, check.py and make_guide.py kept in old/.
+
 ## Repository only (2026-12-12, no release)
 - README.md: new section "How it was made" - the method in two paragraphs (the three-strip camera and dye-transfer
   print modeled from period sources and Technicolor's 1938-39 dye curves; the four labeled corrections fitted to the

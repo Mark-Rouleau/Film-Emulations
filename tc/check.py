@@ -4,13 +4,16 @@
   1. Rebuild (build.py into a temporary folder) and compare with release/: profile text exactly apart from the
      compressed table bytes, decoded tables value for value, LUTs by value (within 2e-6), the guide byte for byte;
      license files and CHANGELOG identical to the folder's own and the repository's license texts.
-  2. Data: both data files name their source; the dye file names the museum's citation; the traced dye peaks are
+  2. Data: the data files name their source; the dye file names the museum's citation; the traced dye peaks are
      the drawn maxima (magenta 1.7, yellow 1.4, cyan 2.0 within 0.02); every gray level of the print is neutral.
-  3. Model (each profile): grays monotonic and neutral; middle gray where intended (TC-Standard: display middle
-     gray; TC-Dense: the denser level); black -> 0, white -> 1; smoothness through saturated greens (gain <= 8), the step
+  3. Model (each profile): grays monotonic and neutral; middle gray where intended (TC-Print: the fitted denser level;
+     TC-Theater: that gray as seen in the theater); black -> 0, white -> 1; smoothness through saturated greens (gain <= 8), the step
      off black (<= 3), all hues away from black (gain <= 10) - the limits of Gold 200's checks. (1.1) Hue order: every
      hue rotation keeps the order of hues (output hue rises with input hue everywhere; a folding rotation scrambles a
      hue range - a purple test rotation did, research notes revision 108); the lightness step leaves neutrals alone.
+     (2.0) TC-Print's gray scale against Technicolor's 1953 measurement (Table IV, N9-N4, mean |Munsell value
+     difference| <= 0.15); the CIECAM02 step is the identity when screen and monitor are the same, and keeps grays,
+     black and white; TC-Theater's midtones are lighter than TC-Print's.
   4. Shipped files vs model: profile table = model at every node; sRGB, Display P3 and ProPhoto LUTs vs the profile
      in their own space and curve (Oklab median < 0.002, p99 < 0.02).
   5. Version and names: VERSION heads CHANGELOG.md and appears in README.md and release/README.txt; profile names,
@@ -22,6 +25,8 @@ Informational: crossover before gray balance; share of colors past sRGB / Displa
 Revision history
   1.0  2026-12-08  first version.
   1.1  2026-12-11  hue-order (fold) check of the hue rotations; lightness step leaves neutrals unchanged (1.0 kept as old/check_1_0.py).
+  2.0  2026-12-12  profiles TC-Print / TC-Theater (UUID_KEY); Table IV gray-scale check; theater-step checks; the 1953 gray-scale
+                   file's citation (1.1 kept as old/check_1_1.py).
 """
 import filecmp, os, re, subprocess, sys, tempfile, uuid
 from pathlib import Path
@@ -77,6 +82,8 @@ dye_head = (ROOT / "data" / "dyes_1938_standard.csv").read_text(encoding="utf-8"
 ok("AT-165, Folder: 49" in dye_head and "George Eastman Museum" in dye_head and "MID-SPP002" in dye_head,
    "dyes_1938_standard.csv carries the museum's citation")
 ok("Wratten Light Filters" in (ROOT / "data" / "wratten_1928_32_58.csv").read_text(encoding="utf-8"), "wratten_1928_32_58.csv names its source")
+_gs = (ROOT / "data" / "technicolor_1953_gray_scale.csv").read_text(encoding="utf-8")
+ok("AT-109, Folder 27" in _gs and "George Eastman Museum" in _gs, "technicolor_1953_gray_scale.csv carries the museum's citation")
 d = T._csv("dyes_1938_standard.csv")
 for col, name, mx in ((2, "magenta", 1.7), (1, "yellow", 1.4), (3, "cyan", 2.0)):
     ok(abs(d[:, col].max() - mx) <= 0.02, f"traced {name} peak {d[:, col].max():.3f} = drawn maximum {mx} (within 0.02)")
@@ -117,8 +124,31 @@ for nm, rot in (("blue", B.BLUE_ROT), ("green", B.GREEN_ROT)):
     ok(float(slope.min()) > 0.1, f"{nm} rotation keeps hue order (lowest slope of output vs input hue {slope.min():+.2f}; must stay above 0.1)")
 grays = np.stack([np.linspace(0.05, 1, 20), np.zeros(20), np.zeros(20)], 1)
 ok(float(np.abs(B.lightness_scale(grays, B.LIGHT_ADJ) - grays).max()) == 0.0, "lightness step leaves neutrals unchanged")
-ok(abs(MODELS["TC_Standard"].mid_target - B.MID) < 1e-9, "TC-Standard: display middle gray prints at middle gray")
-ok(MODELS["TC_Dense"].mid_target < B.MID - 0.05, f"TC-Dense: midtones denser than TC-Standard (middle gray {MODELS['TC_Dense'].mid_target:.3f})")
+ok(MODELS["TC_Print"].mid_target < B.MID - 0.05, f"TC-Print: midtones denser than display middle gray (middle gray {MODELS['TC_Print'].mid_target:.3f})")
+ok(MODELS["TC_Theater"].mid_target > MODELS["TC_Print"].mid_target + 0.02,
+   f"TC-Theater: midtones lighter than TC-Print (middle gray {MODELS['TC_Theater'].mid_target:.3f})")
+# round trip over every color TC-Print can print (the theater step's input; a 33-point grid of the whole input cube).
+# Deep ProPhoto blues outside the print's range push CIECAM02's achromatic response below zero and do not round-trip.
+_gg = np.linspace(0, 1, 33); _x = np.clip(MD.srgb_decode(MODELS["TC_Print"](np.stack(np.meshgrid(_gg, _gg, _gg, indexing="ij"), -1).reshape(-1, 3))), 0, None)
+_xyz = np.einsum("ij,...j->...i", MD.PROPHOTO_TO_XYZ, _x) * 100
+_J, _C, _h = B.cam02_forward(_xyz, B._W50, 11.0, 20.0, "dark")
+ok(float(np.abs(B.cam02_inverse(_J, _C, _h, B._W50, 11.0, 20.0, "dark") - _xyz).max()) < 1e-6,
+   "CIECAM02: forward then inverse under the same viewing returns every TC-Print color (within 1e-6)")
+_g = B.theater_view(np.linspace(0, 1, 21)[:, None].repeat(3, 1))
+ok(float(np.abs(_g - _g[:, 1:2]).max()) < 1e-4 and float(np.abs(_g[0]).max()) < 1e-9 and float(np.abs(_g[-1] - 1).max()) < 1e-4,
+   "theater step keeps grays neutral, black at 0 and white at 1")
+# TC-Print's gray scale vs Technicolor's 1953 print (Table IV): lightness relative to the white card (N 9.6), Munsell value
+_gsd = np.array([[float(v) for v in l.split(",")] for l in (ROOT / "data" / "technicolor_1953_gray_scale.csv").read_text().splitlines() if l and l[0].isdigit()])
+_Y = lambda V: 1.1914 * V - 0.22533 * V ** 2 + 0.23352 * V ** 3 - 0.020484 * V ** 4 + 0.00081939 * V ** 5   # ASTM D1535
+_VV = np.linspace(0, 10, 10001); _V = lambda Y: np.interp(Y, _Y(_VV), _VV)
+_vv = np.linspace(0, 1, 4097); _sc = MD.display_to_scene(MD.srgb_decode(np.repeat(_vv[:, None], 3, 1)), black_is_zero=False)[:, 1]
+_k = 0.18 / float(MD.display_to_scene(MD.srgb_decode(np.full((1, 3), B.MID)), black_is_zero=False)[0, 1])
+_disp = np.interp(_Y(_gsd[:, 0]) / 100 / _k, _sc, _vv)
+_out = MD.srgb_decode(MODELS["TC_Print"](np.repeat(_disp[:, None], 3, 1)))[:, 1]
+_model_v = _V(_Y(9.6) * _out / _out[0]); _tech_v = _V(_Y(9.6) * 10 ** -(_gsd[:, 1] - _gsd[0, 1]))
+_sel = (_gsd[:, 0] <= 9.0) & (_gsd[:, 0] >= 4.0); _err = float(np.mean(np.abs(_model_v[_sel] - _tech_v[_sel])))
+ok(_err <= 0.15, f"TC-Print gray scale vs Technicolor's 1953 print, N9-N4: mean |value difference| {_err:.2f} (limit 0.15)")
+print("INFO  gray scale N9..N2, Technicolor / TC-Print: " + " ".join(f"{a:.2f}/{b:.2f}" for a, b in zip(_tech_v[1:9], _model_v[1:9])))
 
 # ---------------------------------------------------------------- 4. shipped files vs model
 def trilinear(lut, n, rgb):
@@ -170,9 +200,10 @@ for f in ("README.md", "release/README.txt"):
 ok((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0].endswith(f"- v{B.VERSION}"), f"README.md title names v{B.VERSION}")
 ok(all(f"Version {B.VERSION}." in x for x in XMP.values()), "profile descriptions carry the version")
 for stem, (pname, _, _) in B.PROFILES.items():
-    ok(f'crs:UUID="{uuid.uuid5(uuid.NAMESPACE_URL, "tc-profile:" + stem).hex.upper()}"' in XMP[stem]
+    ok(f'crs:UUID="{uuid.uuid5(uuid.NAMESPACE_URL, "tc-profile:" + B.UUID_KEY[stem]).hex.upper()}"' in XMP[stem]
        and f'<rdf:li xml:lang="x-default">{pname}</rdf:li>' in XMP[stem] and '<rdf:li xml:lang="x-default">TC</rdf:li>' in XMP[stem],
-       f"{stem}: named {pname}, group TC, its own UUID")
+       f"{stem}: named {pname}, group TC, UUID from key {B.UUID_KEY[stem]}")
+ok(B.UUID_KEY["TC_Print"] == "TC_Dense", "TC-Print keeps TC-Dense's UUID (photos edited with TC-Dense switch to it)")
 import make_guide as _MG, pymupdf as _pm
 _gt = re.sub(r"\s+", " ", " ".join(pg.get_text() for pg in _pm.open(REL / _MG.OUT_NAME)).replace("\n", " "))
 _need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(B.PROFILES)
@@ -192,7 +223,7 @@ for p in ROOT.rglob("*"):
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         txt = TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(txt)]
-        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py")]
+        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

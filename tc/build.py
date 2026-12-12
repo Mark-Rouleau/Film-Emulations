@@ -7,21 +7,28 @@ Modeled on the three-strip dye-transfer (imbibition) process of Technicolor No. 
 Chain for each profile (Lightroom's table input = Adobe Standard rendering, ProPhoto, sRGB curve):
   1. display -> scene: Gold 200's measured Adobe Standard curve, inverted (gold200/model.py, same repository).
   2. scene -> three camera records: Gold 200's local camera -> film fit onto process.py's record sensitivities.
-  3. records -> print density: a logistic print curve, overall gamma 1.85; 18 % gray placed so that display middle
-     gray prints at middle gray ("TC-Standard": N5 at visual density ~0.92, as Technicolor's 1953 report
-     measured) or, for "TC-Dense", half a stop denser in the midtones with a sharper dye-transfer toe that leaves the
-     upper tones alone (a look choice).
+  3. records -> print density: a logistic print curve, overall gamma 1.85, with a dye-transfer toe that prints the
+     midtones denser (TOE_MID_EV) and fades out toward the highlights (TOE_ANCHOR); both values fitted (2.0) to
+     Technicolor's 1953 report, Table IV - the print's gray scale measured relative to its own white
+     (data/technicolor_1953_gray_scale.csv): mean value error N9-N4 0.11 Munsell steps.
   4. density -> gray-balanced amounts of the 1938-39 standard dyes -> 5400 K projection -> ProPhoto (CAT02).
   5. Lightroom's black and white -> 0 and 1 per channel; per-channel gray balance onto the green channel.
   6. Four empirical corrections in Oklab, fitted to Technicolor's own 1953 Munsell-chart test of a three-strip
      print (Andreas papers, George Eastman Museum, AT-109 F27, Table VII): blues rotated toward violet, greens
      toward yellow, chroma scaled by hue - a boost is never carried past what the dyes can make - and (1.1)
      lightness scaled by hue for saturated colors, the lift growing with saturation (neutrals untouched).
+  7. "TC-Theater" only (2.0): the print as an audience saw it - each color's CIECAM02 appearance (lightness J,
+     chroma C, hue h; viewer adapted) on a 55 cd/m2 (16 fL) screen in a dark room (SMPTE 196M), turned into the color
+     with the same appearance on a monitor in a dim room (100 cd/m2 assumed). Black and white unchanged, grays neutral.
 
 History: 1.0  2026-12-09  first release (development builder 0.14, profile "Q", with the blue correction refitted
 to the 1953 chart; research notes revisions 1-92).
          1.1  2026-12-11  lightness by hue (LIGHT_ADJ, lightness_scale), fitted to the Munsell values of the 1953 chart
                           (research notes revisions 102-108; 1.0 kept as old/build_1_0.py).
+         2.0  2026-12-12  profiles "TC-Print" (the former TC-Dense, same UUID, tone refitted to Table IV: TOE_MID_EV
+                          -0.5 -> -0.6, TOE_ANCHOR 0.80 -> 0.95) and "TC-Theater" (new; theater viewing step);
+                          TC-Standard retired; UUID_KEY; theater_view (own CIECAM02, research notes revisions 111-117;
+                          1.1 kept as old/build_1_1.py).
 """
 import sys, os, hashlib, uuid, shutil
 import numpy as np
@@ -33,7 +40,7 @@ import process as T          # tc/process.py
 import model as MD           # gold200/model.py: Adobe Standard curve, local camera fit, helpers
 import adobe_table as AT     # gold200/adobe_table.py: Lightroom RGBTable encoder
 
-VERSION = "1.1"
+VERSION = "2.0"
 INSPIRED = "Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955)"
 TM_NOTICE = ("Technicolor is a trademark of its owner. This independent project is not affiliated with, sponsored or "
              "endorsed by the owner of the Technicolor brand.")
@@ -57,18 +64,20 @@ LIGHT_ADJ = dict(centers=[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
                  c_ramp=0.25)                                                           # the lift grows with saturation up to C/L 0.25
 GAMMA = 1.85
 
-PROFILES = {   # stem: (name, toe_mid_ev, description)
-    "TC_Dense": ("TC-Dense", -0.5,
+TOE_MID_EV, TOE_ANCHOR = -0.6, 0.95        # 2.0: fitted to Table IV of the 1953 report (research notes revision 113)
+PROFILES = {   # stem: (name, theater viewing, description)
+    "TC_Print": ("TC-Print", False,
            "A three-strip dye-transfer print: three camera records (green filter and bipack behind the prism) printed "
-           "with Technicolor's own 1938-39 standard dyes and projected. Dense, rich midtones with a dye-transfer toe "
-           "(half a stop denser than TC-Standard; highlights unchanged - a look choice). Blues, greens, "
-           "saturation and lightness by hue matched to Technicolor's 1953 test of a three-strip print. Grays neutral. Wide color "
-           "(ProPhoto table)."),
-    "TC_Standard": ("TC-Standard", None,
-                    "The same three-strip dye-transfer print at standard density: middle gray prints where Technicolor's "
-                    "1953 report measured it (a mid-gray chip at visual density about 0.92). Lighter midtones than TC-Dense; "
-                    "color the same. Grays neutral. Wide color (ProPhoto table)."),
+           "with Technicolor's own 1938-39 standard dyes. Tone fitted to Technicolor's own 1953 measurement of a print's gray "
+           "scale: dense midtones with a dye-transfer toe. Blues, greens, saturation and lightness by hue matched to "
+           "Technicolor's 1953 test of a three-strip print. Grays neutral. Wide color (ProPhoto table)."),
+    "TC_Theater": ("TC-Theater", True,
+           "The same print as an audience saw it: TC-Print's colors as they appear on a 16 fL theater screen in a dark room, "
+           "turned into the colors that look the same on a monitor in a dim room (CIECAM02). Lighter shadows and midtones than "
+           "TC-Print, the same hues and saturation, black and white unchanged. Grays neutral. Wide color (ProPhoto table)."),
 }
+UUID_KEY = {"TC_Print": "TC_Dense", "TC_Theater": "TC_Theater"}   # TC-Print keeps TC-Dense's UUID (2.0)
+THEATER = dict(screen_cd=55.0, monitor_cd=100.0, yb=20.0, la_share=0.2)   # SMPTE 196M screen; monitor value assumed
 
 # ---------------------------------------------------------------- Oklab helpers (ProPhoto D50 <-> Oklab D65, Bradford)
 _BR50_65 = np.array([[0.9555766, -0.0230393, 0.0631636], [-0.0282895, 1.0099416, 0.0210077], [0.0122982, -0.0204830, 1.3299098]])
@@ -125,6 +134,63 @@ def lightness_scale(lab, p):
     return l.reshape(shp)
 
 
+# ---------------------------------------------------------------- CIECAM02 (CIE 159:2004), full adaptation (2.0, TC-Theater)
+_M02 = np.array([[0.7328, 0.4296, -0.1624], [-0.7036, 1.6975, 0.0061], [0.0030, 0.0136, 0.9834]])
+_MHPE = np.array([[0.38971, 0.68898, -0.07868], [-0.22981, 1.18340, 0.04641], [0.0, 0.0, 1.0]])
+SURROUND = {"dark": (0.8, 0.525, 0.8), "dim": (0.9, 0.59, 0.9)}   # F, c, N_c
+
+def _cam_setup(white, la, yb, surround):
+    F, c, Nc = SURROUND[surround]
+    k = 1 / (5 * la + 1); FL = 0.2 * k ** 4 * 5 * la + 0.1 * (1 - k ** 4) ** 2 * np.cbrt(5 * la)
+    n = yb / white[1]; Nbb = 0.725 * n ** -0.2; z = 1.48 + np.sqrt(n)
+    Dw = white[1] / (_M02 @ white)                       # D = 1: the viewer is adapted (as the print model assumes)
+    post = lambda xyz: _post(np.einsum("ij,...j->...i", _MHPE @ np.linalg.inv(_M02), Dw * np.einsum("ij,...j->...i", _M02, xyz)), FL)
+    Aw = (np.array([2, 1, 0.05]) @ post(white) - 0.305) * Nbb
+    return dict(c=c, Nc=Nc, FL=FL, n=n, Nbb=Nbb, z=z, Dw=Dw, Aw=Aw, post=post)
+
+def _post(r, FL):
+    x = (FL * np.abs(r) / 100) ** 0.42
+    return np.sign(r) * 400 * x / (27.13 + x) + 0.1
+
+def cam02_forward(xyz, white, la, yb, surround):
+    p = _cam_setup(white, la, yb, surround); ra = p["post"](xyz)
+    a = ra[..., 0] - 12 * ra[..., 1] / 11 + ra[..., 2] / 11; b = (ra[..., 0] + ra[..., 1] - 2 * ra[..., 2]) / 9
+    h = np.arctan2(b, a); A = (2 * ra[..., 0] + ra[..., 1] + ra[..., 2] / 20 - 0.305) * p["Nbb"]
+    J = 100 * np.clip(A / p["Aw"], 0, None) ** (p["c"] * p["z"])
+    et = 0.25 * (np.cos(h + 2) + 3.8)
+    t = 50000 / 13 * p["Nc"] * p["Nbb"] * et * np.hypot(a, b) / np.maximum(ra[..., 0] + ra[..., 1] + 21 / 20 * ra[..., 2], 1e-12)
+    C = t ** 0.9 * np.sqrt(J / 100) * (1.64 - 0.29 ** p["n"]) ** 0.73
+    return J, C, h
+
+def cam02_inverse(J, C, h, white, la, yb, surround):
+    p = _cam_setup(white, la, yb, surround)
+    t = (C / np.maximum(np.sqrt(J / 100) * (1.64 - 0.29 ** p["n"]) ** 0.73, 1e-12)) ** (1 / 0.9)
+    A = p["Aw"] * (J / 100) ** (1 / (p["c"] * p["z"]))
+    et = 0.25 * (np.cos(h + 2) + 3.8); p2 = A / p["Nbb"] + 0.305; p3 = 21 / 20
+    with np.errstate(divide="ignore", invalid="ignore"):
+        p1 = 50000 / 13 * p["Nc"] * p["Nbb"] * et / t
+        sh, ch = np.sin(h), np.cos(h); big = np.abs(sh) >= np.abs(ch)
+        b1 = p2 * (2 + p3) * (460 / 1403) / (p1 / sh + (2 + p3) * (220 / 1403) * (ch / sh) - 27 / 1403 + p3 * 6300 / 1403)
+        a2 = p2 * (2 + p3) * (460 / 1403) / (p1 / ch + (2 + p3) * (220 / 1403) - (27 / 1403 - p3 * 6300 / 1403) * (sh / ch))
+        a = np.where(big, b1 * ch / sh, a2); b = np.where(big, b1, a2 * sh / ch)
+    zero = ~np.isfinite(p1) | (t == 0); a = np.where(zero, 0, a); b = np.where(zero, 0, b)
+    ra = np.stack([(460 * p2 + 451 * a + 288 * b) / 1403, (460 * p2 - 891 * a - 261 * b) / 1403, (460 * p2 - 220 * a - 6300 * b) / 1403], -1)
+    x = np.abs(ra - 0.1); rp = np.sign(ra - 0.1) * 100 / p["FL"] * (27.13 * x / (400 - x)) ** (1 / 0.42)
+    rgbc = np.einsum("ij,...j->...i", _M02 @ np.linalg.inv(_MHPE), rp)
+    return np.einsum("ij,...j->...i", np.linalg.inv(_M02), rgbc / p["Dw"])
+
+_W50 = MD.PROPHOTO_TO_XYZ @ np.ones(3) * 100
+
+def theater_view(lin, th=THEATER):
+    """ProPhoto linear (white 1) seen on a theater screen -> ProPhoto linear with the same J, C, h on a monitor.
+    Exact round trip for every color TC-Print prints (check.py); deep ProPhoto blues outside the print's range (CIECAM02
+    achromatic response below zero) are not in its input."""
+    xyz = np.einsum("ij,...j->...i", MD.PROPHOTO_TO_XYZ, np.clip(lin, 0, None)) * 100
+    J, C, h = cam02_forward(xyz, _W50, th["screen_cd"] * th["la_share"], th["yb"], "dark")
+    out = cam02_inverse(J, C, h, _W50, th["monitor_cd"] * th["la_share"], th["yb"], "dim")
+    return np.einsum("ij,...j->...i", MD.XYZ_TO_PROPHOTO, np.where(np.isfinite(out), out, 0.0)) / 100
+
+
 def von_kries(xyz, src_white, dst_white):
     M = np.linalg.inv(T._CAT02) @ np.diag((T._CAT02 @ dst_white) / (T._CAT02 @ src_white)) @ T._CAT02
     return xyz @ M.T
@@ -133,9 +199,9 @@ def von_kries(xyz, src_white, dst_white):
 class TCPrint:
     """One profile: display (sRGB-encoded ProPhoto) -> display."""
     def __init__(self, toe_mid_ev=None, toe_anchor=0.8, gamma=GAMMA, blue_rot=BLUE_ROT, green_rot=GREEN_ROT,
-                 chroma_adj=CHROMA_ADJ, light_adj=LIGHT_ADJ):
+                 chroma_adj=CHROMA_ADJ, light_adj=LIGHT_ADJ, theater=False):
         self.gamma, self.blue_rot, self.green_rot, self.chroma_adj = gamma, blue_rot, green_rot, chroma_adj
-        self.light_adj = light_adj
+        self.light_adj, self.theater = light_adj, theater
         self.sens = T.camera_sens()
         assert self.sens.shape[1] == len(MD.WL)
         pr = T.Print()
@@ -156,6 +222,8 @@ class TCPrint:
             assert abs(sh) * 1.5 / (xa - xm) < 1, "fade too steep: curve would not be monotone"
         self._gray_balance()
         self.mid_target = float(MD.srgb_encode(np.clip(self._raw(np.full((1, 3), MID), self.d18), 0, 1))[0, 1]) if self.fade is not None else MID
+        if theater:   # grays go through the theater step as grays
+            self.mid_target = float(MD.srgb_encode(np.clip(theater_view(MD.srgb_decode(np.full((1, 3), self.mid_target))), 0, None))[0, 1])
 
     def exposure(self, scene):
         rgb = np.maximum(scene, 0); s = rgb.sum(-1, keepdims=True); c = rgb / np.maximum(s, 1e-12)
@@ -220,11 +288,13 @@ class TCPrint:
         if self.green_rot is not None: lab = rotate_hue(lab, self.green_rot)
         if self.chroma_adj is not None: lab = chroma_scale(lab, self.chroma_adj, self.dye_cmax())
         if self.light_adj is not None: lab = lightness_scale(lab, self.light_adj)
-        return MD.srgb_encode(np.clip(oklab_to_pp(lab), 0, None))
+        out = np.clip(oklab_to_pp(lab), 0, None)
+        if self.theater: out = np.clip(theater_view(out), 0, None)
+        return MD.srgb_encode(out)
 
 
 def make_model(stem):
-    return TCPrint(toe_mid_ev=PROFILES[stem][1])
+    return TCPrint(toe_mid_ev=TOE_MID_EV, toe_anchor=TOE_ANCHOR, theater=PROFILES[stem][1])
 
 
 # ---------------------------------------------------------------- Lightroom profile and LUT files (Gold 200's format)
@@ -331,11 +401,11 @@ def main():
     for sub in ("Profiles", "LUTs (cube)"):
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
         os.makedirs(os.path.join(out, sub))
-    for stem, (name, _ev, text) in PROFILES.items():
+    for stem, (name, _theater, text) in PROFILES.items():
         model = make_model(stem)
         samples, _ = table_samples(model)
         binary = AT.build_binary(samples, DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP, 0.0, 2.0)
-        write_xmp(os.path.join(out, "Profiles", f"{stem}.xmp"), name, f"{INSPIRED}. {text} Version {VERSION}.", binary, stem)
+        write_xmp(os.path.join(out, "Profiles", f"{stem}.xmp"), name, f"{INSPIRED}. {text} Version {VERSION}.", binary, UUID_KEY[stem])
         for space, n, sub in CUBE_SPACES:
             d = os.path.join(out, "LUTs (cube)", sub); os.makedirs(d, exist_ok=True)
             fn = f"{stem}.cube" if not sub else f"{stem}_{space.replace(' ', '')}.cube"

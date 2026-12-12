@@ -1,16 +1,17 @@
-# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v1.1
+# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.0
 
-Version 1.1 (December 11, 2026): two Look profiles modeled on the three-strip Technicolor dye-transfer process
+Version 2.0 (December 12, 2026): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
 (No. IV, 1932-1955), their LUTs and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/TC_Dense.xmp and TC_Standard.xmp, LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
+- release/ holds the shipped files: Profiles/TC_Print.xmp and TC_Theater.xmp, LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
   subfolders), TC_for_Lightroom_Guide.pdf, README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/, the guide included). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - process.py: camera, dyes, print gray balance and projection. build.py imports Gold 200's model.py and adobe_table.py
   (gold200/, same repository) for Lightroom's Adobe Standard curve, the camera fit and the table encoder.
-- data/: the 1938-39 dye curves (with the museum's citation) and the 1928 Wratten filter tables.
-- old/: the 1.0 versions of build.py, check.py and make_guide.py (records; not run).
+- data/: the 1938-39 dye curves (with the museum's citation), the 1928 Wratten filter tables and Technicolor's 1953
+  gray-scale measurement of a print (Table IV, with its citation).
+- old/: the 1.0 and 1.1 versions of build.py, check.py and make_guide.py (records; not run).
 - tools/: digitize.py and clean_traces.py, which read the dye curves from the museum's scans (not included).
 
 ## How it was made
@@ -26,8 +27,9 @@ The model on its own rendered some colors differently from Technicolor's own 195
 a Munsell color chart, so four corrections were fitted to that chart - blue hue, green hue, saturation by hue and
 lightness by hue - with neutrals untouched, each labeled as an empirical correction. The errors before and after are
 published, including a test leaving each chip out of the fit, which shows the saturation correction keeps only about
-half its gain. TC-Standard prints at the density the 1953 report measured; TC-Dense's denser midtones are a look
-choice. check.py rebuilds every shipped file and checks gray balance, smoothness, hue order and the LUTs.
+half its gain. TC-Print's tone is fitted to Technicolor's 1953 measurement of a print's gray scale; TC-Theater shows
+that print as it looked in a dark theater (CIECAM02). check.py rebuilds every shipped file and checks gray balance,
+smoothness, hue order, the 1953 gray scale and the LUTs.
 
 ## What it is
 1. Lightroom's rendering is taken back to scene values (Gold 200's measured Adobe Standard curve).
@@ -36,9 +38,13 @@ choice. check.py rebuilds every shipped file and checks gray balance, smoothness
    through a No. 58 green filter to the green record (American Cinematographer, Jan. 1935; Cornwell-Clyne 1951;
    Kodak's 1928 Wratten tables; Eastman Supersensitive Panchromatic, Huse and Chambers 1931). The ortho cut-off (590 nm)
    is a typical value, not a Technicolor measurement.
-3. A logistic print curve per record, overall gamma 1.85. TC-Standard puts display middle gray at middle gray
-   (a mid-gray chip prints at visual density about 0.92, as Technicolor's 1953 report measured). TC-Dense prints the
-   midtones half a stop denser with a sharper toe and leaves the upper tones alone (a look choice).
+3. A logistic print curve per record, overall gamma 1.85, with a dye-transfer toe that prints the midtones denser and
+   fades out toward the highlights. Its two settings (-0.6 EV, fading at display 0.95) were fitted (2.0) to
+   Technicolor's 1953 report, Table IV - the visual density of each Munsell gray on a three-strip print, relative to its
+   white: mean error N9-N4 0.11 Munsell value steps (1.1's TC-Dense 0.23; the retired TC-Standard 0.53, about a value
+   step too light in the midtones - the 1.0 / 1.1 docs said TC-Standard matched the report; that compared an absolute
+   density without the print's own white and was wrong). The deepest grays (N3-N2) printed lighter on the real print,
+   whose black sat above true black; the profiles keep a full black for printing.
 4. Each record's density becomes an amount of one of Technicolor's 1938-39 standard dyes, gray-balanced so a neutral
    prints neutral; the print is viewed under a 5400 K projector, the eye adapted to the clear film.
 5. Lightroom's black and white map to 0 and 1; grays are balanced onto the green channel.
@@ -51,8 +57,13 @@ choice. check.py rebuilds every shipped file and checks gray balance, smoothness
    the lightness correction still gives 0.49; the saturation correction keeps about half its gain (1.39 -> about 1.2),
    so the chroma figure is optimistic. The green rotation is 20 degrees, less than the chart's best fit (30), chosen in testing so foliage
    does not look olive; the difference is within the chart's precision (visual matches in 2.5-5-step increments).
+7. TC-Theater only (2.0): a dark theater makes a print look lighter and softer than its densities (release prints
+   were made contrasty for it). Each TC-Print color's CIECAM02 appearance (lightness, chroma, hue; eyes adapted) on a
+   55 cd/m2 (16 fL) screen in a dark room (SMPTE 196M) becomes the color with the same appearance on a monitor in a
+   dim room (100 cd/m2, assumed; 80-160 change grays by 0.001). Black and white unchanged, grays neutral.
 
 ## Checks
 `check.py`: rebuild identical (tables, LUTs, guide), data citations and traced peaks, gray neutrality, middle gray,
-smoothness limits (Gold 200's), hue rotations keep hue order (1.1), the lightness step leaves neutrals alone, table = model, every LUT vs the profile in its own space, version and names, privacy
+smoothness limits (Gold 200's), hue rotations keep hue order (1.1), the lightness step leaves neutrals alone, TC-Print's
+gray scale against the 1953 measurement and the CIECAM02 step (2.0), table = model, every LUT vs the profile in its own space, version and names, privacy
 scan. Informational: colors past sRGB / Display P3 (the dyes print colors past sRGB; P3 and ProPhoto LUTs keep them).

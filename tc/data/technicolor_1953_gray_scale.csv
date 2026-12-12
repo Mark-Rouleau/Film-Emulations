@@ -1,0 +1,16 @@
+# Technicolor's 1953 report on a three-strip print of a Munsell chart, Table IV: visual density of each Munsell gray's
+# reproduction on the print, referred to the N 9.6 datum (the print of the white card reads 0.04). Used by build.py 2.0 (TC-Print's tone was fitted to it,
+# N9-N4) and checked by check.py 2.0.
+# Source: Box AT-109, Folder 27, Dr. John Andreas Collection, Technicolor collections, MID-SPP002. Moving Image Department.
+# George Eastman Museum. Read from the museum's scan.
+munsell_value,print_visual_density
+9.6,0.04
+9.0,0.08
+8.0,0.19
+7.0,0.31
+6.0,0.59
+5.0,0.92
+4.0,1.24
+3.0,1.53
+2.0,1.86
+1.0,1.99
