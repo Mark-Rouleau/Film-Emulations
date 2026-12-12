@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository only (2026-12-12, no release)
+- README.md: new section "How it was made" - the method in two paragraphs (the three-strip camera and dye-transfer
+  print modeled from period sources and Technicolor's 1938-39 dye curves; the four labeled corrections fitted to the
+  1953 chart test, with the hold-out result; TC-Dense as a look choice). Profiles, presets, LUTs and guide unchanged;
+  release/CHANGELOG.md gets this entry too (check.py requires it to match this file). The published 1.1 zip is unaffected.
+- Top-level README.md: the TC row said 3-page guide; the 1.1 guide has 4 pages.
+
 ## 1.1 - 2026-12-11
 - Both profiles (UUIDs unchanged, so photos using them pick up the change): a fourth empirical correction from
   Technicolor's 1953 Munsell-chart test - lightness by hue for saturated colors. The lift grows with saturation (full at

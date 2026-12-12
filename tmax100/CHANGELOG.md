@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository only (2026-12-12, no release)
+- README.md: new section "How it was made" - the method in two paragraphs (gray conversion from F-4016's spectral
+  sensitivity and filters, tone from the D-76 curves and the paper model, grain, acutance and no-AA sharpening from
+  Kodak's granularity and MTF; what is a choice). Top-level README.md: new section "How the films were made" (the shared
+  method and one line per film). Nothing in the install zip changed; README.md is also packed into the source zip,
+  so the next source zip carries the new section (the 1.1 source zip on GitHub does not).
+
 ## 1.1 - 2026-12-12
 - New preset TMax100 No-AA Sharpening (Mark: "for cameras without, we could just preset change the default sharpening
   to 5/1/25", then "ship it"): global Sharpening 12 / 1.0 / 25 instead of Lightroom's raw default 40, for cameras without

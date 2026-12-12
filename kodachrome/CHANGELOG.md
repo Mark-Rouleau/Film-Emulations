@@ -2,6 +2,17 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## Repository only (December 12, 2026, no release)
+
+```
+ * README.md "How it was made": the first paragraph rewritten as two and extended to the 2.x profiles - which archives
+   each era profile is fitted to, how the 1955 split was measured (Cushman), K25 / K64 from Kodak's E-55 data with
+   labeled corrections measured against the archives, the sources of grain, film sharpness and projector fading, and the
+   visibility check on 53 test photos. Every fact of the old paragraph is kept; the design-rules paragraph is unchanged.
+ * README.md and the top-level README.md said the guide has 13 pages; the 2.3 guide (1.65) has 14 (its last page holds
+   only the license line). No shipped file changed.
+```
+
 ## 2.3 (December 12, 2026)
 
 ```

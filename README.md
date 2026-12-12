@@ -12,9 +12,34 @@ repository "MIT" from the code license file; that label covers the code only. De
 | Film | Folder | Current release | What you get |
 |---|---|---|---|
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.1 (December 12, 2026) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, acutance, no-AA sharpening, edge burn, fill flash and reset presets, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
-| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.3 (December 12, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 11 presets (one grain, a fill flash, film sharpness), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 13-page guide |
-| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 0.14.0 (December 5, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), 3 grain presets (35 mm, 120, off; tone-dependent), a fill-flash preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
-| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 1.1 (December 11, 2026) | 2 profiles "TC-Dense" and "TC-Standard" (wide color), built on Technicolor's own 1938-39 dye curves, .cube LUTs in sRGB, Display P3 and ProPhoto, 3-page guide |
+| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.3 (December 12, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 11 presets (one grain, a fill flash, film sharpness), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
+| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.0 (December 5, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), 3 grain presets (35 mm, 120, off; tone-dependent), a fill-flash preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
+| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 1.1 (December 11, 2026) | 2 profiles "TC-Dense" and "TC-Standard" (wide color), built on Technicolor's own 1938-39 dye curves, .cube LUTs in sRGB, Display P3 and ProPhoto, 4-page guide |
+
+## How the films were made
+
+Every film here follows one rule: decisions come from data, not from memory of how a film "should" look or from
+taste. Where the manufacturer published the film's data (spectral sensitivities, characteristic curves, dye spectra,
+granularity, sharpness), those curves were digitized and checked against figures the data sheet states separately,
+such as the film's ISO speed. The model then sends the light of a photo through the film the way the real process
+did: Lightroom's own starting rendering is undone to get back to scene light, the film's layers are exposed and
+developed, the result is printed or projected, and the final colors are written into a camera-independent Lightroom
+profile. Where no data exist, the gap is left out and said so rather than filled by eye; where a choice had to be
+made (a print's warmth, how strong the grain looks), it is labeled as a choice in the README and the guide. Every
+folder has a check script that rebuilds each shipped file and tests it (neutral grays, smooth color transitions,
+LUTs matching their profiles), so a change cannot slip in unnoticed.
+
+- **T-MAX 100:** black-and-white conversion weights from the film's published spectral sensitivity times each
+  filter's transmission; tone from Kodak's D-76 development curves printed on a modeled paper; grain and edge
+  sharpness from Kodak's granularity and MTF data. [More](tmax100/README.md#how-it-was-made)
+- **Kodachrome:** the film can no longer be processed, so it was measured on slides: the early eras are fitted to
+  color statistics from Library of Congress, Indiana University and other slide archives; Kodachrome 25 and 64 come
+  from Kodak's own data, with small corrections measured against the archives. [More](kodachrome/README.md#how-it-was-made)
+- **Gold 200:** the whole lab chain - film, printer, Kodak EDGE paper - from Kodak's data sheets; warm and bright
+  versions are labeled lab choices; grain set from Kodak's Print Grain Index and a blind visibility test.
+  [More](gold200/README.md#how-it-was-made)
+- **TC:** a model of the three-strip camera and dye-transfer print, built on Technicolor's own 1938-39 dye curves
+  and checked against Technicolor's 1953 test of a print against a color chart. [More](tc/README.md#how-it-was-made)
 
 ## Installing
 

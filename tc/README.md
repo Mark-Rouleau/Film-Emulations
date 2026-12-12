@@ -13,6 +13,22 @@ Version 1.1 (December 11, 2026): two Look profiles modeled on the three-strip Te
 - old/: the 1.0 versions of build.py, check.py and make_guide.py (records; not run).
 - tools/: digitize.py and clean_traces.py, which read the dye curves from the museum's scans (not included).
 
+## How it was made
+Three-strip Technicolor was a camera and a printing process rather than a film you could buy: a beam-splitter camera
+exposed three black-and-white negatives through color filters, and the print was made by transferring yellow, magenta
+and cyan dyes, one per negative, onto a blank film. The profiles model that process step by step. The camera's optics
+and filters come from period publications and Kodak's 1928 Wratten filter tables. The print's dyes are Technicolor's
+own 1938-39 production standards, traced from the spectrophotometer sheets in the George Eastman Museum's Andreas
+collection; the print curve and gray balance follow, and the print is viewed as projected at 5400 K. Where no source
+gives a value (the cut-off of the blue record's orthochromatic film), a typical value is used and labeled as such.
+
+The model on its own rendered some colors differently from Technicolor's own 1953 test of a three-strip print against
+a Munsell color chart, so four corrections were fitted to that chart - blue hue, green hue, saturation by hue and
+lightness by hue - with neutrals untouched, each labeled as an empirical correction. The errors before and after are
+published, including a test leaving each chip out of the fit, which shows the saturation correction keeps only about
+half its gain. TC-Standard prints at the density the 1953 report measured; TC-Dense's denser midtones are a look
+choice. check.py rebuilds every shipped file and checks gray balance, smoothness, hue order and the LUTs.
+
 ## What it is
 1. Lightroom's rendering is taken back to scene values (Gold 200's measured Adobe Standard curve).
 2. Three camera records: a beam-splitter prism sends 2/3 of the light through a Wratten No. 32 magenta filter to a

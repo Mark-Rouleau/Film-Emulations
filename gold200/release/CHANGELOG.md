@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository only (2026-12-12, no release)
+- README.md: new section "How it was made" - the method in two paragraphs (film, printer and EDGE paper from Kodak's
+  data sheets read from their vector paths; checks on the digitizing; what is left out for lack of data, what was
+  tried and reverted, the labeled warm / bright choices, grain). Profiles, presets, LUTs and guide unchanged;
+  release/CHANGELOG.md gets this entry too (check.py requires it to match this file). The published 1.0 zip is unaffected.
+- Top-level README.md: the Gold 200 row said 0.14.0, the build number of the release published as 1.0; now 1.0.
+
 ## 1.0 - 2026-12-05
 - Version 1.0 (Mark, 2026-12-05: "normalize the versions"): the first full release, numbered like Kodachrome
   (two-part, 2.1). This release was built as 0.14.0; nothing else about it differs.

@@ -14,7 +14,7 @@ slides look, built from measurements of real slides rather than from memory of h
 | `release/Presets/` | 11 presets: KC Classic Slide, KC Old Lens, KC Grain, KC Film Sharpness, KC Projector Fading 20 min, KC Fill Flash, the print looks, and resets |
 | `release/Recipes/` | 10 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1955-1973 Slide, KC 1974-2010 K64 Slide |
 | `release/LUTs (cube)/` | the same five looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
-| `release/Kodachrome_for_Lightroom_Guide.pdf` | 13-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
+| `release/Kodachrome_for_Lightroom_Guide.pdf` | 14-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
 
 Install steps are in [`release/README.txt`](release/README.txt). KC Old Lens, KC Reset All and the recipes need
 Lightroom Classic 16 (they use the Glow panel); KC Fill Flash needs a recent Lightroom with Depth Range masking (made in
@@ -77,10 +77,22 @@ Use the preset's Amount slider. The effect scales linearly with projection time:
 
 ## How it was made
 
-The profiles are 33×33×33 look tables fitted to color statistics of Kodachrome slides: Library of Congress FSA/OWI
-(1939-45) and John Margolies (1974-2008) slides, the Indiana University Charles W. Cushman collection,
-about 200 Creative Commons scans, and a private collection of family slides. Tone and grain come from Kodak's
-published datasheets (E-55, E-88). The guide explains the main findings: how the slide eras were set, how the K25 / K64 profiles are built from Kodak's data, how skies,
+Kodachrome can no longer be bought or processed, and Kodak published full data only for its last versions, so the
+profiles draw on two kinds of evidence. The earlier eras are 33×33×33 look tables fitted to color statistics measured
+on real Kodachrome slides: Library of Congress FSA/OWI (1939-45) and John Margolies (1974-2008) slides, the Indiana
+University Charles W. Cushman collection, about 200 Creative Commons scans, and a private collection of family slides.
+1939-1954 KC Slide is fitted to the FSA/OWI slides and Cushman's 1946-55 slides; 1938-1951 KC Sheet shares its color
+with the denser tone of the OWI 4x5 transparencies; 1955-1973 KC Slide weighs three archives equally, with its tone
+from Kodak's Kodachrome 64 data. Where the eras split was measured, not assumed: Cushman photographed on Kodachrome
+from 1940 to 1969, so a change in his slides is the film's (or its processing's), not a new photographer's - and
+1,300 of his slides put the clearest change in the mid-1950s skies.
+
+Kodachrome 25 and 64 (1974-2010) are built from Kodak's own data (E-55) through the film model used for Gold 200,
+then given small corrections measured against the slide archives (greens, skin, yellows, blues), each labeled as such,
+because Kodak's curves alone disagreed with the slides in consistent ways. Tone and grain come from Kodak's published
+datasheets (E-55, E-88); KC Film Sharpness from Kodak's MTF data; KC Projector Fading from published fading
+measurements (Wilhelm, 1993). Changes are now measured on a set of 53 test photos before they are tried in
+Lightroom; a change too small to see is held rather than shipped on its own. The guide explains the main findings: how the slide eras were set, how the K25 / K64 profiles are built from Kodak's data, how skies,
 oranges and yellows shift with exposure, and what was tested and left out.
 
 Design rules the files are checked against: grays stay neutral and monotonic, no hue reversals, no vignette or grain

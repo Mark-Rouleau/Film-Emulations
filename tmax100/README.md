@@ -32,6 +32,23 @@ global Sharpening 12 / 1.0 / 25 for cameras without an anti-aliasing filter (wit
 40 already fits): Kodak's MTF divided by a modeled sensor, fitted to Lightroom's measured responses (Kodachrome 2.3's
 method; T-MAX resolves more than a sensor, so no blur).
 
+## How it was made
+A black-and-white profile has two jobs: decide how each color becomes a shade of gray, and set the tone. Both come
+from Kodak's T-MAX 100 data sheet (F-4016), digitized. The gray conversion multiplies the film's published spectral
+sensitivity by each filter's transmission (none, yellow, red, green, blue) under daylight, so a red filter darkens
+blue skies by as much as the film and filter would; the filter factors Kodak lists were used only to check the result.
+The tone follows Kodak's characteristic curves for D-76 development - normal, the two-stop push (Pushed) - printed on a
+modeled grade-2 paper (grade 1 for Soft), with middle gray, black and white kept in place. Lightroom's own starting
+rendering (Adobe Standard), measured from a chart, is undone first, so the profiles work the same for any camera.
+
+The presets follow the same rule. Grain varies with tone as the film's does: Kodak's rms granularity of 8, scaled by
+negative density (Selwyn's law) and by how steeply the print renders each tone, applied with luminance masks; 120 film
+gets 0.69x the 35 mm grain (Kodak's Print Grain Index rule for a larger negative). The overall grain strength is a
+choice and is labeled as one. TMax100 Acutance (Texture +15) reproduces the edge effect in Kodak's MTF curve (up to
++13 % for medium-fine detail), matched to Lightroom's measured Texture response; TMax100 No-AA Sharpening was fitted
+the same way, from Kodak's MTF and a modeled sensor. test_profiles.py, test_grain.py and test_cubes.py rebuild and
+check every shipped file.
+
 ## What they are
 Camera-independent Look profiles (no per-camera base profile). Each one turns the image to gray using
 weights derived from the film's spectral sensitivity times a filter's transmission, under daylight.

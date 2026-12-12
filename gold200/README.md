@@ -13,6 +13,25 @@ print on Endura Premier paper; see the CHANGELOG.)
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
   `tools/digitize_datasheets.py E7022.pdf E4070.pdf E7020.pdf` (the PDFs are Kodak's and are not in the repository).
 
+## How it was made
+Gold 200 is a color negative film, so the look people remember is a print, not the negative. The profiles model the
+whole chain a lab ran: the photo's light exposes the film's three layers (Kodak's spectral sensitivities), develops
+into negative densities (Kodak's characteristic curves), and is printed through a printer balanced so 18 % gray prints
+neutral, onto Kodak EDGE paper (its own curves and dye spectra), viewed under D50 light. The curves were read directly
+from the vector paths in Kodak's data-sheet PDFs (E-7022 for the film, E-7020 for the paper), not traced by hand, and
+checked against figures Kodak states separately: the traced film curves give an ISO speed of 195 against the box speed
+of 200, and a gray-card density inside Kodak's normal range. Lightroom's starting rendering is undone first, and the
+step from a photo's color to the film's exposure was chosen by its error on test colors never used to fit it.
+
+Where Kodak publishes nothing, the model leaves it out and says so: no interlayer effect, no scanner look, no halation
+and no sharpness preset (the data sheet has no MTF curve). Two such additions were tried (an interlayer strength from a
+patent, dyes borrowed from a sister film) and reverted when they made colors worse against every reference. The warm
+and bright versions are labeled choices made with a lab's own tools - 2.5 CC less yellow filtration, and a print 2/3
+stop lighter, the most that still passes every smoothness check. Kodak gives Gold's grain only as a Print Grain Index,
+so the grain strength is anchored on a blind visibility test and scaled by Kodak's index for 35 mm and 120 negatives,
+varying with tone as the print does. check.py rebuilds every shipped file and fails on grays that are not neutral or
+not steadily increasing, and on abrupt color steps. The numbered steps below give the details.
+
 ## What it is
 Camera-independent Look profiles: Gold 200 color negative film, printed optically on EDGE paper ("Gold 200 Lab Print"),
 the same print with a lab's warming ("Gold 200 Lab Print, warm"), and both printed 2/3 stop lighter ("..., bright",
