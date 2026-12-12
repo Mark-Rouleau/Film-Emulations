@@ -24,6 +24,9 @@
    crs:GrainAmount="0"
    crs:GrainSize="+25"
    crs:GrainFrequency="+50"
+   crs:Sharpness="40"
+   crs:SharpenRadius="+1.0"
+   crs:SharpenDetail="25"
    crs:PostCropVignetteAmount="0"
    crs:PostCropVignetteMidpoint="+50"
    crs:PostCropVignetteFeather="+50"
@@ -53,7 +56,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Sets Texture, Grain and Post-Crop Vignette back to Lightroom defaults. Presets cannot delete masks: remove the two grain masks in the Masking panel. Profile and other settings are left alone. Version 1.0.</rdf:li>
+     <rdf:li xml:lang="x-default">Sets Texture, Grain, Post-Crop Vignette and Sharpening (raw default 40 / 1.0 / 25) back to Lightroom defaults. Presets cannot delete masks: remove the two grain masks in the Masking panel. Profile and other settings are left alone. Version 1.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

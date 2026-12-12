@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.1 - 2026-12-12
+- New preset TMax100 No-AA Sharpening (Mark: "for cameras without, we could just preset change the default sharpening
+  to 5/1/25", then "ship it"): global Sharpening 12 / 1.0 / 25 instead of Lightroom's raw default 40, for cameras without
+  an anti-aliasing filter; used with TMax100 Acutance (Texture +15). Method (Kodachrome 2.3's film-sharpness work):
+  Kodak's F-4016 MTF (35 mm frame = file width) divided by a modeled sensor (pixel aperture, demosaic, with / without
+  an AA filter), compared with Lightroom's measured responses (T-MAX's Texture / Sharpening exports in grain/,
+  Kodachrome's sharpening and mask exports). T-MAX 100 resolves more than a sensor (97 % at 54 c/mm, 71 % at 90), so
+  unlike Kodachrome it needs no blur. Rms log error with Acutance, no AA, at 12 / 14.6 / 24 / 42 MP: Sharpening 40 (the
+  default) x1.14 / 1.15 / 1.17 / 1.22; 12: x1.05 / 1.04 / 1.02 / 1.04 (5: 1.09 / 1.09 / 1.06 / 1.03; 15: 1.03 / 1.03 /
+  1.02 / 1.06). With an AA filter the default 40 is within 1 % of the best (24 MP x1.079), so the preset is for no-AA
+  cameras only. One preset for both kinds (best: mask -7 + Texture +9) only traded one against the other (worst x1.15
+  vs today's 1.22). Global, no mask (Mark's rule for whole-image settings); Masking left alone; no Amount slider. The
+  sensor model is an assumption; the Lightroom responses are measured. Research: project note
+  claude/tmax-film-sharpness.md (fit scripts not in the repo).
+- TMax100 Reset also sets Sharpening back to Lightroom's raw default 40 / 1.0 / 25.
+- extras.py (1.0 kept as old/extras_1_0.py): NOAA settings; Sharpness and SharpenDetail written without a sign, as
+  Lightroom does. test_grain.py (1.0 kept in old/): the new preset's settings, no mask, no Amount slider; Reset's
+  sharpening; group order. package.py now finds 7 presets (count from extras.PRESETS).
+- Guide 1.14 (1.13 kept as old/make_guide_1_13.py): Acutance section (no blur for T-MAX; sharpening by camera type),
+  quick start step 6, Reset, a Sharpening row in the sources table, tips.
+- Unchanged: profiles, cubes, grain, acutance, edge burn and fill flash presets (version stamp only).
+
 ## 1.0 - 2026-12-05
 - Version 1.0 (Mark, 2026-12-05: "normalize the versions"): the first full release, numbered like Kodachrome
   (two-part, 2.1). This release was built as 0.19.0; nothing else about it differs.

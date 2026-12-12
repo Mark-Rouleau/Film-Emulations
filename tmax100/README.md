@@ -1,4 +1,4 @@
-# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.0
+# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.1
 
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
@@ -8,8 +8,8 @@
 
 ## Install
 Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_1.0.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
-grain presets (35mm, 120), the acutance, edge burn, fill flash (1.0) and reset presets (all in the preset group "TMax 100").
+TMax100_for_Lightroom_1.1.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
+grain presets (35mm, 120), the acutance, no-AA sharpening (1.1), edge burn, fill flash (1.0) and reset presets (all in the preset group "TMax 100").
 TMax100 Fill Flash lights near subjects like an on-camera fill flash half a stop under the ambient light (Depth Range
 mask intersected with a radial; needs a recent Lightroom with Depth Range masking); it is a photo technique and a
 starting point - the Fill Flash mask's Amount slider sets the flash power; move or rotate the radial, change the depth mask's feathering or widen the radial's feather per photo. The guide PDF is in
@@ -27,7 +27,10 @@ Lightroom ignores the .cube files when importing the zip.
 ## Grain and acutance presets (optional)
 Grain by negative size (1.0): "TMax100 Grain 35mm" and "TMax100 Grain 120" (0.69x, finer), for any file size;
 strength varies with tone via two luminance-range masks. "TMax100 Acutance" sets global Texture +15
-(T-MAX's edge effect). Both work with every profile and with each other.
+(T-MAX's edge effect). Both work with every profile and with each other. "TMax100 No-AA Sharpening" (1.1) sets
+global Sharpening 12 / 1.0 / 25 for cameras without an anti-aliasing filter (with an AA filter, Lightroom's raw default
+40 already fits): Kodak's MTF divided by a modeled sensor, fitted to Lightroom's measured responses (Kodachrome 2.3's
+method; T-MAX resolves more than a sensor, so no blur).
 
 ## What they are
 Camera-independent Look profiles (no per-camera base profile). Each one turns the image to gray using

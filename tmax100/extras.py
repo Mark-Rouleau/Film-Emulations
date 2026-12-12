@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extra presets (v0.15.0; fill flash v1.0): darkroom edge burn, a reset and a fill flash. All in the "TMax 100"
+"""Extra presets (v0.15.0; fill flash v1.0; no-AA sharpening v1.1, 1.0 kept as old/extras_1_0.py): darkroom edge burn, a reset and a fill flash. All in the "TMax 100"
 preset group. (0.18.0's version kept as old/extras_0_18_0.py.) 1.0 also: descriptions end "Version <version>." (was
 "v<version>"), as Gold 200's.
 
@@ -11,12 +11,19 @@ TMax100 Fill Flash (v1.0) - Mark's fill-flash preset, as KC Fill Flash (Kodachro
     A photo technique, not film data. Written as a copy of Mark's Lightroom-saved preset
     (data/lrc_fill_flash_template.xmp.txt - .txt so the source zip holds no importable .xmp) with only names, IDs, these values, the radial and the description replaced.
 
+TMax100 No-AA Sharpening (v1.1) - for cameras without an anti-aliasing filter: global Sharpening 12 / 1.0 / 25 instead of
+    Lightroom's raw default 40 / 1.0 / 25; used with TMax100 Acutance (Texture +15). Fitted to Kodak's T-MAX 100 MTF
+    (data/tmax100_mtf.csv) divided by a modeled sensor, Kodachrome 2.3's method; Lightroom's responses measured (T-MAX's
+    Texture / Sharpening exports, Kodachrome's sharpening and mask exports). No AA, Sharpening 12: within x1.047 / 1.041 /
+    1.017 / 1.036 (rms log) at 12 / 14.6 / 24 / 42 MP; default 40: x1.14-1.22. With an AA filter the default 40 is
+    already within 1 % of the best. Global, no mask (Mark: whole-image settings are global). Masking left alone.
+    Project note claude/tmax-film-sharpness.md; Mark: "ship it" (2026-12-12).
 TMax100 Edge Burn - darkroom practice, not film data (taste, labeled as such). Printers commonly gave the
     print's edges and corners extra exposure to hold the eye in the frame. Lightroom Post-Crop Vignette,
     Color Priority style (darkens multiplicatively, like added print exposure; shadows near black barely
     change, light areas gray down most), follows the crop as burning does. Amount slider scales it.
 TMax100 Reset - returns what the TMax 100 presets set to Lightroom defaults: Texture 0, Grain 0 (Size 25,
-    Roughness 50), Post-Crop Vignette 0. It cannot delete masks: Lightroom presets only add masks, and a
+    Roughness 50), Post-Crop Vignette 0, Sharpening 40 / 1.0 / 25 (Lightroom's raw default; 1.1). It cannot delete masks: Lightroom presets only add masks, and a
     same-ID mask does not replace an existing one (tested in Mark's Kodachrome project: a second mask was
     added). Delete the two grain masks in the Masking panel. Leaves the profile and all other settings.
 """
@@ -26,24 +33,30 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GROUP = "TMax 100"
 BURN = dict(PostCropVignetteAmount=-15, PostCropVignetteMidpoint=30, PostCropVignetteFeather=80,
             PostCropVignetteRoundness=0, PostCropVignetteStyle=2, PostCropVignetteHighlightContrast=0)
-RESET = dict(Texture=0, GrainAmount=0, GrainSize=25, GrainFrequency=50,
+NOAA = dict(Sharpness=12, SharpenRadius="+1.0", SharpenDetail=25)
+RESET = dict(Texture=0, GrainAmount=0, GrainSize=25, GrainFrequency=50, Sharpness=40, SharpenRadius="+1.0", SharpenDetail=25,
              PostCropVignetteAmount=0, PostCropVignetteMidpoint=50, PostCropVignetteFeather=50,
              PostCropVignetteRoundness=0, PostCropVignetteStyle=1, PostCropVignetteHighlightContrast=0)
 PRESETS = [
     ("tmax100_edge_burn.xmp", "TMax100 Edge Burn", BURN, True,
      "Darkroom edge burning: edges and corners a little darker, following the crop (Post-Crop Vignette, "
      "Color Priority). A printing technique and a matter of taste, not film data; use the Amount slider."),
+    ("tmax100_noaa_sharpening.xmp", "TMax100 No-AA Sharpening", NOAA, False,
+     "For cameras without an anti-aliasing filter: Sharpening 12 / 1.0 / 25 instead of Lightroom's raw default 40, so "
+     "fine detail matches Kodak's T-MAX 100 MTF. Use with TMax100 Acutance. Cameras with an AA filter: leave the default "
+     "sharpening. Replaces your Sharpening Amount, Radius and Detail; Masking is left alone."),
     ("tmax100_reset.xmp", "TMax100 Reset", RESET, False,
-     "Sets Texture, Grain and Post-Crop Vignette back to Lightroom defaults. Presets cannot delete masks: "
+     "Sets Texture, Grain, Post-Crop Vignette and Sharpening (raw default 40 / 1.0 / 25) back to Lightroom defaults. Presets cannot delete masks: "
      "remove the two grain masks in the Masking panel. Profile and other settings are left alone."),
 ]
 
-def _fmt(v):
-    return f"+{v}" if isinstance(v, int) and v > 0 else str(v)
+NO_PLUS = {"Sharpness", "SharpenDetail"}          # Lightroom writes these without a sign (1.1)
+def _fmt(v, k=""):
+    return f"+{v}" if isinstance(v, int) and v > 0 and k not in NO_PLUS else str(v)
 
 def write(path, name, settings, amount, desc, version):
     pid = uuid.uuid5(uuid.NAMESPACE_URL, "tmax-extra:" + name).hex.upper()
-    attrs = "\n".join(f'   crs:{k}="{_fmt(v)}"' for k, v in settings.items())
+    attrs = "\n".join(f'   crs:{k}="{_fmt(v, k)}"' for k, v in settings.items())
     x = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00        ">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""

@@ -111,7 +111,7 @@ allp = sorted(glob.glob(os.path.join(HERE, "presets", "*.xmp")))
 check({grp(open(f).read()) for f in allp} == {G.PRESET_GROUP}, f"all presets in one group '{G.PRESET_GROUP}'")
 pn = sorted(re.search(r"<crs:Name>.*?<rdf:li[^>]*>([^<]*)<", open(f).read(), re.S).group(1) for f in allp)
 check(pn == ["TMax100 Acutance", "TMax100 Edge Burn", "TMax100 Fill Flash", "TMax100 Grain 120", "TMax100 Grain 35mm",
-            "TMax100 Reset"], f"preset group order: {pn}")
+            "TMax100 No-AA Sharpening", "TMax100 Reset"], f"preset group order: {pn}")
 # extras: edge burn touches only the post-crop vignette; reset covers every setting the other presets set
 import extras as X
 def keys(x):
@@ -144,6 +144,13 @@ check(all(0 < b < 1 for b in box) and abs(box[0] + box[2] - 1) < 1e-6 and abs(bo
       f"fill flash: Mark's depth range intersected with a centered radial inside the frame {box}")
 d = [1 for a, b in zip(tpl.splitlines(), ff.splitlines()) if a != b]
 check(len(tpl.splitlines()) == len(ff.splitlines()) and len(d) == 16, f"fill flash: {len(d)} lines differ from Mark's file (16 expected)")
+# 1.1: TMax100 No-AA Sharpening = global Sharpening 12 / 1.0 / 25 only, no mask, no Amount slider; Reset restores 40 / 1.0 / 25
+na = px["tmax100_noaa_sharpening.xmp"]
+check(keys(na) == {"Sharpness", "SharpenRadius", "SharpenDetail"} and 'crs:Sharpness="12"' in na and 'crs:SharpenRadius="+1.0"' in na
+      and 'crs:SharpenDetail="25"' in na and "MaskGroupBasedCorrections" not in na and 'crs:SupportsAmount="False"' in na,
+      f"no-AA sharpening: global Sharpening 12 / 1.0 / 25 only ({sorted(keys(na))})")
+check('crs:Sharpness="40"' in reset and 'crs:SharpenRadius="+1.0"' in reset and 'crs:SharpenDetail="25"' in reset,
+      "reset returns Sharpening to Lightroom's raw default 40 / 1.0 / 25")
 from build import VERSION as _V
 check(ff == X.fill_flash_xmp(_V), "fill flash: presets/tmax100_fill_flash.xmp is what extras.py writes")
 print(f"\n{len(FAIL)} failure(s)"); sys.exit(1 if FAIL else 0)
