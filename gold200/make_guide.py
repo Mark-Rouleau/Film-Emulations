@@ -1,4 +1,4 @@
-"""make_guide.py 1.2 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
+"""make_guide.py 1.3 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
 
 Layout as the Kodachrome guide (kodachrome/src/make_guide.py 1.44+): title, contents, Part 1 "Using it" (quick start,
 the pieces, profiles, which profile, grain, LUTs, installing, tips and limits, FAQ), Part 2 "Background" (Gold 200 in
@@ -6,7 +6,9 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.2 2026-12-05 (Gold 200 1.0: G200 Fill Flash - a "Fill flash" section after the grain presets; no-acutance note in the grain list (no MTF data); two grain masks (were three); quick start reordered (Mark):
+Revisions: 1.3 2026-12-12 (Gold 200 1.1: G200 Film Sharpness - a "Film sharpness" section after the fill flash, quick start step 4,
+           the no-acutance note and the FAQ answer replaced, a Choices row, Kodak 0087/00 in the sources; 1.2 kept as old/make_guide_1.2.py).
+           1.2 2026-12-05 (Gold 200 1.0: G200 Fill Flash - a "Fill flash" section after the grain presets; no-acutance note in the grain list (no MTF data); two grain masks (were three); quick start reordered (Mark):
            exposure first with the Exposure slider only, other tone sliders at zero, then white balance, profile, presets; 1.1 kept as old/make_guide_1.1.py).
            1.1 2026-12-01 (Gold 200 0.13.1: ProPhoto LUTs are gamma 1.8, as ProPhoto RGB documents). 1.0 2026-11-30 first version (Gold 200 0.13.0; Mark: "lets build it and the guide"; Mark: "guide is ok").
            1.0 text corrected the same day, before release: preset names without "EDGE" (presets.py 1.7).
@@ -25,7 +27,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B                                          # VERSION, INSPIRED, TM_NOTICE, profile names
 
-GUIDE_VERSION = "1.2"
+GUIDE_VERSION = "1.3"
 OUT_NAME = "Gold200_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE.replace("Kodak, Gold, Endura, Ektacolor and Edge", "Kodak, Gold, Endura, Ektacolor, Edge and VISION3") +
       " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -94,11 +96,11 @@ def story():
     NL(3, "Pick a <b>Gold 200 profile</b> in the Profile Browser (group <b>Gold 200</b>). Start with <b>Gold 200 Lab Print</b>. "
           "Lightroom sets the base rendering underneath it, so there is no need to choose Adobe Standard first.")
     NL(4, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 Grain 35mm</b> or <b>G200 Grain 120</b>, and "
-          "<b>G200 Fill Flash</b> where a near subject needs it.")
+          "<b>G200 Fill Flash</b> where a near subject needs it, and <b>G200 Film Sharpness</b> for the film's crispness.")
     NL(5, "Only then make any creative changes; every slider still works with the profile, but the tone sliders reshape the film's curve.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the film and the print: it alone sets Gold 200's color and tone, "
       "and the photo looks right with the profile and nothing else. The <b>grain presets</b> are optional; they set only the grain "
-      "sliders and two grain masks. The <b>LUTs</b> carry the profiles to other apps.")
+      "sliders and two grain masks. <b>G200 Film Sharpness</b> is optional too; it sets only Texture and Sharpening. The <b>LUTs</b> carry the profiles to other apps.")
 
     P("Profiles (Profile Browser &gt; Gold 200)", H1)
     S.append(tbl([["Profile", "What it is"],
@@ -151,9 +153,7 @@ def story():
               "<b>Changing grain presets:</b> a preset cannot delete masks, so delete the two \"Grain ...\" masks in the Masking panel "
               "before applying another grain preset. G200 Grain Off resets only the global grain.",
               "<b>On the bright profiles</b> the masks follow the normal print. On the lighter print, grain would peak in slightly darker "
-              "tones; the largest difference is about 1.2 levels out of 255, below what was visible in earlier tests.",
-              "<b>No sharpness (acutance) preset.</b> Kodak's Gold 200 data sheet gives no MTF curve, so there is no film data to set one "
-              "from (the other films' acutance settings come from Kodak's MTF curves)."]:
+              "tones; the largest difference is about 1.2 levels out of 255, below what was visible in earlier tests."]:
         BL(t)
 
     P("Fill flash", H1)                                                                    # 1.2 (1.0)
@@ -164,6 +164,22 @@ def story():
       "data, and its strength was chosen in test photos. On a scene with no near subject the foreground gets the "
       "light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill Flash mask in the Masking panel.")
     P("<b>Flash power</b> is the Fill Flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.")
+
+    P("Film sharpness", H1)                                                                # 1.3 (1.1)
+    P("<b>G200 Film Sharpness</b> gives the photo Gold 200's crispness: <b>Texture +30</b> and <b>Sharpening 0 / 1.0 / 25</b> "
+      "(Lightroom's raw default is 40 / 1.0 / 25). It is optional; the profiles look right without it.")
+    for t in ["<b>From Kodak's data.</b> Kodak published Gold 200's MTF (how much detail of each size the film keeps) in Germany in 2000, "
+              "for KODAK FARBWELT 200, the same film sold there under another name; the current US data sheet has no MTF. The film's edge "
+              "effect lifts medium-fine detail well above 100 % (138 % at 15 cycles/mm, 100 % at 40), so Gold 200 looks crisper than a "
+              "plain digital file in medium detail - the opposite of Kodachrome, whose sharpness preset softens.",
+              "<b>Tuned for a print.</b> The negative alone would call for Texture +46. An enlarger and paper soften the finest detail; "
+              "Kodak gives no data for that, so it was estimated, and Texture +30 was chosen in test photos within that estimate. "
+              "Sharpening 0 leaves the finest detail unsharpened, as a print does.",
+              "<b>Any camera.</b> Fitted for 12-42 MP files, with or without an anti-aliasing filter. Lightroom's Texture and Sharpening "
+              "responses were measured on exported test charts.",
+              "<b>It replaces</b> your Texture and Sharpening Amount, Radius and Detail (Sharpening Masking is left alone). To undo it, set "
+              "Texture 0 and Sharpening 40 / 1.0 / 25."]:
+        BL(t)
 
     P("Using the LUTs in other apps", H1)
     P("The folder <b>LUTs (cube)</b> holds the four profiles as .cube files: <b>sRGB</b> (top of the folder - also right for Rec.709 "
@@ -222,9 +238,9 @@ def story():
                   "Tested and left out. A lab corrects the printing for exposure, and Gold's latitude does the rest: a negative 3 stops overexposed "
                   "printed normally differs by about 1 Oklab unit (x100), barely visible side by side and mostly in bright skies; 2 stops under "
                   "mainly darkens the deepest shadows slightly."),
-                 ("Why no halation, glow or sharpening presets?",
-                  "Kodak publishes no halation or sharpness (MTF) data for Gold 200, and the film has an anti-halation layer. Anything added would be "
-                  "guesswork."),
+                 ("Why no halation or glow presets?",
+                  "Kodak publishes no halation data for Gold 200, and the film has an anti-halation layer. Anything added would be "
+                  "guesswork. (Sharpness has data: see G200 Film Sharpness.)"),
                  ("Do I need the grain presets?", "No. The profiles are complete without them; grain is a matter of taste and viewing size.")]:
         S.append(KeepTogether([Paragraph(typo(f"<b>{q}</b>"), BODY), Paragraph(typo(a), BUL)]))
 
@@ -269,7 +285,9 @@ def story():
         ["Gray balance", "Neutral", "Kodak designs film and paper to print a neutral scale; the digitized curves leave a slight crossover."],
         ["Viewing light", "D50 (5000 K)", "ProPhoto's white; within Kodak's viewing range for EDGE."],
         ["Grain size", "Size 70", "Kodak gives no grain-clump size; of the sizes tried, the smallest that reaches Gold's grain at every file size within Lightroom's range."],
-        ["Grain reference view", "Full screen", "Like a 10.6 in. print at Kodak's 14 in. viewing distance."]],
+        ["Grain reference view", "Full screen", "Like a 10.6 in. print at Kodak's 14 in. viewing distance."],
+        ["Film sharpness", "Texture +30, Sharpening 0", "Kodak's MTF gives the negative (+46); the print's softening has no data, so +30 "
+                                                        "was chosen in test photos within an estimate of it."]],
         [1.3, 1.6, 4.1]))
 
     P("Tried and not added", H1)
@@ -291,7 +309,7 @@ def story():
 
     P("Sources", H1)
     P("Kodak publications E-7022 (Kodak Gold 200 / Professional Gold 200 film), E-7020 (EKTACOLOR EDGE paper), E-4070 (Endura Premier paper, "
-      "earlier versions), E-58 (print grain index); ANSI/ISO 5-3-1995 (Status A densitometry); Kodak patents US 4,830,954 (interlayer effects) and US 5,629,769 (grain steps); "
+      "earlier versions), E-58 (print grain index), 0087/00 (KODAK FARBWELT Film, Germany, 2000: Gold 200's MTF); ANSI/ISO 5-3-1995 (Status A densitometry); Kodak patents US 4,830,954 (interlayer effects) and US 5,629,769 (grain steps); "
       "Zwick, SMPTE Journal 86(6), 1977 (visible grain differences); the Academy RAW-to-ACES reflectance set via the open-source colour-science "
       "package (testing only); Adobe's DNG specification. Full revision history: CHANGELOG.md.", SMALL)
     P(TM, SMALL)

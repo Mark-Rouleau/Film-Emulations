@@ -14,6 +14,7 @@
   presets.py                     -> Presets/G200_Grain_*.xmp         grain by negative format (35 mm, 120; 0.13.0: one per format),
                                                                     plus G200 Grain Off
   presets.py fill_flash_xmp       -> Presets/G200_Fill_Flash.xmp      Mark's fill-flash preset (1.0)
+  presets.py film_sharpness_xmp   -> Presets/G200_Film_Sharpness.xmp  Texture +30, Sharpening 0 / 1.0 / 25 from Kodak's MTF (1.1)
   make_guide.py                  -> Gold200_for_Lightroom_Guide.pdf  the guide (0.13.0)
   LICENSE, LICENSE-CONTENT, LICENSING.md, CHANGELOG.md are copied in.
 adobe_table.py is the same file as tmax100/adobe_table.py (RGBTable encoder, own implementation).
@@ -34,6 +35,9 @@ Revision history
   0.8.0  2026-11-28  grain presets weaker and recalibrated (presets.py 1.5); profiles and LUTs unchanged.
   1.0 2026-12-05  new preset G200 Fill Flash (presets.py 1.8; Mark's fill-flash preset, as in Kodachrome 2.1 and T-MAX
                      1.0); guide 1.2. Profiles, LUTs and grain presets: version stamp only.
+  1.1 2026-12-12  new preset G200 Film Sharpness (presets.py 1.9; Texture +30, Sharpening 0 / 1.0 / 25, from Kodak's
+                     Gold 200 MTF in publication 0087/00 with a modeled print stage, tools/fit_film_sharpness.py 1.0);
+                     guide 1.3. Profiles, LUTs, grain and fill-flash presets: version stamp only.
   0.13.0 2026-11-29  profiles and LUTs from model.py 1.8 (0.11.0's color: Status M negative, interlayer off; EDGE table
                      identical to 0.11.0's); new "Gold 200 Lab Print, warm" (2.5 CC printer filtration, model 1.8 warm_cc);
                      Endura profile, LUTs and grain presets dropped (presets.py 1.6). PROFILES entries carry warm_cc;
@@ -64,7 +68,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "1.0"
+VERSION = "1.1"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
@@ -228,6 +232,7 @@ def main():
     for name, (desc, settings) in PR.presets().items():
         PR.write_preset(os.path.join(out, "Presets"), name, desc, settings, VERSION)
     PR.write_fill_flash(os.path.join(out, "Presets"), VERSION)   # 1.0: Mark's fill-flash preset (presets.py 1.8)
+    PR.write_film_sharpness(os.path.join(out, "Presets"), VERSION)   # 1.1: G200 Film Sharpness (presets.py 1.9)
     for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
         if os.path.exists(os.path.join(HERE, f)):
             shutil.copy(os.path.join(HERE, f), os.path.join(out, f))

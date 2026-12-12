@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1 - 2026-12-12
+- New preset G200 Film Sharpness: Texture +30, Sharpening 0 / 1.0 / 25 (global, no mask, no Amount slider). Optional.
+  Mark: "consider what we learned about Kodachrome sharpening and see if the same applies to Kodak Gold".
+- Data: Gold 200's only published MTF, from Kodak publication 0087/00 "KODAK FARBWELT Film" (May 2000; FARBWELT 200
+  Klassik is Gold 200 as sold in Germany and Austria), supplied by Mark. New tools/digitize_farbwelt.py 1.0 reads the
+  curve from the PDF's vector path into data/farbwelt200_mtf.csv (138 % at 15 c/mm, 100 % at 40). E-7022 has none.
+- Fit: new tools/fit_film_sharpness.py 1.0 (Kodachrome 2.3's and T-MAX 1.1's method). Gold's edge effect is the
+  opposite of Kodachrome: it wants more Texture, not a blur (KC Film Sharpness is the worst setting for Gold). Negative
+  alone: Sharpening 6 + Texture +46 (test preset 0.1; Mark: "no halos yet", "+46 texture is an upper boundary"). With a
+  modeled print stage (enlarger + paper; no data): Sharpening 0 + Texture +35 to +10. Mark chose Sharpening 0 + Texture
+  +30 from test preset 0.2 ("+30 I think is more believable"). It lowers the mean error against Lightroom's default
+  sharpening in every modeled case.
+- presets.py 1.9 (1.8 kept in old/), build.py, check.py (the preset's exact settings, no mask, own UUID; better than
+  the default in every print case; inside the negative-only fit; the MTF readings; data-header rule for 0087/00),
+  guide 1.3 (1.2 kept in old/; a "Film sharpness" section, quick start, Choices row, sources; the no-acutance note and
+  FAQ answer replaced), README.md ("Film sharpness preset (1.1)" replaces "No acutance preset"), release/README.txt,
+  top-level README.md row.
+- Profiles, LUTs, grain and fill-flash presets: version stamp only.
+
 ## Repository only (2026-12-12, no release)
 - README.md: new section "How it was made" - the method in two paragraphs (film, printer and EDGE paper from Kodak's
   data sheets read from their vector paths; checks on the digitizing; what is left out for lack of data, what was

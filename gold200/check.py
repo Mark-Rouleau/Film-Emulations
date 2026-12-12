@@ -39,6 +39,11 @@ Revision history
                      former 24 MP presets checks global settings, UUID and mask IDs only.
                      G200 Fill Flash: values (Amount 100, Exposure = log2(1 + 2^-0.5), Shadows +85, no color), Mark's mask
                      (depth range, intersected radial, centered inside the frame, feather 74) and only 16 lines changed from his file; named in the guide.
+  1.1 2026-12-12  G200 Film Sharpness (presets.py 1.9): exactly Texture +30 / Sharpening 0 / 1.0 / 25, no mask, no Amount
+                     slider, own UUID; not counted as a grain preset; tools/fit_film_sharpness.py's model: the shipped
+                     setting lowers the mean error against Lightroom's default sharpening in every print case and stays
+                     inside the negative-only fit (Texture <= 46, Sharpening <= 6). Data-header rule for
+                     data/farbwelt200_mtf.csv (Kodak publication 0087/00) and its curve's stated readings; named in the guide.
   0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
                      ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
                      median 0.021, p99 0.068).
@@ -114,7 +119,7 @@ ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
 # ---------------------------------------------------------------- 2. Kodak data
 for p in sorted((ROOT / "data").glob("*.csv")):
     head = p.read_text(encoding="utf-8").splitlines()[0]
-    src = (any(f"Kodak publication {k}" in head for k in ("E-7022", "E-4070", "E-7020")) or p.name == "adobe_standard_grayscale_measured.csv"
+    src = (any(f"Kodak publication {k}" in head for k in ("E-7022", "E-4070", "E-7020", "0087/00")) or p.name == "adobe_standard_grayscale_measured.csv"
            or (p.name.endswith("_statusA_map.csv") and "ANSI/ISO 5-3-1995" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:7]))
                and "Kodak's dye spectra" in full)
            or (p.name == "adobe_standard_grayscale_ramp.csv" and "synthetic raw" in head and "make_ramp_dng.py" in head)  # 1.9 curve
@@ -316,7 +321,7 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
     t = p.read_text(encoding="utf-8")
     name = re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', t).group(1)
     ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
-    if name == PR.FILL_NAME:                  # 1.0: the fill-flash preset is checked below, not as a grain preset
+    if name in (PR.FILL_NAME, PR.FS_NAME):    # 1.0 fill flash, 1.1 film sharpness: checked below, not as grain presets
         continue
     got[name] = ({k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS},
                  [float(x) for x in re.findall(r'crs:LocalGrain="([^"]*)"', t)],
@@ -341,7 +346,7 @@ for n in mid_exp:
        and f'crs:UUID="{PR._id(_LEG(n))}"' in t and PR._id(_LEG(n) + "m0") in t,
        f"{n}: same global settings, UUID and mask IDs as the former \"{_LEG(n)}\" (masks refitted in 1.0: two)")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
-ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)} (and {PR.FILL_NAME})")
+ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)} (and {PR.FILL_NAME}, {PR.FS_NAME})")
 Lg = np.linspace(0.02, 0.98, 400)
 for n, want_mid in mid_exp.items():
     if n not in got: continue                 # reported missing above
@@ -382,6 +387,37 @@ else:
     ok(False, "G200 Fill Flash present")
 
 ok(st["GrainAmount"] == "0" and not loc, "G200 Grain Off: Amount 0, no masks")
+
+# 1.1: G200 Film Sharpness - global Texture / Sharpening from Kodak's Gold 200 MTF (0087/00) with a modeled print stage
+_fs = REL / "Presets" / (PR.FS_NAME.replace(" ", "_") + ".xmp")
+if _fs.exists():
+    _t = _fs.read_text(encoding="utf-8")
+    _set = dict(re.findall(r'crs:(Sharpness|SharpenRadius|SharpenDetail|Texture)="([^"]*)"', _t))
+    ok(_set == {"Sharpness": "0", "SharpenRadius": "+1.0", "SharpenDetail": "25", "Texture": "+30"} and dict(PR.FS_SETTINGS) == _set,
+       f"G200 Film Sharpness: Texture {_set.get('Texture')}, Sharpening {_set.get('Sharpness')} / {_set.get('SharpenRadius')} / {_set.get('SharpenDetail')}")
+    _other = sorted(set(re.findall(r'crs:(\w+)="', _t)) - {"PresetType", "Cluster", "UUID", "SupportsAmount2", "SupportsAmount",
+             "SupportsColor", "SupportsMonochrome", "SupportsHighDynamicRange", "SupportsNormalDynamicRange", "SupportsSceneReferred",
+             "SupportsOutputReferred", "RequiresRGBTables", "ShowInPresets", "ShowInQuickActions", "CameraModelRestriction",
+             "Copyright", "ContactInfo", "Version", "HasSettings"} - set(_set))
+    ok(not _other and "MaskGroupBasedCorrections" not in _t and 'crs:SupportsAmount="False"' in _t and f'crs:UUID="{PR._id(PR.FS_NAME)}"' in _t,
+       f"G200 Film Sharpness: no other settings ({_other or 'none'}), no mask, no Amount slider, own UUID")
+    _sp = _ilu.spec_from_file_location("fit_film_sharpness", ROOT / "tools" / "fit_film_sharpness.py")
+    FFS = _ilu.module_from_spec(_sp); _sp.loader.exec_module(FFS)
+    _S, _T = int(_set["Sharpness"]), int(_set["Texture"])
+    for _lab, _m40 in FFS.PRINTS.items():
+        _TG = FFS.targets(_m40)
+        _shp = np.mean([FFS.err(_TG, c, _S, _T) for c in FFS.CASES]); _dft = np.mean([FFS.err(_TG, c, 40, 0) for c in FFS.CASES])
+        ok(_shp < _dft, f"G200 Film Sharpness vs Lightroom's default sharpening, {_lab}: mean error x{_shp:.3f} < x{_dft:.3f} (12-42 MP, AA / no AA)")
+    _TG = FFS.targets(None)
+    _ub = min(((S, T) for S in range(0, 41) for T in range(0, 71)), key=lambda st: max(FFS.err(_TG, c, *st) for c in FFS.CASES))
+    ok(_ub == (6, 46) and _S <= _ub[0] and _T <= _ub[1],
+       f"G200 Film Sharpness inside the negative-only fit (upper bound Sharpening {_ub[0]}, Texture +{_ub[1]}): {_S} / +{_T}")
+else:
+    ok(False, "G200 Film Sharpness present")
+_mtf = np.loadtxt(ROOT / "data" / "farbwelt200_mtf.csv", delimiter=",", comments="#")
+_at = lambda f: float(np.interp(f, _mtf[:, 0], _mtf[:, 1]))
+ok(abs(_at(15) - 138.4) < 0.5 and abs(_at(40) - 99.7) < 0.5 and abs(_at(50) - 85.4) < 0.5 and _mtf[:, 1].max() < 140,
+   f"Gold 200 MTF (0087/00): {_at(15):.1f} % at 15 c/mm, {_at(40):.1f} % at 40, {_at(50):.1f} % at 50 (as read when the preset was set)")
 Le, re_ = PR.tone_curve("edge")
 ok(float(np.interp(0.9, Le, re_)) > float(np.interp(0.9, *PR.tone_curve())) and abs(float(np.interp(PR.lstar(MD.MID_DISPLAY), Le, re_)) - 1) < 0.01,
    f"EDGE grain tone curve: 1 at middle gray, x{np.interp(0.9, Le, re_):.2f} at L* 90 (more than Endura: softer print)")

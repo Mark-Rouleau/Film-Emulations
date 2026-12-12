@@ -95,6 +95,9 @@ Revision history
                    "Grain highlights" (were three; see RANGES_BY_PAPER["edge"]) - one rule for every film: the fewest
                    masks that fit the grain-vs-tone curve within the tolerance at the shipped strength; G200 Grain Off has no Amount slider (SupportsAmount False,
                    as the other films' resets - a partial reset means nothing).
+  1.9  2026-12-12  new G200 Film Sharpness (Gold 200 1.1): global Sharpening 0 / 1.0 / 25 + Texture +30, no mask - see
+                   film_sharpness_xmp and tools/fit_film_sharpness.py 1.0. Grain and fill-flash presets unchanged.
+                   Kept as old/presets_1.8.py (1.8's code; this file adds only the new preset).
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -425,3 +428,80 @@ def fill_flash_xmp(version):
 def write_fill_flash(folder, version):
     with open(os.path.join(folder, FILL_NAME.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
         f.write(fill_flash_xmp(version))
+
+
+# 1.9 (2026-12-12): G200 Film Sharpness. Kodak's only Gold 200 MTF is in publication 0087/00 "Farbwelt Film" (May 2000,
+# KODAK FARBWELT 200 Klassik = Gold 200 for Germany / Austria; data/farbwelt200_mtf.csv, tools/digitize_farbwelt.py): the
+# film's development edge effect lifts medium-fine detail to 138 % at 15 c/mm, 100 % at 40, 85 % at 50 - the opposite of
+# Kodachrome (KC Film Sharpness blurs). tools/fit_film_sharpness.py 1.0 fits Lightroom's measured Texture / Sharpening
+# responses (T-MAX's exports) to film / modeled sensor over 12-42 MP, with and without an anti-aliasing filter: negative
+# alone Sharpening 6 + Texture +46 (an upper bound - Mark: "+46 texture is an upper boundary"); with a modeled print stage
+# (enlarger + paper; no data) Sharpening 0 + Texture +35 (excellent enlarger) to +10-30 (good). Mark chose Sharpening 0 +
+# Texture +30 from test presets at S6 / T+46 and S0 / T+30 ("+30 I think is more believable"). Against Lightroom's default
+# sharpening the shipped setting lowers the mean error in every print case (negative x1.234 -> 1.185, excellent 1.210 ->
+# 1.131, good 1.269 -> 1.162, minilab 1.386 -> 1.256). Global settings, no mask, as TMax100 No-AA Sharpening (T-MAX 1.1);
+# Lightroom writes Sharpness and SharpenDetail without a sign.
+FS_NAME = "G200 Film Sharpness"
+FS_SETTINGS = (("Sharpness", "0"), ("SharpenRadius", "+1.0"), ("SharpenDetail", "25"), ("Texture", "+30"))
+FS_DESC = ("Gold 200's crispness: the film's edge effect makes medium-fine detail stand out (Kodak's MTF for Gold 200, published "
+           "in Germany in 2000, peaks at 138 % at 15 cycles/mm), while a print softens the finest detail. Sets Texture +30 and "
+           "Sharpening 0 / 1.0 / 25 (Lightroom's raw default is 40): Texture from Kodak's MTF with an estimated print stage (no "
+           "print data; chosen between the negative's +46 and the estimate's range in test photos), no digital sharpening on "
+           "the finest detail. For 12-42 MP files, with or without an anti-aliasing filter. Replaces your Texture and "
+           "Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. To "
+           "undo: Texture 0, Sharpening 40 / 1.0 / 25.")
+
+
+def film_sharpness_xmp(version):
+    """Global settings only, header as tmax100/extras.py 1.1 (no Amount slider: a partial strength means nothing here)."""
+    attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in FS_SETTINGS)
+    x = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py {version}">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Normal"
+   crs:Cluster=""
+   crs:UUID="{_id(FS_NAME)}"
+   crs:SupportsAmount2="False"
+   crs:SupportsAmount="False"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="True"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:RequiresRGBTables="False"
+   crs:ShowInPresets="True"
+   crs:ShowInQuickActions="False"
+   crs:CameraModelRestriction=""
+   crs:Copyright=""
+   crs:ContactInfo=""
+   crs:Version="18.7"
+{attrs}
+   crs:HasSettings="True">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{FS_NAME}</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{GROUP}</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">{FS_DESC} Version {version}.</rdf:li>
+    </rdf:Alt>
+   </crs:Description>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+'''
+    ET.fromstring(x)
+    return x
+
+
+def write_film_sharpness(folder, version):
+    with open(os.path.join(folder, FS_NAME.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
+        f.write(film_sharpness_xmp(version))

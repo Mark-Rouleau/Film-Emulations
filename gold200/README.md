@@ -1,17 +1,18 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v1.0
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v1.1
 
-Version 1.0 (December 5, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 1.0 adds a fill-flash preset): the film printed on EDGE paper, plus optional warm and bright
-versions of that print, their LUTs, grain presets and a fill-flash preset, and a 6-page guide (Gold200_for_Lightroom_Guide.pdf,
+Version 1.1 (December 12, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 1.0 added a fill-flash preset, 1.1 adds a film-sharpness preset): the film printed on EDGE paper, plus optional warm and bright
+versions of that print, their LUTs, grain presets, a fill-flash preset and a film-sharpness preset, and a 6-page guide (Gold200_for_Lightroom_Guide.pdf,
 make_guide.py). (0.1.0-0.12.0 were test builds and also had a
 print on Endura Premier paper; see the CHANGELOG.)
 
 ## Where the files are
 - release/ holds the shipped files: Profiles/Gold200_EDGE.xmp, Gold200_EDGE_Warm.xmp, Gold200_EDGE_Bright.xmp and
-  Gold200_EDGE_Warm_Bright.xmp, Presets/ (grain, fill flash), Gold200_for_Lightroom_Guide.pdf, LUTs (cube)/
+  Gold200_EDGE_Warm_Bright.xmp, Presets/ (grain, fill flash, film sharpness), Gold200_for_Lightroom_Guide.pdf, LUTs (cube)/
   (sRGB; Display P3 and ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/, the guide included: make_guide.py, reproducible byte for byte). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
-  `tools/digitize_datasheets.py E7022.pdf E4070.pdf E7020.pdf` (the PDFs are Kodak's and are not in the repository).
+  `tools/digitize_datasheets.py E7022.pdf E4070.pdf E7020.pdf` (the PDFs are Kodak's and are not in the repository);
+  Gold 200's MTF (data/farbwelt200_mtf.csv) by `tools/digitize_farbwelt.py` from Kodak publication 0087/00 (1.1).
 
 ## How it was made
 Gold 200 is a color negative film, so the look people remember is a print, not the negative. The profiles model the
@@ -23,8 +24,8 @@ checked against figures Kodak states separately: the traced film curves give an 
 of 200, and a gray-card density inside Kodak's normal range. Lightroom's starting rendering is undone first, and the
 step from a photo's color to the film's exposure was chosen by its error on test colors never used to fit it.
 
-Where Kodak publishes nothing, the model leaves it out and says so: no interlayer effect, no scanner look, no halation
-and no sharpness preset (the data sheet has no MTF curve). Two such additions were tried (an interlayer strength from a
+Where Kodak publishes nothing, the model leaves it out and says so: no interlayer effect, no scanner look, no halation.
+Gold 200's sharpness comes from the one MTF curve Kodak published for it, in a German edition of 2000 (1.1). Two such additions were tried (an interlayer strength from a
 patent, dyes borrowed from a sister film) and reverted when they made colors worse against every reference. The warm
 and bright versions are labeled choices made with a lab's own tools - 2.5 CC less yellow filtration, and a print 2/3
 stop lighter, the most that still passes every smoothness check. Kodak gives Gold's grain only as a Print Grain Index,
@@ -180,9 +181,30 @@ Endura profile in 0.13.0.
   smaller prints of real film do.
 - Not modeled: colored dye-cloud grain (Lightroom's grain is monochrome), a different clump size for 120.
 
-## No acutance preset
-Kodachrome (KC Classic Slide) and T-MAX 100 (TMax100 Acutance) set their crispness from Kodak's MTF curves. Kodak's Gold 200
-data sheet (E-7022) has no MTF curve, so Gold 200 has no acutance preset: there is no film data to set one from.
+## Film sharpness preset (1.1)
+G200 Film Sharpness sets Texture +30 and Sharpening 0 / 1.0 / 25 (Lightroom's raw default is 40 / 1.0 / 25). Optional.
+- Data: Kodak's US data sheet E-7022 has no MTF curve (so 1.0 had no sharpness preset). Kodak publication 0087/00,
+  "KODAK FARBWELT Film" (Technische Information, KODAK GmbH, May 2000), has one for KODAK FARBWELT 200 Klassik - Gold 200
+  as sold in Germany and Austria (T-Grain, DIR couplers, edge print FB 200-6). Read from the PDF's vector path
+  (tools/digitize_farbwelt.py, data/farbwelt200_mtf.csv): 116 % at 3 c/mm, 138 % at 15, 100 % at 40, 85 % at 50, 66 % at
+  70. The axis reads "Linien/mm", taken as cycles/mm (the chart is the one in Kodak's English sheets, which say cycles/mm).
+  The sheet's sharpness ranking of its 100 / 200 / 400 films matches their curves. It is a 2000 emulsion; Kodak updated
+  Gold 100 / 200 in 2007 (Print Grain Index 47 then, 44 now).
+- Fit (tools/fit_film_sharpness.py 1.0), the method of Kodachrome 2.3 and T-MAX 1.1: target = film MTF / a modeled
+  sensor (pixel aperture, demosaic, with or without an anti-aliasing filter), the 35 mm frame across the file width,
+  12 / 14.6 / 24 / 42 MP; Lightroom's Texture and Sharpening responses as measured on T-MAX's exported test charts.
+  Gold's edge effect is the opposite of Kodachrome's sharpness: medium-fine detail sits about 1.4x above a plain digital
+  file, so the fit raises Texture and lowers Sharpening (KC Film Sharpness, a blur, is the worst setting for Gold).
+  Negative alone: Sharpening 6 + Texture +46.
+- Print stage (no data; modeled): an enlarger at f/8 (diffraction-limited) times a Gaussian for aberrations, focus,
+  film flatness and paper, at 0.85 / 0.70 / 0.55 of the negative's response at 40 c/mm. It mostly removes the finest
+  detail and keeps the edge effect: best Sharpening 0 with Texture +35 (excellent enlarger) to +10-30 (good). Mark
+  chose Texture +30 from test presets at S6 / T+46 and S0 / T+30 ("+30 I think is more believable"; no halos at +46).
+  Against Lightroom's default sharpening it lowers the mean error in every case (negative x1.234 -> 1.185, excellent
+  enlarger 1.210 -> 1.131, good 1.269 -> 1.162, minilab 1.386 -> 1.256; check.py).
+- Limits: the print stage is a model; a softer print (minilab) would want the finest detail blurred, which Texture +
+  Sharpening cannot do at the same time as the edge lift. Global settings, no mask: the preset replaces the user's Texture
+  and Sharpening Amount / Radius / Detail (undo: Texture 0, Sharpening 40 / 1.0 / 25).
 
 ## Fill flash preset (1.0)
 G200 Fill Flash is Mark's preset, reviewed with him and shared with Kodachrome (KC Fill Flash, 2.1) and T-MAX 100

@@ -1,0 +1,43 @@
+# Kodak publication 0087/00, KODAK FARBWELT Film (Technische Information, May 2000): KODAK FARBWELT 200 Klassik (Gold 200 for Germany / Austria); read from the PDF's vector path by tools/digitize_farbwelt.py
+# Modulation transfer: daylight exposure, Process C-41, diffuse visual densitometry. Axis "Linien/mm" read as cycles/mm (Kodak's English sheets, same chart).
+# cycles_per_mm,response_percent
+2.459,112.142
+2.686,113.683
+2.934,115.247
+3.205,116.855
+3.500,118.490
+3.824,120.142
+4.177,121.840
+4.562,123.580
+4.984,125.319
+5.444,126.911
+5.946,128.478
+6.495,130.013
+7.095,131.501
+7.750,132.923
+8.465,134.259
+9.247,135.482
+10.101,136.562
+11.033,137.470
+12.052,138.141
+13.164,138.522
+14.380,138.550
+15.708,138.155
+17.158,137.264
+18.742,135.807
+20.472,133.733
+22.362,131.040
+24.427,127.688
+26.682,123.700
+29.145,119.137
+31.836,114.095
+34.775,108.695
+37.986,103.067
+41.493,97.339
+45.324,91.622
+49.509,86.008
+54.079,80.548
+59.072,75.309
+64.526,70.326
+70.483,65.712
+76.991,61.371

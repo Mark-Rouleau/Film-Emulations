@@ -13,7 +13,7 @@ repository "MIT" from the code license file; that label covers the code only. De
 |---|---|---|---|
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.1 (December 12, 2026) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, acutance, no-AA sharpening, edge burn, fill flash and reset presets, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
 | Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.3 (December 12, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 11 presets (one grain, a fill flash, film sharpness), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
-| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.0 (December 5, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), 3 grain presets (35 mm, 120, off; tone-dependent), a fill-flash preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
+| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.1 (December 12, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), 3 grain presets (35 mm, 120, off; tone-dependent), a fill-flash preset, a film-sharpness preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
 | TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 2.0 (December 12, 2026) | 2 profiles "TC-Print" and "TC-Theater" (wide color), built on Technicolor's own 1938-39 dye curves, .cube LUTs in sRGB, Display P3 and ProPhoto, 4-page guide |
 
 ## How the films were made
@@ -36,7 +36,8 @@ LUTs matching their profiles), so a change cannot slip in unnoticed.
   color statistics from Library of Congress, Indiana University and other slide archives; Kodachrome 25 and 64 come
   from Kodak's own data, with small corrections measured against the archives. [More](kodachrome/README.md#how-it-was-made)
 - **Gold 200:** the whole lab chain - film, printer, Kodak EDGE paper - from Kodak's data sheets; warm and bright
-  versions are labeled lab choices; grain set from Kodak's Print Grain Index and a blind visibility test.
+  versions are labeled lab choices; grain set from Kodak's Print Grain Index and a blind visibility test;
+  sharpness from Kodak's MTF for Gold 200 (published in Germany, 2000) with an estimated print stage.
   [More](gold200/README.md#how-it-was-made)
 - **TC:** a model of the three-strip camera and dye-transfer print, built on Technicolor's own 1938-39 dye curves
   and checked against Technicolor's 1953 test of a print against a color chart. [More](tc/README.md#how-it-was-made)
