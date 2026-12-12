@@ -35,12 +35,16 @@ redistributable and the fits are not rerun here, so the numbers are constants:
           K25 green-sensitive curve sits ~10 nm longer and turns skin yellow; no K25-specific skin data support it).
   yellows (hue 85-105, tapers to 70 / 118): hue -9.23 (K64) / -11.91 deg (K25) - toward orange, to the archives' yellow
           hue (Kodak's data moved yellows toward lemon, the archives' yellows sit more toward orange).
-  blues   (hue 235-290, tapers to 180 / 320; 1.2): hue -14.09 deg (both films), toward cyan - in the Library of
+  blues   (hue 235-265, tapers to 180 / 295; 1.2, purple edge 1.3): hue -14.09 deg (both films), toward cyan - in the Library of
           Congress Margolies slides (one photographer, one scanner) the blue hue did not change from Kodachrome II
           (1972-73) to Kodachrome 25 (1975-85), while Kodak's data put K25's blues ~13 deg more violet than the
           1962-1973 KC Slide (Kodachrome II); fitted so K25's blue hue on Mark's photos matches that profile's plus the
           archive's step (+0.9 deg). K64 gets the same turn (keeps Kodak's K25 / K64 difference; a separate K64 fit
-          closed it by only 1-2 deg). The wider cyan-side taper keeps the hue map monotonic.
+          closed it by only 1-2 deg). The wider cyan-side taper keeps the hue map monotonic. 1.3: the purple edge
+          moved from full-to-290 / zero-at-320 to 265 / 295 - Margolies measured blues and skies, not purples, and the
+          old band turned strong purples (Oklab hue ~285-305) by nearly the full 14 deg (Mark: "strong purple becomes
+          bluish, but only in the 25/64 profiles"); purples now keep Kodak's hue (input 295 -> 291.7 deg, Kodak's data
+          292.0; was 278.2) while the blue and sky hue medians on Mark's photos stay within 0.02 deg of 1.2's.
 Output gamut: colors past the table's color space are moved to its edge at the same Oklab lightness and hue (chroma
 reduced; not clipped per channel).
 
@@ -59,6 +63,8 @@ Revision history
                    privately as "KC K25 / K64 blue test" (2026-12-07), "greens test (v4)" and "hard toe test" (2026-12-06);
                    (b) and (c) were judged invisible and held until a visible change to these profiles. 1.1 kept as
                    kodak_model_v1.1.py.
+  1.3  2026-12-12  Kodachrome 2.3: the blue band's purple edge 290 / 320 -> 265 / 295 (see blues above; private test
+                   purple_fix 0.1). 1.2 kept as kodak_model_v1.2.py.
 """
 import json, os, sys
 import numpy as np
@@ -199,8 +205,8 @@ def correct(o, film):
     hb = np.where(h < 85, _taper(h, 70, 85), np.where(h > 105, _taper(h, 118, 105), 1.0))
     o = _rot_scale(o, hb * _taper(Cc, .01, .03), 1.0, p["yellow_hue"])
     h, Cc = _hc(o)                                                     # blues (1.2)
-    hb = np.where((h >= 180) & (h < 235), _taper(h, 180, 235), np.where((h >= 235) & (h <= 290), 1.0,
-                  np.where((h > 290) & (h < 320), _taper(h, 320, 290), 0.0)))
+    hb = np.where((h >= 180) & (h < 235), _taper(h, 180, 235), np.where((h >= 235) & (h <= 265), 1.0,      # 1.3: 265 / 295
+                  np.where((h > 265) & (h < 295), _taper(h, 295, 265), 0.0)))
     return _rot_scale(o, hb * _taper(Cc, .01, .03), 1.0, p["blue_hue"])
 
 

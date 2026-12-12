@@ -28,19 +28,23 @@ CHANGED SINCE 2.1.1 (2.2 was built and withdrawn before release, so the number i
    Texture / Clarity / Sharpening cannot reproduce that without side effects - the old values made photos crisper than
    the film. KC Old Lens: Texture -5 (was +5), so it stays slightly softer than KC Classic Slide. The recipes that use
    them follow (KC 1940s Slide, KC 1950s Slide, KC 1955-1973 Slide, KC 1974-2010 K25 / K64 Slide).
- * 1939-1954 KC Slide, 1938-1951 KC Sheet, 1974-2010 KC Slide K25 and K64 are unchanged, and so are their LUTs.
+ * CHANGED 1974-2010 KC Slide K25 and K64: strong purples (a purple shirt, violets, lilac) keep their purple. In 2.1.1
+   the turn that moved blues and skies toward cyan also caught them and made them bluish. Blues and skies are
+   unchanged. Rebuilt with it: their LUTs and the four K25 / K64 recipes.
+ * 1939-1954 KC Slide and 1938-1951 KC Sheet are unchanged, and so are their LUTs.
  * Guide: the 1955-1973 profile row, the preset rows, and two paragraphs under Principles - "Darks keep their color"
    and "Sharpness" (why there is no sharpness preset).
  * Every preset and recipe description ends "Version 2.3." Presets and recipes keep their internal IDs.
 
 UPGRADING FROM 2.1.1
- 1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1955-1973_KC_Slide.xmp (it changed
-    and has a new internal ID, so the old one would stay as a duplicate). Then start Lightroom and import
-    1955-1973_KC_Slide.xmp from Profiles\. Photos you edited with 1955-1973 KC Slide: select the profile again; to keep a
-    photo's old look, keep a copy of the old file under another name instead. Other profiles: nothing to do.
+ 1. Close Lightroom. In your Camera Raw Settings folder (Settings subfolder) DELETE 1955-1973_KC_Slide.xmp,
+    1974-2010_KC_Slide_K25.xmp and 1974-2010_KC_Slide_K64.xmp (they changed and have new internal IDs, so the old ones
+    would stay as duplicates). Then start Lightroom and import those three files from Profiles\. Photos you edited with
+    them: select the profile again; to keep a photo's old look, keep a copy of the old file under another name instead.
+    1939-1954 KC Slide and 1938-1951 KC Sheet: nothing to do.
  2. Import every file in Presets\ and Recipes\ again (replace when asked) - same internal IDs. Photos already edited with
     KC Classic Slide keep their Texture / Clarity until you apply it again.
- 3. Replace the 1955-1973 LUTs if you use them, and the guide.
+ 3. Replace the 1955-1973, K25 and K64 LUTs if you use them, and the guide.
  FROM 2.1: also follow the 2.1.1 steps below. FROM 2.0: also the 2.1 steps. FROM 1.35 OR OLDER: also the 2.0 steps.
 
 ---- Release 2.1.1 notes ----

@@ -1,4 +1,7 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.3 = guide 1.63).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.3 = guide 1.64).
+1.64 (2026-12-12): the K25 / K64 blues paragraph says strong purples keep Kodak's hue (kodak_model 1.3: the blue band's purple
+edge 290 / 320 -> 265 / 295; Mark: "strong purple becomes bluish, but only in the 25/64 profiles"). 1.63 kept as
+make_guide_v1.63.py.
 1.63 (2026-12-11): Kodachrome 2.3 - 1955-1973 KC Slide's darks (make_middle_tables 1.3; profile table row and a Principles
 paragraph "Darks keep their color"), KC Classic Slide without Texture / Clarity and KC Old Lens Texture -5 (make_presets 1.39;
 preset rows, the pieces paragraph, the LUT "by hand" line) and a Principles paragraph "Sharpness" on why there is no
@@ -310,7 +313,8 @@ for t in ["<b>What they are.</b> Kodak published spectral sensitivities, charact
           "degrees toward cyan, so K25's blue hue matches Kodachrome II's; K64 takes the same turn and keeps Kodak's small difference from K25. Only 20 "
           "Kodachrome II slides exist in that collection, mostly from three shoots, so this rests on a small sample. Saturation could not be compared: "
           "between his trips all colors rose and fell together. The most saturated blues lose a little saturation where the turn takes them past the "
-          "display's color space.",
+          "display's color space. Release 2.3 narrows the turn on the violet side: in 2.1.1 it also caught strong purples (a purple shirt or "
+          "flower), turning them bluish; purples now keep the hue of Kodak's data, while blues and skies are unchanged (within 0.1 degree).",
           "<b>What the data supports, and what it cannot.</b> Hue: the Kodak-data profiles move reds, oranges, deep blues and greens toward the "
           "archives, more than the slide-fitted profiles did. Foliage brightness: the archives show foliage as light, relative to the rest of the frame, "
           "as these profiles leave it - which is why 1955-1973 now lightens foliage too. Same-scene data (Kodachrome and digital of the same subject) "

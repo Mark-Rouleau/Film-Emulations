@@ -30,6 +30,18 @@ Changes per release, newest first. Each release's README.txt has the install and
    "2.3"; presets and recipes whose settings changed keep their 2.1.1 internal IDs - PIN_UUID), make_recipes 1.29
    (1.28 kept; label only). Recipes following: KC 1940s Slide, KC 1950s Slide, KC 1955-1973 Slide, KC 1974-2010 K25 /
    K64 Slide.
+ * 1974-2010 KC Slide K25 and K64: strong purples keep Kodak's hue (src/kodak_model.py 1.3, 1.2 kept). Mark, on a photo
+   with the 2.1.1 profiles: "strong purple becomes bluish, but only in the 25/64 profiles". 2.1.1's blue turn (-14.09
+   deg) ran at full strength to Oklab hue 290 and tapered to zero at 320, so purples (hue ~285-305) took nearly the
+   whole turn, which was fitted on blues and skies (Margolies) and never measured on purples. The violet edge is now
+   full to 265, zero at 295. Input purples (Oklab L .45, C .13) at hue 285 / 295 / 305, K25: 2.1.1 269.9 / 278.1 / 291.5,
+   now 279.8 / 291.7 / 301.2, 2.1 (no turn) 284.1 / 292.0 / 301.2; K64 now 278.4 / 291.6 / 301.8. Refitting blue_hue with the new edge so
+   blue and sky medians on Mark's photos stay put gave -14.08 (K25) / -14.03 (K64), so -14.09 is kept. Against 2.1.1 on
+   Mark's photos: blue / sky hue medians -0.005 / -0.012 deg (K25), -0.017 / -0.065 (K64), chroma x1.0005 or less; no
+   photo has 5 % of its pixels changed by more than 2 (largest 0.1 %) - purples are rare, so the change is local.
+   Variants 275/305, 270/300 and 260/290 were compared (private purple_fix 0.1). Descriptions updated. Rebuilt: both
+   profiles (new internal IDs), their sRGB / Display P3 / ProPhoto LUTs, recipes KC 1974-2010 K25 / K64 Slide and KC
+   1970s Gallery Print K25 / K64. Guide 1.64 (make_guide 1.63 kept): the K25 / K64 blues paragraph.
  * check.py 1g: the darks change only the darks (grays and L >= .55 unchanged, gain 1-2, hue and lightness kept inside
    the space); tools/fit_darks.py --check when colour-science is installed.
  * Guide 1.63 (1.62 kept): 1955-1973 profile row, KC Classic Slide / KC Old Lens rows, the pieces paragraph, the LUT
