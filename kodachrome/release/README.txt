@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.3 (December 11, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.3 (December 12, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -8,8 +8,8 @@ CONTENTS
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (6): KC Classic Slide, KC Old Lens, KC Grain, KC Projector Fading 20 min, KC Fill Flash,
-            KC Reset All
+ Presets\   "Kodachrome (KC)" (7): KC Classic Slide, KC Old Lens, KC Grain, KC Film Sharpness,
+            KC Projector Fading 20 min, KC Fill Flash, KC Reset All
             "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
@@ -31,9 +31,16 @@ CHANGED SINCE 2.1.1 (2.2 was built and withdrawn before release, so the number i
  * CHANGED 1974-2010 KC Slide K25 and K64: strong purples (a purple shirt, violets, lilac) keep their purple. In 2.1.1
    the turn that moved blues and skies toward cyan also caught them and made them bluish. Blues and skies are
    unchanged. Rebuilt with it: their LUTs and the four K25 / K64 recipes.
+ * NEW preset KC Film Sharpness: Kodachrome 25 / 64's sharpness on a 35 mm frame, from Kodak's MTF data - removes
+   Lightroom's digital sharpening and softens the finest detail slightly, as the film did (a mask over every tone with
+   Sharpness -51). Made for files of about 24 MP; for files up to about 16 MP set the mask's Sharpness to -50, for about
+   42 MP to -52 (Masking panel). Goes well with KC Grain. Optional. The recipes KC 1974-2010 K25 Slide and K64 Slide now
+   include it; applying the preset on top of them does not add a second mask. To remove it, delete the Film sharpness
+   mask. No sharpness data exist for earlier Kodachrome, so the other recipes do not include it.
  * 1939-1954 KC Slide and 1938-1951 KC Sheet are unchanged, and so are their LUTs.
  * Guide: the 1955-1973 profile row, the preset rows, and two paragraphs under Principles - "Darks keep their color"
-   and "Sharpness" (why there is no sharpness preset).
+   and "Sharpness" (what the film's sharpness was and how KC Film Sharpness matches it), the KC Film Sharpness row and
+   the K25 / K64 recipe rows.
  * Every preset and recipe description ends "Version 2.3." Presets and recipes keep their internal IDs.
 
 UPGRADING FROM 2.1.1
@@ -42,8 +49,8 @@ UPGRADING FROM 2.1.1
     would stay as duplicates). Then start Lightroom and import those three files from Profiles\. Photos you edited with
     them: select the profile again; to keep a photo's old look, keep a copy of the old file under another name instead.
     1939-1954 KC Slide and 1938-1951 KC Sheet: nothing to do.
- 2. Import every file in Presets\ and Recipes\ again (replace when asked) - same internal IDs. Photos already edited with
-    KC Classic Slide keep their Texture / Clarity until you apply it again.
+ 2. Import every file in Presets\ and Recipes\ again (replace when asked) - same internal IDs; KC Film Sharpness is
+    new. Photos already edited with KC Classic Slide keep their Texture / Clarity until you apply it again.
  3. Replace the 1955-1973, K25 and K64 LUTs if you use them, and the guide.
  FROM 2.1: also follow the 2.1.1 steps below. FROM 2.0: also the 2.1 steps. FROM 1.35 OR OLDER: also the 2.0 steps.
 

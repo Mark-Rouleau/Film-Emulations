@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_recipes.py 1.29">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_recipes.py 1.30">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -63,7 +63,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Recipe: 1974-2010 KC Slide K64 + KC Classic Slide: Kodachrome 64, 1974 to 2010. Includes KC Grain. Profile: 1974-2010 KC Slide K64. Version 2.3.</rdf:li>
+     <rdf:li xml:lang="x-default">Recipe: 1974-2010 KC Slide K64 + KC Classic Slide: Kodachrome 64, 1974 to 2010. Includes KC Grain and KC Film Sharpness. Profile: 1974-2010 KC Slide K64. Version 2.3.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>
@@ -123,6 +123,62 @@
           crs:Invert="false"
           crs:SampleType="0"
           crs:LumRange="0.660000 0.950000 1.000000 1.000000"
+          crs:LuminanceDepthSampleInfo="0 0.277344 0.498534"/>
+         </rdf:Description>
+        </rdf:li>
+       </rdf:Seq>
+      </crs:CorrectionMasks>
+      </rdf:Description>
+     </rdf:li>
+     <rdf:li>
+      <rdf:Description
+       crs:What="Correction"
+       crs:CorrectionAmount="1"
+       crs:CorrectionActive="true"
+       crs:CorrectionName="Film sharpness"
+       crs:CorrectionSyncID="954A14CEADAB95EF6B8F86F5C26CC6DC"
+       crs:LocalExposure="0"
+       crs:LocalHue="0"
+       crs:LocalSaturation="0"
+       crs:LocalContrast="0"
+       crs:LocalClarity="0"
+       crs:LocalSharpness="-0.51"
+       crs:LocalBrightness="0"
+       crs:LocalToningHue="240"
+       crs:LocalToningSaturation="0"
+       crs:LocalExposure2012="0"
+       crs:LocalContrast2012="0"
+       crs:LocalHighlights2012="0"
+       crs:LocalShadows2012="0"
+       crs:LocalWhites2012="0"
+       crs:LocalBlacks2012="0"
+       crs:LocalClarity2012="0"
+       crs:LocalDehaze="0"
+       crs:LocalLuminanceNoise="0"
+       crs:LocalMoire="0"
+       crs:LocalDefringe="0"
+       crs:LocalTemperature="0"
+       crs:LocalTint="0"
+       crs:LocalTexture="0"
+       crs:LocalGrain="0"
+       crs:LocalCurveRefineSaturation="100">
+      <crs:CorrectionMasks>
+       <rdf:Seq>
+        <rdf:li>
+         <rdf:Description
+          crs:What="Mask/RangeMask"
+          crs:MaskActive="true"
+          crs:MaskName="Luminance Range 1"
+          crs:MaskBlendMode="0"
+          crs:MaskInverted="false"
+          crs:MaskSyncID="B64D9434B52A27AC28E1BD21E70F66D0"
+          crs:MaskValue="1">
+         <crs:CorrectionRangeMask
+          crs:Version="3"
+          crs:Type="2"
+          crs:Invert="false"
+          crs:SampleType="0"
+          crs:LumRange="0.000000 0.000000 1.000000 1.000000"
           crs:LuminanceDepthSampleInfo="0 0.277344 0.498534"/>
          </rdf:Description>
         </rdf:li>

@@ -2,7 +2,7 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 2.3 (December 11, 2026)
+## 2.3 (December 12, 2026)
 
 ```
  * 2.2 was built on December 7-8 and withdrawn before release (see 2.1.1 and the 2.2 record below), so this release
@@ -42,6 +42,20 @@ Changes per release, newest first. Each release's README.txt has the install and
    Variants 275/305, 270/300 and 260/290 were compared (private purple_fix 0.1). Descriptions updated. Rebuilt: both
    profiles (new internal IDs), their sRGB / Display P3 / ProPhoto LUTs, recipes KC 1974-2010 K25 / K64 Slide and KC
    1970s Gallery Print K25 / K64. Guide 1.64 (make_guide 1.63 kept): the K25 / K64 blues paragraph.
+ * NEW preset KC Film Sharpness (src/make_presets.py 1.40, 1.39 kept): a mask over every tone (Luminance Range 0-1,
+   written from the Lightroom-saved grain-mask template) with Sharpness -51. Mark's exports of the sharpness chart
+   (two rounds, 2026-12-11/12): mask Sharpness 0 to -50 only removes Lightroom's sharpening (S40 + mask -50 = 1.000 at every
+   period); below -50 it blurs by a fixed number of pixels, identical on 12 / 24 / 42 MP canvases; -51 = 0.40 / 0.60 /
+   0.80 / 0.88 / 0.92 at 3 / 4 / 6 / 8 / 10 px. Fitted to Kodak's E-55 MTF with a 35 mm frame across a 24 MP file (no
+   anti-aliasing filter), film / modeled sensor: K25 mask -51 rms error x1.074, K64 x1.148 (Lightroom's default sharpening
+   x2.02 / x2.16); 12-16 MP files fit -50, 42 MP -52 (in the description). Tested by Mark as "KC Film Sharpness test":
+   "works well with the grain preset to give a film-ish appearance". The mask's sync IDs are fixed, so the preset and the
+   recipes that include it share one mask (Mark: two presets with the same mask ID "do not stack"). Recipes KC
+   1974-2010 K25 Slide and KC 1974-2010 K64 Slide include it (src/make_recipes.py 1.30, 1.29 kept; Mark: "add it to the
+   k25/k64 recipes only for now" - Kodak's MTF data are for Kodachrome 25 / 64 only); same internal IDs. KC Reset All's
+   description names the mask (same ID). Guide 1.65 (1.64 kept): Presets row, the K25 / K64 recipe rows, KC Reset All
+   row, the mask tip, and the Principles paragraph "Sharpness" (it said there is no sharpness preset).
+ * Release date December 12 (built December 11; held a day for the purple fix and the sharpness preset).
  * check.py 1g: the darks change only the darks (grays and L >= .55 unchanged, gain 1-2, hue and lightness kept inside
    the space); tools/fit_darks.py --check when colour-science is installed.
  * Guide 1.63 (1.62 kept): 1955-1973 profile row, KC Classic Slide / KC Old Lens rows, the pieces paragraph, the LUT

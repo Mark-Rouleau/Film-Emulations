@@ -1,4 +1,8 @@
-"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.3 = make_recipes 1.29; 1.28 kept as make_recipes_v1.28.py.
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.3 = make_recipes 1.30; 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+1.30 (2026-12-12): KC 1974-2010 K25 Slide and KC 1974-2010 K64 Slide include KC Film Sharpness (make_presets 1.40) - its
+"Film sharpness" mask inserted as the exact text of the preset's correction, same sync IDs, so applying the preset on top does not
+add a second mask (Mark: "add it to the k25/k64 recipes only for now"; the sharpness data are Kodachrome 25 / 64's). Other recipes
+unchanged; their descriptions unchanged.
 1.29 (2026-12-11): generator label only - the recipes follow make_presets 1.39 (KC Classic Slide without Texture / Clarity, KC
 Old Lens Texture -5) and the 1955-1973 KC Slide darks (make_middle_tables 1.3). 1.27 kept as
 make_recipes_v1.27.py. 1.28 (2026-12-08): the 1.27 split withdrawn - back to the ten recipes of 1.26 (KC 1955-1973 Slide
@@ -63,6 +67,7 @@ OLD = {k: v for k, v in P0["KC Old Lens"][2].items() if k in OPTIC or k in GLOW 
 KCG = {k: v for k, v in P0["KC Grain"][2].items() if k in GRAIN}; KCG_MASK = P0["KC Grain"][2]["_rangemask"]   # 1.25
 CLASSIC = S("KC Classic Slide"); EARLY_SLIDE = {**CLASSIC, "Exposure2012": "0.00"}
 G = "Kodachrome Recipes (KC)"
+FS_RECIPES = ("KC 1974-2010 K25 Slide", "KC 1974-2010 K64 Slide")   # 1.30
 R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1940s Slide", "Std", CLASSIC, dict(PRINT), True, "1939-1954 KC Slide + KC Old Lens (uncoated lenses, 1939 to ~1946; its glow needs Lightroom Classic 16) + KC Classic Slide."),
  ("KC 1940s Sheet Film", "Dense", dict(SLIDE), dict(PRINT), False, "1938-1951 KC Sheet: 4x5 Kodachrome Professional sheet film (1938-51). No slide or lens presets."),
@@ -80,12 +85,17 @@ for name, prof, sl, pr, old, desc in R:
     assert len(name) <= 30, name
     s = {**SLIDE, **sl, **PRINT, **pr, **(OLD if old else {**OPTIC, **GLOW}), **KCG, "_rangemask": KCG_MASK}   # 1.2: grain layer (1.23: K25 grain gone; 1.25: KC Grain in every recipe)
     pn, lx = look_xml(PROF[prof]); LOOK[name] = lx
-    P[name] = (G, f"Recipe: {desc} Includes KC Grain. Profile: {pn}.", s)   # 1.25: names the grain
-ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out
+    P[name] = (G, f"Recipe: {desc} Includes KC Grain{' and KC Film Sharpness' if name in FS_RECIPES else ''}. Profile: {pn}.", s)   # 1.25: names the grain; 1.30: and the sharpness mask
+ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out; ns2["__file__"] = str(HERE / "make_presets.py")   # 1.30: the template path
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
+FS_LI = ns2["film_sharpness_correction"]()   # 1.30
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.29", f.read_text(encoding="utf-8"), count=1)
-    x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1); ET.fromstring(x)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.30", f.read_text(encoding="utf-8"), count=1)
+    x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1)
+    if name in FS_RECIPES:   # 1.30: the Film sharpness correction after the grain mask's
+        end = "\n    </rdf:Seq>\n   </crs:MaskGroupBasedCorrections>"; assert x.count(end) == 1, name
+        x = x.replace(end, "\n" + FS_LI + end, 1)
+    ET.fromstring(x)
     f.write_text(x, encoding="utf-8", newline="\n")
 import shutil; shutil.rmtree(out / "_tmp", ignore_errors=True)
 print("recipes:", len(LOOK))
