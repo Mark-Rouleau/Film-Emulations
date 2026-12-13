@@ -20,13 +20,14 @@
    crs:Copyright=""
    crs:ContactInfo=""
    crs:Version="18.7"
+   crs:Texture="+15"
    crs:Sharpness="12"
    crs:SharpenRadius="+1.0"
    crs:SharpenDetail="25"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TMax100 No-AA Sharpening</rdf:li>
+     <rdf:li xml:lang="x-default">TMax100 Film Sharpness No-AA</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
@@ -46,7 +47,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">For cameras without an anti-aliasing filter: Sharpening 12 / 1.0 / 25 instead of Lightroom's raw default 40, so fine detail matches Kodak's T-MAX 100 MTF. Use with TMax100 Acutance. Cameras with an AA filter: leave the default sharpening. Replaces your Sharpening Amount, Radius and Detail; Masking is left alone. Version 1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">T-MAX 100's sharpness for cameras WITHOUT an anti-aliasing filter: the film's edge effect as global Texture +15 (Kodak's MTF shows up to +13% response for medium-fine detail) and Sharpening 12 / 1.0 / 25 instead of Lightroom's raw default 40, so fine detail matches Kodak's T-MAX 100 MTF. Cameras with an AA filter: use TMax100 Film Sharpness instead. Replaces your Texture and Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. Version 1.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

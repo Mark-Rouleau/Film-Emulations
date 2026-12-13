@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_guide.py 1.14 (2026-12-12: TMax100 No-AA Sharpening - acutance section rewritten around Kodak's MTF vs the sensor, quick start step 6, Reset, sources and tips; 1.13 kept as old/make_guide_1_13.py). 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; grain presets per format, TMax100 Grain 35mm / 120 (were 12MP / 24MP / 42MP); quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders at zero, then white balance (new step), then the profile; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
+"""make_guide.py 1.15 (2026-12-13: preset names normalized across films - TMax100 Film Sharpness (AA cameras; was Acutance, now with the default sharpening) and TMax100 Film Sharpness No-AA (was No-AA Sharpening, now with Texture +15), preset files TMax100_<Name>.xmp, the "Fill flash" mask; quick start step 6, the section now "Film sharpness", the upgrade note, sources and tips; 1.14 kept as old/make_guide_1_14.py). 1.14 (2026-12-12: TMax100 No-AA Sharpening - acutance section rewritten around Kodak's MTF vs the sensor, quick start step 6, Reset, sources and tips; 1.13 kept as old/make_guide_1_13.py). 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; grain presets per format, TMax100 Grain 35mm / 120 (were 12MP / 24MP / 42MP); quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders at zero, then white balance (new step), then the profile; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
 
 Figures are drawn from data/ and the build modules (no third-party images). Revision history lives in
 the project CHANGELOG.md; bump GUIDE_VERSION with every content change.
@@ -25,9 +25,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image,
                                 KeepTogether, ListFlowable, ListItem)
 
-GUIDE_VERSION = "1.14"
+GUIDE_VERSION = "1.15"
 RELEASE = B.VERSION
-DATE = "December 12, 2026"
+DATE = "December 13, 2026"
 OUT = os.path.join(HERE, "TMax100_for_Lightroom_Guide.pdf")
 FIG = os.path.join(HERE, "fig"); os.makedirs(FIG, exist_ok=True)
 
@@ -146,7 +146,7 @@ def build():
          "the .cube LUTs and the guide, which are in the same zip."],
         ["2. Check", "The Profile Browser shows three groups, <b>TMax 100 Normal</b>, <b>Pushed</b> and "
          "<b>Soft</b>; the Presets panel shows <b>TMax 100</b> "
-         "with the acutance, edge burn, grain and reset presets."],
+         "with the edge burn, fill flash, film sharpness, grain and reset presets."],
         ["3. Set exposure", "Open a raw file and correct the exposure first, with Lightroom's Exposure slider only, so the "
          "midtones look right. Leave Contrast, Highlights, Shadows, Whites and Blacks at zero: the profiles keep middle gray "
          "where Lightroom puts it and shape the shadows and highlights the way the film and print would."],
@@ -154,8 +154,9 @@ def build():
          "photo: a warmer or cooler balance acts like an extra color filter on the gray tones."],
         ["5. Pick a profile", "In the Profile Browser, open <b>TMax 100 Normal</b> and click a profile. Start with "
          "<b>TMax100 D76 Normal</b>; try <b>Soft</b> for gentler midtones."],
-        ["6. Grain and acutance (optional)", "Apply the <b>TMax100 Grain</b> preset for your negative size: <b>35mm</b> or <b>120</b> (finer). Add <b>TMax100 Acutance</b> for the film's "
-         "edge crispness, plus <b>TMax100 No-AA Sharpening</b> if your camera has no anti-aliasing filter. The grain and acutance Amount sliders scale them."],
+        ["6. Grain and sharpness (optional)", "Apply the <b>TMax100 Grain</b> preset for your negative size: <b>35mm</b> or <b>120</b> (finer); its Amount slider scales it. "
+         "For the film's sharpness apply one preset for your camera: <b>TMax100 Film Sharpness</b> if it has an anti-aliasing filter, "
+         "<b>TMax100 Film Sharpness No-AA</b> if it has none."],
     ], [1.45 * inch, W - 1.45 * inch])]
     story += [Spacer(1, 4), P("<b>Upgrading from an earlier version:</b> close Lightroom, delete every file starting with "
               "<i>tmax</i> from Camera Raw's Settings folder (Windows: <i>%APPDATA%\\Adobe\\CameraRaw\\Settings</i>; "
@@ -164,11 +165,14 @@ def build():
               "Release 0.18.0 retired the Push+1 profiles (Kodak develops EI 200 like EI 100, so they were within "
               "4 levels of Normal); keep the files <i>tmax100_d76-ei200_*.xmp</i> if you still want them. Release 1.0 "
               "replaced the 12MP / 24MP / 42MP grain presets with <b>35mm</b> and <b>120</b> (35mm is the former 24MP, so "
-              "photos using it keep their grain).", "small")]
+              "photos using it keep their grain). Release 1.2 renamed the preset files after the presets (<i>TMax100_Grain_35mm.xmp</i> and so on; "
+              "they also start with <i>tmax</i>, so the same delete step covers them), renamed <b>TMax100 Acutance</b> to "
+              "<b>TMax100 Film Sharpness</b> and <b>TMax100 No-AA Sharpening</b> to <b>TMax100 Film Sharpness No-AA</b>; "
+              "each keeps its internal ID, and each now sets both Texture and Sharpening.", "small")]
 
     # ---- how to use together
     story += [P("How the pieces fit", "h1")]
-    story += [P("A profile is one roll of film, one developer and one lens filter. The grain and acutance presets "
+    story += [P("A profile is one roll of film, one developer and one lens filter. The grain and film sharpness presets "
                 "add the film's grain and edge crispness on top; they don't overlap, so use either, both or neither. Your own Basic-panel adjustments still work as usual and are applied before the "
                 "profile, as they would be with any Lightroom profile.")]
     story += [bullets([
@@ -244,25 +248,26 @@ def build():
                 "the preset as Lightroom applies it, predicted from measured Lightroom behavior and confirmed on test "
                 "exports (black).", "cap")])]
 
-    # ---- acutance
-    story += [P("Acutance", "h1")]
+    # ---- film sharpness (1.15; was "Acutance")
+    story += [P("Film sharpness", "h1")]
     story += [P("Kodak's modulation transfer curve for T-MAX 100 rises above 100%: medium-fine detail comes out up to "
                 "13% crisper than in the scene. This is an edge effect of development, where dense areas get a slightly "
-                "sharper border. <b>TMax100 Acutance</b> reproduces it with Lightroom's Texture slider at <b>+15</b>, "
+                "sharper border. Both film sharpness presets reproduce it with Lightroom's Texture slider at <b>+15</b>, "
                 "which matches Kodak's curve within about 4–5% at any resolution.")]
     story += [bullets([
         "<b>One preset for every file size.</b> The best Texture value is +13.5 at 12 MP and +16 at 42 MP; "
         "that difference is about 1% of detail contrast, too small to see.",
-        "<b>It sets the photo's Texture to +15</b>, replacing any Texture value already there. It changes nothing "
-        "else, so it combines freely with the profiles, the grain presets and your own sharpening.",
+        "<b>They set the photo's Texture to +15 and its Sharpening Amount, Radius and Detail</b>, replacing the values "
+        "already there, and leave Masking and everything else alone, so they combine freely with the profiles and the grain presets.",
         "<b>No added softening.</b> Unlike Kodachrome, T-MAX 100 resolves more fine detail than a digital sensor "
         "(Kodak: 97% at 54 cycles/mm, 71% at 90), so the film needs no blur.",
         "<b>Sharpening depends on your camera.</b> Compared with Kodak's curve divided by the sensor's own loss of detail, "
         "Lightroom's default raw sharpening (40 / 1.0 / 25) is right for cameras with an anti-aliasing filter: with "
-        "Acutance it is within about 1% of the best setting. Cameras without one need less: "
-        "<b>TMax100 No-AA Sharpening</b> sets Sharpening to <b>12</b> / 1.0 / 25, which stays within about 2–5% of the "
-        "film from 12 to 42 MP, against 14–22% for the default. It replaces your Sharpening Amount, Radius and Detail and "
-        "leaves Masking alone. Check your camera's specifications if you are not sure which kind you have.",
+        "Texture +15 it is within about 1% of the best setting, so <b>TMax100 Film Sharpness</b> keeps it. Cameras without one need less: "
+        "<b>TMax100 Film Sharpness No-AA</b> sets Sharpening to <b>12</b> / 1.0 / 25, which stays within about 2–5% of the "
+        "film from 12 to 42 MP, against 14–22% for the default. Check your camera's specifications if you are not sure which kind you have.",
+        "<b>35 mm and 120 alike.</b> Scored the same way for a 120 (6x6) negative, the two presets are within a few percent of "
+        "the best setting for each kind of camera, so they serve both formats.",
     ])]
 
     # ---- finishing
@@ -277,11 +282,12 @@ def build():
         "large radial. Exposure +0.77 is the light a flash about half a stop under the ambient adds where the sun already "
         "falls; Shadows +85 lifts the shaded parts of the subject more, as added light does. A photo technique, not film "
         "data; its strength was chosen in test photos. On a scene with no near subject the foreground gets "
-        "the light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill Flash mask. "
-        "<b>Flash power</b> is the Fill Flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.",
+        "the light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill flash mask. "
+        "<b>Flash power</b> is the Fill flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.",
         "<b>TMax100 Reset</b> sets Texture, Grain, Post-Crop Vignette and Sharpening (the raw default, 40 / 1.0 / 25) back to Lightroom's defaults and leaves the "
         "profile and your other settings alone. <b>It cannot remove masks:</b> Lightroom presets can only add them. "
-        "To take grain off completely, also delete the two grain masks (\"Grain midtones\" and \"Grain highlights\") in the Masking panel.",
+        "To take grain off completely, also delete the two grain masks (\"Grain midtones\" and \"Grain highlights\") in the Masking panel, "
+        "and the \"Fill flash\" mask to remove the fill flash.",
     ])]
 
     # ---- LUTs
@@ -309,7 +315,7 @@ def build():
         "adds its contrast on top.",
         "<b>The LUT does the conversion.</b> Don't convert to black and white first, or the filter has no "
         "color left to work on.",
-        "<b>Not included:</b> grain and acutance, which are Lightroom presets. The sRGB and Display P3 LUTs see "
+        "<b>Not included:</b> grain and film sharpness, which are Lightroom presets. The sRGB and Display P3 LUTs see "
         "only colors inside their space; the ProPhoto LUT sees the same colors as the Lightroom profile.",
     ])]
 
@@ -338,7 +344,7 @@ def build():
          "undone, the negative is formed from Kodak's curve for each developer and time, then printed."],
         ["Print", "Own model", "Normal grade-2 paper (grade 1 for the Soft set). Film base prints as maximum black, Lightroom white as white, "
          "18% gray as middle gray."],
-        ["Acutance", "Kodak F-4016: modulation transfer", "Lightroom's Texture response measured on stripe targets at 12, "
+        ["Edge effect", "Kodak F-4016: modulation transfer", "Lightroom's Texture response measured on stripe targets at 12, "
          "24 and 42 MP, then fitted to Kodak's curve over the film's boost range."],
         ["Sharpening", "Kodak F-4016: modulation transfer; Lightroom measured", "Kodak's curve divided by a modeled sensor "
          "(pixel size, demosaicing, with or without an anti-aliasing filter), compared with Lightroom's measured sharpening "
@@ -367,9 +373,9 @@ def build():
         "<b>One grain preset per format, any file size:</b> on very small or very large files grain can look somewhat "
         "stronger or weaker; use the Amount slider to fine-tune.",
         "<b>Leave Treatment on Color</b>; Lightroom's own Black &amp; White conversion can defeat the filters.",
-        "<b>Acutance replaces your Texture setting,</b> No-AA Sharpening your Sharpening and Edge Burn your post-crop vignette; set your own after applying them.",
+        "<b>The film sharpness presets replace your Texture and Sharpening settings,</b> and Edge Burn your post-crop vignette; set your own after applying them.",
         "<b>Presets can't delete masks.</b> Removing grain completely means deleting its two masks by hand (the same for "
-        "Fill Flash's mask); "
+        "Fill flash mask); "
         "applying a second grain preset adds its masks on top of the first, so delete the old ones when switching.",
     ])]
     story += [P("In progress", "h2"),

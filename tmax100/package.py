@@ -37,7 +37,7 @@ open(os.path.join("cubes", "README.txt"), "w").write(
     "  cubes/ProPhoto/     ProPhoto RGB (gamma 1.8), 65 points - ProPhoto RGB documents\n"
     "Results depend on the app: the LUTs are built on Lightroom's Adobe Standard rendering, and other apps'\n"
     "raw rendering can differ. Apply to a neutral rendering of a raw file with your own exposure; the LUT does\n"
-    "the black-and-white conversion, filter and film tone. Grain and acutance are not included.\n"
+    "the black-and-white conversion, filter and film tone. Grain and film sharpness are not included.\n"   # 1.2: was "acutance"
     "See TMax100_for_Lightroom_Guide.pdf, 'Using the LUTs in other software'.\n")
 shutil.copytree("cubes", os.path.join(stage, "cubes"))
 install = f"dist/TMax100_for_Lightroom_{VERSION}.zip"   # 1.0: no "v", as the other films' zips (Mark)

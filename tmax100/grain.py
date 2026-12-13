@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Grain presets: Lightroom grain shaped by luminance-range masks so print graininess follows the film.
+"""1.2 (2026-12-13): file names follow the display names, TMax100_Grain_35mm.xmp / TMax100_Grain_120.xmp (were
+tmax100_grain_all_35mm.xmp / _120.xmp), as every film's presets now are; settings, names and IDs unchanged. 1.0 kept as
+old/grain_1_0.py.
+Grain presets: Lightroom grain shaped by luminance-range masks so print graininess follows the film.
 1.0 (2026-12-05, preset review with Mark): descriptions end "Version <VERSION>." (as Gold 200's; was "v<VERSION>") and say
 the overall strength (PEAK_AMOUNT) is a choice; masks named by role, "Grain midtones" / "Grain highlights" (were
 "Grain L* 60" / "Grain L* 95"), as Gold 200's. Settings and mask IDs unchanged. 0.18.0's file kept as old/grain_0_18_0.py.
@@ -305,7 +308,7 @@ def write_preset(path, name, group, desc, base, local, uuid_key=None, sync_key=N
 def main():
     out = os.path.join(HERE, "presets"); os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
-        if f.startswith("tmax100_grain_") and f.endswith(".xmp"): os.remove(os.path.join(out, f))
+        if (f.startswith("tmax100_grain_") or f.startswith("TMax100_Grain_")) and f.endswith(".xmp"): os.remove(os.path.join(out, f))
     report = []
     for gkey, gname, members, used_with in GRAIN_GROUPS:
         tones = group_tones(members)
@@ -318,7 +321,7 @@ def main():
                     f"the same setting somewhat stronger on small files and weaker on large ones - use Amount to fine-tune). "
                     f"How grain changes across tones follows print graininess from Kodak RMS 8 and the tone model; the overall "
                     f"strength (peak Amount {PEAK_AMOUNT:.0f} for 35 mm) is a choice. Masks read pre-profile L*. Version {VERSION}.")
-            fn = f"tmax100_grain_{gkey}_{tkey}.xmp"
+            fn = name.replace(" ", "_") + ".xmp"   # 1.2: was f"tmax100_grain_{gkey}_{tkey}.xmp"
             write_preset(os.path.join(out, fn), name, PRESET_GROUP, desc, base, local,
                          uuid_key=legacy, sync_key=gname + " 24MP" if tkey == "35mm" else None)   # 1.0: 35mm keeps the 24 MP preset's mask IDs
             report.append(dict(file=fn, name=name, group=gkey, tier=tkey, factor=round(factor, 4),

@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2 - 2026-12-13
+- Preset names normalized across the four films (Mark, 2026-12-13: "yes" to the naming rule "<prefix> <role> [format]
+  [camera]"; project note claude/preset-normalization.md). Internal IDs kept, so Lightroom replaces the old presets and
+  photos keep them:
+  - "TMax100 Acutance" -> "TMax100 Film Sharpness", for cameras WITH an anti-aliasing filter: global Texture +15 (as
+    before) plus Lightroom's raw default Sharpening 40 / 1.0 / 25, so it is complete in one click; no Amount slider
+    (as G200 Film Sharpness; it would also scale the sharpening).
+  - "TMax100 No-AA Sharpening" -> "TMax100 Film Sharpness No-AA", for cameras WITHOUT one: Sharpening 12 / 1.0 / 25
+    as before plus Texture +15, so it no longer has to be stacked on the AA preset (Mark: "TMax sharpness for AA and
+    non-AA cameras"). The two differ only in Sharpening (40 vs 12).
+  - Settings fit 120 too: scored as Kodak's MTF over a 56 mm frame, AA x1.078-1.115 (best Sharpening 40 + Texture +14,
+    worst 1.115), no AA x1.029-1.055 (best Sharpening 24 + Texture +7, worst 1.025), at 12 / 14.6 / 24 / 42 MP.
+  - Preset files named after the presets: TMax100_Edge_Burn.xmp, TMax100_Fill_Flash.xmp, TMax100_Film_Sharpness.xmp,
+    TMax100_Film_Sharpness_No-AA.xmp, TMax100_Grain_35mm.xmp, TMax100_Grain_120.xmp, TMax100_Reset.xmp (were
+    tmax100_*.xmp; tmax100_grain_all_*.xmp lost the "all"). The upgrade note (delete tmax*.xmp first) covers both.
+  - The fill-flash mask is named "Fill flash" (sentence case, as every other mask); TMax100 Reset's description also
+    names it.
+- acutance.py, extras.py, grain.py, test_grain.py, guide/make_guide.py updated (earlier versions kept as
+  old/acutance_1_0.py, old/extras_1_1.py, old/grain_1_0.py, old/test_grain_1_1.py, old/make_guide_1_14.py).
+  test_grain.py checks both film sharpness presets (settings, no mask, no Amount slider, internal IDs from 1.1, differ
+  only in Sharpening) and that every file is named after its preset.
+- Guide 1.15: quick start step 6 ("Grain and sharpness"), the section "Film sharpness" (was "Acutance"; 120 note),
+  upgrade note, sources row "Edge effect", tips.
+- Unchanged: profiles, cubes, grain, edge burn, fill flash (mask name and description only) and reset (description
+  only) presets apart from the version stamp; compared with tmax100-v1.1 file by file.
+
 ## Repository only (2026-12-12, no release)
 - README.md: new section "How it was made" - the method in two paragraphs (gray conversion from F-4016's spectral
   sensitivity and filters, tone from the D-76 curves and the paper model, grain, acutance and no-AA sharpening from

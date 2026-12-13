@@ -1,6 +1,6 @@
 [
  {
-  "file": "tmax100_grain_all_35mm.xmp",
+  "file": "TMax100_Grain_35mm.xmp",
   "name": "TMax100 Grain 35mm",
   "group": "all",
   "tier": "35mm",
@@ -23,7 +23,7 @@
   ]
  },
  {
-  "file": "tmax100_grain_all_120.xmp",
+  "file": "TMax100_Grain_120.xmp",
   "name": "TMax100 Grain 120",
   "group": "all",
   "tier": "120",

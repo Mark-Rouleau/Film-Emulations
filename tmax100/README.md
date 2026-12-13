@@ -1,4 +1,4 @@
-# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.1
+# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.2
 
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
@@ -8,13 +8,15 @@
 
 ## Install
 Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_1.1.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
-grain presets (35mm, 120), the acutance, no-AA sharpening (1.1), edge burn, fill flash (1.0) and reset presets (all in the preset group "TMax 100").
+TMax100_for_Lightroom_1.2.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
+grain presets (35mm, 120), the two film sharpness presets (for cameras with and without an anti-aliasing filter, 1.2),
+the edge burn, fill flash (1.0) and reset presets (all in the preset group "TMax 100").
 TMax100 Fill Flash lights near subjects like an on-camera fill flash half a stop under the ambient light (Depth Range
 mask intersected with a radial; needs a recent Lightroom with Depth Range masking); it is a photo technique and a
-starting point - the Fill Flash mask's Amount slider sets the flash power; move or rotate the radial, change the depth mask's feathering or widen the radial's feather per photo. The guide PDF is in
-the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder (1.0 replaced the 12MP / 24MP / 42MP
-grain presets with 35mm / 120; 0.18.0 retired the Push+1
+starting point - the Fill flash mask's Amount slider sets the flash power; move or rotate the radial, change the depth mask's feathering or widen the radial's feather per photo. The guide PDF is in
+the zip too. Upgrading: first delete tmax*.xmp from Camera Raw's Settings folder (1.2 renamed the preset files to
+TMax100_<Name>.xmp, TMax100 Acutance to TMax100 Film Sharpness and TMax100 No-AA Sharpening to TMax100 Film Sharpness
+No-AA, internal IDs kept; 1.0 replaced the 12MP / 24MP / 42MP grain presets with 35mm / 120; 0.18.0 retired the Push+1
 profiles; keep tmax100_d76-ei200_*.xmp if you still want them).
 
 ## LUTs for other software
@@ -24,13 +26,14 @@ A .cube has no color-space tag: use the one that matches the document. Results d
 built on Lightroom's Adobe Standard rendering); see the guide.
 Lightroom ignores the .cube files when importing the zip.
 
-## Grain and acutance presets (optional)
+## Grain and film sharpness presets (optional)
 Grain by negative size (1.0): "TMax100 Grain 35mm" and "TMax100 Grain 120" (0.69x, finer), for any file size;
-strength varies with tone via two luminance-range masks. "TMax100 Acutance" sets global Texture +15
-(T-MAX's edge effect). Both work with every profile and with each other. "TMax100 No-AA Sharpening" (1.1) sets
-global Sharpening 12 / 1.0 / 25 for cameras without an anti-aliasing filter (with an AA filter, Lightroom's raw default
-40 already fits): Kodak's MTF divided by a modeled sensor, fitted to Lightroom's measured responses (Kodachrome 2.3's
-method; T-MAX resolves more than a sensor, so no blur).
+strength varies with tone via two luminance-range masks. Film sharpness by camera (1.2): "TMax100 Film Sharpness"
+(cameras with an anti-aliasing filter: global Texture +15 for T-MAX's edge effect plus Lightroom's raw default Sharpening
+40 / 1.0 / 25) and "TMax100 Film Sharpness No-AA" (cameras without one: Texture +15 and Sharpening 12 / 1.0 / 25).
+Kodak's MTF divided by a modeled sensor, fitted to Lightroom's measured responses (Kodachrome 2.3's method; T-MAX
+resolves more than a sensor, so no blur); the same two settings fit 120 negatives. Grain and sharpness work with every
+profile and with each other.
 
 ## How it was made
 A black-and-white profile has two jobs: decide how each color becomes a shade of gray, and set the tone. Both come
@@ -44,9 +47,10 @@ rendering (Adobe Standard), measured from a chart, is undone first, so the profi
 The presets follow the same rule. Grain varies with tone as the film's does: Kodak's rms granularity of 8, scaled by
 negative density (Selwyn's law) and by how steeply the print renders each tone, applied with luminance masks; 120 film
 gets 0.69x the 35 mm grain (Kodak's Print Grain Index rule for a larger negative). The overall grain strength is a
-choice and is labeled as one. TMax100 Acutance (Texture +15) reproduces the edge effect in Kodak's MTF curve (up to
-+13 % for medium-fine detail), matched to Lightroom's measured Texture response; TMax100 No-AA Sharpening was fitted
-the same way, from Kodak's MTF and a modeled sensor. test_profiles.py, test_grain.py and test_cubes.py rebuild and
+choice and is labeled as one. The film sharpness presets reproduce the edge effect in Kodak's MTF curve (up to
++13 % for medium-fine detail) with Texture +15, matched to Lightroom's measured Texture response, and set the
+sharpening for the camera type (with or without an anti-aliasing filter), fitted the same way from Kodak's MTF and a
+modeled sensor. test_profiles.py, test_grain.py and test_cubes.py rebuild and
 check every shipped file.
 
 ## What they are

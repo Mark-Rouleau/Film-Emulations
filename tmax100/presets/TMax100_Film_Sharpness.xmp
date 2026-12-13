@@ -4,9 +4,9 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="BFDB7A200F375CF6BAB4866B93F07E56"
-   crs:SupportsAmount2="True"
-   crs:SupportsAmount="True"
+   crs:UUID="D5F0D9934436563FA43BB082ED55BC5D"
+   crs:SupportsAmount2="False"
+   crs:SupportsAmount="False"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
    crs:SupportsHighDynamicRange="True"
@@ -20,16 +20,14 @@
    crs:Copyright=""
    crs:ContactInfo=""
    crs:Version="18.7"
-   crs:PostCropVignetteAmount="-15"
-   crs:PostCropVignetteMidpoint="+30"
-   crs:PostCropVignetteFeather="+80"
-   crs:PostCropVignetteRoundness="0"
-   crs:PostCropVignetteStyle="+2"
-   crs:PostCropVignetteHighlightContrast="0"
+   crs:Texture="+15"
+   crs:Sharpness="40"
+   crs:SharpenRadius="+1.0"
+   crs:SharpenDetail="25"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TMax100 Edge Burn</rdf:li>
+     <rdf:li xml:lang="x-default">TMax100 Film Sharpness</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
@@ -49,7 +47,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Darkroom edge burning: edges and corners a little darker, following the crop (Post-Crop Vignette, Color Priority). A printing technique and a matter of taste, not film data; use the Amount slider. Version 1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">T-MAX 100's sharpness for cameras WITH an anti-aliasing filter: the film's edge effect (Kodak's MTF shows up to +13% response for medium-fine detail) as global Texture +15, with Lightroom's raw default Sharpening 40 / 1.0 / 25, which with an AA filter is already within about 1% of Kodak's fine detail. Cameras without an AA filter: use TMax100 Film Sharpness No-AA instead. Works at any resolution. Replaces your Texture and Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. Version 1.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>
