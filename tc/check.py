@@ -27,6 +27,10 @@ Revision history
   1.1  2026-12-11  hue-order (fold) check of the hue rotations; lightness step leaves neutrals unchanged (1.0 kept as old/check_1_0.py).
   2.0  2026-12-12  profiles TC-Print / TC-Theater (UUID_KEY); Table IV gray-scale check; theater-step checks; the 1953 gray-scale
                    file's citation (1.1 kept as old/check_1_1.py).
+  2.1  2026-12-13  Presets/ rebuilt and compared; TC Fill Flash: the reviewed values (Amount 100, Exposure = log2(1 + 2^-0.5),
+                   Shadows +85, no color), Mark's mask (depth range intersected with a centered radial inside the frame,
+                   feather 74, mask "Fill flash"), only 16 lines changed from his file, which is byte-identical to the other
+                   films' copies; the guide names it (2.0 kept as old/check_2_0.py).
 """
 import filecmp, os, re, subprocess, sys, tempfile, uuid
 from pathlib import Path
@@ -55,14 +59,16 @@ def cube_vals(p):
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, str(ROOT / "build.py"), tmp], check=True, capture_output=True)
     TT = Path(tmp)
-    for sub in ("Profiles", "LUTs (cube)"):
+    for sub in ("Profiles", "LUTs (cube)", "Presets"):   # 2.1: Presets
         a = sorted(str(p.relative_to(REL / sub)) for p in (REL / sub).rglob("*") if p.is_file())
         c = sorted(str(p.relative_to(TT / sub)) for p in (TT / sub).rglob("*") if p.is_file())
         ok(a == c and len(a) > 0, f"{sub}: same {len(a)} files")
         for n in a:
             if n not in c: continue
             x, y = REL / sub / n, TT / sub / n
-            if x.suffix == ".xmp":
+            if x.suffix == ".xmp" and sub == "Presets":   # 2.1: presets carry no table
+                ok(x.read_bytes() == y.read_bytes(), f"{sub}/{n}: identical")
+            elif x.suffix == ".xmp":
                 tx, ty = x.read_text(encoding="utf-8"), y.read_text(encoding="utf-8")
                 ok(TABLE_RE.sub(r"T\1", tx) == TABLE_RE.sub(r"T\1", ty), f"{sub}/{n}: text identical")
                 ok(table_of(tx) == table_of(ty), f"{sub}/{n}: decoded table identical")
@@ -210,6 +216,29 @@ _need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(B.
 ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, both profiles and the LUT stems"
    + ("" if all(n in _gt for n in _need) else f" - missing {[n for n in _need if n not in _gt]}"))
 
+# 2.1: TC Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values, radial and description replaced
+import math, presets as PR
+_ff = REL / "Presets" / (PR.FILL_NAME.replace(" ", "_") + ".xmp")
+_tpl = (ROOT / "data" / "lrc_fill_flash_template.xmp").read_text(encoding="utf-8")
+ok(sorted(p.name for p in (REL / "Presets").glob("*")) == ["TC_Fill_Flash.xmp"], "Presets: TC Fill Flash only (no reset: it sets no global setting)")
+ok(all(not (ROOT.parent / f).exists() or (ROOT.parent / f).read_text(encoding="utf-8") == _tpl for f in
+       ("gold200/data/lrc_fill_flash_template.xmp", "kodachrome/src/data/lrc_fill_flash_template.xmp", "tmax100/data/lrc_fill_flash_template.xmp.txt")),
+   "fill-flash template identical to the other films' copies of Mark's file")
+_t = _ff.read_text(encoding="utf-8") if _ff.exists() else ""
+_v = lambda k: (re.search(rf'crs:{k}="([^"]*)"', _t) or [None, ""])[1]
+ok(_v("CorrectionAmount") == "1" and _v("LocalExposure2012") and abs(float(_v("LocalExposure2012")) * 4 - math.log2(1 + 2 ** -PR.FILL_U)) < 0.005
+   and _v("LocalShadows2012") == "0.85" and _v("LocalTemperature") == _v("LocalTint") == _v("LocalSaturation") == "0",
+   "TC Fill Flash: Amount 100, Exposure +0.77 (a flash half a stop under the ambient), Shadows +85, no color change")
+_box = [float(_v(k) or "nan") for k in ("Top", "Left", "Bottom", "Right")]
+ok(all(0 < b < 1 for b in _box) and abs(_box[0] + _box[2] - 1) < 1e-6 and abs(_box[1] + _box[3] - 1) < 1e-6 and _v("Feather") == "74"
+   and _v("DepthRange") == "0.000000 0.000000 0.468646 0.722772" and _t.count('crs:MaskBlendMode="1"') == 1
+   and 'crs:CorrectionName="Fill flash"' in _t and f'crs:UUID="{PR._id(PR.FILL_NAME)}"' in _t,
+   f"TC Fill Flash: Mark's depth range intersected with a centered radial inside the frame {_box}, mask 'Fill flash', own UUID")
+_d = [1 for a, b in zip(_tpl.splitlines(), _t.splitlines()) if a != b]
+ok(len(_tpl.splitlines()) == len(_t.splitlines()) and len(_d) == 16, f"TC Fill Flash: {len(_d)} lines differ from Mark's file (16 expected)")
+ok(f"Version {B.VERSION}." in _t and ">TC<" in _t, "TC Fill Flash: version stamp, group TC")
+ok(PR.FILL_NAME in _gt, "guide names TC Fill Flash")
+
 # ---------------------------------------------------------------- 6. privacy / data scan
 ALLOWED_BINARY = {f"release/{_MG.OUT_NAME}"}
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io|no|ch)\b")
@@ -223,7 +252,7 @@ for p in ROOT.rglob("*"):
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         txt = TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(txt)]
-        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py")]
+        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

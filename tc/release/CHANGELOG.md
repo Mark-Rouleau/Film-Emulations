@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1 - 2026-12-13
+- New preset **TC Fill Flash** (group "TC"; Mark, 2026-12-13: "yes" to replicating the fill flash when the preset names
+  were normalized across the four films - project note claude/preset-normalization.md): the other films' fill flash -
+  Mark's Lightroom-saved preset (data/lrc_fill_flash_template.xmp, byte-identical to their copies) with names, IDs,
+  values (Amount 100, Exposure +0.77, Shadows +85, no color), the radial (centered, 2 % inside the frame) and the
+  description replaced; its mask is named "Fill flash". A photo technique, not process data. presets.py 1.0 (new).
+  No TC Reset (planned in the normalization note): TC Fill Flash sets no global setting, so a reset would have nothing
+  to undo, and presets cannot delete masks.
+- Green camera filter: README and guide now cite L. T. Troland's diary for June 13, 1931 (Technicolor notebooks
+  collection, George Eastman Museum) - three-color test negatives through Wratten No. 47, No. 58 (B2) and F. It supports
+  the model's No. 58; the production camera's filter is still not documented. No model change.
+- build.py 2.1 (writes Presets/), check.py 2.1 (Presets rebuilt and compared; the fill flash's values, mask, 16 changed
+  lines, template identical to the other films'), guide 2.1 (quick start, how the pieces fit, a "Fill flash" section,
+  installing, the green filter row and sources). 2.0 versions kept in old/.
+- Profiles and LUTs: version stamp only.
+
 ## 2.0 - 2026-12-12
 - TC-Dense becomes **TC-Print** (same UUID, so photos edited with TC-Dense use it): its tone is fitted to Technicolor's
   1953 report, Table IV - the measured gray scale of a three-strip print, relative to its white (data/technicolor_1953_gray_scale.csv).

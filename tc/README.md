@@ -1,10 +1,10 @@
-# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.0
+# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.1
 
-Version 2.0 (December 12, 2026): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
-(No. IV, 1932-1955), their LUTs and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
+Version 2.1 (December 13, 2026): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
+(No. IV, 1932-1955), their LUTs, a fill-flash preset (TC Fill Flash, 2.1) and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/TC_Print.xmp and TC_Theater.xmp, LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
+- release/ holds the shipped files: Profiles/TC_Print.xmp and TC_Theater.xmp, Presets/TC_Fill_Flash.xmp (2.1), LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
   subfolders), TC_for_Lightroom_Guide.pdf, README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/, the guide included). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - process.py: camera, dyes, print gray balance and projection. build.py imports Gold 200's model.py and adobe_table.py
@@ -36,7 +36,10 @@ smoothness, hue order, the 1953 gray scale and the LUTs.
 2. Three camera records: a beam-splitter prism sends 2/3 of the light through a Wratten No. 32 magenta filter to a
    bipack (blue record on orthochromatic film, red record on panchromatic film behind a red-orange layer) and 1/3
    through a No. 58 green filter to the green record (American Cinematographer, Jan. 1935; Cornwell-Clyne 1951;
-   Kodak's 1928 Wratten tables; Eastman Supersensitive Panchromatic, Huse and Chambers 1931). The ortho cut-off (590 nm)
+   Kodak's 1928 Wratten tables; Eastman Supersensitive Panchromatic, Huse and Chambers 1931). No source names the
+   production camera's green filter; No. 58 is supported by L. T. Troland's diary for June 13, 1931 (Technicolor
+   notebooks collection, George Eastman Museum): Technicolor's research director shot three-color test negatives
+   through Wratten No. 47, No. 58 (B2) and F filters while the camera was being designed, with good exposure balance. The ortho cut-off (590 nm)
    is a typical value, not a Technicolor measurement.
 3. A logistic print curve per record, overall gamma 1.85, with a dye-transfer toe that prints the midtones denser and
    fades out toward the highlights. Its two settings (-0.6 EV, fading at display 0.95) were fitted (2.0) to
@@ -67,3 +70,13 @@ smoothness, hue order, the 1953 gray scale and the LUTs.
 smoothness limits (Gold 200's), hue rotations keep hue order (1.1), the lightness step leaves neutrals alone, TC-Print's
 gray scale against the 1953 measurement and the CIECAM02 step (2.0), table = model, every LUT vs the profile in its own space, version and names, privacy
 scan. Informational: colors past sRGB / Display P3 (the dyes print colors past sRGB; P3 and ProPhoto LUTs keep them).
+
+## Fill flash preset (2.1)
+TC Fill Flash is the fill-flash preset of the other films (KC Fill Flash, G200 Fill Flash, TMax100 Fill Flash), replicated
+for TC when the preset names were normalized across the films (Mark, 2026-12-13). It is Mark's Lightroom-saved preset
+(data/lrc_fill_flash_template.xmp, byte-identical to the other films' copies) with only names, IDs, the reviewed values,
+the radial and the description replaced (presets.py; check.py checks the 16 lines): a Depth Range mask intersected with a
+centered radial 2 % inside the frame, Exposure +0.77 (a flash half a stop under the ambient light) and Shadows +85, no
+color change (the profiles are balanced to daylight). A photo technique, not process data. The mask is named "Fill
+flash"; its Amount slider sets the flash power. No reset preset: TC Fill Flash sets no global setting, and presets
+cannot delete masks.

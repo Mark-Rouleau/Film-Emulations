@@ -5,7 +5,7 @@ Copyright 2026 Mark Rouleau.
 | What | License | File |
 |---|---|---|
 | Build, check and tool code (*.py) | MIT | LICENSE |
-| Profiles (.xmp), .cube LUTs, the guide | Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) | LICENSE-CONTENT |
+| Profiles and presets (.xmp), .cube LUTs, the guide | Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) | LICENSE-CONTENT |
 | Data files in data/ | Curves read from historical sources (below). Facts, offered as-is with credit to their sources. | |
 
 CC BY-NC 4.0 lets anyone use, share and adapt the profiles for non-commercial purposes with credit.
@@ -13,6 +13,8 @@ Using the profiles to edit your own photos, including photos you sell, is using 
 Selling or bundling the profiles or LUTs themselves needs separate permission from the copyright holder.
 
 ## Sources of the data
+- data/lrc_fill_flash_template.xmp (2.1): Mark Rouleau's own Lightroom-saved preset, the template of TC Fill Flash
+  (the same file as the other films' fill-flash templates); CC BY-NC 4.0 as the presets.
 - data/dyes_1938_standard.csv: Technicolor's 1938-39 standard production dye curves, read from the George Eastman
   Museum's scans. Cite: 49 - [Dyes, Miscellaneous], 1940, Box: AT-165, Folder: 49. Dr. John Andreas Collection,
   Technicolor collections, MID-SPP002. Moving Image Department. George Eastman Museum. The museum allows the use of

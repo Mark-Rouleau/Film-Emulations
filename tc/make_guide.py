@@ -1,4 +1,4 @@
-"""make_guide.py 2.0 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
+"""make_guide.py 2.1 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
 
 Layout as the Gold 200 guide (gold200/make_guide.py 1.2): title, contents, Part 1 "Using it" (quick start, profiles,
 which profile, LUTs, installing, tips and limits, questions), Part 2 "Background" (the process in brief, how the profiles
@@ -9,6 +9,8 @@ Revisions: 1.0 2026-12-08 first version (TC 1.0).
            1.1 2026-12-11 TC 1.1: the lightness correction (Part 2, choices table, tips); 1.0 kept as old/make_guide_1_0.py.
            2.0 2026-12-12 TC 2.0: TC-Print and TC-Theater, TC-Standard retired, the tone fitted to the 1953 gray scale, the
                           theater step; 1.1 kept as old/make_guide_1_1.py.
+           2.1 2026-12-13 TC 2.1: TC Fill Flash (quick start, how the pieces fit, a "Fill flash" section, installing); the green
+                          filter row cites Troland's 1931 diary; 2.0 kept as old/make_guide_2_0.py.
 """
 import os, sys
 from reportlab import rl_config
@@ -23,7 +25,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B
 
-GUIDE_VERSION = "2.0"
+GUIDE_VERSION = "2.1"
 OUT_NAME = "TC_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE + " Nor is it affiliated with the George Eastman Museum. Adobe, Lightroom and Camera Raw are trademarks of "
       "Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -92,9 +94,11 @@ def story():
     NL(2, "Set the <b>white balance</b> so that grays are neutral. Technicolor balanced everything to daylight and printed a gray neutral.")
     NL(3, f"Pick <b>{prn}</b> or <b>{thr}</b> in the Profile Browser (group <b>TC</b>). Lightroom sets the base rendering underneath, "
           "so there is no need to choose Adobe Standard first.")
-    NL(4, "Only then make creative changes; every slider still works with the profile.")
+    NL(4, "Optionally add <b>TC Fill Flash</b> where a near subject needs light (Presets panel, group <b>TC</b>).")
+    NL(5, "Only then make creative changes; every slider still works with the profile.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the camera, the print and the projection: it alone sets the color and tone. "
-      "The <b>LUTs</b> carry the same look to other apps. There are no presets in this version.")
+      "The optional <b>TC Fill Flash</b> preset adds light to near subjects with a mask; it changes no other setting. "
+      "The <b>LUTs</b> carry the same look to other apps.")
 
     P("Profiles (Profile Browser &gt; TC)", H1)
     S.append(tbl([["Profile", "What it is"],
@@ -116,6 +120,16 @@ def story():
               "camera: costumes, sets and makeup chosen for the process. A plain scene gives a plain picture."]:
         BL(t)
 
+    P("Fill flash", H1)                                                                        # 2.1
+    P("<b>TC Fill Flash</b> lights near subjects the way an on-camera fill flash does, falling off toward the edges of the frame - the same "
+      "preset as the other films in this project. Its mask intersects Lightroom's Depth Range (the nearest part of each photo's depth) with a "
+      "large radial. Exposure +0.77 is the light a flash about half a stop under the ambient light adds where the sun already falls; Shadows "
+      "+85 lifts the shaded parts of the subject more, as added light does. No color change: the profiles are balanced to daylight. It is a "
+      "photo technique, not process data, and its strength was chosen in test photos. Needs a recent Lightroom with Depth Range masking.")
+    P("<b>Flash power</b> is the Fill flash mask's Amount slider in the Masking panel. <b>It is a starting point:</b> move or rotate the "
+      "radial gradient, change the feathering of the depth mask, or widen the radial's feather for each photo. To remove it, delete the "
+      "Fill flash mask in the Masking panel (a preset cannot delete masks, so there is no reset preset).")
+
     P("Using the LUTs in other apps", H1)
     P("Each profile also comes as a .cube LUT, built from the same table: <b>TC_Print.cube</b> and <b>TC_Theater.cube</b> (sRGB / Rec.709, 33 points), "
       "in Display P3 (<b>TC_Print_DisplayP3.cube</b>, <b>TC_Theater_DisplayP3.cube</b>) and in ProPhoto RGB, gamma 1.8 "
@@ -123,11 +137,11 @@ def story():
       "your document. Apply it to an image rendered like Lightroom's Adobe Standard; other apps' raw rendering can give different results.")
 
     P("Installing and upgrading", H1)
-    P("Copy the files in Profiles into Camera Raw's Settings folder and restart Lightroom: Windows %APPDATA%\\Adobe\\CameraRaw\\Settings; "
+    P("Copy the files in Profiles and Presets into Camera Raw's Settings folder and restart Lightroom: Windows %APPDATA%\\Adobe\\CameraRaw\\Settings; "
       "macOS ~/Library/Application Support/Adobe/CameraRaw/Settings. When upgrading, quit Lightroom and delete the earlier TC files first; "
       "Lightroom can keep old versions on import. From 2.0, TC-Dense is called TC-Print and keeps its ID, so photos edited with TC-Dense "
       "use TC-Print (its midtones are slightly denser). TC-Standard is retired: keep its old file (TC_Standard.xmp) if past edits should "
-      "keep their look.")
+      "keep their look. From 2.1 there is a preset, TC Fill Flash.")
 
     P("Tips and known limits", H1)
     for t in ["Expose for the midtones. Like the original process, the profile has a short, steep scale: bright skies and deep shadows "
@@ -184,7 +198,8 @@ def story():
     P("Choices where the data do not decide", H1)
     S.append(tbl([["Choice", "Value", "Why"],
         ["Ortho cut-off of the blue record", "590 nm", "Typical orthochromatic film; Technicolor's own film is not documented."],
-        ["Green filter", "Wratten No. 58", "No primary source names the filter; No. 58 was the standard tricolor green."],
+        ["Green filter", "Wratten No. 58", "No source names the production camera's filter. Technicolor's research director shot three-color "
+                                           "test negatives through No. 47, No. 58 and F filters in June 1931, while the camera was being designed (Troland's diary)."],
         ["Print contrast", "gamma 1.85", "Inside the published range; chosen in testing."],
         ["Print tone", "-0.6 EV, fading at 0.95", "Fitted to Technicolor's 1953 gray-scale measurement (N9-N4)."],
         ["Monitor (TC-Theater)", "100 cd/m2, dim room", "Assumed for a home or office monitor; 80-160 cd/m2 changes grays by 0.001."],
@@ -207,7 +222,7 @@ def story():
       "Andreas Collection, Technicolor collections, MID-SPP002, Moving Image Department, George Eastman Museum. "
       "Eastman Kodak, Wratten Light Filters, 9th ed., 1928. \"Explaining Technicolor 3-Color Process\", American Cinematographer 16(1), "
       "January 1935. Huse and Chambers, JSMPE 17, 1931. Cornwell-Clyne, Colour Cinematography, 3rd ed., 1951. Kodak, Laboratory Aim "
-      "Density (SMPTE Journal 85(10), 1976). SMPTE 196M, screen luminance and viewing conditions. CIE 159:2004 (CIECAM02). "
+      "Density (SMPTE Journal 85(10), 1976). L. T. Troland, diary 1931, June 13 (Technicolor notebooks collection, George Eastman Museum). SMPTE 196M, screen luminance and viewing conditions. CIE 159:2004 (CIECAM02). "
       "Full history: CHANGELOG.md.", SMALL)
     P(TM, SMALL)
     P(LICENSE_LINE, SMALL)

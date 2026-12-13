@@ -1,4 +1,4 @@
-TC for Lightroom - version 2.0 (December 12, 2026). Modeled on the three-strip Technicolor dye-transfer process
+TC for Lightroom - version 2.1 (December 13, 2026). Modeled on the three-strip Technicolor dye-transfer process
 (No. IV, 1932-1955).
 
 CONTENTS
@@ -9,19 +9,29 @@ CONTENTS
                                      lighter shadows and midtones, same hues and saturation
                 Both: Technicolor's own 1938-39 standard dyes; blues, greens, saturation and lightness by hue
                 matched to Technicolor's 1953 test of a three-strip print; grays neutral; wide color (ProPhoto table).
+ Presets\       (group "TC", 1) optional
+                TC Fill Flash        NEW in 2.1: an on-camera fill flash on near subjects (a mask: Depth Range
+                                     intersected with a radial; Exposure +0.77, Shadows +85, no color change).
+                                     A photo technique, not process data. Needs a recent Lightroom with Depth
+                                     Range masking. Flash power: the Fill flash mask's Amount slider; move or
+                                     rotate the radial to suit each photo. To remove it, delete the mask.
  TC_for_Lightroom_Guide.pdf   the guide: which profile to use, LUTs, installing, how it was made
  LUTs (cube)\   one per profile: sRGB / Rec.709 (33 points); Display P3\ (33 points); ProPhoto\ (ProPhoto RGB,
                 gamma 1.8, 65 points). A .cube has no color-space tag: use the one that matches your document.
                 Built on Lightroom's rendering; other apps can give different results.
- CHANGELOG.md, LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles and LUTs CC BY-NC 4.0)
+ CHANGELOG.md, LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets and LUTs CC BY-NC 4.0)
 
 INSTALL (Lightroom Classic / Camera Raw)
- Copy the Profiles\ files into Camera Raw's Settings folder and restart Lightroom:
+ Copy the Profiles\ and Presets\ files into Camera Raw's Settings folder and restart Lightroom:
    Windows: %APPDATA%\Adobe\CameraRaw\Settings
    macOS:   ~/Library/Application Support/Adobe/CameraRaw/Settings
  UPGRADING: quit Lightroom and delete the earlier TC files from that folder first (TC*.xmp) - but keep
  TC_Standard.xmp if photos edited with TC-Standard should keep their look (it is retired in 2.0). TC-Print keeps
  TC-Dense's ID, so photos edited with TC-Dense use TC-Print after the upgrade (slightly denser midtones).
+
+WHAT CHANGED IN 2.1
+ New preset TC Fill Flash (the fill flash of the other films in this project). The guide cites the 1931 source for
+ the camera's green filter. Profiles and LUTs unchanged apart from the version stamp.
 
 WHAT CHANGED IN 2.0
  TC-Dense is now TC-Print, its tone fitted to Technicolor's 1953 measurement of a print's gray scale (midtones a
@@ -29,7 +39,7 @@ WHAT CHANGED IN 2.0
  TC-Standard retired: it printed lighter than Technicolor measured (earlier notes said otherwise; corrected).
  Order of work: correct the exposure first with Lightroom's Exposure slider only (leave Contrast, Highlights,
  Shadows, Whites and Blacks at zero - the profile supplies the tone); then set white balance so grays are neutral;
- then pick "TC-Print" or "TC-Theater" in the Profile Browser (group "TC").
+ then pick "TC-Print" or "TC-Theater" in the Profile Browser (group "TC"); optionally add TC Fill Flash.
 
 Technicolor is a trademark of its owner. This independent project is not affiliated with, sponsored or endorsed by
 the owner of the Technicolor brand, or by the George Eastman Museum. Adobe, Lightroom and Camera Raw are trademarks
