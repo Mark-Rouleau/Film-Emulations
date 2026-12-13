@@ -1,4 +1,7 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.3 = guide 1.65).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.4 = guide 1.66).
+1.66 (2026-12-13): preset names normalized across the films (make_presets 1.41) - KC Grain is KC Grain 35mm everywhere in the
+text; new KC Edge Burn row in the Print presets table and the Presets table's print row; KC Reset Print clears it; the mask tip
+names the "Fill flash" mask; subtitle Release 2.4 (it still said 2.1.1 in 2.3). 1.65 kept as make_guide_v1.65.py.
 1.65 (2026-12-12): KC Film Sharpness (make_presets 1.40) - Presets table row; the K25 / K64 rows of the era recipes table; KC Reset
 All row and the mask tip name its mask; the Principles paragraph "Sharpness" rewritten (it said there is no sharpness preset). 1.64
 kept as make_guide_v1.64.py.
@@ -107,7 +110,7 @@ TOC = TableOfContents(); TOC.levelStyles = [ParagraphStyle("toc0", parent=C, fon
 TOC.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
                              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
 P("Kodachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=colors.HexColor("#7a1f12")))
-P(f"{INSPIRED} &nbsp;|&nbsp; Release 2.1.1 &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P(f"{INSPIRED} &nbsp;|&nbsp; Release 2.4 &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
 P("Kodachrome: my white whale", H1)                                                                       # 1.51: Mark's intro
 P("After discovering hundreds of Kodachrome slides, I became obsessed with capturing the film's unique look in Lightroom. Unfortunately, "
   "the presets and profiles I found often fell short: they ended up looking either like a parody of the beloved film or something so far "
@@ -158,11 +161,11 @@ S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Classic Slide", "Exposure -0.33 (tone is left to the profile, which is measured)", "Kodachrome was usually exposed a little under for density and color (common practice). No added sharpness since Release 2.3 - see Sharpness under Principles."],
   ["KC Old Lens", "Lens distortion -4, lens vignetting -15; Texture -5, Clarity 0; Glow: Diffusion 30, Range 25, Spread 75", "Uncoated 1940s lenses: mild barrel distortion, corner falloff, slightly softer detail (Texture -5, set rather than added - apply after KC Classic Slide) and a soft glow around bright areas (veiling flare). Glow needs Lightroom Classic 16."],
   ["KC Projector Fading 20 min", "Color Grading: highlight and global wheels hue 97, saturation 11 / 4; luminance highlights +15, global +9, midtones -1. The effect is linear in projection time: Amount 50 = about 10 min, 150 = about 30 min, 200 = about 40 min", "Projector fading, from Wilhelm's measured loss of Kodachrome's magenta dye (1993, ch. 6): light tones turn green, pale skies teal, shadows barely change. 20 minutes is Wilhelm's limit for critical viewing; side by side the change shows from about 10. Optional - the profiles show unfaded slides. Apply after the profile."],
-  ["KC Grain", "Grain Amount 21, Size 14, Roughness 50; a highlight mask (luminance range) lowers it in the brightest tones", "Kodachrome 64's grain as Kodak measured it (RMS granularity 10, E-55), matched at mid-gray on a file of about 24 MP; Kodachrome 25's (9) is too close to tell apart. Film grain fades in the highlights; Lightroom's does not, hence the mask. Barely visible at 100 % - a touch of analog texture. Optional; raise Amount for more. One preset for every file size is a choice: at this grain size Lightroom shows it about 36 % stronger on 12 MP files and 16 % weaker on 42 MP files, so use Amount 15 or 25 there to match."],
-  ["KC Film Sharpness", "A mask over every tone with Sharpness -51", "Kodachrome 25 / 64's sharpness on a 35 mm frame, from Kodak's MTF data: removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did. Made for files of about 24 MP - Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP. Goes well with KC Grain. Included in the K25 / K64 slide recipes; applying it again does not add a second mask. Optional; no sharpness data exist for earlier Kodachrome."],
+  ["KC Grain 35mm", "Grain Amount 21, Size 14, Roughness 50; a highlight mask (luminance range) lowers it in the brightest tones", "Kodachrome 64's grain as Kodak measured it (RMS granularity 10, E-55), matched at mid-gray on a file of about 24 MP; Kodachrome 25's (9) is too close to tell apart. Film grain fades in the highlights; Lightroom's does not, hence the mask. Barely visible at 100 % - a touch of analog texture. Optional; raise Amount for more. One preset for every file size is a choice: at this grain size Lightroom shows it about 36 % stronger on 12 MP files and 16 % weaker on 42 MP files, so use Amount 15 or 25 there to match."],
+  ["KC Film Sharpness", "A mask over every tone with Sharpness -51", "Kodachrome 25 / 64's sharpness on a 35 mm frame, from Kodak's MTF data: removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did. Made for files of about 24 MP - Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP. Goes well with KC Grain 35mm. Included in the K25 / K64 slide recipes; applying it again does not add a second mask. Optional; no sharpness data exist for earlier Kodachrome."],
   ["KC Fill Flash", "A mask: Depth Range (near subjects) intersected with a large radial; Exposure +0.77, Shadows +85, no color change", "An on-camera fill flash about half a stop under the ambient light: +0.77 is the light it adds where the sun already falls, and the shadows on the subject rise more, as added light does. Neutral, as flash on daylight film is. A photo technique, not film data; strength chosen in test photos. On a scene with no near subject the foreground gets the light. Needs a recent Lightroom with Depth Range masking. Flash power: the Fill Flash mask's Amount slider in the Masking panel. A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo."],
-  ["KC Reset All", "Returns everything the KC presets set to default, grain, glow and fading included", "Leaves profile, white balance and masks alone (delete a KC Grain, KC Fill Flash or KC Film Sharpness mask in the Masking panel)."],
-  ["Print presets (4)", "Tone curve, saturation, a few color tweaks", "See next section. KC Reset Print clears them."]],
+  ["KC Reset All", "Returns everything the KC presets set to default, grain, glow and fading included", "Leaves profile, white balance and masks alone (delete a KC Grain 35mm, KC Fill Flash or KC Film Sharpness mask in the Masking panel)."],
+  ["Print presets (5)", "Tone curve, saturation, a few color tweaks; KC Edge Burn: post-crop vignette", "See next section. KC Reset Print clears them."]],
   [1.35, 2.55, 3.1]))
 P("Not included, on purpose: a Daylight white-balance preset (Lightroom's own Daylight setting does it - Quick start, step 2) "
   "and separate crisp/old-lens/tone presets (they pulled against each other).")
@@ -170,17 +173,17 @@ P("Era recipes", H1)
 P("Which combination fits a slide from a given decade. Apply the pieces yourself, or use the one-click recipe "
   "(group <b>Kodachrome Recipes (KC)</b>), which applies the profile and presets together.")
 S.append(tbl([["Your slide is from...", "Profile", "Presets", "One-click recipe"],
-  ["1939 to ~1946 (uncoated lenses)", "1939-1954 KC Slide", "KC Old Lens + KC Classic Slide + KC Grain", "KC 1940s Slide"],
-  ["1940s sheet film (4x5 portraits, studio)", "1938-1951 KC Sheet", "KC Grain", "KC 1940s Sheet Film"],
-  ["1950s, to 1954 (coated lenses)", "1939-1954 KC Slide", "KC Classic Slide + KC Grain", "KC 1950s Slide"],
-  ["1950s-60s family album print", "1939-1954 KC Slide", "KC Internegative Print + KC Grain", "KC 1950s-60s Album Print"],
-  ["1955-1973 (Kodachrome, II, X)", "1955-1973 KC Slide", "KC Classic Slide + KC Grain", "KC 1955-1973 Slide"],
-  ["1974-2010, Kodachrome 25", "1974-2010 KC Slide K25", "KC Classic Slide + KC Grain + KC Film Sharpness", "KC 1974-2010 K25 Slide"],
-  ["1974-2010, Kodachrome 64", "1974-2010 KC Slide K64", "KC Classic Slide + KC Grain + KC Film Sharpness", "KC 1974-2010 K64 Slide"],
-  ["1960s-70s lab print", "1955-1973 KC Slide", "KC Type R Print + KC Grain", "KC 1960s-70s Lab Print"],
-  ["1970s gallery print (K25 or K64)", "1974-2010 KC Slide K25 or K64", "KC Gallery Print + KC Grain", "KC 1970s Gallery Print K25 / K64"]],
+  ["1939 to ~1946 (uncoated lenses)", "1939-1954 KC Slide", "KC Old Lens + KC Classic Slide + KC Grain 35mm", "KC 1940s Slide"],
+  ["1940s sheet film (4x5 portraits, studio)", "1938-1951 KC Sheet", "KC Grain 35mm", "KC 1940s Sheet Film"],
+  ["1950s, to 1954 (coated lenses)", "1939-1954 KC Slide", "KC Classic Slide + KC Grain 35mm", "KC 1950s Slide"],
+  ["1950s-60s family album print", "1939-1954 KC Slide", "KC Internegative Print + KC Grain 35mm", "KC 1950s-60s Album Print"],
+  ["1955-1973 (Kodachrome, II, X)", "1955-1973 KC Slide", "KC Classic Slide + KC Grain 35mm", "KC 1955-1973 Slide"],
+  ["1974-2010, Kodachrome 25", "1974-2010 KC Slide K25", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness", "KC 1974-2010 K25 Slide"],
+  ["1974-2010, Kodachrome 64", "1974-2010 KC Slide K64", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness", "KC 1974-2010 K64 Slide"],
+  ["1960s-70s lab print", "1955-1973 KC Slide", "KC Type R Print + KC Grain 35mm", "KC 1960s-70s Lab Print"],
+  ["1970s gallery print (K25 or K64)", "1974-2010 KC Slide K25 or K64", "KC Gallery Print + KC Grain 35mm", "KC 1970s Gallery Print K25 / K64"]],
   [1.75, 1.75, 2.0, 1.5]))
-P("Recipes overwrite the profile and every KC slider (slide, lens, glow, grain and print). Every recipe includes KC Grain and its "
+P("Recipes overwrite the profile and every KC slider (slide, lens, glow, grain and print). Every recipe includes KC Grain 35mm and its "
   "highlight mask; applying a second recipe adds a second mask (delete extras in the Masking panel). KC 1940s Slide includes KC Old Lens's glow "
   "(Lightroom Classic 16). For slides from about 1953-57 try both 1939-1954 and 1955-1973: the change between them falls in the "
   "mid 1950s and cannot be dated to the year.")
@@ -189,9 +192,10 @@ P("Slides were made to be projected. A print from a slide was a second process w
 S.append(tbl([["Print preset", "Process and era", "Look", "How the settings were chosen"],
   ["KC Gallery Print", "An exhibition print from the slide, 1946-2011 - a generic look, not one material.", "Deep but open blacks, firm mid-tones, gentle highlight shoulder, neutral paper white.", "Tone curve fitted to 203 museum prints (161 dye transfers, 42 Cibachromes); saturation +5; no other color change."],
   ["KC Type R Print", "Direct reversal color paper, 1954 on - the standard lab print from a slide.", "Contrasty, less deep black, slightly orange yellows, muddier greens.", "Print model contrast 1.2, black density ~2.2; yellow hue -6, green saturation -8."],
-  ["KC Internegative Print", "Drugstore/lab print via a copy negative, 1950s on.", "Flat, muddy shadows, dull whites, muted color.", "Low-contrast curve (about 0.85), set by hand; saturation -12, yellow/green tweaks."]],
+  ["KC Internegative Print", "Drugstore/lab print via a copy negative, 1950s on.", "Flat, muddy shadows, dull whites, muted color.", "Low-contrast curve (about 0.85), set by hand; saturation -12, yellow/green tweaks."],
+  ["KC Edge Burn", "Darkroom edge burning, with any print preset.", "Edges and corners a little darker, following the crop (Color Priority, so hues hold).", "Post-Crop Vignette -15, the same as T-MAX 100's and Gold 200's edge burn. A printing technique and a matter of taste, not film data: use its Amount slider."]],
   [1.25, 1.85, 1.9, 2.0]))
-P("Why a print preset looks the way it does, and how the print methods differ: Printing Kodachrome in depth, in Part 2.")
+P("KC Reset Print clears the print presets and KC Edge Burn. Why a print preset looks the way it does, and how the print methods differ: Printing Kodachrome in depth, in Part 2.")
 P("Using the LUTs in other apps", H1)
 P("The folder <b>LUTs (cube)</b> holds the five profiles as .cube files, for photo editors and video tools that read LUTs, in three versions: "
   "<b>sRGB</b> (the files at the top of the folder - also right for Rec.709 video), <b>Display P3</b> and <b>ProPhoto</b> (subfolders). "
@@ -228,7 +232,7 @@ for t in ["<b>Photoshop:</b> Layer &gt; New Adjustment Layer &gt; Color Lookup, 
 kl0 = len(S)
 P("Tips and known limits", H1)
 for t in ["Lightroom presets set fixed values: applying one again changes nothing, and it replaces your own values for the same sliders.",
-          "A preset cannot delete a mask. KC Grain and every era recipe add a \"Grain highlights\" mask (earlier releases' grain presets added one too), KC Fill Flash a \"Fill Flash\" mask, and KC Film Sharpness and the K25 / K64 slide recipes a \"Film sharpness\" mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
+          "A preset cannot delete a mask. KC Grain 35mm and every era recipe add a \"Grain highlights\" mask (earlier releases' grain presets added one too), KC Fill Flash a \"Fill flash\" mask, and KC Film Sharpness and the K25 / K64 slide recipes a \"Film sharpness\" mask; to remove one, delete it in the Masking panel (KC Reset All resets the sliders only). Photos edited with KC Old Lens before Release 1.28 still carry its old mask; delete that too.",
           "Resets also clear your own edits to the same sliders.",
           "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes. Exception: keep 1956-2010 KC Slide (no longer included) if photos you edited with it should keep their look.",
           "Era recipes overwrite the profile and every KC slider.",
@@ -257,7 +261,7 @@ for t in ["faded by projection, which turns light skies teal;",
 P("The profiles follow Kodak's film data and archive measurements instead: a typical clear sky sits slightly toward violet compared with a "
   "modern camera, and turns teal only as the sky gets brighter, as the film did. If you want the faded-slide look, use KC Projector Fading 20 min.")
 P("Why is the grain so subtle?", Q)
-P("Kodachrome was famously fine-grained. KC Grain sets the grain at its measured strength (Kodak's data, for a file of about 24 MP), which is "
+P("Kodachrome was famously fine-grained. KC Grain 35mm sets the grain at its measured strength (Kodak's data, for a file of about 24 MP), which is "
   "barely visible at 100 % - in testing it needed about three times that strength to show at a full-screen view. It still adds a little "
   "analog texture that a clean digital file lacks. If you want visible grain, raise the preset's Amount.")
 P("I like the projector-fading look, but I want more or less than 20 minutes of projection.", Q)

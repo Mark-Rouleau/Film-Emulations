@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.40">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.41">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -27,6 +27,12 @@
    crs:HueAdjustmentYellow="0"
    crs:SaturationAdjustmentGreen="0"
    crs:HueAdjustmentRed="0"
+   crs:PostCropVignetteAmount="0"
+   crs:PostCropVignetteMidpoint="+50"
+   crs:PostCropVignetteFeather="+50"
+   crs:PostCropVignetteRoundness="0"
+   crs:PostCropVignetteStyle="+1"
+   crs:PostCropVignetteHighlightContrast="0"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
@@ -40,7 +46,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used. Also clears your own edits to these. Profile untouched. Version 2.3.</rdf:li>
+     <rdf:li xml:lang="x-default">Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used, post-crop vignette (KC Edge Burn). Also clears your own edits to these. Profile untouched. Version 2.4.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>

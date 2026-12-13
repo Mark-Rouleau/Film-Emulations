@@ -1,4 +1,4 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.3 = make_presets 1.40; 1.39 kept as make_presets_v1.39.py, 1.38 as make_presets_v1.38.py, 1.37 as make_presets_v1.37.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.4 = make_presets 1.41; 1.40 kept as make_presets_v1.40.py, 1.39 kept as make_presets_v1.39.py, 1.38 as make_presets_v1.38.py, 1.37 as make_presets_v1.37.py,
 1.36 as make_presets_v1.36.py,
 1.35 as make_presets_v1.35.py,
 1.34 as make_presets_v1.34.py,
@@ -8,6 +8,13 @@
 1.30 as make_presets_v1.30.py).
 1.37 (2026-12-06): RELEASE "2.2" (2.1.1 was prepared but not released; its changes ship in 2.2 with the new 1962-1973
 KC Slide); version stamp and generator label only.
+1.41 (2026-12-13): preset names normalized across the films (Mark, 2026-12-13: "yes"; project note
+claude/preset-normalization.md): KC Grain becomes "KC Grain 35mm" (file KC_Grain_35mm.xmp; same internal and mask IDs -
+LEGACY_UUID_NAME - so it replaces KC Grain on import; Kodachrome's grain data and the 24 MP strength are for a 35 mm frame, as
+the other films' "Grain 35mm"); new KC Edge Burn in "Kodachrome Prints (KC)" (TMax100 Edge Burn's Post-Crop Vignette,
+VIGNETTE layer: darkroom edge burning for the prints, a printing technique and a matter of taste, not film data); KC Reset Print
+and KC Reset All also reset the post-crop vignette (their internal IDs pinned in PIN_UUID, since the ID is otherwise the MD5 of
+name + settings); the fill-flash mask is named "Fill flash" (sentence case, as every other mask). RELEASE "2.4".
 1.40 (2026-12-12): new KC Film Sharpness - a mask over every tone (Luminance Range 0-1, written from the Lightroom-saved
 grain-mask template) with Sharpness -51: Kodak's E-55 MTF for Kodachrome 25 / 64 on a 35 mm frame across a ~24 MP file, fitted to
 Mark's exports of the sharpness chart (fit_mask 0.1: rms error x1.07 K25 / x1.15 K64 vs x2.0-2.2 for Lightroom's default
@@ -61,8 +68,8 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
-RELEASE = "2.3"            # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
-LABEL = "make_presets.py 1.40"   # 1.40
+RELEASE = "2.4"            # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
+LABEL = "make_presets.py 1.41"   # 1.41
 RESETS = ("KC Reset All", "KC Reset Print")   # 1.35: no Amount slider
 from pathlib import Path
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -88,6 +95,9 @@ OPTIC = {"LensManualDistortionAmount": "0", "VignetteAmount": "0", "VignetteMidp
 # .29 vs .27); Amount scales linearly (K64 21, K25 19). Global only - Lightroom grain stays nearly flat across tones,
 # film grain fades in the highlights (to ~45% at Y .90); a highlight mask needs a Lightroom-saved example first.
 GRAIN = {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"}
+# 1.41: VIGNETTE layer = Post-Crop Vignette (KC Edge Burn; reset by KC Reset Print and KC Reset All). Defaults as TMax100 Reset writes them.
+VIGNETTE = {"PostCropVignetteAmount": "0", "PostCropVignetteMidpoint": "+50", "PostCropVignetteFeather": "+50",
+            "PostCropVignetteRoundness": "0", "PostCropVignetteStyle": "+1", "PostCropVignetteHighlightContrast": "0"}
 # 1.31 (Release 1.32): grain in file-size tiers, as T-MAX (Mark chose tiers over Amount guidance). Lightroom scales grain with image
 # size only partly: at the same viewing size a setting looks x1.36 stronger at 12 MP and x0.84 at 42 MP than at 24 MP (T-MAX's
 # measurement of Lightroom, tmax100/grain/mp_grain_measured.json; factors as tmax100/grain.py _tier_factor: 12 MP x0.7328,
@@ -97,6 +107,7 @@ MP_TIERS = [("12MP", 0.7328, "files up to about 16 MP"), ("24MP", 1.0, "files of
 GRAIN_FILMS = [("K64", 21, -0.09, "Kodachrome 64", 10)]   # 1.32: K25 (19, -0.08, RMS 9) merged into K64 - see the docstring
 LEGACY_UUID_NAME = {"KC Grain 24MP": "KC Grain K64", "KC Grain 12MP": "KC Grain K64 12MP", "KC Grain 42MP": "KC Grain K64 42MP"}   # 1.32: IDs of the K64 versions
 LEGACY_UUID_NAME["KC Grain"] = "KC Grain K64"   # 1.34: the single preset keeps the 24 MP / K64 ID, so it replaces either on upgrade
+LEGACY_UUID_NAME["KC Grain 35mm"] = "KC Grain K64"   # 1.41: renamed from KC Grain, same internal and mask IDs
 GRAIN_TIERS = {}
 for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
     for _t, _k, _range in MP_TIERS:
@@ -109,13 +120,13 @@ for _f, _amt, _loc, _film, _rms in GRAIN_FILMS:
             f"does (to about half in the brightest tones); applying a grain preset twice adds a second mask. Grain layer.",
             {"GrainAmount": str(_a), "GrainSize": "14", "GrainFrequency": "50", "_rangemask": ("0.660000 0.950000 1.000000 1.000000", f"{_l:.2f}")})
 # 1.34: one preset, the 24 MP tier only (Mark: "just do one size, hovering around the 24 mp range")
-GRAIN_ONE = {"KC Grain": ("Kodachrome (KC)",
-    "Kodachrome grain, measured: matches Kodak's RMS granularity for Kodachrome 64 (10, E-55) at mid-gray on a file of about "
+GRAIN_ONE = {"KC Grain 35mm": ("Kodachrome (KC)",   # 1.41: was "KC Grain"
+    "Kodachrome grain for a 35 mm slide, measured: matches Kodak's RMS granularity for Kodachrome 64 (10, E-55) at mid-gray on a file of about "
     "24 MP. Kodachrome 25 (9) is about 11 % finer, below the smallest difference visible in a picture (about 15 %, Kodak research), "
     "so this preset covers both. At this grain size Lightroom shows the same setting about 36 % stronger on a 12 MP file and 16 % "
     "weaker on a 42 MP file (measured); one preset for every file size is a choice for simplicity - use Amount 15 for 12 MP or 25 for 42 MP to match. A luminance-range mask fades the grain in the highlights as film does (to about half in the "
     "brightest tones); applying it twice adds a second mask. Subtle on purpose: at the film's real strength it is barely visible "
-    "at 100 %. Optional - the profiles look right without it. KC Reset All sets grain back to 0 (delete the mask in the Masking panel). Grain layer.",
+    "at 100 %. Optional - the profiles look right without it. KC Reset All sets grain back to 0 (delete the mask in the Masking panel). Named KC Grain before Release 2.4 (same internal ID). Grain layer.",
     GRAIN_TIERS["KC Grain 24MP"][2])}
 # 1.29: GLOW layer (LrC 16). Off = amount 0; other values inert at amount 0.
 GLOW = {"Glow": "0", "GlowRange": "50", "GlowSpread": "50", "GlowWarmth": "0", "GlowStyle": "0", "GlowDirection": "0", "GlowDirectionalSoftness": "50"}
@@ -238,7 +249,7 @@ P = {
   "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
-  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain, KC Fill Flash or KC Film Sharpness mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW}),
+  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, post-crop vignette (KC Edge Burn), exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain 35mm, KC Fill Flash or KC Film Sharpness mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW, **VIGNETTE}),
   "KC Gallery Print": (GP, "Exhibition print from a Kodachrome slide: a generic gallery-print look, not one specific material. Deep but open blacks, firm mid-tones, a gentle shoulder, neutral paper white; colors as the slide apart from a slight saturation lift (a judgment). Tone curve fitted to scans of 203 museum prints (161 dye transfers, 42 Cibachromes), so it includes how museums photograph prints. Ilford's published figures for Ilfochrome point to a print closer to the slide than this. Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 11), (16, 16), (32, 28), (64, 54), (96, 89), (128, 133), (160, 174), (192, 204), (224, 225), (240, 240), (255, 249)],
             Saturation="+5")),
@@ -248,17 +259,22 @@ P = {
   "KC Internegative Print": (GP, "Drugstore/lab C-print from a slide via an internegative: low contrast (gamma ~0.85), muddy lifted shadows, dull highlights, muted color, orange-leaning yellow muddying greens (color tweaks a judgment). Curve hand-set around print_model.py gamma 0.85 (the model can't hold mid-gray and paper white together at that gamma). Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 43), (32, 56), (64, 79), (96, 112), (128, 141), (160, 170), (192, 198), (224, 219), (255, 239)],
             Saturation="-12", HueAdjustmentYellow="-6", SaturationAdjustmentGreen="-10")),
-  "KC Reset Print": (GP, "Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used. Also clears your own edits to these. Profile untouched.", dict(PRINT)),
+  # 1.41: KC Edge Burn - TMax100 Edge Burn's setting (tmax100/extras.py BURN), for the prints
+  "KC Edge Burn": (GP, "Darkroom edge burning for a print: edges and corners a little darker, following the crop (Post-Crop Vignette, Color Priority, so hues hold), as printers gave a print's borders extra exposure to hold the eye in the frame. The same setting as TMax100 Edge Burn and G200 Edge Burn. A printing technique and a matter of taste, not film data; use the Amount slider. Replaces your post-crop vignette; KC Reset Print undoes it. Print layer.",
+      layer(VIGNETTE, PostCropVignetteAmount="-15", PostCropVignetteMidpoint="+30", PostCropVignetteFeather="+80", PostCropVignetteStyle="+2")),
+  "KC Reset Print": (GP, "Print layer back to default: tone curve Linear, Saturation, Vibrance, HSL used, post-crop vignette (KC Edge Burn). Also clears your own edits to these. Profile untouched.", {**PRINT, **VIGNETTE}),
 }
 # 1.39 (Release 2.3): presets and recipes whose settings changed keep their 2.1.1 internal IDs, so Lightroom replaces them on
 # import instead of adding a second copy (the ID is otherwise the MD5 of name + settings).
 PIN_UUID = {"KC Classic Slide": "109A5C4DED1FBE6E68A93514C1EA260A", "KC Old Lens": "13A91E96C9934BA8926663D4CC684D41",
             "KC 1940s Slide": "5915C55B98E3D5BD32977507A667AE58", "KC 1950s Slide": "8E880447CFB15BFC92B5FA93013B5F17",
             "KC 1955-1973 Slide": "10314C9E0EB6838F02CBC2ACC20ACD02", "KC 1974-2010 K25 Slide": "87E228C54078F7408731B9A14978823D",
-            "KC 1974-2010 K64 Slide": "ABFE5EA4ED6D8E29DAEFEF70B2F6D460"}
+            "KC 1974-2010 K64 Slide": "ABFE5EA4ED6D8E29DAEFEF70B2F6D460",
+            "KC Reset All": "04C01F33CAAC6505D6F9936F75EC594C", "KC Reset Print": "8CD5848629DF36856C7EB0DA9E55B5E5"}   # 1.41: settings gained the vignette
 for name, (grp, desc, s) in P.items():
     ks = set(s) - {"_mask", "_rangemask"}
-    assert len(name) <= 30 and ks in (set(SLIDE), set(PRINT), set(OPTIC), set(GRAIN), set(SLIDE) | set(PRINT) | set(OPTIC), set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN), set(OPTIC) | set(GLOW), set(OPTIC) | set(GLOW) | {'Texture', 'Clarity2012'}, set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN) | set(GLOW), set(SLIDE) | set(PRINT) | set(FADE) | set(OPTIC) | set(GRAIN) | set(GLOW), set(FADE)), name   # 1.31: recipes keep the first, Reset All the second
+    assert len(name) <= 30 and ks in (set(SLIDE), set(PRINT), set(OPTIC), set(GRAIN), set(SLIDE) | set(PRINT) | set(OPTIC), set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN), set(OPTIC) | set(GLOW), set(OPTIC) | set(GLOW) | {'Texture', 'Clarity2012'}, set(SLIDE) | set(PRINT) | set(OPTIC) | set(GRAIN) | set(GLOW), set(SLIDE) | set(PRINT) | set(FADE) | set(OPTIC) | set(GRAIN) | set(GLOW), set(FADE),
+                                      set(VIGNETTE), set(PRINT) | set(VIGNETTE), set(SLIDE) | set(PRINT) | set(FADE) | set(OPTIC) | set(GRAIN) | set(GLOW) | set(VIGNETTE)), name   # 1.31: recipes keep the first, Reset All the second
     assert len(name) <= 30
     uuid = PIN_UUID.get(name) or hashlib.md5((name + repr(sorted(s.items()))).encode()).hexdigest().upper()
     s = dict(s); curve = s.pop("_curve", None); mk = s.pop("_mask", None); rm = s.pop("_rangemask", None)
@@ -354,7 +370,7 @@ FILL_DESC = ("Fill flash: light added to near subjects, falling off toward the f
              "parts of the subject more, as added light does. No color change: flash on daylight film is neutral. A photo technique, not "
              "film data; strength chosen in test photos. The mask intersects Depth Range (the nearest part of each photo's depth, so on a "
              "scene with no near subject the foreground gets the light) with a large radial; needs a recent Lightroom "
-             "with Depth Range masking (made in Lightroom Classic 16). Flash power: the Fill Flash mask's Amount slider in the Masking panel (lower for a weaker flash, higher for a stronger one). A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.")
+             "with Depth Range masking (made in Lightroom Classic 16). Flash power: the Fill flash mask's Amount slider in the Masking panel (lower for a weaker flash, higher for a stronger one). A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill flash mask in the Masking panel.")
 def fill_flash_xmp(name, grp, desc, key):
     """Mark's Lightroom-saved preset with only name, group, description, IDs, mask Amount, local Exposure / Shadows / Temperature and
     the radial's Left / Right replaced (each replacement must match exactly once)."""
@@ -366,7 +382,7 @@ def fill_flash_xmp(name, grp, desc, key):
                  ('crs:MaskSyncID="B38575C835E91B40A73D12F5A7A57757"', f'crs:MaskSyncID="{h("r")}"'),
                  ('>KC Flash Photography<', f'>{name}<'), ('>Kodachrome (KC)<', f'>{grp}<'),
                  ('crs:CorrectionAmount="1.33"', 'crs:CorrectionAmount="1"'),
-                 ('crs:CorrectionName="Flash Photography"', 'crs:CorrectionName="Fill Flash"'),
+                 ('crs:CorrectionName="Flash Photography"', 'crs:CorrectionName="Fill flash"'),   # 1.41: sentence case
                  ('crs:LocalExposure2012="0.25"', f'crs:LocalExposure2012="{FILL_EXP / 4:.6f}"'),
                  ('crs:LocalShadows2012="0"', f'crs:LocalShadows2012="{FILL_SHADOWS / 100:.2f}"'),
                  ('crs:LocalTemperature="0.2"', 'crs:LocalTemperature="0"'),

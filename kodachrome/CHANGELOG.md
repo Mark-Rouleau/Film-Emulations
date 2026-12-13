@@ -2,6 +2,28 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.4 (December 13, 2026)
+
+```
+ * Preset names normalized across the four films (Mark, 2026-12-13: "yes" to the rule "<prefix> <role> [format]
+   [camera]"; project note claude/preset-normalization.md). KC Grain -> KC Grain 35mm (file KC_Grain_35mm.xmp; same
+   internal and mask IDs, src/make_presets.py LEGACY_UUID_NAME), as Gold 200's and T-MAX's "Grain 35mm": Kodachrome's
+   grain data and the preset's strength are for a 35 mm frame. The recipes read its settings under the new name and say
+   "Includes KC Grain 35mm" (src/make_recipes.py 1.31, 1.30 kept); recipe settings and IDs unchanged.
+ * NEW KC Edge Burn (group "Kodachrome Prints (KC)"; Mark: "yes" to replicating T-MAX's edge burn for the Kodachrome
+   prints, open item 31): TMax100 Edge Burn's Post-Crop Vignette (Amount -15, Midpoint 30, Feather 80, Roundness 0,
+   Color Priority), Amount slider; a new VIGNETTE layer. A printing technique and a matter of taste, not film data.
+ * KC Reset Print and KC Reset All also reset the post-crop vignette. Their internal IDs are pinned (PIN_UUID), since
+   the ID is otherwise the MD5 of name + settings and would have changed.
+ * KC Fill Flash: its mask is named "Fill flash" (sentence case, as every other mask); description follows.
+ * make_presets 1.41 (1.40 kept; RELEASE "2.4"). Guide 1.66 (1.65 kept): KC Grain 35mm in the text, KC Edge Burn rows,
+   the "Fill flash" mask tip; the subtitle said "Release 2.1.1" in 2.2-2.3 and now names the release.
+ * Compared file by file with the kodachrome-v2.3 release: profiles and LUTs identical; KC Grain -> KC Grain 35mm
+   (name and description only), KC Reset All / KC Reset Print (vignette lines and description), KC Fill Flash (mask
+   name and description) and the new KC Edge Burn; every other preset and recipe differs only in the version stamp,
+   generator label and (recipes) the grain preset's name; all internal IDs kept.
+```
+
 ## Repository only (December 12, 2026, no release)
 
 ```

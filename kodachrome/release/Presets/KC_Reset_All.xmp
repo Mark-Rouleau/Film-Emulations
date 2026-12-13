@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.40">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.41">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -58,6 +58,12 @@
    crs:GlowStyle="0"
    crs:GlowDirection="0"
    crs:GlowDirectionalSoftness="50"
+   crs:PostCropVignetteAmount="0"
+   crs:PostCropVignetteMidpoint="+50"
+   crs:PostCropVignetteFeather="+50"
+   crs:PostCropVignetteRoundness="0"
+   crs:PostCropVignetteStyle="+1"
+   crs:PostCropVignetteHighlightContrast="0"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
@@ -71,7 +77,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain, KC Fill Flash or KC Film Sharpness mask in the Masking panel. Profile and white balance untouched. Version 2.3.</rdf:li>
+     <rdf:li xml:lang="x-default">Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, post-crop vignette (KC Edge Burn), exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain 35mm, KC Fill Flash or KC Film Sharpness mask in the Masking panel. Profile and white balance untouched. Version 2.4.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>

@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.3 (December 12, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.4 (December 13, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -8,15 +8,35 @@ CONTENTS
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (7): KC Classic Slide, KC Old Lens, KC Grain, KC Film Sharpness,
+ Presets\   "Kodachrome (KC)" (7): KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness,
             KC Projector Fading 20 min, KC Fill Flash, KC Reset All
-            "Kodachrome Prints (KC)" (4): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Reset Print
+            "Kodachrome Prints (KC)" (5): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Edge Burn,
+            KC Reset Print
  Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
  in subfolders - see the guide's section on the LUTs),
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 2.3
+ * Preset names now follow one pattern across the four films in this project (prefix, role, then format or camera):
+   KC Grain is now KC Grain 35mm (same settings and internal ID - Lightroom replaces it; file KC_Grain_35mm.xmp). The
+   recipes name it in their descriptions; their settings and IDs are unchanged.
+ * NEW KC Edge Burn (group "Kodachrome Prints (KC)"): darkroom edge burning for a print - edges and corners a little
+   darker, following the crop (Post-Crop Vignette, Color Priority). The same setting as T-MAX 100's and Gold 200's edge
+   burn. A printing technique and a matter of taste, not film data; use its Amount slider.
+ * KC Reset Print and KC Reset All also reset the post-crop vignette (KC Edge Burn); same internal IDs.
+ * KC Fill Flash's mask is now named "Fill flash" (as the other masks: "Grain highlights", "Film sharpness").
+ * Guide 1.66: the new names and the KC Edge Burn row; its subtitle now says the right release.
+ * Profiles, LUTs and every other preset and recipe setting unchanged; descriptions end "Version 2.4."
+
+UPGRADING FROM 2.3
+ 1. Close Lightroom. In your Camera Raw Settings folder DELETE KC_Grain.xmp (KC Grain 35mm replaces it).
+ 2. Start Lightroom and import every file in Presets\ and Recipes\ again (replace when asked). Profiles and LUTs:
+    nothing to do. Replace the guide.
+ FROM 2.1.1: also follow the 2.3 steps below.
+
+---- Release 2.3 notes ----
 CHANGED SINCE 2.1.1 (2.2 was built and withdrawn before release, so the number is skipped)
  * CHANGED 1955-1973 KC Slide: colors below the midtones keep their saturation as they darken, as Kodak's film data
    shows - slide film makes a color darker by adding dye, so a red in shade stays a deep red. In 2.1.1 this profile let
