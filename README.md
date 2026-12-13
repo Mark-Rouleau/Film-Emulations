@@ -11,10 +11,14 @@ repository "MIT" from the code license file; that label covers the code only. De
 
 | Film | Folder | Current release | What you get |
 |---|---|---|---|
-| Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.1 (December 12, 2026) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, acutance, no-AA sharpening, edge burn, fill flash and reset presets, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
-| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.3 (December 12, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 11 presets (one grain, a fill flash, film sharpness), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
-| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.1 (December 12, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), 3 grain presets (35 mm, 120, off; tone-dependent), a fill-flash preset, a film-sharpness preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
-| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 2.0 (December 12, 2026) | 2 profiles "TC-Print" and "TC-Theater" (wide color), built on Technicolor's own 1938-39 dye curves, .cube LUTs in sRGB, Display P3 and ProPhoto, 4-page guide |
+| Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.2 (December 13, 2026) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, film sharpness for cameras with and without an anti-aliasing filter, edge burn, fill flash and reset presets, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
+| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.4 (December 13, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 12 presets (grain, fill flash, film sharpness, print looks with an edge burn, resets), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
+| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.2 (December 13, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), grain presets for 35 mm and 120 (tone-dependent), film sharpness (plus a 120 setting for cameras with an anti-aliasing filter), fill flash, edge burn and reset presets, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
+| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 2.1 (December 13, 2026) | 2 profiles "TC-Print" and "TC-Theater" (wide color), built on Technicolor's own 1938-39 dye curves, a fill-flash preset, .cube LUTs in sRGB, Display P3 and ProPhoto, 4-page guide |
+
+Preset names follow one pattern in every film (December 13, 2026): prefix (KC, G200, TMax100, TC), role (Fill Flash,
+Grain, Film Sharpness, Edge Burn, Reset), then the negative format (35mm, 120) or camera type (No-AA, AA) where a
+preset depends on it, e.g. "G200 Grain 120", "TMax100 Film Sharpness No-AA". Preset files are named after their presets.
 
 ## How the films were made
 
