@@ -98,6 +98,15 @@ Revision history
   1.9  2026-12-12  new G200 Film Sharpness (Gold 200 1.1): global Sharpening 0 / 1.0 / 25 + Texture +30, no mask - see
                    film_sharpness_xmp and tools/fit_film_sharpness.py 1.0. Grain and fill-flash presets unchanged.
                    Kept as old/presets_1.8.py (1.8's code; this file adds only the new preset).
+  1.10 2026-12-13  preset names normalized across the films (Mark, 2026-12-13: "yes"; project note
+                   claude/preset-normalization.md): G200 Grain Off becomes G200 Reset (same internal ID, key "G200 Grain Off")
+                   and also resets Texture, Sharpening (40 / 1.0 / 25) and Post-Crop Vignette, so it undoes every Gold 200
+                   preset's global settings; new G200 Edge Burn (TMax100 Edge Burn's settings, a printing technique, not film
+                   data); new G200 Film Sharpness 120 AA (Sharpening 30 / 1.0 / 25 + Texture +28: 120 negatives on cameras with
+                   an anti-aliasing filter, the one case where G200 Film Sharpness did worse than Lightroom's default -
+                   tools/fit_film_sharpness.py 1.1 --120-aa); the fill-flash mask is named "Fill flash" (sentence case, as
+                   every other mask). Global-setting presets share one writer, global_xmp (film_sharpness_xmp kept). presets()
+                   now returns the grain presets only. Kept as old/presets_1.9.py.
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -242,10 +251,7 @@ def presets():
                 out[name] = (desc, {"GrainAmount": f"{base:.0f}", "GrainSize": str(SIZE),
                                     "GrainFrequency": str(FREQUENCY), "_local": local, "_mid": round(mid, 2), "_paper": paper,
                                     "_key": key})
-    out["G200 Grain Off"] = ("Grain back to default (Amount 0). Also clears your own grain settings. It cannot remove masks: "
-                             "delete the 'Grain ...' masks in the Masking panel. Profile untouched.",
-                             {"GrainAmount": "0", "GrainSize": "25", "GrainFrequency": "50"})
-    return out
+    return out                                      # 1.10: G200 Grain Off became G200 Reset (GLOBAL_PRESETS)
 
 
 def _id(s):
@@ -340,7 +346,7 @@ def write_preset(folder, name, desc, settings, version):
    crs:PresetType="Normal"
    crs:Cluster=""
    crs:UUID="{_id(key)}"{amount2}
-   crs:SupportsAmount="{'False' if name == 'G200 Grain Off' else 'True'}"
+   crs:SupportsAmount="True"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
    crs:SupportsHighDynamicRange="True"
@@ -396,7 +402,7 @@ FILL_DESC = ("Fill flash: light added to near subjects, falling off toward the f
              "parts of the subject more, as added light does. No color change: flash on daylight film is neutral. A photo technique, not "
              "film data; strength chosen in test photos. The mask intersects Depth Range (the nearest part of each photo's depth, so on a "
              "scene with no near subject the foreground gets the light) with a large radial; needs a recent Lightroom with Depth Range "
-             "masking (made in Lightroom Classic 16). Flash power: the Fill Flash mask's Amount slider in the Masking panel (lower for a weaker flash, higher for a stronger one). A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill Flash mask in the Masking panel.")
+             "masking (made in Lightroom Classic 16). Flash power: the Fill flash mask's Amount slider in the Masking panel (lower for a weaker flash, higher for a stronger one). A starting point: move or rotate the radial, change the depth mask's feathering or widen the radial's feather to suit each photo. To remove it, delete the Fill flash mask in the Masking panel.")
 
 
 def fill_flash_xmp(version):
@@ -411,7 +417,7 @@ def fill_flash_xmp(version):
                  ('crs:MaskSyncID="B38575C835E91B40A73D12F5A7A57757"', f'crs:MaskSyncID="{h("r")}"'),
                  ('>KC Flash Photography<', f'>{FILL_NAME}<'), ('>Kodachrome (KC)<', f'>{GROUP}<'),
                  ('crs:CorrectionAmount="1.33"', 'crs:CorrectionAmount="1"'),
-                 ('crs:CorrectionName="Flash Photography"', 'crs:CorrectionName="Fill Flash"'),
+                 ('crs:CorrectionName="Flash Photography"', 'crs:CorrectionName="Fill flash"'),   # 1.10: sentence case
                  ('crs:LocalExposure2012="0.25"', f'crs:LocalExposure2012="{FILL_EXP / 4:.6f}"'),
                  ('crs:LocalShadows2012="0"', f'crs:LocalShadows2012="{FILL_SHADOWS / 100:.2f}"'),
                  ('crs:LocalTemperature="0.2"', 'crs:LocalTemperature="0"'),
@@ -447,23 +453,62 @@ FS_DESC = ("Gold 200's crispness: the film's edge effect makes medium-fine detai
            "in Germany in 2000, peaks at 138 % at 15 cycles/mm), while a print softens the finest detail. Sets Texture +30 and "
            "Sharpening 0 / 1.0 / 25 (Lightroom's raw default is 40): Texture from Kodak's MTF with an estimated print stage (no "
            "print data; chosen between the negative's +46 and the estimate's range in test photos), no digital sharpening on "
-           "the finest detail. For 12-42 MP files, with or without an anti-aliasing filter. Replaces your Texture and "
-           "Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. To "
-           "undo: Texture 0, Sharpening 40 / 1.0 / 25.")
+           "the finest detail. For 12-42 MP files: 35 mm negatives with any camera, 120 negatives with a camera without an "
+           "anti-aliasing filter (120 with an AA filter: G200 Film Sharpness 120 AA). Replaces your Texture and "
+           "Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. "
+           "G200 Reset undoes it.")
 
 
-def film_sharpness_xmp(version):
-    """Global settings only, header as tmax100/extras.py 1.1 (no Amount slider: a partial strength means nothing here)."""
-    attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in FS_SETTINGS)
+# 1.10 (2026-12-13): the other global-setting presets. G200 Film Sharpness 120 AA - a 120 (6x6) negative is enlarged 36/56 as
+# much, so its fine detail lies further above the sensor's; with an anti-aliasing filter the camera has lost more, and the
+# 35 mm setting (no sharpening) then does worse than Lightroom's default (good enlarger, 12-42 MP: worst x1.33 vs 1.23).
+# Best by worst case there: Sharpening 30 + Texture +28, worst x1.105 (tools/fit_film_sharpness.py 1.1 --120-aa); its mean
+# error is below both the default and the 35 mm setting in every print case. Its Lightroom response differs from the 35 mm
+# setting by x1.53 / 1.24 / 1.05 at 3.3 / 6.5 / 15 px, about as much as T-MAX's AA / No-AA pair (x1.42 / 1.22 / 1.06), a
+# split Mark already uses; Mark: add it "only if it's noticeably different".
+FS120_NAME = "G200 Film Sharpness 120 AA"
+FS120_SETTINGS = (("Sharpness", "30"), ("SharpenRadius", "+1.0"), ("SharpenDetail", "25"), ("Texture", "+28"))
+FS120_DESC = ("Gold 200's crispness for 120 (6x6) negatives on a camera WITH an anti-aliasing filter: Texture +28 and Sharpening "
+              "30 / 1.0 / 25. A 120 negative is enlarged less than 35 mm, so it holds more fine detail than the AA camera "
+              "recorded; some digital sharpening brings it back. Fitted like G200 Film Sharpness (Kodak's MTF for Gold 200 with "
+              "an estimated print stage, 12-42 MP). Every other case (35 mm, or 120 without an AA filter): G200 Film Sharpness. "
+              "Replaces your Texture and Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles "
+              "look right without it. G200 Reset undoes it.")
+BURN_NAME = "G200 Edge Burn"
+BURN_SETTINGS = (("PostCropVignetteAmount", "-15"), ("PostCropVignetteMidpoint", "+30"), ("PostCropVignetteFeather", "+80"),
+                 ("PostCropVignetteRoundness", "0"), ("PostCropVignetteStyle", "+2"), ("PostCropVignetteHighlightContrast", "0"))
+BURN_DESC = ("Darkroom edge burning: edges and corners a little darker, following the crop (Post-Crop Vignette, Color Priority, "
+             "so hues hold), as printers gave a print's borders extra exposure to hold the eye in the frame. The same setting "
+             "as TMax100 Edge Burn. A printing technique and a matter of taste, not film data; use the Amount slider. Replaces "
+             "your post-crop vignette; G200 Reset undoes it.")
+RESET_NAME, RESET_KEY = "G200 Reset", "G200 Grain Off"      # internal ID kept from G200 Grain Off (1.0-1.1)
+RESET_SETTINGS = (("GrainAmount", "0"), ("GrainSize", "25"), ("GrainFrequency", "50"), ("Texture", "0"), ("Sharpness", "40"),
+                  ("SharpenRadius", "+1.0"), ("SharpenDetail", "25"), ("PostCropVignetteAmount", "0"),
+                  ("PostCropVignetteMidpoint", "+50"), ("PostCropVignetteFeather", "+50"), ("PostCropVignetteRoundness", "0"),
+                  ("PostCropVignetteStyle", "+1"), ("PostCropVignetteHighlightContrast", "0"))
+RESET_DESC = ("Everything the Gold 200 presets set, back to Lightroom's defaults: Grain (Amount 0), Texture 0, Sharpening 40 / "
+              "1.0 / 25 (the raw default) and Post-Crop Vignette 0. Also clears your own edits to these. It cannot remove masks: "
+              "delete the 'Grain ...' masks and the Fill flash mask in the Masking panel. Profile and white balance untouched. "
+              "Replaces G200 Grain Off (same internal ID).")
+# (name, settings, description, Amount slider, internal-ID key), in writing order
+GLOBAL_PRESETS = [(FS_NAME, FS_SETTINGS, FS_DESC, False, FS_NAME), (FS120_NAME, FS120_SETTINGS, FS120_DESC, False, FS120_NAME),
+                  (BURN_NAME, BURN_SETTINGS, BURN_DESC, True, BURN_NAME), (RESET_NAME, RESET_SETTINGS, RESET_DESC, False, RESET_KEY)]
+
+
+def global_xmp(name, settings, desc, amount, key, version):
+    """Global settings only, header as tmax100/extras.py 1.1. 1.10: one writer for every global-setting preset."""
+    assert len(name) <= 30, name
+    attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in settings)
+    a = "True" if amount else "False"
     x = f'''<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py {version}">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="{_id(FS_NAME)}"
-   crs:SupportsAmount2="False"
-   crs:SupportsAmount="False"
+   crs:UUID="{_id(key)}"
+   crs:SupportsAmount2="{a}"
+   crs:SupportsAmount="{a}"
    crs:SupportsColor="True"
    crs:SupportsMonochrome="True"
    crs:SupportsHighDynamicRange="True"
@@ -481,7 +526,7 @@ def film_sharpness_xmp(version):
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">{FS_NAME}</rdf:li>
+     <rdf:li xml:lang="x-default">{name}</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:Group>
@@ -491,7 +536,7 @@ def film_sharpness_xmp(version):
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">{FS_DESC} Version {version}.</rdf:li>
+     <rdf:li xml:lang="x-default">{desc} Version {version}.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>
@@ -502,6 +547,18 @@ def film_sharpness_xmp(version):
     return x
 
 
+def film_sharpness_xmp(version):
+    """G200 Film Sharpness (no Amount slider: a partial strength means nothing here)."""
+    return global_xmp(FS_NAME, FS_SETTINGS, FS_DESC, False, FS_NAME, version)
+
+
 def write_film_sharpness(folder, version):
     with open(os.path.join(folder, FS_NAME.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
         f.write(film_sharpness_xmp(version))
+
+
+def write_global_presets(folder, version):
+    """1.10: G200 Film Sharpness, G200 Film Sharpness 120 AA, G200 Edge Burn, G200 Reset."""
+    for name, settings, desc, amount, key in GLOBAL_PRESETS:
+        with open(os.path.join(folder, name.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
+            f.write(global_xmp(name, settings, desc, amount, key, version))

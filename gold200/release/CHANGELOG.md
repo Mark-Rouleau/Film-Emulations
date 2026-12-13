@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.2 - 2026-12-13
+- Preset names normalized across the four films (Mark, 2026-12-13: "yes" to the naming rule "<prefix> <role> [format]
+  [camera]"; project note claude/preset-normalization.md):
+  - "G200 Grain Off" -> "G200 Reset" (file G200_Reset.xmp; same internal ID, so Lightroom replaces it). It now also
+    resets Texture 0, Sharpening 40 / 1.0 / 25 and the post-crop vignette, so it undoes every Gold 200 preset's global
+    settings (G200 Film Sharpness had to be undone by hand); masks are still deleted by hand. No Amount slider.
+  - The fill-flash mask is named "Fill flash" (sentence case, as every other mask).
+- New preset G200 Edge Burn (Mark: "yes" to replicating T-MAX's): TMax100 Edge Burn's Post-Crop Vignette settings
+  (Amount -15, Midpoint 30, Feather 80, Roundness 0, Color Priority), Amount slider. A printing technique and a matter
+  of taste, not film data (labeled so).
+- New preset G200 Film Sharpness 120 AA: Texture +28, Sharpening 30 / 1.0 / 25, for 120 negatives on cameras with an
+  anti-aliasing filter. tools/fit_film_sharpness.py 1.1 (1.0 kept in old/tools/) scores a 56 mm frame: there the 35 mm
+  setting (Sharpening 0 + Texture +30) did worse than Lightroom's default (good enlarger, worst x1.326 vs 1.227); the
+  best setting by worst case is Sharpening 30 + Texture +28 (x1.105), and its mean error is below both in every print
+  case (negative 1.142 vs 1.293 / 1.365; excellent 1.089 vs 1.219 / 1.282; good 1.083 vs 1.193 / 1.235; minilab 1.096
+  vs 1.178 / 1.190). Mark: add it "only if it's noticeably different" - its Lightroom response differs from the 35 mm
+  setting by x1.53 / 1.24 / 1.05 at 3.3 / 6.5 / 15 px, about as much as T-MAX's AA / No-AA pair (x1.42 / 1.22 / 1.06).
+  120 without an AA filter: the 35 mm setting is already the best (worst 1.112 vs best 1.111). Same modeled print
+  stage as 1.1 (no print data).
+- G200 Film Sharpness: description says which formats and cameras it is for, and that G200 Reset undoes it.
+- presets.py 1.10 (1.9 kept in old/): global_xmp writes every global-setting preset; presets() returns the grain
+  presets only. check.py (1.1 kept in old/): the seven presets, file names, Reset coverage and ID, Edge Burn = T-MAX's,
+  the 120 AA fit, the "Fill flash" mask. Guide 1.4 (1.3 kept in old/): quick start step 4, grain table, film sharpness
+  (120 AA), new section "Edge burn and reset", Choices rows, upgrade note.
+- Upgrade: delete G200_*.xmp first (G200_Grain_Off.xmp is replaced by G200_Reset.xmp).
+- Unchanged apart from the version stamp: profiles, LUTs, grain presets; fill flash (mask name and description) and
+  film sharpness (description) settings unchanged.
+
 ## 1.1 - 2026-12-12
 - New preset G200 Film Sharpness: Texture +30, Sharpening 0 / 1.0 / 25 (global, no mask, no Amount slider). Optional.
   Mark: "consider what we learned about Kodachrome sharpening and see if the same applies to Kodak Gold".

@@ -1,0 +1,54 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py 1.2">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Normal"
+   crs:Cluster=""
+   crs:UUID="6A1A155C410FE419F1E802DB9E5C4C10"
+   crs:SupportsAmount2="False"
+   crs:SupportsAmount="False"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="True"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:RequiresRGBTables="False"
+   crs:ShowInPresets="True"
+   crs:ShowInQuickActions="False"
+   crs:CameraModelRestriction=""
+   crs:Copyright=""
+   crs:ContactInfo=""
+   crs:Version="18.7"
+   crs:GrainAmount="0"
+   crs:GrainSize="25"
+   crs:GrainFrequency="50"
+   crs:Texture="0"
+   crs:Sharpness="40"
+   crs:SharpenRadius="+1.0"
+   crs:SharpenDetail="25"
+   crs:PostCropVignetteAmount="0"
+   crs:PostCropVignetteMidpoint="+50"
+   crs:PostCropVignetteFeather="+50"
+   crs:PostCropVignetteRoundness="0"
+   crs:PostCropVignetteStyle="+1"
+   crs:PostCropVignetteHighlightContrast="0"
+   crs:HasSettings="True">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">G200 Reset</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Gold 200</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Everything the Gold 200 presets set, back to Lightroom's defaults: Grain (Amount 0), Texture 0, Sharpening 40 / 1.0 / 25 (the raw default) and Post-Crop Vignette 0. Also clears your own edits to these. It cannot remove masks: delete the 'Grain ...' masks and the Fill flash mask in the Masking panel. Profile and white balance untouched. Replaces G200 Grain Off (same internal ID). Version 1.2.</rdf:li>
+    </rdf:Alt>
+   </crs:Description>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>

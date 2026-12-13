@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py 1.1">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py 1.2">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -37,7 +37,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Gold 200's crispness: the film's edge effect makes medium-fine detail stand out (Kodak's MTF for Gold 200, published in Germany in 2000, peaks at 138 % at 15 cycles/mm), while a print softens the finest detail. Sets Texture +30 and Sharpening 0 / 1.0 / 25 (Lightroom's raw default is 40): Texture from Kodak's MTF with an estimated print stage (no print data; chosen between the negative's +46 and the estimate's range in test photos), no digital sharpening on the finest detail. For 12-42 MP files, with or without an anti-aliasing filter. Replaces your Texture and Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. To undo: Texture 0, Sharpening 40 / 1.0 / 25. Version 1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Gold 200's crispness: the film's edge effect makes medium-fine detail stand out (Kodak's MTF for Gold 200, published in Germany in 2000, peaks at 138 % at 15 cycles/mm), while a print softens the finest detail. Sets Texture +30 and Sharpening 0 / 1.0 / 25 (Lightroom's raw default is 40): Texture from Kodak's MTF with an estimated print stage (no print data; chosen between the negative's +46 and the estimate's range in test photos), no digital sharpening on the finest detail. For 12-42 MP files: 35 mm negatives with any camera, 120 negatives with a camera without an anti-aliasing filter (120 with an AA filter: G200 Film Sharpness 120 AA). Replaces your Texture and Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. G200 Reset undoes it. Version 1.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

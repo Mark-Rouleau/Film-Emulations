@@ -44,6 +44,13 @@ Revision history
                      setting lowers the mean error against Lightroom's default sharpening in every print case and stays
                      inside the negative-only fit (Texture <= 46, Sharpening <= 6). Data-header rule for
                      data/farbwelt200_mtf.csv (Kodak publication 0087/00) and its curve's stated readings; named in the guide.
+  1.2 2026-12-13  presets.py 1.10: exactly the eight expected presets, each file named after its preset; G200 Film
+                     Sharpness 120 AA (Sharpening 30 / 1.0 / 25 + Texture +28, no mask, no Amount slider): for 120 with an
+                     AA filter its mean error is below Lightroom's default and the 35 mm setting in every print case, and
+                     it is the best-by-worst-case setting for the good enlarger (tools/fit_film_sharpness.py 1.1); G200
+                     Edge Burn: TMax100 Edge Burn's Post-Crop Vignette settings only, Amount slider; G200 Reset: G200 Grain
+                     Off's internal ID, no Amount slider, covers every global setting the other presets set; fill-flash
+                     mask named "Fill flash". Kept 1.1 as old/check_1.1.py.
   0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
                      ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
                      median 0.021, p99 0.068).
@@ -321,7 +328,7 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
     t = p.read_text(encoding="utf-8")
     name = re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', t).group(1)
     ok(f"Version {B.VERSION}." in t and 'crs:Copyright=""' in t, f"Presets/{p.name}: version stamp, empty copyright field")
-    if name in (PR.FILL_NAME, PR.FS_NAME):    # 1.0 fill flash, 1.1 film sharpness: checked below, not as grain presets
+    if name in (PR.FILL_NAME,) + tuple(g[0] for g in PR.GLOBAL_PRESETS):    # 1.0 fill flash, 1.1-1.2 global presets: checked below, not as grain presets
         continue
     got[name] = ({k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS},
                  [float(x) for x in re.findall(r'crs:LocalGrain="([^"]*)"', t)],
@@ -346,7 +353,7 @@ for n in mid_exp:
        and f'crs:UUID="{PR._id(_LEG(n))}"' in t and PR._id(_LEG(n) + "m0") in t,
        f"{n}: same global settings, UUID and mask IDs as the former \"{_LEG(n)}\" (masks refitted in 1.0: two)")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
-ok(set(got) == set(mid_exp) | {"G200 Grain Off"}, f"grain presets: {sorted(got)} (and {PR.FILL_NAME}, {PR.FS_NAME})")
+ok(set(got) == set(mid_exp), f"grain presets: {sorted(got)} (and {PR.FILL_NAME}, {', '.join(g[0] for g in PR.GLOBAL_PRESETS)})")
 Lg = np.linspace(0.02, 0.98, 400)
 for n, want_mid in mid_exp.items():
     if n not in got: continue                 # reported missing above
@@ -363,7 +370,6 @@ for n, want_mid in mid_exp.items():
     ok(eff.max() <= 100 and len(rng) == len(PR.RANGES_BY_PAPER[paper]) == (2 if paper == "edge" else 3) and all(a < b < c < d for a, b, c, d in rng) and
        min(r[0] for r in rng) >= PR.END_LO and max(r[3] for r in rng) <= PR.END_HI,
        f"{n}: {len(rng)} masks, peak {eff.max():.0f} <= 100, Lightroom mask rules (b < c, ends 0.005 / 0.995)")
-st, loc, rng = got["G200 Grain Off"]
 # 1.0: G200 Fill Flash = Mark's Lightroom-saved preset with only names, IDs, the reviewed values and the description replaced
 _ff = REL / "Presets" / (PR.FILL_NAME.replace(" ", "_") + ".xmp")
 _tpl = (ROOT / "data" / "lrc_fill_flash_template.xmp").read_text(encoding="utf-8")
@@ -383,10 +389,38 @@ if _ff.exists():
     _diff = [(a, b) for a, b in zip(_tpl.splitlines(), _t.splitlines()) if a != b]
     ok(len(_tpl.splitlines()) == len(_t.splitlines()) and len(_diff) == 16,
        f"G200 Fill Flash: {len(_diff)} lines differ from Mark's Lightroom-saved file (names, IDs, values, radial, description; 16 expected)")
+    ok('crs:CorrectionName="Fill flash"' in _t, "G200 Fill Flash: mask named 'Fill flash' (1.2, sentence case as every other mask)")
 else:
     ok(False, "G200 Fill Flash present")
 
-ok(st["GrainAmount"] == "0" and not loc, "G200 Grain Off: Amount 0, no masks")
+# 1.2: the preset set, file names, G200 Reset, G200 Edge Burn, G200 Film Sharpness 120 AA
+_names = {}
+for p in sorted((REL / "Presets").glob("*.xmp")):
+    _names[re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]+)<', p.read_text(encoding="utf-8")).group(1)] = p.name
+ok(sorted(_names) == ["G200 Edge Burn", "G200 Fill Flash", "G200 Film Sharpness", "G200 Film Sharpness 120 AA", "G200 Grain 120",
+                      "G200 Grain 35mm", "G200 Reset"], f"1.2: the seven presets ({sorted(_names)})")
+ok(all(f == n.replace(" ", "_") + ".xmp" for n, f in _names.items()), "1.2: every preset file is named after its preset")
+_SKIP = {"PresetType", "Cluster", "UUID", "SupportsAmount2", "SupportsAmount", "SupportsColor", "SupportsMonochrome",
+         "SupportsHighDynamicRange", "SupportsNormalDynamicRange", "SupportsSceneReferred", "SupportsOutputReferred",
+         "RequiresRGBTables", "ShowInPresets", "ShowInQuickActions", "CameraModelRestriction", "Copyright", "ContactInfo",
+         "Version", "CompatibleVersion", "ProcessVersion", "HasSettings"}
+def _glob_keys(x):
+    return {k for k in re.findall(r"crs:(\w+)=", x.split("<crs:Name>")[0])} - _SKIP
+_px = {n: (REL / "Presets" / f).read_text(encoding="utf-8") for n, f in _names.items()}
+_rs = _px.get("G200 Reset", "")
+_others = set().union(*[_glob_keys(x) for n, x in _px.items() if n != "G200 Reset"])
+ok(_rs and _others <= _glob_keys(_rs) and "MaskGroupBasedCorrections" not in _rs and 'crs:SupportsAmount="False"' in _rs
+   and f'crs:UUID="{PR._id("G200 Grain Off")}"' in _rs,
+   f"G200 Reset: covers every global setting the presets set (missing {sorted(_others - _glob_keys(_rs))}), no mask, no Amount slider, G200 Grain Off's internal ID")
+ok(dict(re.findall(r'crs:(GrainAmount|Texture|Sharpness|SharpenRadius|SharpenDetail|PostCropVignetteAmount)="([^"]*)"', _rs))
+   == {"GrainAmount": "0", "Texture": "0", "Sharpness": "40", "SharpenRadius": "+1.0", "SharpenDetail": "25", "PostCropVignetteAmount": "0"},
+   "G200 Reset: Grain 0, Texture 0, Sharpening 40 / 1.0 / 25 (raw default), vignette 0")
+_bn = _px.get("G200 Edge Burn", "")
+_tb = (ROOT.parent / "tmax100" / "presets" / "TMax100_Edge_Burn.xmp")
+_vig = lambda x: dict(re.findall(r'crs:(PostCropVignette\w+)="([^"]*)"', x))
+ok(_bn and _glob_keys(_bn) == set(_vig(_bn)) and 'crs:SupportsAmount="True"' in _bn and "MaskGroupBasedCorrections" not in _bn
+   and (not _tb.exists() or _vig(_bn) == _vig(_tb.read_text(encoding="utf-8"))),
+   f"G200 Edge Burn: Post-Crop Vignette only, the same settings as TMax100 Edge Burn, Amount slider ({_vig(_bn)})")
 
 # 1.1: G200 Film Sharpness - global Texture / Sharpening from Kodak's Gold 200 MTF (0087/00) with a modeled print stage
 _fs = REL / "Presets" / (PR.FS_NAME.replace(" ", "_") + ".xmp")
@@ -412,6 +446,19 @@ if _fs.exists():
     _ub = min(((S, T) for S in range(0, 41) for T in range(0, 71)), key=lambda st: max(FFS.err(_TG, c, *st) for c in FFS.CASES))
     ok(_ub == (6, 46) and _S <= _ub[0] and _T <= _ub[1],
        f"G200 Film Sharpness inside the negative-only fit (upper bound Sharpening {_ub[0]}, Texture +{_ub[1]}): {_S} / +{_T}")
+    _x120 = _px.get(PR.FS120_NAME, "")
+    _s120 = dict(re.findall(r'crs:(Sharpness|SharpenRadius|SharpenDetail|Texture)="([^"]*)"', _x120))
+    ok(_s120 == {"Sharpness": "30", "SharpenRadius": "+1.0", "SharpenDetail": "25", "Texture": "+28"} and _glob_keys(_x120) == set(_s120)
+       and "MaskGroupBasedCorrections" not in _x120 and 'crs:SupportsAmount="False"' in _x120 and (30, 28) == FFS.SHIPPED_120_AA,
+       f"G200 Film Sharpness 120 AA: Texture {_s120.get('Texture')}, Sharpening {_s120.get('Sharpness')} / 1.0 / 25 only, no mask, no Amount slider")
+    for _lab, _m40 in FFS.PRINTS.items():
+        _TG = FFS.targets(_m40, "120", FFS.CASES_120_AA)
+        _e = lambda S, T: np.mean([FFS.err(_TG, c, S, T) for c in FFS.CASES_120_AA])
+        ok(_e(30, 28) < _e(40, 0) and _e(30, 28) < _e(_S, _T),
+           f"G200 Film Sharpness 120 AA, 120 with an AA filter, {_lab}: mean error x{_e(30, 28):.3f} < default x{_e(40, 0):.3f} and 35 mm setting x{_e(_S, _T):.3f}")
+    _TG = FFS.targets(FFS.PRINTS["good enlarger (0.70)"], "120", FFS.CASES_120_AA)
+    _b = min(((S, T) for S in range(0, 41) for T in range(0, 71)), key=lambda st: max(FFS.err(_TG, c, *st) for c in FFS.CASES_120_AA))
+    ok(_b == (30, 28), f"G200 Film Sharpness 120 AA = the best-by-worst-case setting for 120 with an AA filter, good enlarger ({_b})")
 else:
     ok(False, "G200 Film Sharpness present")
 _mtf = np.loadtxt(ROOT / "data" / "farbwelt200_mtf.csv", delimiter=",", comments="#")
@@ -451,8 +498,8 @@ ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE")
 import make_guide as _MG, pymupdf as _pm
 _gt = " ".join(pg.get_text() for pg in _pm.open(REL / _MG.OUT_NAME)).replace("\n", " ")
 _gt = re.sub(r"\s+", " ", _gt)
-_need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + [PR.FILL_NAME] + list(B.PROFILES)
-ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, the {len(B.PROFILES)} profiles, {len(PR.presets())} presets and LUT stems"
+_need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + [PR.FILL_NAME] + [g[0] for g in PR.GLOBAL_PRESETS] + list(B.PROFILES)
+ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, the {len(B.PROFILES)} profiles, {len(_need) - 1 - 2 * len(B.PROFILES)} presets and LUT stems"
    + ("" if all(n in _gt for n in _need) else f" - missing {[n for n in _need if n not in _gt]}"))
 # ---------------------------------------------------------------- 6. privacy / data scan
 ALLOWED_BINARY = {"release/Gold200_for_Lightroom_Guide.pdf"}   # 0.13.0: the guide only (built by make_guide.py, rebuilt and compared above)

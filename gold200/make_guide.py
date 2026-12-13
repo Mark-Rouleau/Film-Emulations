@@ -1,4 +1,4 @@
-"""make_guide.py 1.3 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
+"""make_guide.py 1.4 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
 
 Layout as the Kodachrome guide (kodachrome/src/make_guide.py 1.44+): title, contents, Part 1 "Using it" (quick start,
 the pieces, profiles, which profile, grain, LUTs, installing, tips and limits, FAQ), Part 2 "Background" (Gold 200 in
@@ -6,7 +6,10 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.3 2026-12-12 (Gold 200 1.1: G200 Film Sharpness - a "Film sharpness" section after the fill flash, quick start step 4,
+Revisions: 1.4 2026-12-13 (Gold 200 1.2: preset names normalized across the films - G200 Reset (was G200 Grain Off; also Texture,
+           Sharpening, vignette), new G200 Edge Burn and G200 Film Sharpness 120 AA, the "Fill flash" mask; grain table, film sharpness
+           section, an "Edge burn and reset" section, quick start step 4, upgrade note; 1.3 kept as old/make_guide_1.3.py).
+           1.3 2026-12-12 (Gold 200 1.1: G200 Film Sharpness - a "Film sharpness" section after the fill flash, quick start step 4,
            the no-acutance note and the FAQ answer replaced, a Choices row, Kodak 0087/00 in the sources; 1.2 kept as old/make_guide_1.2.py).
            1.2 2026-12-05 (Gold 200 1.0: G200 Fill Flash - a "Fill flash" section after the grain presets; no-acutance note in the grain list (no MTF data); two grain masks (were three); quick start reordered (Mark):
            exposure first with the Exposure slider only, other tone sliders at zero, then white balance, profile, presets; 1.1 kept as old/make_guide_1.1.py).
@@ -27,7 +30,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B                                          # VERSION, INSPIRED, TM_NOTICE, profile names
 
-GUIDE_VERSION = "1.3"
+GUIDE_VERSION = "1.4"
 OUT_NAME = "Gold200_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE.replace("Kodak, Gold, Endura, Ektacolor and Edge", "Kodak, Gold, Endura, Ektacolor, Edge and VISION3") +
       " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -96,11 +99,12 @@ def story():
     NL(3, "Pick a <b>Gold 200 profile</b> in the Profile Browser (group <b>Gold 200</b>). Start with <b>Gold 200 Lab Print</b>. "
           "Lightroom sets the base rendering underneath it, so there is no need to choose Adobe Standard first.")
     NL(4, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 Grain 35mm</b> or <b>G200 Grain 120</b>, and "
-          "<b>G200 Fill Flash</b> where a near subject needs it, and <b>G200 Film Sharpness</b> for the film's crispness.")
+          "<b>G200 Fill Flash</b> where a near subject needs it, <b>G200 Film Sharpness</b> for the film's crispness (for 120 "
+          "on a camera with an anti-aliasing filter: <b>G200 Film Sharpness 120 AA</b>) and <b>G200 Edge Burn</b> for a printer's burned edges.")
     NL(5, "Only then make any creative changes; every slider still works with the profile, but the tone sliders reshape the film's curve.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the film and the print: it alone sets Gold 200's color and tone, "
       "and the photo looks right with the profile and nothing else. The <b>grain presets</b> are optional; they set only the grain "
-      "sliders and two grain masks. <b>G200 Film Sharpness</b> is optional too; it sets only Texture and Sharpening. The <b>LUTs</b> carry the profiles to other apps.")
+      "sliders and two grain masks. <b>G200 Film Sharpness</b> is optional too; it sets only Texture and Sharpening. <b>G200 Reset</b> undoes every preset's settings (not masks). The <b>LUTs</b> carry the profiles to other apps.")
 
     P("Profiles (Profile Browser &gt; Gold 200)", H1)
     S.append(tbl([["Profile", "What it is"],
@@ -141,7 +145,7 @@ def story():
     S.append(tbl([["Preset", "Grain at middle gray", "Use"],
         ["G200 Grain 35mm", "Amount 36, Size 70, Roughness 50", "Photos meant to look like 35 mm Gold 200"],
         ["G200 Grain 120", "Amount 25, Size 70, Roughness 50", "Medium format (6x6) - finer, as the bigger negative is enlarged less"],
-        ["G200 Grain Off", "Amount 0", "Removes the global grain (see below for the masks)"]],
+        ["G200 Reset", "Amount 0", "Removes the global grain and every other preset's settings (see below for the masks)"]],
         [1.7, 2.2, 3.1]))
     for t in ["<b>Strength from Kodak's data.</b> Kodak rates Gold 200's grain with its Print Grain Index. At a full-screen view (like a "
               "10.6 in. print seen from 14 in.), that is about 2.7 times (35 mm) and 1.9 times (120) the grain you would just notice. The "
@@ -151,7 +155,7 @@ def story():
               "<b>Grain follows tone,</b> as on a print from a negative: strongest in the midtones, fading in the highlights and the deepest "
               "shadows. Each preset adds two masks (\"Grain midtones\", \"Grain highlights\") to do this.",
               "<b>Changing grain presets:</b> a preset cannot delete masks, so delete the two \"Grain ...\" masks in the Masking panel "
-              "before applying another grain preset. G200 Grain Off resets only the global grain.",
+              "before applying another grain preset. G200 Reset clears the global grain, not the masks.",
               "<b>On the bright profiles</b> the masks follow the normal print. On the lighter print, grain would peak in slightly darker "
               "tones; the largest difference is about 1.2 levels out of 255, below what was visible in earlier tests."]:
         BL(t)
@@ -162,8 +166,8 @@ def story():
       "light a flash about half a stop under the ambient light adds where the sun already falls; Shadows +85 lifts the shaded parts of "
       "the subject more, as added light does. No color change: flash on daylight film is neutral. It is a photo technique, not film "
       "data, and its strength was chosen in test photos. On a scene with no near subject the foreground gets the "
-      "light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill Flash mask in the Masking panel.")
-    P("<b>Flash power</b> is the Fill Flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.")
+      "light. Needs a recent Lightroom with Depth Range masking. To remove it, delete the Fill flash mask in the Masking panel.")
+    P("<b>Flash power</b> is the Fill flash mask's Amount slider in the Masking panel: lower it for a weaker flash, raise it for a stronger one. <b>It is a starting point:</b> move or rotate the radial gradient, change the feathering of the depth mask, or widen the radial's feather for the best result on each photo.")
 
     P("Film sharpness", H1)                                                                # 1.3 (1.1)
     P("<b>G200 Film Sharpness</b> gives the photo Gold 200's crispness: <b>Texture +30</b> and <b>Sharpening 0 / 1.0 / 25</b> "
@@ -175,10 +179,24 @@ def story():
               "<b>Tuned for a print.</b> The negative alone would call for Texture +46. An enlarger and paper soften the finest detail; "
               "Kodak gives no data for that, so it was estimated, and Texture +30 was chosen in test photos within that estimate. "
               "Sharpening 0 leaves the finest detail unsharpened, as a print does.",
-              "<b>Any camera.</b> Fitted for 12-42 MP files, with or without an anti-aliasing filter. Lightroom's Texture and Sharpening "
-              "responses were measured on exported test charts.",
-              "<b>It replaces</b> your Texture and Sharpening Amount, Radius and Detail (Sharpening Masking is left alone). To undo it, set "
-              "Texture 0 and Sharpening 40 / 1.0 / 25."]:
+              "<b>Any 35 mm camera.</b> Fitted for 12-42 MP files, with or without an anti-aliasing filter, and for 120 negatives on "
+              "cameras without one. Lightroom's Texture and Sharpening responses were measured on exported test charts.",
+              "<b>120 on a camera with an anti-aliasing filter: G200 Film Sharpness 120 AA</b> (Texture +28, Sharpening 30 / 1.0 / 25). "
+              "A 120 negative is enlarged less, so it holds more fine detail than such a camera records, and with no sharpening the "
+              "result fell short of even Lightroom's default; some sharpening brings it back. The two settings differ about as much as "
+              "T-MAX 100's presets for cameras with and without the filter.",
+              "<b>They replace</b> your Texture and Sharpening Amount, Radius and Detail (Sharpening Masking is left alone). "
+              "<b>G200 Reset</b> undoes them."]:
+        BL(t)
+
+    P("Edge burn and reset", H1)                                                           # 1.4 (1.2)
+    for t in ["<b>G200 Edge Burn</b> darkens the edges and corners a little, the way printers gave a print's borders extra exposure "
+              "to hold the eye in the frame. It uses Lightroom's Post-Crop Vignette (Color Priority, so hues hold) and follows your crop; "
+              "the same setting as T-MAX 100's edge burn. A printing technique and a matter of taste, not film data: use its Amount "
+              "slider. It replaces any post-crop vignette already on the photo.",
+              "<b>G200 Reset</b> sets Grain, Texture, Sharpening (the raw default, 40 / 1.0 / 25) and Post-Crop Vignette back to "
+              "Lightroom's defaults and leaves the profile and white balance alone. <b>It cannot remove masks:</b> delete the "
+              "\"Grain ...\" masks and the \"Fill flash\" mask in the Masking panel. It replaces G200 Grain Off, which reset the grain only."]:
         BL(t)
 
     P("Using the LUTs in other apps", H1)
@@ -205,6 +223,8 @@ def story():
           "%APPDATA%\\Adobe\\CameraRaw\\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings - and restart Lightroom. "
           "(Or use File &gt; Import Develop Profiles and Presets with the zip.)")
     NL(3, "The profiles appear in the Profile Browser under <b>Gold 200</b>, the grain presets in the Presets panel under <b>Gold 200</b>.")
+    P("From version 1.2: G200 Grain Off is now <b>G200 Reset</b> (it also resets Texture, Sharpening and the vignette; same internal ID), "
+      "and the fill-flash mask is named \"Fill flash\". New: G200 Edge Burn and G200 Film Sharpness 120 AA.")
     P("From version 0.13.0: \"Gold 200 + EDGE\" is now called Gold 200 Lab Print (photos that used it keep it); the Endura print and its "
       "grain presets are gone, so photos that used \"Gold 200 + Endura\" need another profile; there is one grain preset per film format instead "
       "of one per file size (the old 24 MP presets, renamed).")
@@ -287,7 +307,10 @@ def story():
         ["Grain size", "Size 70", "Kodak gives no grain-clump size; of the sizes tried, the smallest that reaches Gold's grain at every file size within Lightroom's range."],
         ["Grain reference view", "Full screen", "Like a 10.6 in. print at Kodak's 14 in. viewing distance."],
         ["Film sharpness", "Texture +30, Sharpening 0", "Kodak's MTF gives the negative (+46); the print's softening has no data, so +30 "
-                                                        "was chosen in test photos within an estimate of it."]],
+                                                        "was chosen in test photos within an estimate of it."],
+        ["Film sharpness, 120 AA", "Texture +28, Sharpening 30", "The best fit to the same estimate for 120 on cameras with an anti-aliasing filter; "
+                                                                 "added because it differs as much as T-MAX's two camera settings."],
+        ["Edge burn", "Post-Crop Vignette -15", "A printing technique and a matter of taste, not film data; the same setting as T-MAX 100's."]],
         [1.3, 1.6, 4.1]))
 
     P("Tried and not added", H1)
