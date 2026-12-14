@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3 - 2026-12-13
+- New: 12 one-click recipes, group "TMax 100 Recipes" (recipes/; Mark, 2026-12-13: recipes "as a one-click
+  convenience", "let's just do tmax, pushed, and soft, no filters"). Three looks (TMax100 D76 Normal, Pushed, Soft; no
+  filter) x negative format (35mm, 120) x camera type (AA / No-AA): "TMax100 35mm AA" ... "TMax100 Soft 120 No-AA".
+  Each recipe = the profile (embedded as a Look: the profile's UUID, name, group and table, unchanged) + the grain
+  preset for its format (its text kept: grain settings and both masks with the same correction and mask IDs) + the
+  film sharpness settings for its camera type. No edge burn or fill flash; no Amount slider.
+- recipes.py 1.0 (new; writes and verifies the recipes). test_grain.py 1.3 (1.2 kept in old/): every recipe equals its
+  parts. package.py (1.2 kept in old/): recipes/ in the install zip (12 checked), recipes.py in the source zip.
+  Guide 1.16 (1.15 kept in old/): a "Recipes" section; quick start steps 2 and 6.
+- Profiles, presets and cubes: version stamp only. 1.2 was built but not released; its changes ship in 1.3.
+
 ## 1.2 - 2026-12-13
 - Preset names normalized across the four films (Mark, 2026-12-13: "yes" to the naming rule "<prefix> <role> [format]
   [camera]"; project note claude/preset-normalization.md). Internal IDs kept, so Lightroom replaces the old presets and

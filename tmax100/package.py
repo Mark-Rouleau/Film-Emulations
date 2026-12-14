@@ -3,7 +3,7 @@
 
   dist/TMax100_for_Lightroom_<ver>.zip  - ("_v<ver>" until 0.18.0) everything, one zip (0.12.0, Mark): profiles/ (15),
         presets/ (grain per format + acutance), cubes/ (.cube LUTs; Lightroom ignores them, Mark 0.13.1)
-        and the guide PDF. Install with Lightroom Classic's
+        recipes/ (1.3: 12 one-click recipes, recipes.py) and the guide PDF. Install with Lightroom Classic's
         File > Import Develop Profiles and Presets (imports XMP profiles and presets from a zip).
   dist/TMax100_BW_profiles_v<ver>_source.zip - source, data, tests, baselines, docs; contains NO .xmp,
         so importing it by mistake adds nothing to Lightroom
@@ -24,6 +24,7 @@ for old in glob.glob("dist/*.zip"):
 stage = os.path.join("dist", "stage"); shutil.rmtree(stage, ignore_errors=True); os.makedirs(stage)
 shutil.copytree("profiles", os.path.join(stage, "profiles"))
 shutil.copytree("presets", os.path.join(stage, "presets"))
+shutil.copytree("recipes", os.path.join(stage, "recipes"))   # 1.3
 shutil.copy(GUIDE, stage)
 for lf in ("LICENSING.md", "LICENSE", "LICENSE-CONTENT"):      # 0.17.0
     shutil.copy(lf, stage)
@@ -41,7 +42,7 @@ open(os.path.join("cubes", "README.txt"), "w").write(
     "See TMax100_for_Lightroom_Guide.pdf, 'Using the LUTs in other software'.\n")
 shutil.copytree("cubes", os.path.join(stage, "cubes"))
 install = f"dist/TMax100_for_Lightroom_{VERSION}.zip"   # 1.0: no "v", as the other films' zips (Mark)
-subprocess.run(["zip", "-q", "-r", os.path.abspath(install), "profiles", "presets", "cubes", os.path.basename(GUIDE), "LICENSING.md", "LICENSE", "LICENSE-CONTENT"],
+subprocess.run(["zip", "-q", "-r", os.path.abspath(install), "profiles", "presets", "recipes", "cubes", os.path.basename(GUIDE), "LICENSING.md", "LICENSE", "LICENSE-CONTENT"],
                check=True, cwd=stage)
 shutil.rmtree(stage)
 
@@ -50,7 +51,7 @@ source_items = ["README.md", "CHANGELOG.md", "build.py", "tone.py", "adobe_table
 source_items += sorted(glob.glob("data/*")) + sorted(glob.glob("regress_*/profiles/*.xmp.baseline"))
 # previews/ dropped from the source in 0.17.0: it holds third-party comparison renders and a third-party test chart's chart (third-party).
 source_items += ["LICENSING.md", "LICENSE", "LICENSE-CONTENT"]
-source_items += ["grain.py", "test_grain.py", "grain_report.json", "acutance.py", "extras.py", "cube.py", "test_cubes.py"] + sorted(glob.glob("old/*.py")) + sorted(f for f in glob.glob("grain/*") if os.path.isfile(f))
+source_items += ["recipes.py", "grain.py", "test_grain.py", "grain_report.json", "acutance.py", "extras.py", "cube.py", "test_cubes.py"] + sorted(glob.glob("old/*.py")) + sorted(f for f in glob.glob("grain/*") if os.path.isfile(f))
 source_items += ["guide/make_guide.py", "guide/TMax100_for_Lightroom_Guide.pdf"] + sorted(glob.glob("guide/fig/*.png"))
 source = f"dist/{NAME}_v{VERSION}_source.zip"
 with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as z:
@@ -68,7 +69,10 @@ with zipfile.ZipFile(install) as z:
 prof = [n for n in names if n.startswith("profiles/") and n.endswith(".xmp")]
 pre = [n for n in names if n.startswith("presets/") and n.endswith(".xmp")]
 cub = [n for n in names if n.startswith("cubes/") and n.endswith(".cube")]
-other = [n for n in names if n not in prof and n not in pre and n not in cub]
+import recipes as R                                                                  # 1.3
+rec = [n for n in names if n.startswith("recipes/") and n.endswith(".xmp")]
+if len(rec) != len(R.recipes(VERSION)): fail.append(f"install zip must hold {len(R.recipes(VERSION))} recipes/*.xmp, found {len(rec)}")
+other = [n for n in names if n not in prof and n not in pre and n not in cub and n not in rec]
 if len(prof) != n_prof: fail.append(f"install zip must hold {n_prof} profiles/*.xmp, found {len(prof)}")
 if len(pre) != n_pre: fail.append(f"install zip must hold {n_pre} presets/*.xmp, found {len(pre)}")
 if len(cub) != 3 * n_prof: fail.append(f"install zip must hold {3 * n_prof} .cube files (3 color spaces), found {len(cub)}")   # 0.18.0
@@ -89,6 +93,6 @@ with zipfile.ZipFile(source) as z:
         fail.append("source zip is missing license files")
 for f in fail:
     print("FAIL ", f)
-print(f"{install}: {len(prof)} profiles + {len(pre)} presets + {len(cub)} cubes + guide\n{source}: {len(source_items)} files"
+print(f"{install}: {len(prof)} profiles + {len(pre)} presets + {len(rec)} recipes + {len(cub)} cubes + guide\n{source}: {len(source_items)} files"
       + ("" if fail else ", no .xmp"))
 sys.exit(1 if fail else 0)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_guide.py 1.15 (2026-12-13: preset names normalized across films - TMax100 Film Sharpness (AA cameras; was Acutance, now with the default sharpening) and TMax100 Film Sharpness No-AA (was No-AA Sharpening, now with Texture +15), preset files TMax100_<Name>.xmp, the "Fill flash" mask; quick start step 6, the section now "Film sharpness", the upgrade note, sources and tips; 1.14 kept as old/make_guide_1_14.py). 1.14 (2026-12-12: TMax100 No-AA Sharpening - acutance section rewritten around Kodak's MTF vs the sensor, quick start step 6, Reset, sources and tips; 1.13 kept as old/make_guide_1_13.py). 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; grain presets per format, TMax100 Grain 35mm / 120 (were 12MP / 24MP / 42MP); quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders at zero, then white balance (new step), then the profile; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
+"""make_guide.py 1.16 (2026-12-13, T-MAX 1.3: a "Recipes" section with the 12 one-click recipes; quick start steps 2 and 6 name them; 1.15 kept as old/make_guide_1_15.py). 1.15 (2026-12-13: preset names normalized across films - TMax100 Film Sharpness (AA cameras; was Acutance, now with the default sharpening) and TMax100 Film Sharpness No-AA (was No-AA Sharpening, now with Texture +15), preset files TMax100_<Name>.xmp, the "Fill flash" mask; quick start step 6, the section now "Film sharpness", the upgrade note, sources and tips; 1.14 kept as old/make_guide_1_14.py). 1.14 (2026-12-12: TMax100 No-AA Sharpening - acutance section rewritten around Kodak's MTF vs the sensor, quick start step 6, Reset, sources and tips; 1.13 kept as old/make_guide_1_13.py). 1.13 (2026-12-05: TMax100 Fill Flash - a bullet in "Edge burn, fill flash and reset" and the mask tip; grain presets per format, TMax100 Grain 35mm / 120 (were 12MP / 24MP / 42MP); quick start reordered (Mark): exposure first with the Exposure slider only, other tone sliders at zero, then white balance (new step), then the profile; 1.12 kept as old/make_guide_1_12.py). 1.12 (2026-12-01: Push+1 retired; LUTs in sRGB, Display P3 and ProPhoto with the host-app warning). 1.8 (2026-11-11: Soft profiles, one group per development). 1.7 (2026-11-11: edge burn, reset). 1.6 (2026-11-11: one preset group). 1.5 (2026-11-10: LUTs now in the main zip). 1.4 (2026-11-10: .cube LUTs). 1.3 (2026-11-09: single install zip, acutance preset). 1.2 (2026-11-09: grain tiers by file size). 1.1 (2026-11-09: T-MAX Developer profiles retired). 1.0 (2026-11-09) - builds TMax100_for_Lightroom_Guide.pdf from the project's own data.
 
 Figures are drawn from data/ and the build modules (no third-party images). Revision history lives in
 the project CHANGELOG.md; bump GUIDE_VERSION with every content change.
@@ -25,7 +25,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image,
                                 KeepTogether, ListFlowable, ListItem)
 
-GUIDE_VERSION = "1.15"
+GUIDE_VERSION = "1.16"
 RELEASE = B.VERSION
 DATE = "December 13, 2026"
 OUT = os.path.join(HERE, "TMax100_for_Lightroom_Guide.pdf")
@@ -146,7 +146,7 @@ def build():
          "the .cube LUTs and the guide, which are in the same zip."],
         ["2. Check", "The Profile Browser shows three groups, <b>TMax 100 Normal</b>, <b>Pushed</b> and "
          "<b>Soft</b>; the Presets panel shows <b>TMax 100</b> "
-         "with the edge burn, fill flash, film sharpness, grain and reset presets."],
+         "with the edge burn, fill flash, film sharpness, grain and reset presets, and <b>TMax 100 Recipes</b> with 12 one-click recipes."],
         ["3. Set exposure", "Open a raw file and correct the exposure first, with Lightroom's Exposure slider only, so the "
          "midtones look right. Leave Contrast, Highlights, Shadows, Whites and Blacks at zero: the profiles keep middle gray "
          "where Lightroom puts it and shape the shadows and highlights the way the film and print would."],
@@ -156,7 +156,8 @@ def build():
          "<b>TMax100 D76 Normal</b>; try <b>Soft</b> for gentler midtones."],
         ["6. Grain and sharpness (optional)", "Apply the <b>TMax100 Grain</b> preset for your negative size: <b>35mm</b> or <b>120</b> (finer); its Amount slider scales it. "
          "For the film's sharpness apply one preset for your camera: <b>TMax100 Film Sharpness</b> if it has an anti-aliasing filter, "
-         "<b>TMax100 Film Sharpness No-AA</b> if it has none."],
+         "<b>TMax100 Film Sharpness No-AA</b> if it has none. Or do steps 5 and 6 in one click with a recipe "
+         "(<b>TMax 100 Recipes</b>, named by look, negative format and camera type)."],
     ], [1.45 * inch, W - 1.45 * inch])]
     story += [Spacer(1, 4), P("<b>Upgrading from an earlier version:</b> close Lightroom, delete every file starting with "
               "<i>tmax</i> from Camera Raw's Settings folder (Windows: <i>%APPDATA%\\Adobe\\CameraRaw\\Settings</i>; "
@@ -288,6 +289,29 @@ def build():
         "profile and your other settings alone. <b>It cannot remove masks:</b> Lightroom presets can only add them. "
         "To take grain off completely, also delete the two grain masks (\"Grain midtones\" and \"Grain highlights\") in the Masking panel, "
         "and the \"Fill flash\" mask to remove the fill flash.",
+    ])]
+
+    # ---- recipes (1.16, release 1.3)
+    story += [P("Recipes", "h1")]
+    story += [P("A recipe applies a profile, the grain preset for your negative format and the film sharpness preset for your "
+                "camera in one click. Pick it by its name: <b>TMax100 [look] [format] [camera]</b>, where the look is Normal "
+                "(not written), <b>Pushed</b> or <b>Soft</b>, the format <b>35mm</b> or <b>120</b>, and the camera <b>AA</b> "
+                "(it has an anti-aliasing filter) or <b>No-AA</b> (it has none).")]
+    story += [table([
+        ["Look", "Profile", "Recipes"],
+        ["Normal", "TMax100 D76 Normal", "TMax100 35mm AA, 35mm No-AA, 120 AA, 120 No-AA"],
+        ["Pushed", "TMax100 D76 Pushed", "TMax100 Pushed 35mm AA, Pushed 35mm No-AA, Pushed 120 AA, Pushed 120 No-AA"],
+        ["Soft", "TMax100 D76 Soft", "TMax100 Soft 35mm AA, Soft 35mm No-AA, Soft 120 AA, Soft 120 No-AA"],
+    ], [0.8 * inch, 1.6 * inch, W - 2.4 * inch])]
+    story += [bullets([
+        "<b>Each recipe is exactly its parts:</b> the profile, <b>TMax100 Grain 35mm</b> or <b>120</b> with its two masks, and "
+        "<b>TMax100 Film Sharpness</b> (AA) or <b>Film Sharpness No-AA</b>. It uses the grain preset's own masks, so applying "
+        "that grain preset afterwards should not add a second set.",
+        "<b>Filters:</b> the recipes use the profiles without a filter. For a filter, apply the recipe, then pick the filtered "
+        "profile; grain and sharpness do not depend on the profile, so they stay right.",
+        "<b>Not included:</b> edge burn and fill flash, which are a matter of taste and of each photo; add them if wanted. "
+        "Recipes have no Amount slider (it would scale the profile, grain and sharpening together).",
+        "<b>To undo:</b> TMax100 Reset sets the grain and sharpening back; delete the grain masks in the Masking panel.",
     ])]
 
     # ---- LUTs

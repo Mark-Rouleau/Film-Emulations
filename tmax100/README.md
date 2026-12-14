@@ -1,4 +1,4 @@
-# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.2
+# B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.3
 
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
@@ -8,9 +8,10 @@
 
 ## Install
 Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_1.2.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
+TMax100_for_Lightroom_1.3.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
 grain presets (35mm, 120), the two film sharpness presets (for cameras with and without an anti-aliasing filter, 1.2),
-the edge burn, fill flash (1.0) and reset presets (all in the preset group "TMax 100").
+the edge burn, fill flash (1.0) and reset presets (all in the preset group "TMax 100"), and 12 one-click recipes
+(group "TMax 100 Recipes", 1.3).
 TMax100 Fill Flash lights near subjects like an on-camera fill flash half a stop under the ambient light (Depth Range
 mask intersected with a radial; needs a recent Lightroom with Depth Range masking); it is a photo technique and a
 starting point - the Fill flash mask's Amount slider sets the flash power; move or rotate the radial, change the depth mask's feathering or widen the radial's feather per photo. The guide PDF is in
@@ -25,6 +26,15 @@ cubes/ sRGB (33 points), cubes/Display P3/ (33 points), cubes/ProPhoto/ (ProPhot
 A .cube has no color-space tag: use the one that matches the document. Results depend on the app (the LUTs are
 built on Lightroom's Adobe Standard rendering); see the guide.
 Lightroom ignores the .cube files when importing the zip.
+
+## Recipes (1.3)
+Twelve one-click recipes (group "TMax 100 Recipes", recipes/, written by recipes.py): three looks (D76 Normal, Pushed,
+Soft; no filter) x negative format (35mm, 120) x camera type (AA: with an anti-aliasing filter; No-AA: without), e.g.
+"TMax100 Pushed 120 No-AA". Each recipe is built from the shipped files: the profile (embedded as Lightroom stores it),
+the grain preset for its format with the same masks and IDs, and the film sharpness settings for its camera type;
+test_grain.py checks every recipe against its parts. No edge burn or fill flash (taste, per photo); no Amount slider.
+For a filter, apply the recipe and then pick the filtered profile. Mark, 2026-12-13: recipes "as a one-click
+convenience".
 
 ## Grain and film sharpness presets (optional)
 Grain by negative size (1.0): "TMax100 Grain 35mm" and "TMax100 Grain 120" (0.69x, finer), for any file size;

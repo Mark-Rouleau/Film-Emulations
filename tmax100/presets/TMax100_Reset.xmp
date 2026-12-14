@@ -56,7 +56,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Sets Texture, Grain, Post-Crop Vignette and Sharpening (raw default 40 / 1.0 / 25) back to Lightroom defaults. Presets cannot delete masks: remove the two grain masks and the Fill flash mask in the Masking panel. Profile and other settings are left alone. Version 1.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Sets Texture, Grain, Post-Crop Vignette and Sharpening (raw default 40 / 1.0 / 25) back to Lightroom defaults. Presets cannot delete masks: remove the two grain masks and the Fill flash mask in the Masking panel. Profile and other settings are left alone. Version 1.3.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

@@ -47,7 +47,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">T-MAX 100's sharpness for cameras WITHOUT an anti-aliasing filter: the film's edge effect as global Texture +15 (Kodak's MTF shows up to +13% response for medium-fine detail) and Sharpening 12 / 1.0 / 25 instead of Lightroom's raw default 40, so fine detail matches Kodak's T-MAX 100 MTF. Cameras with an AA filter: use TMax100 Film Sharpness instead. Replaces your Texture and Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. Version 1.2.</rdf:li>
+     <rdf:li xml:lang="x-default">T-MAX 100's sharpness for cameras WITHOUT an anti-aliasing filter: the film's edge effect as global Texture +15 (Kodak's MTF shows up to +13% response for medium-fine detail) and Sharpening 12 / 1.0 / 25 instead of Lightroom's raw default 40, so fine detail matches Kodak's T-MAX 100 MTF. Cameras with an AA filter: use TMax100 Film Sharpness instead. Replaces your Texture and Sharpening Amount, Radius and Detail; Masking is left alone. Optional - the profiles look right without it. Version 1.3.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

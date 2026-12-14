@@ -2,7 +2,9 @@
 """Checks for the grain presets (XML validity, mask parameters, predicted Lightroom grain vs target).
 1.2 (2026-12-13): files named TMax100_<Name>.xmp; TMax100 Film Sharpness (was Acutance: Texture +15 + Sharpening 40 / 1.0 / 25)
 and TMax100 Film Sharpness No-AA (was No-AA Sharpening: Texture +15 + Sharpening 12 / 1.0 / 25) with their 1.1 internal IDs;
-fill-flash mask "Fill flash". 1.1 kept as old/test_grain_1_1.py."""
+fill-flash mask "Fill flash". 1.1 kept as old/test_grain_1_1.py.
+1.3 (2026-12-13): the 12 recipes (recipes.py verify: each = its grain preset with the same masks and IDs + its film
+sharpness settings + its profile, no Amount slider); 1.2 kept as old/test_grain_1_2.py."""
 import glob, json, os, re, sys
 import xml.dom.minidom as M
 import numpy as np
@@ -170,4 +172,11 @@ check('crs:Sharpness="40"' in reset and 'crs:SharpenRadius="+1.0"' in reset and 
       "reset returns Sharpening to Lightroom's raw default 40 / 1.0 / 25")
 from build import VERSION as _V
 check(ff == X.fill_flash_xmp(_V), "fill flash: presets/TMax100_Fill_Flash.xmp is what extras.py writes")
+# 1.3: recipes - each is its grain preset (same masks and IDs) + its film sharpness settings + its profile
+import recipes as RC
+_rerr = RC.verify(_V)
+check(not _rerr, f"12 recipes: each = profile + grain preset (same masks, IDs) + film sharpness, no Amount slider {_rerr[:3]}")
+check(len(RC.recipes(_V)) == 12 and sorted({n.split(' ')[-1] for n in RC.recipes(_V)}) == ["AA", "No-AA"],
+      "recipes: 3 looks x 2 formats x 2 camera types, camera type always named")
+check(all(len(n) <= 30 for n in RC.recipes(_V)), "recipe names fit Lightroom's 30 characters")
 print(f"\n{len(FAIL)} failure(s)"); sys.exit(1 if FAIL else 0)
