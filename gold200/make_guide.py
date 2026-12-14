@@ -1,4 +1,4 @@
-"""make_guide.py 1.4 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
+"""make_guide.py 1.5 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
 
 Layout as the Kodachrome guide (kodachrome/src/make_guide.py 1.44+): title, contents, Part 1 "Using it" (quick start,
 the pieces, profiles, which profile, grain, LUTs, installing, tips and limits, FAQ), Part 2 "Background" (Gold 200 in
@@ -6,7 +6,9 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.4 2026-12-13 (Gold 200 1.2: preset names normalized across the films - G200 Reset (was G200 Grain Off; also Texture,
+Revisions: 1.5 2026-12-13 (Gold 200 1.3: a "Recipes" section with the three one-click recipes; quick start step 4 names them;
+           1.4 kept as old/make_guide_1.4.py).
+           1.4 2026-12-13 (Gold 200 1.2: preset names normalized across the films - G200 Reset (was G200 Grain Off; also Texture,
            Sharpening, vignette), new G200 Edge Burn and G200 Film Sharpness 120 AA, the "Fill flash" mask; grain table, film sharpness
            section, an "Edge burn and reset" section, quick start step 4, upgrade note; 1.3 kept as old/make_guide_1.3.py).
            1.3 2026-12-12 (Gold 200 1.1: G200 Film Sharpness - a "Film sharpness" section after the fill flash, quick start step 4,
@@ -30,7 +32,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B                                          # VERSION, INSPIRED, TM_NOTICE, profile names
 
-GUIDE_VERSION = "1.4"
+GUIDE_VERSION = "1.5"
 OUT_NAME = "Gold200_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE.replace("Kodak, Gold, Endura, Ektacolor and Edge", "Kodak, Gold, Endura, Ektacolor, Edge and VISION3") +
       " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -100,7 +102,8 @@ def story():
           "Lightroom sets the base rendering underneath it, so there is no need to choose Adobe Standard first.")
     NL(4, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 Grain 35mm</b> or <b>G200 Grain 120</b>, and "
           "<b>G200 Fill Flash</b> where a near subject needs it, <b>G200 Film Sharpness</b> for the film's crispness (for 120 "
-          "on a camera with an anti-aliasing filter: <b>G200 Film Sharpness 120 AA</b>) and <b>G200 Edge Burn</b> for a printer's burned edges.")
+          "on a camera with an anti-aliasing filter: <b>G200 Film Sharpness 120 AA</b>) and <b>G200 Edge Burn</b> for a printer's burned edges. "
+          "Or apply the profile, grain and sharpness in one click with a recipe (group <b>Gold 200 Recipes</b>).")
     NL(5, "Only then make any creative changes; every slider still works with the profile, but the tone sliders reshape the film's curve.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the film and the print: it alone sets Gold 200's color and tone, "
       "and the photo looks right with the profile and nothing else. The <b>grain presets</b> are optional; they set only the grain "
@@ -187,6 +190,18 @@ def story():
               "T-MAX 100's presets for cameras with and without the filter.",
               "<b>They replace</b> your Texture and Sharpening Amount, Radius and Detail (Sharpening Masking is left alone). "
               "<b>G200 Reset</b> undoes them."]:
+        BL(t)
+
+    P("Recipes", H1)                                                                       # 1.5 (1.3)
+    P("A recipe applies <b>Gold 200 Lab Print</b>, the grain preset for your negative and the film sharpness preset for your camera "
+      "in one click (group <b>Gold 200 Recipes</b>):")
+    for t in ["<b>G200 35mm</b>: G200 Grain 35mm + G200 Film Sharpness - a 35 mm negative, any camera.",
+              "<b>G200 120 No-AA</b>: G200 Grain 120 + G200 Film Sharpness - a 120 negative, a camera without an anti-aliasing filter.",
+              "<b>G200 120 AA</b>: G200 Grain 120 + G200 Film Sharpness 120 AA - a 120 negative, a camera with one.",
+              "Each recipe is exactly its parts and uses the grain preset's own masks, so applying that grain preset afterwards should "
+              "not add a second set. For the warm or bright print, apply the recipe, then pick that profile: grain and sharpness do "
+              "not depend on it. Not included: edge burn and fill flash (taste, and each photo). No Amount slider. "
+              "G200 Reset undoes the settings; delete the grain masks in the Masking panel."]:
         BL(t)
 
     P("Edge burn and reset", H1)                                                           # 1.4 (1.2)

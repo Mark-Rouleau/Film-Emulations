@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3 - 2026-12-13
+- New: three one-click recipes, group "Gold 200 Recipes" (release/Recipes; Mark, 2026-12-13: recipes "as a one-click
+  convenience"): G200 35mm (Gold 200 Lab Print + G200 Grain 35mm + G200 Film Sharpness, any camera), G200 120 No-AA
+  (+ G200 Grain 120 + G200 Film Sharpness) and G200 120 AA (+ G200 Grain 120 + G200 Film Sharpness 120 AA). Each recipe
+  = the profile embedded as a Look (UUID, name, group, table unchanged) + the grain preset's text (settings and both
+  masks with the same IDs) + the film sharpness settings. No edge burn or fill flash; no Amount slider.
+- recipes.py 1.0 (new; the same builder as tmax100/recipes.py). build.py writes Recipes/; check.py (1.2 kept in old/):
+  Recipes rebuilt and compared, each recipe equals its parts, the pairing of format and camera with the sharpness
+  preset. Guide 1.5 (1.4 kept in old/): a "Recipes" section; quick start step 4.
+- Profiles, LUTs and presets: version stamp only. 1.2 was built but not released; its changes ship in 1.3.
+
 ## 1.2 - 2026-12-13
 - Preset names normalized across the four films (Mark, 2026-12-13: "yes" to the naming rule "<prefix> <role> [format]
   [camera]"; project note claude/preset-normalization.md):

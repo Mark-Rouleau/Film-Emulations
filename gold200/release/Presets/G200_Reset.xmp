@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py 1.2">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="gold200 presets.py 1.3">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -46,7 +46,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Everything the Gold 200 presets set, back to Lightroom's defaults: Grain (Amount 0), Texture 0, Sharpening 40 / 1.0 / 25 (the raw default) and Post-Crop Vignette 0. Also clears your own edits to these. It cannot remove masks: delete the 'Grain ...' masks and the Fill flash mask in the Masking panel. Profile and white balance untouched. Replaces G200 Grain Off (same internal ID). Version 1.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Everything the Gold 200 presets set, back to Lightroom's defaults: Grain (Amount 0), Texture 0, Sharpening 40 / 1.0 / 25 (the raw default) and Post-Crop Vignette 0. Also clears your own edits to these. It cannot remove masks: delete the 'Grain ...' masks and the Fill flash mask in the Masking panel. Profile and white balance untouched. Replaces G200 Grain Off (same internal ID). Version 1.3.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

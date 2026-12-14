@@ -1,4 +1,4 @@
-Gold 200 for Lightroom - version 1.2 (December 13, 2026). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 1.3 (December 13, 2026). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 4)
@@ -10,6 +10,14 @@ CONTENTS
                 Gold 200 Lab Print, warm, bright   asked for a lighter print: brighter midtones, highlights
                                                    easing into the paper's white instead of clipping
                 (Named "Gold 200 + EDGE" before 0.13.0; photos using it keep the profile.)
+ Recipes\       (group "Gold 200 Recipes", 3) NEW in 1.3: one click for profile + grain + sharpness
+                G200 35mm                 Lab Print + G200 Grain 35mm + G200 Film Sharpness (any camera)
+                G200 120 No-AA            Lab Print + G200 Grain 120 + G200 Film Sharpness (camera without
+                                          an anti-aliasing filter)
+                G200 120 AA               Lab Print + G200 Grain 120 + G200 Film Sharpness 120 AA (camera
+                                          with one)
+                For the warm or bright print, switch the profile after applying. No edge burn or fill
+                flash; no Amount slider.
  Presets\       (group "Gold 200", 7) optional, for any of the profiles
                 G200 Film Sharpness       (1.1) Gold 200's crispness - Texture +30, Sharpening
                                           0 / 1.0 / 25 (Lightroom's raw default is 40). From Kodak's
@@ -59,6 +67,7 @@ INSTALL (Lightroom Classic / Camera Raw)
    macOS:   ~/Library/Application Support/Adobe/CameraRaw/Settings
  UPGRADING: quit Lightroom and delete the earlier Gold 200 files from that folder first (Gold200_*.xmp and
  G200_*.xmp, also inside subfolders such as "Gold 200"); Lightroom can keep the old versions when you import.
+ 1.3 adds the Recipes folder (import it with the rest). 1.2 was built but not released; its changes are in 1.3.
  From 1.2: G200 Grain Off is now G200 Reset (same internal ID; delete G200_Grain_Off.xmp), and the fill-flash
  mask is named "Fill flash".
  From 0.13.0 there is no Endura print and no Endura grain presets; photos that used "Gold 200 + Endura" need

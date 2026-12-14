@@ -1,7 +1,7 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v1.2
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v1.3
 
-Version 1.2 (December 13, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 1.0 added a fill-flash preset, 1.1 a film-sharpness preset, 1.2 normalizes the preset names across the films and adds an edge burn, a 120 sharpness setting for cameras with an anti-aliasing filter and a full reset): the film printed on EDGE paper, plus optional warm and bright
-versions of that print, their LUTs, grain presets, fill-flash, film-sharpness, edge-burn and reset presets, and a guide (Gold200_for_Lightroom_Guide.pdf,
+Version 1.3 (December 13, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 1.0 added a fill-flash preset, 1.1 a film-sharpness preset, 1.2 normalizes the preset names across the films and adds an edge burn, a 120 sharpness setting for cameras with an anti-aliasing filter and a full reset, 1.3 adds three one-click recipes): the film printed on EDGE paper, plus optional warm and bright
+versions of that print, their LUTs, grain presets, fill-flash, film-sharpness, edge-burn and reset presets, three recipes, and a guide (Gold200_for_Lightroom_Guide.pdf,
 make_guide.py). (0.1.0-0.12.0 were test builds and also had a
 print on Endura Premier paper; see the CHANGELOG.)
 
@@ -213,6 +213,14 @@ G200 Film Sharpness sets Texture +30 and Sharpening 0 / 1.0 / 25 (Lightroom's ra
   --120-aa); its mean error is below the default and the 35 mm setting in every print case (check.py). Mark: add it
   "only if it's noticeably different": its Lightroom response differs from the 35 mm setting by x1.53 / 1.24 / 1.05 at
   3.3 / 6.5 / 15 px, about as much as T-MAX's AA / No-AA pair (x1.42 / 1.22 / 1.06).
+
+## Recipes (1.3)
+Three one-click recipes (group "Gold 200 Recipes", release/Recipes, written by recipes.py from the shipped files):
+G200 35mm (Lab Print + G200 Grain 35mm + G200 Film Sharpness, any camera), G200 120 No-AA (+ G200 Grain 120 + G200 Film
+Sharpness) and G200 120 AA (+ G200 Grain 120 + G200 Film Sharpness 120 AA). Each embeds the profile as Lightroom stores
+it and keeps the grain preset's masks and IDs; check.py checks every recipe against its parts. No edge burn or fill
+flash (taste, per photo); no Amount slider; for the warm or bright print, switch the profile after applying. Mark,
+2026-12-13: recipes "as a one-click convenience".
 
 ## Edge burn and reset (1.2)
 G200 Edge Burn is TMax100 Edge Burn's Post-Crop Vignette (Amount -15, Midpoint 30, Feather 80, Roundness 0, Color

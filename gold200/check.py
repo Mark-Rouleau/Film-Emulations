@@ -51,6 +51,9 @@ Revision history
                      Edge Burn: TMax100 Edge Burn's Post-Crop Vignette settings only, Amount slider; G200 Reset: G200 Grain
                      Off's internal ID, no Amount slider, covers every global setting the other presets set; fill-flash
                      mask named "Fill flash". Kept 1.1 as old/check_1.1.py.
+  1.3 2026-12-13  Recipes/ rebuilt and compared; recipes.py verify: each of the three recipes = its profile (embedded as a
+                     Look) + its grain preset with the same masks and IDs + its film sharpness settings, no Amount slider;
+                     the guide names them. Kept 1.2 as old/check_1.2.py.
   0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
                      ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
                      median 0.021, p99 0.068).
@@ -99,7 +102,7 @@ def cube_vals(p):
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, str(ROOT / "build.py"), tmp], check=True, capture_output=True)
     T = Path(tmp)
-    for sub in ("Profiles", "LUTs (cube)", "Presets"):
+    for sub in ("Profiles", "LUTs (cube)", "Presets", "Recipes"):   # 1.3: Recipes (compared as profiles: text + decoded table)
         a = sorted(str(p.relative_to(REL / sub)) for p in (REL / sub).rglob("*") if p.is_file())
         c = sorted(str(p.relative_to(T / sub)) for p in (T / sub).rglob("*") if p.is_file())
         ok(a == c and len(a) > 0, f"{sub}: same {len(a)} files")
@@ -400,6 +403,13 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
 ok(sorted(_names) == ["G200 Edge Burn", "G200 Fill Flash", "G200 Film Sharpness", "G200 Film Sharpness 120 AA", "G200 Grain 120",
                       "G200 Grain 35mm", "G200 Reset"], f"1.2: the seven presets ({sorted(_names)})")
 ok(all(f == n.replace(" ", "_") + ".xmp" for n, f in _names.items()), "1.2: every preset file is named after its preset")
+# 1.3: recipes - each = profile + grain preset (same masks, IDs) + film sharpness settings
+import recipes as RC
+_rerr = RC.verify(B.VERSION, str(REL))
+ok(not _rerr, f"1.3: the three recipes each equal their parts (profile, grain preset with its masks and IDs, film sharpness) {_rerr[:3]}")
+ok(sorted(RC.recipes(B.VERSION, str(REL))) == ["G200 120 AA", "G200 120 No-AA", "G200 35mm"]
+   and RC.RECIPES["G200 120 AA"][1] == "G200_Film_Sharpness_120_AA.xmp" and RC.RECIPES["G200 120 No-AA"][1] == RC.RECIPES["G200 35mm"][1] == "G200_Film_Sharpness.xmp",
+   "1.3: recipes pair 120 + AA camera with G200 Film Sharpness 120 AA, every other case with G200 Film Sharpness")
 _SKIP = {"PresetType", "Cluster", "UUID", "SupportsAmount2", "SupportsAmount", "SupportsColor", "SupportsMonochrome",
          "SupportsHighDynamicRange", "SupportsNormalDynamicRange", "SupportsSceneReferred", "SupportsOutputReferred",
          "RequiresRGBTables", "ShowInPresets", "ShowInQuickActions", "CameraModelRestriction", "Copyright", "ContactInfo",
@@ -498,7 +508,7 @@ ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE")
 import make_guide as _MG, pymupdf as _pm
 _gt = " ".join(pg.get_text() for pg in _pm.open(REL / _MG.OUT_NAME)).replace("\n", " ")
 _gt = re.sub(r"\s+", " ", _gt)
-_need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + [PR.FILL_NAME] + [g[0] for g in PR.GLOBAL_PRESETS] + list(B.PROFILES)
+_need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + [PR.FILL_NAME] + [g[0] for g in PR.GLOBAL_PRESETS] + list(RC.RECIPES) + list(B.PROFILES)
 ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, the {len(B.PROFILES)} profiles, {len(_need) - 1 - 2 * len(B.PROFILES)} presets and LUT stems"
    + ("" if all(n in _gt for n in _need) else f" - missing {[n for n in _need if n not in _gt]}"))
 # ---------------------------------------------------------------- 6. privacy / data scan

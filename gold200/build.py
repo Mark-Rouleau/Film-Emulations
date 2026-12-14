@@ -15,6 +15,7 @@
                                                                     plus G200 Grain Off
   presets.py fill_flash_xmp       -> Presets/G200_Fill_Flash.xmp      Mark's fill-flash preset (1.0)
   presets.py film_sharpness_xmp   -> Presets/G200_Film_Sharpness.xmp  Texture +30, Sharpening 0 / 1.0 / 25 from Kodak's MTF (1.1)
+  recipes.py write                -> Recipes/G200_35mm.xmp, G200_120_No-AA.xmp, G200_120_AA.xmp (1.3): profile + grain + sharpness
   presets.py write_global_presets -> Presets/G200_Film_Sharpness_120_AA.xmp, G200_Edge_Burn.xmp, G200_Reset.xmp (1.2; Reset was
                                      G200_Grain_Off.xmp)
   make_guide.py                  -> Gold200_for_Lightroom_Guide.pdf  the guide (0.13.0)
@@ -44,6 +45,8 @@ Revision history
                      vignette); new G200 Edge Burn and G200 Film Sharpness 120 AA (presets.py 1.10,
                      tools/fit_film_sharpness.py 1.1); fill-flash mask "Fill flash"; guide 1.4. Profiles, LUTs and grain
                      presets: version stamp only.
+  1.3 2026-12-13  three one-click recipes, group "Gold 200 Recipes" (recipes.py 1.0): G200 35mm, G200 120 No-AA, G200 120
+                     AA; guide 1.5. Profiles, LUTs and presets: version stamp only.
   0.13.0 2026-11-29  profiles and LUTs from model.py 1.8 (0.11.0's color: Status M negative, interlayer off; EDGE table
                      identical to 0.11.0's); new "Gold 200 Lab Print, warm" (2.5 CC printer filtration, model 1.8 warm_cc);
                      Endura profile, LUTs and grain presets dropped (presets.py 1.6). PROFILES entries carry warm_cc;
@@ -74,7 +77,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "1.2"
+VERSION = "1.3"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
@@ -222,7 +225,7 @@ def write_cube(path, title, vals, n, note):
 
 def main():
     out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "release"))
-    for sub in ("Profiles", "LUTs (cube)", "Presets"):
+    for sub in ("Profiles", "LUTs (cube)", "Presets", "Recipes"):
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
         os.makedirs(os.path.join(out, sub))
     for stem, (name, paper, text, _, _ev) in PROFILES.items():
@@ -239,6 +242,8 @@ def main():
         PR.write_preset(os.path.join(out, "Presets"), name, desc, settings, VERSION)
     PR.write_fill_flash(os.path.join(out, "Presets"), VERSION)   # 1.0: Mark's fill-flash preset (presets.py 1.8)
     PR.write_global_presets(os.path.join(out, "Presets"), VERSION)   # 1.1: G200 Film Sharpness (presets.py 1.9); 1.2: + 120 AA, Edge Burn, Reset (1.10)
+    import recipes                                      # 1.3: three one-click recipes from the files just written
+    recipes.write(VERSION, out)
     for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
         if os.path.exists(os.path.join(HERE, f)):
             shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
