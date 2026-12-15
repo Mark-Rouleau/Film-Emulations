@@ -1,10 +1,10 @@
-# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.1
+# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.2
 
-Version 2.1 (December 13, 2026): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
-(No. IV, 1932-1955), their LUTs, a fill-flash preset (TC Fill Flash, 2.1) and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
+Version 2.2 (December 15, 2026): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
+(No. IV, 1932-1955), their LUTs, three presets (TC Fill Flash, 2.1; TC Film Sharpness and TC Grain, 2.2) and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/TC_Print.xmp and TC_Theater.xmp, Presets/TC_Fill_Flash.xmp (2.1), LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
+- release/ holds the shipped files: Profiles/TC_Print.xmp and TC_Theater.xmp, Presets/TC_Fill_Flash.xmp (2.1), TC_Film_Sharpness.xmp and TC_Grain.xmp (2.2), LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
   subfolders), TC_for_Lightroom_Guide.pdf, README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/, the guide included). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - process.py: camera, dyes, print gray balance and projection. build.py imports Gold 200's model.py and adobe_table.py
@@ -68,7 +68,7 @@ smoothness, hue order, the 1953 gray scale and the LUTs.
 ## Checks
 `check.py`: rebuild identical (tables, LUTs, guide), data citations and traced peaks, gray neutrality, middle gray,
 smoothness limits (Gold 200's), hue rotations keep hue order (1.1), the lightness step leaves neutrals alone, TC-Print's
-gray scale against the 1953 measurement and the CIECAM02 step (2.0), table = model, every LUT vs the profile in its own space, version and names, privacy
+gray scale against the 1953 measurement and the CIECAM02 step (2.0), table = model, every LUT vs the profile in its own space, version and names, the presets (2.1-2.2: values, templates, the sharpness fit reproduced), privacy
 scan. Informational: colors past sRGB / Display P3 (the dyes print colors past sRGB; P3 and ProPhoto LUTs keep them).
 
 ## Fill flash preset (2.1)
@@ -80,3 +80,21 @@ centered radial 2 % inside the frame, Exposure +0.77 (a flash half a stop under 
 color change (the profiles are balanced to daylight). A photo technique, not process data. The mask is named "Fill
 flash"; its Amount slider sets the flash power. No reset preset: TC Fill Flash sets no global setting, and presets
 cannot delete masks.
+
+## Film sharpness and grain presets (2.2)
+TC Film Sharpness: one mask over every tone with Sharpness -55 and Texture -30, the softness of a dye-transfer print from
+Technicolor's own definition readings - data/technicolor_1949_definition.csv (C. L. Isham to L. M. Dearing, April 30,
+1949, Table II: the IB transfer resolved 38 / 30 / 21 lines/mm in its magenta record at 1000:1 / 8:1 / 2:1, about a third
+of its matrix); C. F. J. Overhage, November 14, 1939, read the 1939 production dyes W-142 / W-141 at 27 / 22 lines/mm by
+machine transfer. tools/fit_film_sharpness.py 0.2 turns the readings into a print MTF (threshold model calibrated on
+Kodachrome 25's own MTF and resolving power; two MTF shapes that reproduce the readings, a third that does not is dropped),
+divides by a modeled sensor and fits Lightroom's measured mask blur and Texture over 12 / 14.6 / 24 / 42 MP files with
+and without an anti-aliasing filter. The print is seen from 4 screen widths in a theater (14 degrees; classic seating ran
+from 2 to 6 widths), matched at a full-screen view - Mark's choice after tests at 41.6 / 36 / 30 degrees and 3 widths.
+Lightroom's blur is fixed in pixels: -53 for files up to ~16 MP, -59 for ~42 MP (in the description). Negative Texture is
+Lightroom's measured +50 response extended (not measured).
+TC Grain: global Amount 6 plus one mask "Grain light tones" (input lightness 57-95, full 73-83) to about Amount 26, Size 70 -
+twice Mark's measured just-visible level at a full-screen view (Gold 200's blind test). The shape follows J. M. Andreas
+(1942, AT-106 F35): print grain worst at densities 0.2-0.4 (skies), much smoother in denser areas. Strength, size and the
+dark-tone share are choices: no grain strength survives in Technicolor's digitized records. Both presets are written from
+the Lightroom-saved grain-mask template Kodachrome uses (data/lrc_grain_mask_template.xmp, byte-identical).

@@ -1,4 +1,4 @@
-TC for Lightroom - version 2.1 (December 13, 2026). Modeled on the three-strip Technicolor dye-transfer process
+TC for Lightroom - version 2.2 (December 15, 2026). Modeled on the three-strip Technicolor dye-transfer process
 (No. IV, 1932-1955).
 
 CONTENTS
@@ -9,8 +9,16 @@ CONTENTS
                                      lighter shadows and midtones, same hues and saturation
                 Both: Technicolor's own 1938-39 standard dyes; blues, greens, saturation and lightness by hue
                 matched to Technicolor's 1953 test of a three-strip print; grays neutral; wide color (ProPhoto table).
- Presets\       (group "TC", 1) optional
-                TC Fill Flash        NEW in 2.1: an on-camera fill flash on near subjects (a mask: Depth Range
+ Presets\       (group "TC", 3) optional
+                TC Film Sharpness    NEW in 2.2: the softness of a dye-transfer print, from Technicolor's own
+                                     definition readings (1949; the 1939 dyes agree), as seen from four screen
+                                     widths in a theater (a mask: Sharpness -55, Texture -30). For ~24 MP files;
+                                     set the mask's Sharpness to -53 up to ~16 MP, -59 for ~42 MP.
+                TC Grain             NEW in 2.2: grain where Technicolor saw it in its prints - mostly in light
+                                     tones such as skies (a mask "Grain light tones"; about Amount 26 there, 6
+                                     elsewhere, Size 70). Strength and size are choices: no measured strength
+                                     survives. Pairs with TC Film Sharpness. To remove: delete the masks, Grain 0.
+                TC Fill Flash        2.1: an on-camera fill flash on near subjects (a mask: Depth Range
                                      intersected with a radial; Exposure +0.77, Shadows +85, no color change).
                                      A photo technique, not process data. Needs a recent Lightroom with Depth
                                      Range masking. Flash power: the Fill flash mask's Amount slider; move or
@@ -29,6 +37,9 @@ INSTALL (Lightroom Classic / Camera Raw)
  TC_Standard.xmp if photos edited with TC-Standard should keep their look (it is retired in 2.0). TC-Print keeps
  TC-Dense's ID, so photos edited with TC-Dense use TC-Print after the upgrade (slightly denser midtones).
 
+WHAT CHANGED IN 2.2
+ New presets TC Film Sharpness and TC Grain. Profiles, LUTs and TC Fill Flash unchanged apart from the version stamp.
+
 WHAT CHANGED IN 2.1
  New preset TC Fill Flash (the fill flash of the other films in this project). The guide cites the 1931 source for
  the camera's green filter. Profiles and LUTs unchanged apart from the version stamp.
@@ -39,7 +50,7 @@ WHAT CHANGED IN 2.0
  TC-Standard retired: it printed lighter than Technicolor measured (earlier notes said otherwise; corrected).
  Order of work: correct the exposure first with Lightroom's Exposure slider only (leave Contrast, Highlights,
  Shadows, Whites and Blacks at zero - the profile supplies the tone); then set white balance so grays are neutral;
- then pick "TC-Print" or "TC-Theater" in the Profile Browser (group "TC"); optionally add TC Fill Flash.
+ then pick "TC-Print" or "TC-Theater" in the Profile Browser (group "TC"); optionally add TC Film Sharpness and TC Grain, or TC Fill Flash.
 
 Technicolor is a trademark of its owner. This independent project is not affiliated with, sponsored or endorsed by
 the owner of the Technicolor brand, or by the George Eastman Museum. Adobe, Lightroom and Camera Raw are trademarks

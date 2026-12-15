@@ -42,12 +42,23 @@ Results (0.1, K25 threshold; best mask / Texture per file size, rms log error as
     sharpening is x5-7 off) and disagree on coarse detail (Texture -8 vs -86). 42 MP needs more than mask -100.
   - Lightroom's blur is fixed in pixels, so a shipped preset needs file-size versions (as KC Grain's Amounts).
 
+Seat (0.2): a theater audience saw the print smaller than a full-screen view, so the print's detail per degree of view is
+  matched at Mark's reference view (Fit, 19 in. wide at 25 in. = 41.6 degrees): the frame width is scaled by 41.6 / seat
+  angle. Classic seating: front row no closer than 2 screen widths, back row no farther than 6 (BKSTS Illustrated
+  Dictionary, Appendix F); modern guidelines give 30 (SMPTE EG 18) / 36 (THX) degrees for the back row. Best over the K25 and
+  exponential shapes x print / x negative, 24 MP (mask / Texture): 41.6 deg -89 / -58; 36 deg -85 / -42; 30 deg -71 / -52;
+  2 widths (28 deg) -70 / -46; 3 widths (19 deg) -58 / -38; 4 widths (14 deg) -55 / -30; 5-6 widths -53 / -16.
+  Mark chose 4 widths (TC 2.2, TC Film Sharpness): "4 widths ... gives it that slightly soft film glow". At 4 widths with
+  Texture -30: 12 MP -53, 14.6 MP -53, 24 MP -55, 42 MP -59 (python fit_film_sharpness.py --seat 4).
+
 Revision history
+  0.2  2026-12-15  --seat N (screen widths) prints the best mask per file size at Texture -30 and free; 0.1's printed
+                   results unchanged without --seat (0.1 kept as old/fit_film_sharpness_0.1.py).
   0.1  2026-12-15  first version (TC Film Sharpness candidate; Mark: "yes" to fitting from the 1949 table). The
                    draft let m_t float in the gauss / expo fits (two parameters from three readings; yellow 15/15/15
                    gave a rising MTF) - replaced by the fixed threshold before any result was used.
 """
-import csv, json, os, sys
+import csv, json, math, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -221,5 +232,38 @@ def main():
         for sh in ("k25", "gauss", "expo")))
     return results
 
-if __name__ == "__main__":
+def seat_angle(widths):
+    return 2 * math.degrees(math.atan(0.5 / widths))
+
+FIT_VIEW_DEG = 2 * math.degrees(math.atan(9.5 / 25))   # Mark's reference view: 19 in. wide at 25 in.
+
+def seat_fit(widths, texture=-30):
+    """Best mask (Texture fixed and free) per file size for a seat `widths` screen widths back (0.2)."""
+    global FRAME_MM
+    keep = FRAME_MM
+    FRAME_MM = 20.96 * FIT_VIEW_DEG / seat_angle(widths)
+    try:
+        hyp = []
+        for shape in ("k25", "expo"):
+            mtf_p, _ = luminance_mtf("1516_ib_transfer", shape)
+            neg = negative_mtf(shape)
+            hyp += [{c: target(mtf_p, *c) for c in CASES},
+                    {c: target(lambda f, mtf_p=mtf_p, neg=neg: mtf_p(f) * neg(f), *c) for c in CASES}]
+        out = {}
+        for mp in (12, 14.6, 24, 42):
+            cs = [(mp, False), (mp, True)]
+            wc = lambda mt: max(err(h[c], *c, *mt) for h in hyp for c in cs)
+            free = min(GRID, key=wc)
+            fixed = min(((m, texture) for m in range(-100, -49)), key=wc)
+            out[mp] = (free, wc(free), fixed, wc(fixed))
+        return out
+    finally:
+        FRAME_MM = keep
+
+if __name__ == "__main__" and "--seat" in sys.argv:
+    w = float(sys.argv[sys.argv.index("--seat") + 1])
+    print(f"seat {w:g} screen widths = {seat_angle(w):.1f} deg (reference view {FIT_VIEW_DEG:.1f} deg)")
+    for mp, (free, ef, fixed, ex) in seat_fit(w).items():
+        print(f"  {mp:>4} MP  free mask {free[0]} / Texture {free[1]:+d} worst x{ef:.3f}   Texture -30: mask {fixed[0]} worst x{ex:.3f}")
+elif __name__ == "__main__":
     main()

@@ -1,4 +1,4 @@
-"""make_guide.py 2.1 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
+"""make_guide.py 2.2 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
 
 Layout as the Gold 200 guide (gold200/make_guide.py 1.2): title, contents, Part 1 "Using it" (quick start, profiles,
 which profile, LUTs, installing, tips and limits, questions), Part 2 "Background" (the process in brief, how the profiles
@@ -11,6 +11,8 @@ Revisions: 1.0 2026-12-08 first version (TC 1.0).
                           theater step; 1.1 kept as old/make_guide_1_1.py.
            2.1 2026-12-13 TC 2.1: TC Fill Flash (quick start, how the pieces fit, a "Fill flash" section, installing); the green
                           filter row cites Troland's 1931 diary; 2.0 kept as old/make_guide_2_0.py.
+           2.2 2026-12-15 TC 2.2: TC Film Sharpness and TC Grain (quick start, how the pieces fit, a "Film sharpness and grain"
+                          section, installing, tips, choices, sources); 2.1 kept as old/make_guide_2_1.py.
 """
 import os, sys
 from reportlab import rl_config
@@ -25,7 +27,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B
 
-GUIDE_VERSION = "2.1"
+GUIDE_VERSION = "2.2"
 OUT_NAME = "TC_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE + " Nor is it affiliated with the George Eastman Museum. Adobe, Lightroom and Camera Raw are trademarks of "
       "Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -94,10 +96,12 @@ def story():
     NL(2, "Set the <b>white balance</b> so that grays are neutral. Technicolor balanced everything to daylight and printed a gray neutral.")
     NL(3, f"Pick <b>{prn}</b> or <b>{thr}</b> in the Profile Browser (group <b>TC</b>). Lightroom sets the base rendering underneath, "
           "so there is no need to choose Adobe Standard first.")
-    NL(4, "Optionally add <b>TC Fill Flash</b> where a near subject needs light (Presets panel, group <b>TC</b>).")
+    NL(4, "Optionally add <b>TC Film Sharpness</b> and <b>TC Grain</b> for the softness and texture of a projected print, and "
+          "<b>TC Fill Flash</b> where a near subject needs light (Presets panel, group <b>TC</b>).")
     NL(5, "Only then make creative changes; every slider still works with the profile.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the camera, the print and the projection: it alone sets the color and tone. "
-      "The optional <b>TC Fill Flash</b> preset adds light to near subjects with a mask; it changes no other setting. "
+      "The optional presets each work through one mask and change nothing else: <b>TC Film Sharpness</b> softens fine detail as a "
+      "dye-transfer print did, <b>TC Grain</b> adds the print's grain where it showed (plus a little overall), <b>TC Fill Flash</b> adds light to near subjects. "
       "The <b>LUTs</b> carry the same look to other apps.")
 
     P("Profiles (Profile Browser &gt; TC)", H1)
@@ -130,6 +134,20 @@ def story():
       "radial gradient, change the feathering of the depth mask, or widen the radial's feather for each photo. To remove it, delete the "
       "Fill flash mask in the Masking panel (a preset cannot delete masks, so there is no reset preset).")
 
+    P("Film sharpness and grain", H1)                                                          # 2.2
+    P("<b>TC Film Sharpness</b> gives the softness of a dye-transfer print. Technicolor measured it: in 1949 a print's magenta image resolved "
+      "about 30 lines per millimeter at ordinary contrast - about a third of the matrix it was printed from - and its 1939 production dyes "
+      "read 22-27. On a 35 mm frame that is fine detail a modern camera records and the print did not. The preset removes Lightroom's "
+      "sharpening and softens fine detail (a mask over every tone: Sharpness -55, Texture -30), as the print looked from <b>four screen "
+      "widths</b> back in a theater - a middle-to-back seat of a classic house. Seen closer it would look softer still. Made for files of "
+      "about 24 MP; Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to <b>-53</b> for files up to about 16 MP and "
+      "<b>-59</b> for about 42 MP (Masking panel). At 100 % zoom any of this looks soft, as a 35 mm frame does under a loupe.")
+    P("<b>TC Grain</b> adds grain where Technicolor found it: in 1942 its laboratory saw the grain of its prints most in light areas such as "
+      "skies and much less in denser ones. One mask, <b>Grain light tones</b>, follows that (about Amount 26 there, 6 elsewhere, Size 70). "
+      "Its strength - twice the level at which grain is just visible on a full screen - and its size are choices: no grain strength "
+      "survives in Technicolor's records. The two presets work together: grain restores some apparent crispness in textures that the "
+      "softening takes away. To remove them, delete the Film sharpness and Grain light tones masks, and set Grain Amount to 0.")
+
     P("Using the LUTs in other apps", H1)
     P("Each profile also comes as a .cube LUT, built from the same table: <b>TC_Print.cube</b> and <b>TC_Theater.cube</b> (sRGB / Rec.709, 33 points), "
       "in Display P3 (<b>TC_Print_DisplayP3.cube</b>, <b>TC_Theater_DisplayP3.cube</b>) and in ProPhoto RGB, gamma 1.8 "
@@ -141,7 +159,7 @@ def story():
       "macOS ~/Library/Application Support/Adobe/CameraRaw/Settings. When upgrading, quit Lightroom and delete the earlier TC files first; "
       "Lightroom can keep old versions on import. From 2.0, TC-Dense is called TC-Print and keeps its ID, so photos edited with TC-Dense "
       "use TC-Print (its midtones are slightly denser). TC-Standard is retired: keep its old file (TC_Standard.xmp) if past edits should "
-      "keep their look. From 2.1 there is a preset, TC Fill Flash.")
+      "keep their look. From 2.1 there is a preset, TC Fill Flash; from 2.2 also TC Film Sharpness and TC Grain.")
 
     P("Tips and known limits", H1)
     for t in ["Expose for the midtones. Like the original process, the profile has a short, steep scale: bright skies and deep shadows "
@@ -149,8 +167,8 @@ def story():
               "If a scene looks too heavy, switch to TC-Theater or use the profile's Amount slider rather than lifting Shadows.",
               "The blue, green, saturation and lightness corrections were fitted to one 1953 test of a three-strip print, matched by eye to Munsell "
               "papers in steps of 2.5-5 hue units. They are good to a step or two, not exact.",
-              "Not modeled: the softer, slightly fringed image of the original prints, the faint gray key image of the 1930s, grain, "
-              "projection flare and screen falloff. Grain and sharpness presets may follow once Technicolor's own measurements are read."]:
+              "Not modeled: the slight color fringes of the original prints, the softer red record, the faint gray key image of the 1930s, "
+              "projection flare and screen falloff. Softness and grain are optional presets (TC Film Sharpness, TC Grain)."]:
         BL(t)
 
     P("Questions", H1)
@@ -205,7 +223,10 @@ def story():
         ["Monitor (TC-Theater)", "100 cd/m2, dim room", "Assumed for a home or office monitor; 80-160 cd/m2 changes grays by 0.001."],
         ["Lightness lift", "up to 10 %", "Fitted to the chart; grows with saturation (full at C/L 0.25), so foliage and skin change little."],
         ["Green shift", "20 degrees", "The 1953 chart fits best at 30; 20 keeps foliage from looking olive and is within the chart's precision."],
-        ["Projector", "5400 K", "A carbon-arc projector's light."]], [1.9, 1.2, 3.9]))
+        ["Projector", "5400 K", "A carbon-arc projector's light."],
+        ["Film sharpness seat", "4 screen widths", "Classic seating ran from 2 to 6 screen widths; chosen in testing. Closer seats, softer: -70 at 2 widths."],
+        ["Grain strength and size", "2x visible, Size 70", "No measured strength survives; tested at 1x, 2x and 3x the just-visible level."],
+        ["Grain in darker tones", "a quarter", "Technicolor called dense areas much smoother, without a number."]], [1.9, 1.2, 3.9]))
     P("Tried and not added", H1)
     for t in ["<b>TC-Standard</b> (1.0-1.1): a lighter print than Technicolor measured. Earlier guides said it matched the 1953 "
               "measurement; that compared an absolute density without the print's own white and was wrong. Retired in 2.0.",
@@ -222,7 +243,10 @@ def story():
       "Andreas Collection, Technicolor collections, MID-SPP002, Moving Image Department, George Eastman Museum. "
       "Eastman Kodak, Wratten Light Filters, 9th ed., 1928. \"Explaining Technicolor 3-Color Process\", American Cinematographer 16(1), "
       "January 1935. Huse and Chambers, JSMPE 17, 1931. Cornwell-Clyne, Colour Cinematography, 3rd ed., 1951. Kodak, Laboratory Aim "
-      "Density (SMPTE Journal 85(10), 1976). L. T. Troland, diary 1931, June 13 (Technicolor notebooks collection, George Eastman Museum). SMPTE 196M, screen luminance and viewing conditions. CIE 159:2004 (CIECAM02). "
+      "Density (SMPTE Journal 85(10), 1976). Definition and grain: C. L. Isham to L. M. Dearing, April 30, 1949 (Box AT-156, Folder 16); "
+      "C. F. J. Overhage to J. M. Andreas, November 14, 1939 (Box AT-106, Folder 13); J. M. Andreas to R. W. Conant, 1942, \"Abnormal smooth graininess in Rio\" (Box AT-106, "
+      "Folder 35); same collection. Seating: BKSTS Illustrated Dictionary, Appendix F. Kurihara, Aoki and Kobayashi, J. Imaging Sci. "
+      "Technol. 55(3), 2011 (noise and perceived sharpness). L. T. Troland, diary 1931, June 13 (Technicolor notebooks collection, George Eastman Museum). SMPTE 196M, screen luminance and viewing conditions. CIE 159:2004 (CIECAM02). "
       "Full history: CHANGELOG.md.", SMALL)
     P(TM, SMALL)
     P(LICENSE_LINE, SMALL)

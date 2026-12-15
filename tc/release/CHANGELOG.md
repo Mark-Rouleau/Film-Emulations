@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.2 - 2026-12-15
+- New preset **TC Film Sharpness** (group "TC"): one mask "Film sharpness" over every tone with Sharpness -55 and Texture
+  -30 - the softness of a three-strip dye-transfer print from Technicolor's own definition readings (new data file
+  data/technicolor_1949_definition.csv: C. L. Isham to L. M. Dearing, April 30, 1949, Table II, George Eastman Museum,
+  Andreas Collection AT-156 F16; the IB transfer resolved about a third of its matrix; C. F. J. Overhage, November 14,
+  1939, AT-106 F13: the 1939 production dyes W-142 / W-141 at 27 / 22 lines/mm by machine transfer, consistent). Fitted
+  by tools/fit_film_sharpness.py 0.2 (new) for a print seen from 4 screen widths in a theater at a full-screen view; the
+  seat is Mark's choice after tests at 41.6 / 36 / 30 degrees and 3 / 4 widths (Mark, 2026-12-15: "4 widths ... gives it
+  that slightly soft film glow"). For ~24 MP files; -53 up to ~16 MP and -59 for ~42 MP in the description.
+- New preset **TC Grain**: global Amount 6 plus one mask "Grain light tones" (input lightness 57-95, full 73-83) to about
+  Amount 26, Size 70 - twice Mark's measured just-visible level (Mark: "2x seems about right", after 1x / 2x / 3x tests).
+  Tone shape from Andreas's 1942 memo on print graininess (AT-106 F35): worst at print densities 0.2-0.4, much smoother
+  in denser areas. Strength, size and the dark-tone share are labeled choices; Technicolor's digitized records hold no
+  grain strength.
+- Both written from the Lightroom-saved grain-mask template Kodachrome uses (data/lrc_grain_mask_template.xmp, new,
+  byte-identical to kodachrome/src/data/). presets.py 1.1, build.py 2.2, check.py 2.2 (both presets' values, the
+  template, the sharpness fit reproduced, the data file's citation), guide 2.2 (quick start, "Film sharpness and grain",
+  installing, tips, choices, sources). 2.1 versions and fit_film_sharpness 0.1 kept in old/.
+- Profiles, LUTs and TC Fill Flash: version stamp only.
+
 ## 2.1 - 2026-12-13
 - New preset **TC Fill Flash** (group "TC"; Mark, 2026-12-13: "yes" to replicating the fill flash when the preset names
   were normalized across the four films - project note claude/preset-normalization.md): the other films' fill flash -

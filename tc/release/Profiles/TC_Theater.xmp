@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955). The same print as an audience saw it: TC-Print's colors as they appear on a 16 fL theater screen in a dark room, turned into the colors that look the same on a monitor in a dim room (CIECAM02). Lighter shadows and midtones than TC-Print, the same hues and saturation, black and white unchanged. Grays neutral. Wide color (ProPhoto table). Version 2.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955). The same print as an audience saw it: TC-Print's colors as they appear on a 16 fL theater screen in a dark room, turned into the colors that look the same on a monitor in a dim room (CIECAM02). Lighter shadows and midtones than TC-Print, the same hues and saturation, black and white unchanged. Grays neutral. Wide color (ProPhoto table). Version 2.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

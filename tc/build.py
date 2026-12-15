@@ -31,6 +31,8 @@ to the 1953 chart; research notes revisions 1-92).
                           1.1 kept as old/build_1_1.py).
          2.1  2026-12-13  presets: TC Fill Flash (presets.py 1.0), the other films' fill flash; profiles and LUTs:
                           version stamp only (2.0 kept as old/build_2_0.py).
+         2.2  2026-12-15  presets: TC Film Sharpness and TC Grain (presets.py 1.1); profiles and LUTs: version stamp only
+                          (2.1 kept as old/build_2_1.py).
 """
 import sys, os, hashlib, uuid, shutil
 import numpy as np
@@ -42,7 +44,7 @@ import process as T          # tc/process.py
 import model as MD           # gold200/model.py: Adobe Standard curve, local camera fit, helpers
 import adobe_table as AT     # gold200/adobe_table.py: Lightroom RGBTable encoder
 
-VERSION = "2.1"
+VERSION = "2.2"
 INSPIRED = "Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955)"
 TM_NOTICE = ("Technicolor is a trademark of its owner. This independent project is not affiliated with, sponsored or "
              "endorsed by the owner of the Technicolor brand.")

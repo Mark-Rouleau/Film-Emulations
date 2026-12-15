@@ -31,6 +31,12 @@ Revision history
                    Shadows +85, no color), Mark's mask (depth range intersected with a centered radial inside the frame,
                    feather 74, mask "Fill flash"), only 16 lines changed from his file, which is byte-identical to the other
                    films' copies; the guide names it (2.0 kept as old/check_2_0.py).
+  2.2  2026-12-15  TC Film Sharpness and TC Grain: built from the Lightroom-saved grain-mask template (identical to
+                   Kodachrome's copy) with only the intended lines changed; their values (Sharpness -55, Texture -30 over
+                   every tone; Grain global 6, mask 'Grain light tones' with the light-tone range and LocalGrain for ~26);
+                   the shipped sharpness and the per-size values in the description reproduce
+                   tools/fit_film_sharpness.py's 4-screen-width fit; the 1949 definition data file names its source;
+                   the guide names both (2.1 kept as old/check_2_1.py).
 """
 import filecmp, os, re, subprocess, sys, tempfile, uuid
 from pathlib import Path
@@ -220,7 +226,8 @@ ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, both profile
 import math, presets as PR
 _ff = REL / "Presets" / (PR.FILL_NAME.replace(" ", "_") + ".xmp")
 _tpl = (ROOT / "data" / "lrc_fill_flash_template.xmp").read_text(encoding="utf-8")
-ok(sorted(p.name for p in (REL / "Presets").glob("*")) == ["TC_Fill_Flash.xmp"], "Presets: TC Fill Flash only (no reset: it sets no global setting)")
+ok(sorted(p.name for p in (REL / "Presets").glob("*")) == ["TC_Fill_Flash.xmp", "TC_Film_Sharpness.xmp", "TC_Grain.xmp"],
+   "Presets: TC Fill Flash, TC Film Sharpness, TC Grain (2.2; no reset: TC Grain's description says how to undo it)")
 ok(all(not (ROOT.parent / f).exists() or (ROOT.parent / f).read_text(encoding="utf-8") == _tpl for f in
        ("gold200/data/lrc_fill_flash_template.xmp", "kodachrome/src/data/lrc_fill_flash_template.xmp", "tmax100/data/lrc_fill_flash_template.xmp.txt")),
    "fill-flash template identical to the other films' copies of Mark's file")
@@ -239,6 +246,42 @@ ok(len(_tpl.splitlines()) == len(_t.splitlines()) and len(_d) == 16, f"TC Fill F
 ok(f"Version {B.VERSION}." in _t and ">TC<" in _t, "TC Fill Flash: version stamp, group TC")
 ok(PR.FILL_NAME in _gt, "guide names TC Fill Flash")
 
+# 2.2: TC Film Sharpness and TC Grain from the Lightroom-saved grain-mask template
+_gtpl = (ROOT / "data" / "lrc_grain_mask_template.xmp").read_text(encoding="utf-8")
+ok(_gtpl == (ROOT.parent / "kodachrome/src/data/lrc_grain_mask_template.xmp").read_text(encoding="utf-8"),
+   "grain-mask template identical to Kodachrome's copy of the Lightroom-saved file")
+def _vals(t, k):
+    return re.findall(rf'crs:{k}="([^"]*)"', t)
+_fs = (REL / "Presets" / "TC_Film_Sharpness.xmp").read_text(encoding="utf-8") if (REL / "Presets" / "TC_Film_Sharpness.xmp").exists() else ""
+_gr = (REL / "Presets" / "TC_Grain.xmp").read_text(encoding="utf-8") if (REL / "Presets" / "TC_Grain.xmp").exists() else ""
+ok(_vals(_fs, "LocalSharpness") == ["-0.55"] and _vals(_fs, "LocalTexture") == ["-0.30"] and _vals(_fs, "LocalGrain") == ["0"]
+   and _vals(_fs, "LumRange") == ["0.000000 0.000000 1.000000 1.000000"] and not _vals(_fs, "GrainAmount")
+   and 'crs:CorrectionName="Film sharpness"' in _fs and not _vals(_fs, "PostCropVignetteAmount"),
+   "TC Film Sharpness: one mask 'Film sharpness' over every tone, Sharpness -55, Texture -30, no grain, no vignette setting")
+ok(_vals(_gr, "GrainAmount") == ["6"] and _vals(_gr, "GrainSize") == ["70"] and _vals(_gr, "GrainFrequency") == ["50"]
+   and _vals(_gr, "LocalGrain") == [f"{PR.GR_LOCAL}"] and abs(6 + 100 * 1.42 * float(PR.GR_LOCAL) - 26) < 0.05
+   and _vals(_gr, "LumRange") == ["0.570000 0.730000 0.830000 0.950000"] and 'crs:CorrectionName="Grain light tones"' in _gr
+   and _vals(_gr, "LocalSharpness") == ["0"] and _vals(_gr, "LocalTexture") == ["0"] and not _vals(_gr, "PostCropVignetteAmount"),
+   "TC Grain: global 6, mask 'Grain light tones' (input lightness 57-95, full 73-83) to ~26 at Size 70, no vignette setting")
+import difflib
+for _n, _t2, _nd in (("TC Film Sharpness", _fs, 16), ("TC Grain", _gr, 13)):
+    _ops = [o for o in difflib.SequenceMatcher(None, _gtpl.splitlines(), _t2.splitlines(), autojunk=False).get_opcodes() if o[0] != "equal"]
+    _nch = sum(max(i2 - i1, j2 - j1) for _, i1, i2, j1, j2 in _ops)
+    ok(_nch == _nd and all(o[0] in ("replace", "delete") for o in _ops),
+       f"{_n}: {_nch} template lines replaced or removed ({_nd} expected: names, IDs, values, ranges, description, grain / vignette lines)")
+    ok(f"Version {B.VERSION}." in _t2 and ">TC<" in _t2 and f'crs:UUID="{PR._id(_n)}"' in _t2, f"{_n}: version stamp, group TC, own UUID")
+sys.path.insert(0, str(ROOT / "tools"))
+import fit_film_sharpness as FS
+_sf = FS.seat_fit(4)
+ok(_sf[24][2][0] == PR.FS_SHARP and [_sf[mp][2][0] for mp in (12, 24, 42)] == [PR.FS_BY_SIZE[k] for k in ("up to ~16 MP", "~24 MP", "~42 MP")]
+   and _sf[14.6][2][0] == PR.FS_BY_SIZE["up to ~16 MP"],
+   f"TC Film Sharpness reproduces the 4-screen-width fit (Texture -30): 12 / 14.6 / 24 / 42 MP {[_sf[mp][2][0] for mp in (12, 14.6, 24, 42)]}")
+ok("-53" in PR.FS_DESC and "-59" in PR.FS_DESC and "-55" in PR.FS_DESC, "TC Film Sharpness description gives the per-size Sharpness")
+_dd = (ROOT / "data" / "technicolor_1949_definition.csv").read_text(encoding="utf-8")
+ok("Isham" in _dd and "April 30, 1949" in _dd and "George Eastman Museum" in _dd and "MID-SPP002" in _dd,
+   "1949 definition data file names its source and the museum collection")
+ok(PR.FS_NAME in _gt and PR.GR_NAME in _gt, "guide names TC Film Sharpness and TC Grain")
+
 # ---------------------------------------------------------------- 6. privacy / data scan
 ALLOWED_BINARY = {f"release/{_MG.OUT_NAME}"}
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io|no|ch)\b")
@@ -252,7 +295,7 @@ for p in ROOT.rglob("*"):
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         txt = TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(txt)]
-        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py")]
+        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

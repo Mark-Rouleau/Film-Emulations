@@ -12,8 +12,31 @@ neutral); radial centered and 2 % inside each edge (Mark: "the outer handles sho
 A photo technique, not process data. The mask is named "Fill flash" (sentence case, as every film's masks from 2026-12-13).
 No TC Reset: a reset could only undo global settings, and TC Fill Flash sets none - its mask is removed in the Masking panel
 (Lightroom presets cannot delete masks).
+
+1.1 (2026-12-15, TC 2.2): TC Film Sharpness and TC Grain (Mark, 2026-12-15: "4 widths, and 2x seems about right, gives it that
+slightly soft film glow"). Both are written from the Lightroom-saved grain-mask template Kodachrome uses
+(data/lrc_grain_mask_template.xmp, byte-identical to kodachrome/src/data/), with only names, IDs, values, ranges and the
+description replaced (each replacement must match exactly once), as KC Film Sharpness and KC Grain are.
+- TC Film Sharpness: one mask "Film sharpness" over every tone with Sharpness -55 and Texture -30 - the dye-transfer print's
+  definition from Technicolor's 1949 readings (data/technicolor_1949_definition.csv; Isham to Dearing, April 30, 1949, Table
+  II: the IB transfer resolved 38 / 30 / 21 lines/mm in its magenta record at 1000:1 / 8:1 / 2:1, about a third of its
+  matrix; Overhage, Nov. 14, 1939: the production dyes W-142 / W-141 transferred by machine at 27 / 22 lines/mm), fitted by
+  tools/fit_film_sharpness.py 0.2 for a 35 mm print seen from 4 screen widths (14 degrees; classic seating ran from 2 to 6
+  screen widths) at a full-screen view, ~24 MP file, best over two MTF shapes that both reproduce the readings. The seat
+  distance is a viewing choice (Mark, from tests at 41.6 / 36 / 30 degrees and 3 / 4 widths). Lightroom's blur is fixed in
+  pixels: -53 for files up to ~16 MP, -59 for ~42 MP (Texture -30 in all; in the description).
+- TC Grain: global Amount 6 plus one mask "Grain light tones" (LocalGrain 0.1408, LumRange 0.57 0.73 0.83 0.95 on input
+  lightness), Size 70, Frequency 50: about Amount 26 in light tones - twice Mark's measured just-visible level at a
+  full-screen view (Amount 13.1 at Size 70, Gold 200's blind test) - and a quarter of that in darker tones. Shape from
+  Andreas to Conant, 1942 (AT-106 F35; dated 3-24-42 or 5-24-42, the scan is unclear): the matrix grain was worst at print densities 0.2-0.4 and much smoother in denser
+  areas; on TC-Print those densities come from input lightness 73-83 (full) fading to 57 (density ~0.75) and 95 (0.05).
+  Strength, Size and the dark-tone share are choices: no grain strength survives in Technicolor's records (research notes
+  revisions 125-132). Gold 200's file-size factors at Size 70 (x0.909 / x1.050 for 12 / 42 MP) are under a visible step,
+  so one preset. Lightroom adds the grain after the blur, so it stays crisp; a dye-transfer print's grain was softened in
+  the transfer - a known difference, and part of why the grain restores some apparent sharpness (Kurihara et al. 2011:
+  noise raises perceived sharpness in texture).
 """
-import hashlib, math, os
+import hashlib, math, os, re
 from xml.etree import ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,7 +86,66 @@ def fill_flash_xmp(version):
     return t
 
 
+# 1.1: TC Film Sharpness and TC Grain from the Lightroom-saved grain-mask template
+TEMPLATE = os.path.join(HERE, "data", "lrc_grain_mask_template.xmp")
+FS_NAME, FS_SHARP, FS_TEXTURE = "TC Film Sharpness", -55, -30
+FS_BY_SIZE = {"up to ~16 MP": -53, "~24 MP": -55, "~42 MP": -59}
+FS_DESC = ("The softness of a three-strip dye-transfer print, from Technicolor's own definition readings (1949; the 1939 production "
+           "dyes agree): removes Lightroom's digital sharpening and softens fine detail, as a 35 mm print looked from four screen "
+           "widths back in a theater (a mask over every tone with Sharpness -55 and Texture -30). Made for files of about 24 MP: "
+           "Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -53 for files up to about 16 MP and -59 "
+           "for about 42 MP (Masking panel). The seat distance is a viewing choice; the print data are Technicolor's. Optional - "
+           "the profiles look right without it. Pairs with TC Grain. To remove it, delete the Film sharpness mask in the Masking panel.")
+GR_NAME, GR_GLOBAL, GR_LIGHT, GR_SIZE, GR_FREQ = "TC Grain", 6, 26, 70, 50
+GR_GAIN = 1.42                       # Lightroom mask grain per unit vs global, measured at Size 70 (Gold 200 0.8.0)
+GR_LOCAL = round((GR_LIGHT - GR_GLOBAL) / (100 * GR_GAIN), 4)
+GR_RANGE = "0.570000 0.730000 0.830000 0.950000"
+GR_DESC = ("Grain for the TC profiles: about Amount 26 in light tones and 6 in darker ones (Size 70). Technicolor found the grain of "
+           "its prints worst in light areas such as skies (print densities 0.2-0.4) and much smoother in denser ones (1942); one "
+           "mask, 'Grain light tones', follows that. The strength - twice the just-visible level at a full-screen view - and the "
+           "grain size are choices: Technicolor's records give no grain strength. For any file size. Optional; pairs with TC Film "
+           "Sharpness. To remove it, delete the Grain light tones mask in the Masking panel and set Grain Amount to 0.")
+
+
+def _template_preset(name, desc, version, reps):
+    with open(TEMPLATE, encoding="utf-8") as f:
+        t = f.read()
+    h = lambda k: _id(name + " " + k)
+    reps = [('crs:UUID="B1922E0D642F8E49B53228508E11215D"', f'crs:UUID="{_id(name)}"'),
+            ('<rdf:li xml:lang="x-default">Grain Mask Test</rdf:li>', f'<rdf:li xml:lang="x-default">{name}</rdf:li>'),
+            ('<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{GROUP}</rdf:li>'),
+            ('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc} Version {version}.</rdf:li>'),
+            ('crs:CorrectionSyncID="59A9B8DA4C3A6242A8623B83E3F3B95B"', f'crs:CorrectionSyncID="{h("c")}"'),
+            ('crs:MaskSyncID="044B815D9B6AE346A061A794877F2C2B"', f'crs:MaskSyncID="{h("m")}"'),
+            ('   crs:PostCropVignetteAmount="0"\n', ''), ('   crs:OverrideLookVignette="False"\n', '')] + reps
+    for a, b in reps:
+        assert t.count(a) == 1, a
+        t = t.replace(a, b)
+    ET.fromstring(t)
+    return t
+
+
+def film_sharpness_xmp(version):
+    return _template_preset(FS_NAME, FS_DESC, version, [
+        ('   crs:GrainAmount="21"\n   crs:GrainSize="14"\n   crs:GrainFrequency="50"\n', ''),
+        ('crs:CorrectionName="Mask 1"', 'crs:CorrectionName="Film sharpness"'),
+        ('crs:LocalSharpness="0"', f'crs:LocalSharpness="{FS_SHARP / 100:.2f}"'),
+        ('crs:LocalTexture="0"', f'crs:LocalTexture="{FS_TEXTURE / 100:.2f}"'),
+        ('crs:LocalGrain="-0.5"', 'crs:LocalGrain="0"'),
+        ('crs:LumRange="0.000000 0.000000 0.638298 0.638298"', 'crs:LumRange="0.000000 0.000000 1.000000 1.000000"')])
+
+
+def grain_xmp(version):
+    return _template_preset(GR_NAME, GR_DESC, version, [
+        ('crs:GrainAmount="21"', f'crs:GrainAmount="{GR_GLOBAL}"'), ('crs:GrainSize="14"', f'crs:GrainSize="{GR_SIZE}"'),
+        ('crs:GrainFrequency="50"', f'crs:GrainFrequency="{GR_FREQ}"'),
+        ('crs:CorrectionName="Mask 1"', 'crs:CorrectionName="Grain light tones"'),
+        ('crs:LocalGrain="-0.5"', f'crs:LocalGrain="{GR_LOCAL}"'),
+        ('crs:LumRange="0.000000 0.000000 0.638298 0.638298"', f'crs:LumRange="{GR_RANGE}"')])
+
+
 def write_presets(folder, version):
     os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, FILL_NAME.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
-        f.write(fill_flash_xmp(version))
+    for name, xmp in ((FILL_NAME, fill_flash_xmp), (FS_NAME, film_sharpness_xmp), (GR_NAME, grain_xmp)):   # 1.1: + 2 presets
+        with open(os.path.join(folder, name.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
+            f.write(xmp(version))
