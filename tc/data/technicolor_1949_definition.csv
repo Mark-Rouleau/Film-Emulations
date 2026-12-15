@@ -1,0 +1,17 @@
+# Maximum definition (resolving power, lines/mm) of Technicolor materials, read from a parallel-line chart.
+# Source: C. L. Isham to L. M. Dearing, "Optimum exposure and resultant resolution in the use of the Definition Exposure
+#   Unit", Technicolor Motion Picture Corporation inter-office correspondence, April 30, 1949, Table II. In
+#   "02-2413 Measurement of Grain and Definition", Dr. John Andreas Collection, Technicolor collections, MID-SPP002,
+#   Moving Image Department, George Eastman Museum (folder file a59_f16_grn.pdf). Transcribed by Claude in our own
+#   table layout, 2026-12-15; values as typed in the memo.
+# Method (memo): chart of parallel lines 15-150 lines/mm, white on black, object contrasts 2/1, 8/1 and 1000/1;
+#   Micro Tessar 32 mm at f/8; read at 100X, dye images through Wratten 61 (magenta), 29 (cyan), 49 (yellow).
+# "matrix" = 1516 matrix film, green-dyed - the memo: this matrix was used to make the IB transfers.
+# "ib_transfer" = the dye-imbibition transfers made from it. Units: lines per mm, maximum over exposure.
+material,record,c1000,c8,c2
+1516_matrix_green_dyed,magenta,105,82,75
+1516_matrix_green_dyed,cyan,90,80,75
+1516_matrix_green_dyed,yellow,90,80,68
+1516_ib_transfer,magenta,38,30,21
+1516_ib_transfer,cyan,30,30,21
+1516_ib_transfer,yellow,15,15,15
