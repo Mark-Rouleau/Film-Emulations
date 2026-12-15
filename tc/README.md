@@ -82,6 +82,16 @@ flash"; its Amount slider sets the flash power. No reset preset: TC Fill Flash s
 cannot delete masks.
 
 ## Film sharpness and grain presets (2.2)
+**Why a sharpness preset adds blur.** The name means the print's sharpness, not sharpening. A digital file holds far
+more fine detail than a dye-transfer print did: Technicolor's own 1949 readings put the print at about a third of the
+detail of the matrix it was printed from - 21 to 38 lines per millimeter on the 35 mm frame, depending on contrast - while
+a 24 MP file can record up to about 140, and Lightroom sharpens raw files on top of that. Matching the print therefore means
+removing detail, and more than KC Film Sharpness removes, because a dye-transfer print was much softer than a Kodachrome
+slide. Lightroom can remove detail only with a mask's Sharpness below -50 (which blurs) and negative Texture; the blur is
+fixed in pixels, hence the values by file size below. The preset matches the print as seen from a theater seat, so it is
+gentler than the print looks under a magnifier. TC Grain puts crisp grain over the softer image, which brings back much
+of the impression of sharpness, as grain did on the screen.
+
 TC Film Sharpness: one mask over every tone with Sharpness -55 and Texture -30, the softness of a dye-transfer print from
 Technicolor's own definition readings - data/technicolor_1949_definition.csv (C. L. Isham to L. M. Dearing, April 30,
 1949, Table II: the IB transfer resolved 38 / 30 / 21 lines/mm in its magenta record at 1000:1 / 8:1 / 2:1, about a third
