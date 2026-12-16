@@ -2,6 +2,14 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## Repository only (December 16, 2026, no release)
+
+```
+ * README.md FAQ: new question "Why does the film sharpening preset make fine detail more blurry?" (Mark's text,
+   added on GitHub in 918844c / 669b4db); its bold marks fixed (two asterisks, no inner spaces) and a double space
+   removed. No shipped file changed.
+```
+
 ## 2.5 (December 16, 2026)
 
 ```
