@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fit_darks.py 1.0 [--check] - fits the 1955-1973 KC Slide darks correction (Kodachrome 2.3) and writes
+"""fit_darks.py 1.1 [--check] - fits the 1955-1973 KC Slide darks correction (Kodachrome 2.3) and writes
 data/kc1955_darks_fit.json; with --check nothing is written and the fit is recomputed and compared (max difference 1e-9).
 Needs the colour-science package (ColorChecker reflectances); check.py skips this step if it is missing.
 
@@ -16,13 +16,19 @@ retention at L .30 0.55 vs film 0.62, default 0.53), while the other four profil
 1955-69) keep more; Mark, on before / after previews and a Lightroom test profile: "the difference is visible and moves in
 the right direction".
 Revision history
+  1.1  2026-12-16  the film chain is pinned to src/kodak_model_v1.3.py, the model the fit was made with: kodak_model 1.4
+                   (Kodachrome 2.5) adds K25 / K64's limited latitude, which changes the film's tone above middle gray and
+                   with it this fit's L .55 reference; the 1955-1973 darks stay as tested and released (2.3). 1.0 kept as
+                   fit_darks_v1.0.py.
   1.0  2026-12-11  first version (from private research make_kd_candidate 0.2 / chroma_lightness_synth 0.1).
 """
 import os, sys, json
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "src"))
-import kodak_model as KM, lut_spaces as LS, make_middle_tables as MT
+import importlib.util, lut_spaces as LS, make_middle_tables as MT
+_spec = importlib.util.spec_from_file_location("kodak_model_v1_3", os.path.join(ROOT, "src", "kodak_model_v1.3.py"))
+KM = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(KM)   # 1.1: pinned to kodak_model 1.3 (see 1.1 above)
 G = KM.G
 OUT = os.path.join(ROOT, "data", "kc1955_darks_fit.json")
 LGRID = [.12, .16, .20, .25, .30, .35, .40, .45, .50]

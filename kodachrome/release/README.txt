@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.4 (December 13, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.5 (December 16, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -18,6 +18,29 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 2.4
+ * CHANGED 1974-2010 KC Slide K25 and K64: limited latitude, as the film had. A slide has no detail beyond clear film -
+   about 3 stops over middle gray for Kodachrome 25, 3.7 for Kodachrome 64 - while Lightroom keeps highlight detail to
+   almost 6 stops. The brightest areas now clear to white where the slide's did, and bright colors whose lightest
+   layers clear lose those dyes; shadows, midtones, black and white are unchanged. Mild, most visible in bright scenes
+   with K25. Highlights pulled back with the Highlights or Exposure sliders reach the profile below the film's limit,
+   so it cannot clip them. Rebuilt with it: their LUTs and the four K25 / K64 recipes.
+ * CHANGED KC 1974-2010 K25 Slide and K64 Slide: with KC Film Sharpness they now set Texture, from the same Kodak
+   sharpness data: +8 for K25 (Kodachrome 25's development edge effects lifted medium detail by about 8 %), -10 for
+   K64 (which held that detail a little below a digital file). KC Film Sharpness itself is unchanged.
+ * Guide 1.67: the latitude paragraph and the recipes' Texture. Everything else unchanged; descriptions end
+   "Version 2.5."
+
+UPGRADING FROM 2.4
+ 1. Close Lightroom. In your Camera Raw Settings folder DELETE 1974-2010_KC_Slide_K25.xmp and
+    1974-2010_KC_Slide_K64.xmp (they changed and have new internal IDs, so the old ones would stay as duplicates).
+ 2. Start Lightroom, import those two profiles from Profiles\, and import every file in Presets\ and Recipes\ again
+    (replace when asked). Photos edited with the K25 / K64 profiles: select the profile again (to keep a photo's old
+    look, keep a copy of the old file under another name instead). Replace the K25 / K64 LUTs if you use them, and the
+    guide.
+ FROM 2.3: also follow the 2.4 steps below.
+
+---- Release 2.4 notes ----
 CHANGED SINCE 2.3
  * Preset names now follow one pattern across the four films in this project (prefix, role, then format or camera):
    KC Grain is now KC Grain 35mm (same settings and internal ID - Lightroom replaces it; file KC_Grain_35mm.xmp). The

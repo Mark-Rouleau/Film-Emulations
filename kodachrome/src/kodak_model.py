@@ -21,6 +21,9 @@ Chain, for a profile-table input (Lightroom's Adobe Standard rendering: ProPhoto
      reference white; exposure set so middle gray matches the reference), blended smoothly into the reference tone by
      input 0.20 - Kodachrome's harder toe (solid black about 5 stops under middle gray); midtones, highlights, black
      and white unchanged.
+     Highlights (1.4): above input 0.466 the target follows the film's own tone again, with the scene read through
+     Lightroom's measured highlight curve, reaching clear film (white, no detail) about +3.0 stops over middle gray (K25)
+     / +3.7 (K64) - Kodachrome's limited latitude; Lightroom alone keeps detail to about +5.9 stops.
   No interlayer (interimage) effect: Kodak did not publish Kodachrome's; no grain, fading or projection flare.
 
 Measured corrections (Oklab, after step 6; each a band in hue with a chroma ramp so grays are untouched). Fitted in
@@ -65,6 +68,15 @@ Revision history
                    kodak_model_v1.1.py.
   1.3  2026-12-12  Kodachrome 2.3: the blue band's purple edge 290 / 320 -> 265 / 295 (see blues above; private test
                    purple_fix 0.1). 1.2 kept as kodak_model_v1.2.py.
+  1.4  2026-12-16  Kodachrome 2.5: limited latitude (KCSlide._latitude) - above middle gray the gray target follows the
+                   film's own E-55 tone with the scene read through Lightroom's MEASURED highlight curve
+                   (gold200/data/adobe_standard_grayscale_ramp.csv; Lightroom's white about +5.9 stops), blended from the
+                   reference at input 0.466 to the film's tone by 0.60 (smoothstep); the film clears to white from input
+                   0.945 = +3.0 stops over middle gray (K25) / 0.977 = +3.7 (K64); per channel, so bright colors whose
+                   brightest layers clear lose those dyes. Shadows and midtones (input < 0.466), black and white unchanged.
+                   Tested privately as "KC K25 / K64 latitude test" 0.2 (2026-12-13; Mark, 2026-12-15: "mild enough that
+                   they don't blow out in a harsh way, and in some cases seems to recover some color in pale skies").
+                   1.3 kept as kodak_model_v1.3.py.
 """
 import json, os, sys
 import numpy as np
@@ -83,6 +95,8 @@ N = 33
 CORR = {"64": dict(green=0.822, skin=1.198, skin_hue=0.0, yellow_hue=-9.23, blue_hue=-14.09),     # 1.2: green, blue_hue
         "25": dict(green=0.837, skin=1.268, skin_hue=-7.49, yellow_hue=-11.91, blue_hue=-14.09)}
 TOE = (0.10, 0.20)                                    # 1.2: film tone below input 0.10, reference above 0.20
+LATITUDE = (0.466, 0.60)                              # 1.4: reference tone up to input 0.466, film tone from 0.60
+_ramp = np.loadtxt(os.path.join(ROOT, "..", "gold200", "data", "adobe_standard_grayscale_ramp.csv"), delimiter=",", comments="#")
 
 
 def _arr(v):
@@ -127,6 +141,24 @@ class KCSlide:
             lo, hi = (self.href, hi) if y < Ymid else (lo, self.href)  # more exposure -> lighter slide
         self.href = (lo + hi) / 2
         self.gray = (self.raw(G.display_to_scene(np.repeat(G.srgb_decode(v)[:, None], 3, 1))), self._toe(v, ref.mean(1)))
+        self.gray = (self.gray[0], self._latitude(v, self.gray[1]))                         # 1.4
+
+    def _latitude(self, v, ref):
+        """1.4: gray target above middle gray - the film's own neutral tone with the scene read through Lightroom's
+        measured highlight curve (module notes); the film's clear-film white is the reference white."""
+        Yw = G.PROPHOTO_TO_XYZ[1] / G.PROPHOTO_TO_XYZ[1].sum()
+        rl, rv = -_ramp[:, 0], _ramp[:, 1]; o = np.argsort(rv); rv, rl = rv[o], rl[o]
+        shift = np.log10(0.18) - np.interp(G.MID_DISPLAY, rv, rl)
+        scene = np.repeat((10 ** (np.interp(v, rv, rl) + shift))[:, None], 3, 1)
+        Ymin = self.raw(np.full((1, 3), 1e3))[0] @ Yw; Ymax = self.raw(np.full((1, 3), 1e-6))[0] @ Yw
+        i46 = int(np.argmin(abs(v - G.MID_DISPLAY)))
+        film = lambda e: (self.raw(scene * 2.0 ** e) @ Yw - Ymax) / (Ymin - Ymax) * ref[-1]
+        lo, hi = -3.0, 3.0
+        for _ in range(40):
+            m = (lo + hi) / 2; lo, hi = (m, hi) if film(m)[i46] < ref[i46] else (lo, m)
+        F = np.minimum(np.maximum.accumulate(film((lo + hi) / 2)), ref[-1])
+        t = np.clip((v - LATITUDE[0]) / (LATITUDE[1] - LATITUDE[0]), 0, 1); w = t * t * (3 - 2 * t)   # 0 = reference
+        return np.maximum.accumulate((1 - w) * ref + w * F)
 
     def _toe(self, v, ref):
         """1.2: gray target - the film's own neutral tone (E-55) in the deep shadows, the reference above (module notes)."""

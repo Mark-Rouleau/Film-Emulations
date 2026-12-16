@@ -1,4 +1,10 @@
-"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.4 = make_recipes 1.31; 1.30 kept as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.5 = make_recipes 1.32; 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+1.32 (2026-12-16): the K25 / K64 slide recipes set Texture with KC Film Sharpness (FS_TEXTURE): KC 1974-2010 K25 Slide +8,
+KC 1974-2010 K64 Slide -10. Fitted to Kodak's E-55 MTF over Mark's chart exports (mask -51 measured; Texture on top of the mask
+measured at +10 = 1.62 x the round-1 Texture model, two exports agree): K25's edge-effect lift at 16-25 px (film 1.08-1.09) -
+Texture +8 matches it best (12-32 px rms x1.024, whole curve x1.117; Texture 0: x1.093 / x1.074); K64 has no lift and is a little
+below a digital file there - Texture -10 (whole curve x1.087, best -12 x1.085; Texture 0: x1.148). Mark (2026-12-16): "+8/10 ok".
+The descriptions name it. Internal IDs pinned (make_presets PIN_UUID). Private record: claude/kodachrome-depth-check.md.
 1.31 (2026-12-13): KC Grain renamed KC Grain 35mm (make_presets 1.41): the recipes read its settings and name it in their
 descriptions ("Includes KC Grain 35mm"); settings and internal IDs unchanged.
 1.30 (2026-12-12): KC 1974-2010 K25 Slide and KC 1974-2010 K64 Slide include KC Film Sharpness (make_presets 1.40) - its
@@ -70,6 +76,7 @@ KCG = {k: v for k, v in P0["KC Grain 35mm"][2].items() if k in GRAIN}; KCG_MASK 
 CLASSIC = S("KC Classic Slide"); EARLY_SLIDE = {**CLASSIC, "Exposure2012": "0.00"}
 G = "Kodachrome Recipes (KC)"
 FS_RECIPES = ("KC 1974-2010 K25 Slide", "KC 1974-2010 K64 Slide")   # 1.30
+FS_TEXTURE = {"KC 1974-2010 K25 Slide": "+8", "KC 1974-2010 K64 Slide": "-10"}   # 1.32: Texture with the sharpness mask
 R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1940s Slide", "Std", CLASSIC, dict(PRINT), True, "1939-1954 KC Slide + KC Old Lens (uncoated lenses, 1939 to ~1946; its glow needs Lightroom Classic 16) + KC Classic Slide."),
  ("KC 1940s Sheet Film", "Dense", dict(SLIDE), dict(PRINT), False, "1938-1951 KC Sheet: 4x5 Kodachrome Professional sheet film (1938-51). No slide or lens presets."),
@@ -86,13 +93,15 @@ P = {}; LOOK = {}
 for name, prof, sl, pr, old, desc in R:
     assert len(name) <= 30, name
     s = {**SLIDE, **sl, **PRINT, **pr, **(OLD if old else {**OPTIC, **GLOW}), **KCG, "_rangemask": KCG_MASK}   # 1.2: grain layer (1.23: K25 grain gone; 1.25: KC Grain in every recipe)
+    if name in FS_TEXTURE: s["Texture"] = FS_TEXTURE[name]   # 1.32
     pn, lx = look_xml(PROF[prof]); LOOK[name] = lx
-    P[name] = (G, f"Recipe: {desc} Includes KC Grain 35mm{' and KC Film Sharpness' if name in FS_RECIPES else ''}. Profile: {pn}.", s)   # 1.25: names the grain; 1.30: and the sharpness mask
+    tx = f" (with Texture {FS_TEXTURE[name]}: Kodak's sharpness data for this film)" if name in FS_TEXTURE else ""
+    P[name] = (G, f"Recipe: {desc} Includes KC Grain 35mm{' and KC Film Sharpness' + tx if name in FS_RECIPES else ''}. Profile: {pn}.", s)   # 1.25: names the grain; 1.30: and the sharpness mask
 ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out; ns2["__file__"] = str(HERE / "make_presets.py")   # 1.30: the template path
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 FS_LI = ns2["film_sharpness_correction"]()   # 1.30
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.31", f.read_text(encoding="utf-8"), count=1)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.32", f.read_text(encoding="utf-8"), count=1)
     x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1)
     if name in FS_RECIPES:   # 1.30: the Film sharpness correction after the grain mask's
         end = "\n    </rdf:Seq>\n   </crs:MaskGroupBasedCorrections>"; assert x.count(end) == 1, name

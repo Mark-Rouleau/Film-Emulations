@@ -2,6 +2,37 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.5 (December 16, 2026)
+
+```
+ * 1974-2010 KC Slide K25 and K64: limited latitude (src/kodak_model.py 1.4, 1.3 kept). Above middle gray the gray
+   target follows the film's own E-55 tone with the scene read through Lightroom's MEASURED highlight curve
+   (gold200/data/adobe_standard_grayscale_ramp.csv; Lightroom keeps detail to about +5.9 stops), blended from the
+   reference tone at input 0.466 to the film's by 0.60. Clear film (white, no detail) from input 0.945 = +3.0 stops
+   over middle gray (K25) / 0.977 = +3.7 (K64); per channel, so bright colors whose lightest layers clear lose those
+   dyes. Inputs below 0.466, black and white unchanged (check.py: nodes with every input < .44 identical). Tone, input
+   -> Oklab L, 2.4 / 2.5: K25 0.70 .780 / .773, 0.90 .934 / .944, 0.95 .969 / 1.000; K64 0.70 .780 / .769, 0.95
+   .969 / .980, 0.98 .988 / 1.000. Visibility on the 53 test photos (1 % glare): K25 4 photos with >= 5 % of pixels
+   changed by more than 2 Oklab units (largest 19.0 %), K64 none - K64 ships it with the K64 recipe change. Tested
+   privately as "KC K25 / K64 latitude test" 0.2 (tables identical); Mark (2026-12-15): "mild enough that they don't
+   blow out in a harsh way, and in some cases seems to recover some color in pale skies". New internal IDs; their
+   sRGB / Display P3 / ProPhoto LUTs and the four K25 / K64 recipes (embedded profile) rebuilt.
+ * Recipes KC 1974-2010 K25 Slide and KC 1974-2010 K64 Slide set Texture with KC Film Sharpness (src/make_recipes.py
+   1.32, 1.31 kept): K25 +8, K64 -10, fitted to Kodak's E-55 MTF from Mark's sharpness-chart exports. Texture on top
+   of the -51 mask measured at +10 (two exports agree: 1.62 x the Texture effect measured without the mask). K25: its
+   edge-effect lift (film 1.08-1.09 at 16-25 px on a 24 MP file) - Texture +8 gives 12-32 px rms error x1.024 (0:
+   x1.093), whole curve x1.117 (0: x1.074); K64 (no lift, slightly below a digital file there): Texture -10, whole
+   curve x1.087 (0: x1.148). Mark (2026-12-16): "+8/10 ok". Internal IDs pinned (unchanged); descriptions name the
+   Texture. KC Film Sharpness itself is unchanged (shared by both films).
+ * tools/fit_darks.py 1.1 (1.0 kept): the 1955-1973 darks fit reads the film chain from src/kodak_model_v1.3.py, the
+   model it was made with - 1.4's latitude moves the fit's L .55 reference; data/kc1955_darks_fit.json and the
+   1955-1973 profile unchanged (check.py: "darks fit reproduces").
+ * make_presets 1.42 (1.41 kept; RELEASE "2.5"). Guide 1.67 (1.66 kept): "Limited latitude (Release 2.5)" paragraph,
+   Texture in the K25 / K64 recipe rows and the Sharpness paragraph. Profile descriptions (K25 / K64) name the latitude.
+ * Not changed: 1939-1954, 1938-1951 and 1955-1973 profiles and LUTs; every other preset and recipe apart from the
+   version stamp.
+```
+
 ## 2.4 (December 13, 2026)
 
 ```
