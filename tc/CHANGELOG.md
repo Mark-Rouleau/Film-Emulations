@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository only (2026-12-16, no release)
+- check.py: a name sweep - no third-party product names in this folder (text files, XMP text outside encoded tables, the
+  guide's text), the top-level README / LICENSING.md and tools/ - by the shared ../tools/name_sweep.py 1.0, which holds
+  only SHA-256 fingerprints of the names (the list itself would name them). Until now the sweep was run by hand.
+  Mutation-tested on every name in the list (as words, run together, in an XMP description, in a PDF). No shipped file
+  changed.
+
 ## 2.2 - 2026-12-15
 - New preset **TC Film Sharpness** (group "TC"): one mask "Film sharpness" over every tone with Sharpness -55 and Texture
   -30 - the softness of a three-strip dye-transfer print from Technicolor's own definition readings (new data file

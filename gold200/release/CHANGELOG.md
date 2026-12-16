@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository only (2026-12-16, no release)
+- check.py: a name sweep - no third-party product names in this folder (text files, XMP text outside encoded tables, the
+  guide's text), the top-level README / LICENSING.md and tools/ - by the shared ../tools/name_sweep.py 1.0, which holds
+  only SHA-256 fingerprints of the names (the list itself would name them). Until now the sweep was run by hand.
+  Mutation-tested on every name in the list (as words, run together, in an XMP description, in a PDF). No shipped file
+  changed.
+
 ## 1.3 - 2026-12-13
 - New: three one-click recipes, group "Gold 200 Recipes" (release/Recipes; Mark, 2026-12-13: recipes "as a one-click
   convenience"): G200 35mm (Gold 200 Lab Print + G200 Grain 35mm + G200 Film Sharpness, any camera), G200 120 No-AA

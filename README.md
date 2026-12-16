@@ -64,7 +64,8 @@ tmax100/      T-MAX 100: build code, Kodak data traces, tests, shipped profiles 
 kodachrome/   Kodachrome: build code, profile tables, data traces, check.py, release/ (shipped files)
 gold200/      Gold 200: film + print model, Kodak data traces, check.py, release/ (shipped files)
 tc/           TC: three-strip camera + dye-transfer print model, 1938-39 dye data, check.py, release/ (shipped files)
-tools/        shared development tools: visibility.py (would a candidate profile look different? used before any test is sent)
+tools/        shared development tools: visibility.py (would a candidate profile look different? used before any test is sent),
+              name_sweep.py (no third-party product names; holds only SHA-256 fingerprints; every film's check runs it)
 LICENSE       MIT - all build and test code
 LICENSE-CONTENT  CC BY-NC 4.0 - profiles, presets, recipes, LUTs, tables, guides
 LICENSING.md  which license covers what, and the trademark notice

@@ -33,6 +33,8 @@
   7. (2026-12-16) The film sharpness fit reproduces the shipped settings: tools/fit_film_sharpness.py --check (KC Film
      Sharpness mask -51, its per-size advice where it holds, the K25 / K64 recipes' Texture +8 / -10).
   8. (2026-12-16) The shared visibility tool's self-test: ../tools/visibility.py --selftest.
+  9. (2026-12-16) Name sweep: no third-party product names in kodachrome/, the top-level README / LICENSING.md and
+     tools/ - ../tools/name_sweep.py (SHA-256 fingerprints only; the names stay in the private project notes).
   Exit code 1 on any failure."""
 import sys, re, subprocess, filecmp
 from pathlib import Path
@@ -194,4 +196,8 @@ _vt = ROOT.parent / "tools" / "visibility.py"   # 8
 if _vt.is_file():
     _v = subprocess.run([sys.executable, str(_vt), "--selftest"], capture_output=True, text=True)
     print(_v.stdout.strip().splitlines()[-1] if _v.stdout.strip() else _v.stderr[-300:]); bad += _v.returncode != 0
+_ns = ROOT.parent / "tools" / "name_sweep.py"   # 9
+if _ns.is_file():
+    _r = subprocess.run([sys.executable, str(_ns), str(ROOT), str(ROOT.parent / "README.md"), str(ROOT.parent / "LICENSING.md"), str(ROOT.parent / "tools"), "--git-log", "0"], capture_output=True, text=True)
+    print(_r.stdout.strip().splitlines()[-1] if _r.stdout.strip() else _r.stderr[-300:]); bad += _r.returncode != 0
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

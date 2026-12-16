@@ -20,6 +20,8 @@
   filter at 12 / 14.6 / 24 / 42 MP (x1.091 / 1.084 / 1.064 / 1.051) and better than Lightroom's default; TMax100 Film
   Sharpness No-AA (Sharpening 12, same Texture) within 3 of the best Sharpening without an AA filter (13; x1.041 / 1.035 /
   1.017 / 1.031). Mutation-tested (No-AA at Sharpening 30 fails). package.py puts it in the source zip.
+- test_repo.py 1.2 check 4: a name sweep of tmax100/ (text files, XMP text outside encoded tables - the regression
+  baselines included - and the guide's text) by the shared ../tools/name_sweep.py 1.0 (SHA-256 fingerprints only).
 
 ## 1.3 - 2026-12-13
 - New: 12 one-click recipes, group "TMax 100 Recipes" (recipes/; Mark, 2026-12-13: recipes "as a one-click

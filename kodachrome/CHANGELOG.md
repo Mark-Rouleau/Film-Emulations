@@ -21,6 +21,9 @@ Changes per release, newest first. Each release's README.txt has the install and
    2026-12-13: without an AA filter at 12-14.6 MP, K64 fits -51 better than -50 (12 MP x1.095 vs x1.201). Mutation-
    tested (a recipe at Texture +20 fails).
  * check.py 8: the self-test of the new shared tools/visibility.py (the visibility gate, rebuilt from its record).
+ * check.py 9: a name sweep - no third-party product names in kodachrome/, the top-level README / LICENSING.md and
+   tools/ - by the new shared tools/name_sweep.py 1.0, which holds only SHA-256 fingerprints of the names (a list would
+   name them). Run by hand until now. Mutation-tested on every name in the list.
 ```
 
 ## Repository only (December 16, 2026, no release)

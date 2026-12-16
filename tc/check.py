@@ -323,4 +323,11 @@ for p in ROOT.rglob("*"):
         found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py", "old/check_2_2a.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
+# name sweep (2026-12-16): no third-party product names - ../tools/name_sweep.py (SHA-256 fingerprints only)
+import subprocess as _sp
+_ns = ROOT.parent / "tools" / "name_sweep.py"
+if _ns.is_file():
+    _r = _sp.run([sys.executable, str(_ns), str(ROOT), str(ROOT.parent / "README.md"), str(ROOT.parent / "LICENSING.md"), str(ROOT.parent / "tools"), "--git-log", "0"], capture_output=True, text=True)
+    ok(_r.returncode == 0, (_r.stdout.strip().splitlines() or [_r.stderr[-300:]])[-1])
+
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)
