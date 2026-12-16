@@ -75,7 +75,7 @@ raise the preset's Amount.
 Use the preset's Amount slider. The effect scales linearly with projection time: Amount 50 = about 10 minutes,
 150 = about 30 minutes, and 200 (the maximum) = about 40 minutes.
 
-** Why does the film sharpening preset make fine detail more blurry? **
+**** Why does the film sharpening preset make fine detail more blurry? ****
 Kodak's published data and MTF curves show that K25 and K64 could not resolve fine details to the level of modern digital cameras, and a slight blurring using a negative sharpening mask matched the data Kodak published.  I don't have data for earlier versions of Kodachrome, so any sharpening settings would be a guess.
 
 ## How it was made
