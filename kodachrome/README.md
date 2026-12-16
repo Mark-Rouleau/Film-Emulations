@@ -117,7 +117,7 @@ src/       generators: hald_cube.py (xmp / cube writer), lut_spaces.py (Display 
 tools/     compare_release.py (wording-only release check)
 data/      our traces of Kodak's published Kodachrome curves (see data/SOURCES.txt)
 build.py   rebuilds every file in release/ from tables/ and src/
-check.py   rebuilds and compares with release/ (tables value for value), plus license, name and privacy checks
+check.py   rebuilds and compares with release/ (tables value for value), plus license, name, privacy, release-number and shape checks (grays, smoothness, hue order)
 ```
 
 ## Building and checking

@@ -2,6 +2,19 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## Repository only (December 16, 2026, after 2.5.1, no release)
+
+```
+ * check.py 6: shape checks on the shipped tables, as Gold 200 and TC run them - grays neutral and monotonic, smoothness
+   through greens (8, where output L > 5), the step off black (4.5), all hues (10), and hue order: the largest backtrack
+   of output hue along rings of input hue, under a ceiling per profile recorded today - 1938-1951 4.67 deg, 1939-1954
+   3.59 (both in dark browns, hue ~42), 1955-1973 0.02, K25 0.88 (tans, hue ~64), K64 0.15. Each is about 1 Oklab x100
+   or less, under a just-noticeable difference; Mark: "wait til we have a visible change to fix anything". A fix for K25
+   / K64 (the yellows' turn fading in over hue 62-85 instead of 70-85; largest change 1.4 Oklab x100 on 2 million
+   colors) is held until a visible K25 / K64 change ships. Mutation-tested: a K25 table with the turn fading in over
+   77-85 fails (backtrack 3.98 deg). No shipped file changed.
+```
+
 ## Repository only (December 16, 2026, no release)
 
 ```

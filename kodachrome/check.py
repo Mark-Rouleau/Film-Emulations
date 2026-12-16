@@ -26,6 +26,10 @@
      on release/README.txt's first line, in README.md's "Current release", in the first release entry of CHANGELOG.md and
      release/CHANGELOG.md, in the top-level README's Kodachrome row, and at the end of every preset and recipe description
      ("Version <RELEASE>."). The guide said "Release 2.4" in 2.5 (and 2.1.1 through 2.3) because its number was typed in.
+  6. (2026-12-16) Shapes, as Gold 200 / TC check theirs, on every table in tables/ that ships (tetrahedral, Oklab x100): grays
+     neutral and monotonic at the nodes; smoothness through greens (limit 8, where output L > 5); the step off black (4.5 -
+     all five profiles' largest step is in the first table cell); all hues (10); hue order - the largest backtrack of output
+     hue along rings of input hue (L 40-88, C 4-16) under a ceiling recorded per profile (HUE_BACK), so none gets worse.
   Exit code 1 on any failure."""
 import sys, re, subprocess, filecmp
 from pathlib import Path
@@ -132,4 +136,53 @@ for _d in ("Presets", "Recipes"):
         _m = re.search(r"<crs:Description>.*?</crs:Description>", _x.read_text(encoding="utf-8"), re.S)
         if not _m or not re.sub(r"<[^>]+>", "", _m.group(0)).strip().endswith(f"Version {_rel}."): _vb.append(f"{_d}/{_x.name} description")
 print(f"release number {_rel} everywhere:", "OK" if not _vb else f"FAILED {_vb}"); bad += bool(_vb)
+# 6 (2.6): shape checks as Gold 200 / TC run them, on every shipped table (tetrahedral interpolation, Oklab x100)
+def _tetra(T, x):                       # T[r, g, b, c]; x encoded inputs 0..1
+    n = T.shape[0] - 1; p = np.clip(x, 0, 1) * n; i = np.minimum(p.astype(int), n - 1); f = p - i
+    r, g, bb = f[:, :1], f[:, 1:2], f[:, 2:]; J = lambda dr, dg, db: T[i[:, 0] + dr, i[:, 1] + dg, i[:, 2] + db]
+    a, z = J(0, 0, 0), J(1, 1, 1); o = np.empty_like(x)
+    for c, (k1, k2, w1, w2, w3) in (((r >= g) & (g >= bb), ((1, 0, 0), (1, 1, 0), r, g, bb)), ((r >= bb) & (bb > g), ((1, 0, 0), (1, 0, 1), r, bb, g)),
+                                     ((bb > r) & (r >= g), ((0, 0, 1), (1, 0, 1), bb, r, g)), ((g > r) & (r >= bb), ((0, 1, 0), (1, 1, 0), g, r, bb)),
+                                     ((g >= bb) & (bb > r), ((0, 1, 0), (0, 1, 1), g, bb, r)), ((bb > g) & (g > r), ((0, 0, 1), (0, 1, 1), bb, g, r))):
+        c = c[:, 0]
+        if c.any(): o[c] = a[c] + w1[c] * (J(*k1)[c] - a[c]) + w2[c] * (J(*k2)[c] - J(*k1)[c]) + w3[c] * (z[c] - J(*k2)[c])
+    return o
+_ok = lambda lin: _LS.lin_ok(lin) * 100
+_okinv = lambda o: _LS.ok_lin(o / 100)
+# Hue order: TC's rule is no backtrack (hue turns keep hue order). Kodachrome's tables backtrack slightly today (largest
+# backtrack of output hue along a ring of input hue, rings L 40-88, C 4-16): recorded 2026-12-16 as ceilings so none gets worse.
+# All are about 1 Oklab x100 or less (invisible); Mark (2026-12-16): "wait til we have a visible change to fix anything".
+# Held fix for K25 / K64: yellows' lower taper 62-85 (kodak_model correct(); private notes) - when it ships, lower their
+# ceilings to the new measured values (K25 0.30: a light-cyan backtrack near hue 202 remains; mutation test 2026-12-16). The early tables have no generator in the repo (fitted by private research scripts).
+HUE_BACK = {"1938-1951_KC_Sheet": 4.85, "1939-1954_KC_Slide": 3.75, "1955-1973_KC_Slide": 0.05,
+            "1974-2010_KC_Slide_K25": 0.90, "1974-2010_KC_Slide_K64": 0.20}
+_sh = []
+for _n in ("1938-1951_KC_Sheet", "1939-1954_KC_Slide", "1955-1973_KC_Slide", "1974-2010_KC_Slide_K25", "1974-2010_KC_Slide_K64"):
+    _T = np.transpose(np.load(ROOT / "tables" / f"{_n}.npy").astype(float), (2, 1, 0, 3)); _m = lambda x: _tetra(_T, x)
+    _g = np.array([_T[i, i, i] for i in range(_T.shape[0])])
+    if np.abs(_g - _g[:, 1:2]).max() > 1e-6 or np.diff(_g, axis=0).min() < -1e-9: _sh.append(f"{_n}: grays not neutral / monotonic")
+    _rng = np.random.default_rng(1); _gr = _bl = 0.0
+    for _ in range(300):
+        _a = _rng.random(3) * [0.5, 0.9, 0.5]; _a[1] = max(_a[1], _a[0] + .1, _a[2] + .1); _a = np.clip(_a, 0, 1)
+        _X = _a * np.linspace(0, 1, 200)[:, None]; _o = _ok(_LS.s_dec(_m(_X)))
+        _dd = np.linalg.norm(np.diff(_o, axis=0), axis=1); _di = np.linalg.norm(np.diff(_ok(_LS.s_dec(_X)), axis=0), axis=1)
+        _gr = max(_gr, float((_dd / np.maximum(_di, 1e-3))[_o[1:, 0] > 5].max())); _bl = max(_bl, float(_dd[_o[:-1, 0] < 3].max()))
+    _rng = np.random.default_rng(4); _ah = 0.0
+    for _ in range(300):
+        _X = _rng.random(3) * np.linspace(0, 1, 200)[:, None]; _o = _ok(_LS.s_dec(_m(_X)))
+        _dd = np.linalg.norm(np.diff(_o, axis=0), axis=1); _di = np.linalg.norm(np.diff(_ok(_LS.s_dec(_X)), axis=0), axis=1); _k = _o[1:, 0] > 8
+        if _k.any(): _ah = max(_ah, float((_dd / np.maximum(_di, 1e-3))[_k].max()))
+    _hr = np.arange(0, 360, 0.25); _bk = (0.0, "")        # hue order: largest backtrack of output hue along rings of input hue
+    for _L in range(40, 92, 4):
+        for _C in (4, 6, 8, 10, 12, 14, 16):
+            _lin = _okinv(np.stack([np.full_like(_hr, _L), _C * np.cos(np.radians(_hr)), _C * np.sin(np.radians(_hr))], 1)); _in = np.all((_lin >= 0) & (_lin <= 1), 1)
+            if _in.sum() < 2: continue
+            _o = _ok(_LS.s_dec(_m(_LS.s_enc(np.clip(_lin, 0, 1))))); _h = np.where(_in, np.degrees(np.unwrap(np.arctan2(_o[:, 2], _o[:, 1]))), np.nan)
+            _back = np.nanmax(np.fmax.accumulate(np.nan_to_num(_h, nan=-1e9)) - _h)
+            if _back > _bk[0]: _bk = (float(_back), f"L{_L} C{_C} near hue {_hr[np.nanargmax(np.fmax.accumulate(np.nan_to_num(_h, nan=-1e9)) - _h)]:.0f}")
+    _hs = (_bk[0], _bk[1])
+    _f = [k for k, v, lim in (("greens", _gr, 8), ("off black", _bl, 4.5), ("all hues", _ah, 10), ("hue order", _hs[0], HUE_BACK[_n])) if v > lim]
+    print(f"  {_n}: greens {_gr:.2f} (8, output L > 5), off black {_bl:.2f} (4.5), all hues {_ah:.2f} (10), hue backtrack {_hs[0]:.2f} deg ({_hs[1]}; ceiling {HUE_BACK[_n]})" + (f"  FAILED {_f}" if _f else ""))
+    if _f: _sh.append(f"{_n}: {_f}")
+print("shapes (grays, smoothness, step off black, hue order):", "OK" if not _sh else f"FAILED {_sh}"); bad += bool(_sh)
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)
