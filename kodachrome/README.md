@@ -71,16 +71,6 @@ about 24 MP), which is barely visible at 100 % - in testing it needed about thre
 full-screen view. It still adds a little analog texture that a clean digital file lacks. If you want visible grain,
 raise the preset's Amount.
 
-**Why does KC Film Sharpness make photos softer?**
-Because it matches the film's sharpness, and the film was less sharp than your camera. "Sharpness" in the name is the
-film's measured sharpness, not a sharpening effect. A modern sensor records finer detail than Kodachrome held on a 35 mm
-frame (Kodak's sharpness (MTF) data for Kodachrome 25 and 64), and Lightroom sharpens every raw file on top of that. To
-look as sharp as the film, and no sharper, the preset has to take detail away: its mask cancels Lightroom's sharpening and
-softens only the finest detail, which shows at 100 % far more than at a full-screen view. Lightroom's softening is set in
-pixels, so the right value depends on the file size (the preset is made for about 24 MP; other sizes in
-`release/README.txt`). With KC Grain 35mm the photo reads crisper again: the grain sits sharp on top of the softer image,
-as it did on the slide.
-
 **I like the projector-fading look, but I want more or less than 20 minutes of projection.**
 Use the preset's Amount slider. The effect scales linearly with projection time: Amount 50 = about 10 minutes,
 150 = about 30 minutes, and 200 (the maximum) = about 40 minutes.
