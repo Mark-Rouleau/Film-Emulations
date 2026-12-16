@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""test_repo.py 1.0 (2026-12-16) - repository checks for T-MAX 100 that Gold 200 and TC already have.
+
+  1. The guide rebuilds byte for byte: guide/make_guide.py (reportlab invariant mode since 1.16.1) run twice gives the
+     same PDF, identical to the committed guide/TMax100_for_Lightroom_Guide.pdf, and the same three figures as
+     guide/fig/*.png. The committed files are restored afterwards, so a failing run leaves the tree as it was.
+  2. Privacy / data scan: no e-mail addresses in text files; binary files only those listed in BINARIES (the guide,
+     its own figures, and Mark's own Lightroom measurement exports and generated test targets under grain/); no
+     previews/ folder (third-party comparison renders were dropped in 0.17.0).
+Non-zero exit on any failure.
+"""
+import os, re, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+fail = []
+def ok(cond, msg):
+    print(("PASS  " if cond else "FAIL  ") + msg)
+    if not cond: fail.append(msg)
+
+# 1. guide
+GUIDE = "guide/TMax100_for_Lightroom_Guide.pdf"
+FIGS = [f"guide/fig/{n}.png" for n in ("spectral", "tone", "grain")]
+keep = {p: open(p, "rb").read() for p in [GUIDE] + FIGS}
+try:
+    runs = []
+    for _ in range(2):
+        subprocess.run([sys.executable, "guide/make_guide.py"], check=True, capture_output=True)
+        runs.append({p: open(p, "rb").read() for p in keep})
+    ok(runs[0] == runs[1], "guide: two builds are byte-identical (reproducible)")
+    for p in keep:
+        ok(runs[1][p] == keep[p], f"{p}: identical to a fresh build")
+finally:
+    for p, b in keep.items():
+        open(p, "wb").write(b)
+
+# 2. privacy / data scan
+BINARIES = {GUIDE, *FIGS, "grain/acutance_measured.npy", "grain/acutance_target.tif", "grain/calib_exports.npy",
+            "grain/diag_ramp.npy", "grain/grain_test_target.tif", "grain/mp_measured.npy", "grain/target_mp12.tif",
+            "grain/validate_d76normal.npy", "grain/validate_v071_d76normal.npy"}
+EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io)\b")
+TABLE = re.compile(r'crs:Table_[0-9A-F]+="[^"]*"')
+tracked = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "."], capture_output=True, text=True).stdout.split("\0")
+files = [f for f in tracked if f] or [os.path.relpath(os.path.join(d, n)) for d, _, ns in os.walk(".") for n in ns
+                                       if "dist" not in d and "__pycache__" not in d and ".git" not in d]
+found = []
+for f in files:
+    if f.lower().endswith((".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".dng", ".webp", ".npy", ".raw")) and f not in BINARIES:
+        found.append(f"binary {f}")
+    if f.endswith((".py", ".md", ".txt", ".csv", ".json", ".cube", ".xmp", ".baseline", ".sample")):
+        found += [f"e-mail address in {f}" for _ in EMAIL.findall(TABLE.sub("", open(f, encoding="utf-8", errors="replace").read()))]
+    if f.startswith("previews/"): found.append(f"third-party comparison folder: {f}")
+ok(not found, f"privacy / data scan ({len(files)} files): {found or 'clean'}")
+print(f"{len(fail)} failure(s)"); sys.exit(1 if fail else 0)

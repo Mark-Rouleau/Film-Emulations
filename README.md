@@ -70,7 +70,7 @@ LICENSING.md  which license covers what, and the trademark notice
 ```
 
 Each film keeps its own version number and CHANGELOG.md. Before a change is committed, the film's own checks must
-pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`; `kodachrome/check.py`, `gold200/check.py` and `tc/check.py` (each must end "ALL CHECKS OK").
+pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`, `test_repo.py`; `kodachrome/check.py`, `gold200/check.py` and `tc/check.py` (each must end "ALL CHECKS OK").
 
 ## License
 

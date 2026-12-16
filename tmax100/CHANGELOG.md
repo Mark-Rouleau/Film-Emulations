@@ -1,5 +1,20 @@
 # Changelog
 
+## Repository only (2026-12-16, no release)
+- Housekeeping from a cross-film review (Gold 200 and TC already had these). Profiles, presets, recipes and cubes
+  unchanged; the guide's text is unchanged.
+- Guide rebuilds byte for byte: make_guide.py 1.16.1 (1.16 kept as old/make_guide_1_16.py) uses reportlab's invariant
+  mode (fixed creation date and document ID). The committed PDF was rebuilt once that way; its text is identical to
+  1.3's (7 pages), only the PDF bytes differ.
+- New test_repo.py 1.0: the guide built twice is byte-identical and equals the committed PDF and figures (the committed
+  files are restored after the test); a privacy / data scan (no e-mail addresses; binary files only the guide, its
+  figures and the grain measurement files under grain/; no previews/ folder). Mutation-tested: the 1.3 PDF, an extra
+  image and an e-mail address in a new file each fail it.
+- The install zip will also hold README.txt (contents, install, upgrading; from the new release_README.txt, whose first
+  line names the release) and CHANGELOG.md, as the other films' zips do. package.py (1.3 kept as old/package_1_3.py)
+  copies both and checks that README.txt names VERSION and that CHANGELOG.md's first release entry is VERSION. Ships
+  with the next T-MAX release; the published 1.3 zip is unchanged.
+
 ## 1.3 - 2026-12-13
 - New: 12 one-click recipes, group "TMax 100 Recipes" (recipes/; Mark, 2026-12-13: recipes "as a one-click
   convenience", "let's just do tmax, pushed, and soft, no filters"). Three looks (TMax100 D76 Normal, Pushed, Soft; no

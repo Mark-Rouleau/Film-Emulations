@@ -3,7 +3,7 @@
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
   source. Build: python3 build.py; python3 grain.py; python3 acutance.py; python3 extras.py; python3 cube.py;
-  (cd guide; python3 make_guide.py). Test: test_profiles.py, test_grain.py, test_cubes.py (non-zero exit on failure).
+  (cd guide; python3 make_guide.py). Test: test_profiles.py, test_grain.py, test_cubes.py, test_repo.py (non-zero exit on failure).
   Package: python3 package.py -> dist/ (install zip and source zip).
 
 ## Install
@@ -87,4 +87,5 @@ Code MIT (LICENSE); profiles, presets, LUTs and guide CC BY-NC 4.0 (LICENSE-CONT
 ## Rebuild / test
     python3 build.py
     python3 test_profiles.py path/to/chart.png   # non-zero exit on any regression
+    python3 test_repo.py                         # guide rebuilds byte for byte; privacy / data scan
     python3 package.py                           # builds and verifies both zips
