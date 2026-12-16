@@ -13,6 +13,14 @@ Changes per release, newest first. Each release's README.txt has the install and
    / K64 (the yellows' turn fading in over hue 62-85 instead of 70-85; largest change 1.4 Oklab x100 on 2 million
    colors) is held until a visible K25 / K64 change ships. Mutation-tested: a K25 table with the turn fading in over
    77-85 fails (backtrack 3.98 deg). No shipped file changed.
+ * tools/fit_film_sharpness.py 1.0 (new; the 2.3 / 2.5 fits lived in session workspaces only, rebuilt from their record)
+   and check.py 7: the fit of Kodak's E-55 MTF reproduces the shipped settings, read from release/ - KC Film Sharpness's
+   mask -51 is the best mask at 24 MP for K25 and K64; its description's advice (-50 for 12-16 MP, -52 for 42 MP) is the
+   best at 12 and 14.6 MP with an AA filter and at 42 MP; the K25 / K64 slide recipes' Texture +8 / -10 within 2 of the
+   best (+9 / -10). Mask -51 / -52 responses as measured from Mark's chart exports. Known exception, kept by Mark on
+   2026-12-13: without an AA filter at 12-14.6 MP, K64 fits -51 better than -50 (12 MP x1.095 vs x1.201). Mutation-
+   tested (a recipe at Texture +20 fails).
+ * check.py 8: the self-test of the new shared tools/visibility.py (the visibility gate, rebuilt from its record).
 ```
 
 ## Repository only (December 16, 2026, no release)

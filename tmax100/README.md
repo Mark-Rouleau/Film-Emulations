@@ -87,5 +87,5 @@ Code MIT (LICENSE); profiles, presets, LUTs and guide CC BY-NC 4.0 (LICENSE-CONT
 ## Rebuild / test
     python3 build.py
     python3 test_profiles.py path/to/chart.png   # non-zero exit on any regression
-    python3 test_repo.py                         # guide rebuilds byte for byte; privacy / data scan
+    python3 test_repo.py                         # guide rebuilds byte for byte; privacy / data scan; sharpness fit
     python3 package.py                           # builds and verifies both zips

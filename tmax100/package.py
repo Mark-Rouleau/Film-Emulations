@@ -50,7 +50,7 @@ subprocess.run(["zip", "-q", "-r", os.path.abspath(install), "profiles", "preset
                check=True, cwd=stage)
 shutil.rmtree(stage)
 
-source_items = ["README.md", "release_README.txt", "test_repo.py", "CHANGELOG.md", "build.py", "tone.py", "adobe_table.py", "test_profiles.py",
+source_items = ["README.md", "release_README.txt", "test_repo.py", "fit_film_sharpness.py", "CHANGELOG.md", "build.py", "tone.py", "adobe_table.py", "test_profiles.py",
                 "package.py", "build_report.json"]
 source_items += sorted(glob.glob("data/*")) + sorted(glob.glob("regress_*/profiles/*.xmp.baseline"))
 # previews/ dropped from the source in 0.17.0: it holds third-party comparison renders and a third-party test chart's chart (third-party).

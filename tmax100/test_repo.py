@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_repo.py 1.0 (2026-12-16) - repository checks for T-MAX 100 that Gold 200 and TC already have.
+"""test_repo.py 1.1 (2026-12-16; 1.1: check 3) - repository checks for T-MAX 100 that Gold 200 and TC already have.
 
   1. The guide rebuilds byte for byte: guide/make_guide.py (reportlab invariant mode since 1.16.1) run twice gives the
      same PDF, identical to the committed guide/TMax100_for_Lightroom_Guide.pdf, and the same three figures as
@@ -7,6 +7,7 @@
   2. Privacy / data scan: no e-mail addresses in text files; binary files only those listed in BINARIES (the guide,
      its own figures, and Mark's own Lightroom measurement exports and generated test targets under grain/); no
      previews/ folder (third-party comparison renders were dropped in 0.17.0).
+  3. (1.1) The film sharpness fit reproduces the shipped presets: fit_film_sharpness.py --check.
 Non-zero exit on any failure.
 """
 import os, re, subprocess, sys
@@ -49,4 +50,7 @@ for f in files:
         found += [f"e-mail address in {f}" for _ in EMAIL.findall(TABLE.sub("", open(f, encoding="utf-8", errors="replace").read()))]
     if f.startswith("previews/"): found.append(f"third-party comparison folder: {f}")
 ok(not found, f"privacy / data scan ({len(files)} files): {found or 'clean'}")
+# 3. film sharpness fit (1.1)
+fs = subprocess.run([sys.executable, "fit_film_sharpness.py", "--check"], capture_output=True, text=True)
+ok(fs.returncode == 0, (fs.stdout.strip().splitlines() or [fs.stderr[-200:]])[-1])
 print(f"{len(fail)} failure(s)"); sys.exit(1 if fail else 0)

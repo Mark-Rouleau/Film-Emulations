@@ -14,6 +14,12 @@
   line names the release) and CHANGELOG.md, as the other films' zips do. package.py (1.3 kept as old/package_1_3.py)
   copies both and checks that README.txt names VERSION and that CHANGELOG.md's first release entry is VERSION. Ships
   with the next T-MAX release; the published 1.3 zip is unchanged.
+- New fit_film_sharpness.py 1.0 (the 1.1 / 1.2 fits lived in a session workspace only; rebuilt from their record) and
+  test_repo.py 1.1 check 3: Kodak's F-4016 MTF against Lightroom's measured response reproduces the shipped presets,
+  read from presets/ - TMax100 Film Sharpness (Sharpening 40 + Texture +15) within 2 % of the best setting with an AA
+  filter at 12 / 14.6 / 24 / 42 MP (x1.091 / 1.084 / 1.064 / 1.051) and better than Lightroom's default; TMax100 Film
+  Sharpness No-AA (Sharpening 12, same Texture) within 3 of the best Sharpening without an AA filter (13; x1.041 / 1.035 /
+  1.017 / 1.031). Mutation-tested (No-AA at Sharpening 30 fails). package.py puts it in the source zip.
 
 ## 1.3 - 2026-12-13
 - New: 12 one-click recipes, group "TMax 100 Recipes" (recipes/; Mark, 2026-12-13: recipes "as a one-click

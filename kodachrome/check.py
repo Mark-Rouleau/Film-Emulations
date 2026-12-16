@@ -30,6 +30,9 @@
      neutral and monotonic at the nodes; smoothness through greens (limit 8, where output L > 5); the step off black (4.5 -
      all five profiles' largest step is in the first table cell); all hues (10); hue order - the largest backtrack of output
      hue along rings of input hue (L 40-88, C 4-16) under a ceiling recorded per profile (HUE_BACK), so none gets worse.
+  7. (2026-12-16) The film sharpness fit reproduces the shipped settings: tools/fit_film_sharpness.py --check (KC Film
+     Sharpness mask -51, its per-size advice where it holds, the K25 / K64 recipes' Texture +8 / -10).
+  8. (2026-12-16) The shared visibility tool's self-test: ../tools/visibility.py --selftest.
   Exit code 1 on any failure."""
 import sys, re, subprocess, filecmp
 from pathlib import Path
@@ -185,4 +188,10 @@ for _n in ("1938-1951_KC_Sheet", "1939-1954_KC_Slide", "1955-1973_KC_Slide", "19
     print(f"  {_n}: greens {_gr:.2f} (8, output L > 5), off black {_bl:.2f} (4.5), all hues {_ah:.2f} (10), hue backtrack {_hs[0]:.2f} deg ({_hs[1]}; ceiling {HUE_BACK[_n]})" + (f"  FAILED {_f}" if _f else ""))
     if _f: _sh.append(f"{_n}: {_f}")
 print("shapes (grays, smoothness, step off black, hue order):", "OK" if not _sh else f"FAILED {_sh}"); bad += bool(_sh)
+_fs = subprocess.run([sys.executable, str(ROOT / "tools" / "fit_film_sharpness.py"), "--check"], capture_output=True, text=True)   # 7
+print(_fs.stdout.strip().splitlines()[-1] if _fs.stdout.strip() else _fs.stderr[-300:]); bad += _fs.returncode != 0
+_vt = ROOT.parent / "tools" / "visibility.py"   # 8
+if _vt.is_file():
+    _v = subprocess.run([sys.executable, str(_vt), "--selftest"], capture_output=True, text=True)
+    print(_v.stdout.strip().splitlines()[-1] if _v.stdout.strip() else _v.stderr[-300:]); bad += _v.returncode != 0
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)
