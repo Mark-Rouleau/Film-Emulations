@@ -45,7 +45,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Kodachrome's sharpness on a 35 mm frame, from Kodak's MTF data for Kodachrome 25 and 64: removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51). Made for files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP (Masking panel). No sharpness data exist for earlier Kodachrome. Optional - the profiles look right without it. The K25 / K64 slide recipes include the same mask; applying it again does not add a second one. To remove it, delete the Film sharpness mask in the Masking panel. Version 2.5.</rdf:li>
+     <rdf:li xml:lang="x-default">Kodachrome's sharpness on a 35 mm frame, from Kodak's MTF data for Kodachrome 25 and 64: removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51). Made for files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP (Masking panel). No sharpness data exist for earlier Kodachrome. Optional - the profiles look right without it. The K25 / K64 slide recipes include the same mask; applying it again does not add a second one. To remove it, delete the Film sharpness mask in the Masking panel. Version 2.5.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

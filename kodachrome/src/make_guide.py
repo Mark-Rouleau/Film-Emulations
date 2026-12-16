@@ -1,4 +1,7 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.5 = guide 1.67).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.5.1 = guide 1.68).
+1.68 (2026-12-16): Release 2.5.1 - the subtitle takes the release number from RELEASE in make_presets.py (it said "Release 2.4"
+in 2.5, and 2.1.1 through 2.3, because the number was typed in); check.py 5 checks it. Text otherwise unchanged. 1.67 kept as
+make_guide_v1.67.py.
 1.67 (2026-12-16): Release 2.5 - new paragraph "Limited latitude (Release 2.5)" after the K25 / K64 blues paragraph; the K25 / K64
 recipe rows and the Sharpness paragraph give the recipes' Texture (+8 / -10). 1.66 kept as make_guide_v1.66.py.
 1.66 (2026-12-13): preset names normalized across the films (make_presets 1.41) - KC Grain is KC Grain 35mm everywhere in the
@@ -83,6 +86,8 @@ from reportlab.lib import colors
 from reportlab.lib.units import inch
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from notice import INSPIRED, TM_NOTICE, LICENSE_LINE   # 1.40
+import re as _re   # 1.68: one source for the release number - make_presets.py RELEASE (also stamps every preset and recipe)
+RELEASE = _re.search(r'^RELEASE = "([0-9.]+)"', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_presets.py"), encoding="utf-8").read(), _re.M).group(1)
 ss = getSampleStyleSheet()
 RED = colors.HexColor("#7a1f12")
 H1 = ParagraphStyle("h1", parent=ss["Heading1"], fontSize=15, spaceBefore=12, spaceAfter=5, textColor=RED, keepWithNext=1)
@@ -112,7 +117,7 @@ TOC = TableOfContents(); TOC.levelStyles = [ParagraphStyle("toc0", parent=C, fon
 TOC.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
                              ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
 P("Kodachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=colors.HexColor("#7a1f12")))
-P(f"{INSPIRED} &nbsp;|&nbsp; Release 2.4 &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
+P(f"{INSPIRED} &nbsp;|&nbsp; Release {RELEASE} &nbsp;|&nbsp; December 2026", ParagraphStyle("st", parent=B, alignment=1, textColor=colors.gray))
 P("Kodachrome: my white whale", H1)                                                                       # 1.51: Mark's intro
 P("After discovering hundreds of Kodachrome slides, I became obsessed with capturing the film's unique look in Lightroom. Unfortunately, "
   "the presets and profiles I found often fell short: they ended up looking either like a parody of the beloved film or something so far "

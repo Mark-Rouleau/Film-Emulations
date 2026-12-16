@@ -21,7 +21,12 @@
   2. Guide: same text as release/ (PDF bytes carry a timestamp, so the extracted text is compared; needs pypdf).
   3. Name check: no truncated or retired profile names ("KC Slid", "KC Shee", "KC Slide v.1" ...) in descriptions, README, guide.
   4. Privacy / data scan over the whole repository: no e-mail addresses, no Kodak K3 target file, no untraced third-party
-     data files, no images. Exit code 1 on any failure."""
+     data files, no images.
+  5. (2.5.1) One release number everywhere: RELEASE in src/make_presets.py must be the number on the guide's first page,
+     on release/README.txt's first line, in README.md's "Current release", in the first release entry of CHANGELOG.md and
+     release/CHANGELOG.md, in the top-level README's Kodachrome row, and at the end of every preset and recipe description
+     ("Version <RELEASE>."). The guide said "Release 2.4" in 2.5 (and 2.1.1 through 2.3) because its number was typed in.
+  Exit code 1 on any failure."""
 import sys, re, subprocess, filecmp
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent; REL = ROOT / "release"
@@ -108,4 +113,23 @@ for p in ROOT.rglob("*"):
         t = TABLE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(t)]
 print("privacy / data scan:", found or "clean"); bad += bool(found)
+# 5 (2.5.1): one release number everywhere (the guide's subtitle was typed in and went stale twice)
+_rel = re.search(r'^RELEASE = "([0-9.]+)"', (ROOT / "src" / "make_presets.py").read_text(encoding="utf-8"), re.M).group(1); _vb = []
+try:
+    from pypdf import PdfReader as _PR
+    for _w, _p in (("release", REL / G), ("build", b / G)):
+        if _p.is_file() and f"Release {_rel} " not in " ".join(_PR(_p).pages[0].extract_text().split()) + " ": _vb.append(f"guide page 1 ({_w})")
+except ImportError: print("guide page 1: pypdf not installed, not checked")
+if not (REL / "README.txt").read_text(encoding="utf-8").startswith(f"Kodachrome for Lightroom - Release {_rel} ("): _vb.append("release/README.txt first line")
+if f"**Current release: {_rel} (" not in (ROOT / "README.md").read_text(encoding="utf-8"): _vb.append("README.md current release")
+for _c in (ROOT / "CHANGELOG.md", REL / "CHANGELOG.md"):
+    _h = [l for l in _c.read_text(encoding="utf-8").splitlines() if l.startswith("## ") and not l.startswith("## Repository only")]
+    if not _h or not _h[0].startswith(f"## {_rel} ("): _vb.append(f"{_c.relative_to(ROOT)} first release entry {_h[0] if _h else None!r}")
+_top = ROOT.parent / "README.md"
+if _top.is_file() and not re.search(rf"\[`kodachrome/`\]\(kodachrome/\) \| {re.escape(_rel)} \(", _top.read_text(encoding="utf-8")): _vb.append("top-level README row")
+for _d in ("Presets", "Recipes"):
+    for _x in sorted((REL / _d).glob("*.xmp")):
+        _m = re.search(r"<crs:Description>.*?</crs:Description>", _x.read_text(encoding="utf-8"), re.S)
+        if not _m or not re.sub(r"<[^>]+>", "", _m.group(0)).strip().endswith(f"Version {_rel}."): _vb.append(f"{_d}/{_x.name} description")
+print(f"release number {_rel} everywhere:", "OK" if not _vb else f"FAILED {_vb}"); bad += bool(_vb)
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

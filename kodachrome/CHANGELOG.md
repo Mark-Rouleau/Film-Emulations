@@ -10,6 +10,21 @@ Changes per release, newest first. Each release's README.txt has the install and
    removed; the question names the preset KC Film Sharpness (Mark, b59a947). No shipped file changed.
 ```
 
+## 2.5.1 (December 16, 2026)
+
+```
+ * Guide 1.68 (make_guide 1.67 kept): the subtitle on page 1 said "Release 2.4" in 2.5 (and "Release 2.1.1" through
+   2.3). The number was typed into src/make_guide.py; it now comes from RELEASE in src/make_presets.py, the number
+   every preset and recipe description already ends with. Text otherwise unchanged.
+ * check.py 5: one release number everywhere - the guide's first page, release/README.txt, README.md, the first
+   release entry of both CHANGELOGs, the top-level README row and every preset and recipe description must name
+   RELEASE. Run on the 2.5 files it fails only on the guide's page 1, as it should.
+ * make_presets 1.43 (1.42 kept): RELEASE "2.5.1"; descriptions end "Version 2.5.1." Preset and recipe settings and
+   internal IDs unchanged.
+ * Profiles and LUTs byte-identical to 2.5. Found in a cross-film review of the four films' checks (Gold 200, T-MAX 100
+   and TC already read their version from one place).
+```
+
 ## 2.5 (December 16, 2026)
 
 ```

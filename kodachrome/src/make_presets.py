@@ -1,4 +1,4 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.5 = make_presets 1.42; 1.41 kept as make_presets_v1.41.py, 1.40 as make_presets_v1.40.py, 1.39 kept as make_presets_v1.39.py, 1.38 as make_presets_v1.38.py, 1.37 as make_presets_v1.37.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.5.1 = make_presets 1.43; 1.42 kept as make_presets_v1.42.py, 1.41 kept as make_presets_v1.41.py, 1.40 as make_presets_v1.40.py, 1.39 kept as make_presets_v1.39.py, 1.38 as make_presets_v1.38.py, 1.37 as make_presets_v1.37.py,
 1.36 as make_presets_v1.36.py,
 1.35 as make_presets_v1.35.py,
 1.34 as make_presets_v1.34.py,
@@ -8,6 +8,7 @@
 1.30 as make_presets_v1.30.py).
 1.37 (2026-12-06): RELEASE "2.2" (2.1.1 was prepared but not released; its changes ship in 2.2 with the new 1962-1973
 KC Slide); version stamp and generator label only.
+1.43 (2026-12-16): RELEASE "2.5.1" (version stamp only; the guide now reads RELEASE from this file - make_guide 1.68).
 1.42 (2026-12-16): RELEASE "2.5" (version stamp only; the K25 / K64 slide recipes set Texture - make_recipes 1.32).
 1.41 (2026-12-13): preset names normalized across the films (Mark, 2026-12-13: "yes"; project note
 claude/preset-normalization.md): KC Grain becomes "KC Grain 35mm" (file KC_Grain_35mm.xmp; same internal and mask IDs -
@@ -69,8 +70,8 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
-RELEASE = "2.5"            # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
-LABEL = "make_presets.py 1.42"   # 1.42
+RELEASE = "2.5.1"          # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
+LABEL = "make_presets.py 1.43"   # 1.43
 RESETS = ("KC Reset All", "KC Reset Print")   # 1.35: no Amount slider
 from pathlib import Path
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)

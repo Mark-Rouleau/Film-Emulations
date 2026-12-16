@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.5 (December 16, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.5.1 (December 16, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -18,6 +18,16 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 2.5
+ * Guide 1.68: its first page now says the right release (2.5 said "Release 2.4"). Text otherwise unchanged.
+ * Descriptions end "Version 2.5.1." Profiles, LUTs and every preset and recipe setting unchanged.
+
+UPGRADING FROM 2.5
+ Replace the guide. Optional: import every file in Presets\ and Recipes\ again (replace when asked) to update the
+ version line in their descriptions. Profiles and LUTs: nothing to do.
+ FROM 2.4: also follow the 2.5 steps below.
+
+---- Release 2.5 notes ----
 CHANGED SINCE 2.4
  * CHANGED 1974-2010 KC Slide K25 and K64: limited latitude, as the film had. A slide has no detail beyond clear film -
    about 3 stops over middle gray for Kodachrome 25, 3.7 for Kodachrome 64 - while Lightroom keeps highlight detail to
