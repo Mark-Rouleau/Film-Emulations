@@ -1,10 +1,10 @@
 # TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.2
 
 Version 2.2 (December 15, 2026): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
-(No. IV, 1932-1955), their LUTs, three presets (TC Fill Flash, 2.1; TC Film Sharpness and TC Grain, 2.2) and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
+(No. IV, 1932-1955), their LUTs, three presets (TC Fill Flash, 2.1; TC Film Sharpness and TC Grain 35mm, 2.2), two one-click recipes (TC Print 35mm and TC Theater 35mm, 2.2) and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/TC_Print.xmp and TC_Theater.xmp, Presets/TC_Fill_Flash.xmp (2.1), TC_Film_Sharpness.xmp and TC_Grain.xmp (2.2), LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
+- release/ holds the shipped files: Profiles/TC_Print.xmp and TC_Theater.xmp, Presets/TC_Fill_Flash.xmp (2.1), TC_Film_Sharpness.xmp and TC_Grain_35mm.xmp (2.2), Recipes/TC_Print_35mm.xmp and TC_Theater_35mm.xmp (2.2), LUTs (cube)/ (sRGB; Display P3 and ProPhoto in
   subfolders), TC_for_Lightroom_Guide.pdf, README.txt, CHANGELOG.md and the license files.
 - Build: `python3 build.py` (writes release/, the guide included). Check: `python3 check.py` (must end "ALL CHECKS OK").
 - process.py: camera, dyes, print gray balance and projection. build.py imports Gold 200's model.py and adobe_table.py
@@ -89,7 +89,7 @@ a 24 MP file can record up to about 140, and Lightroom sharpens raw files on top
 removing detail, and more than KC Film Sharpness removes, because a dye-transfer print was much softer than a Kodachrome
 slide. Lightroom can remove detail only with a mask's Sharpness below -50 (which blurs) and negative Texture; the blur is
 fixed in pixels, hence the values by file size below. The preset matches the print as seen from a theater seat, so it is
-gentler than the print looks under a magnifier. TC Grain puts crisp grain over the softer image, which brings back much
+gentler than the print looks under a magnifier. TC Grain 35mm puts crisp grain over the softer image, which brings back much
 of the impression of sharpness, as grain did on the screen.
 
 TC Film Sharpness: one mask over every tone with Sharpness -55 and Texture -30, the softness of a dye-transfer print from
@@ -103,8 +103,15 @@ and without an anti-aliasing filter. The print is seen from 4 screen widths in a
 from 2 to 6 widths), matched at a full-screen view - Mark's choice after tests at 41.6 / 36 / 30 degrees and 3 widths.
 Lightroom's blur is fixed in pixels: -53 for files up to ~16 MP, -59 for ~42 MP (in the description). Negative Texture is
 Lightroom's measured +50 response extended (not measured).
-TC Grain: global Amount 6 plus one mask "Grain light tones" (input lightness 57-95, full 73-83) to about Amount 26, Size 70 -
+TC Grain 35mm (named by the preset naming rule, as KC Grain 35mm; it keeps the IDs of the earlier test name "TC Grain"): global Amount 6 plus one mask "Grain light tones" (input lightness 57-95, full 73-83) to about Amount 26, Size 70 -
 twice Mark's measured just-visible level at a full-screen view (Gold 200's blind test). The shape follows J. M. Andreas
 (1942, AT-106 F35): print grain worst at densities 0.2-0.4 (skies), much smoother in denser areas. Strength, size and the
 dark-tone share are choices: no grain strength survives in Technicolor's digitized records. Both presets are written from
 the Lightroom-saved grain-mask template Kodachrome uses (data/lrc_grain_mask_template.xmp, byte-identical).
+
+## Recipes (2.2)
+TC Print 35mm and TC Theater 35mm (group "TC Recipes"): the profile plus TC Film Sharpness and TC Grain 35mm in one click
+(Mark, 2026-12-15). recipes.py 1.0 builds each one from the shipped files - the grain preset's text and mask, TC Film
+Sharpness's mask added with the same correction and mask IDs (so a preset applied on top does not stack a second mask, as
+Kodachrome 2.3 found), and the profile embedded as a Look the way Lightroom saves one - and check.py verifies that every
+recipe equals its parts. Named as Gold 200's recipes: prefix, look, format. No fill flash (per photo); no Amount slider.

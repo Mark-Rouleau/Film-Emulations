@@ -2,7 +2,7 @@
 
 Modeled on the three-strip dye-transfer (imbibition) process of Technicolor No. IV (1932-1955).
 
-    python build.py [out]     -> out/Profiles/*.xmp, out/LUTs (cube)/..., out/Presets/*.xmp (2.1), license files, CHANGELOG, guide
+    python build.py [out]     -> out/Profiles/*.xmp, out/LUTs (cube)/..., out/Presets/*.xmp (2.1), out/Recipes/*.xmp (2.2), license files, CHANGELOG, guide
 
 Chain for each profile (Lightroom's table input = Adobe Standard rendering, ProPhoto, sRGB curve):
   1. display -> scene: Gold 200's measured Adobe Standard curve, inverted (gold200/model.py, same repository).
@@ -33,6 +33,9 @@ to the 1953 chart; research notes revisions 1-92).
                           version stamp only (2.0 kept as old/build_2_0.py).
          2.2  2026-12-15  presets: TC Film Sharpness and TC Grain (presets.py 1.1); profiles and LUTs: version stamp only
                           (2.1 kept as old/build_2_1.py).
+         2.2  2026-12-15  (before release; the first 2.2 build kept as old/build_2_2a.py) TC Grain renamed TC Grain 35mm
+                          (presets.py 1.2, naming rule); new folder Recipes/ with TC Print 35mm and TC Theater 35mm
+                          (recipes.py 1.0: profile + TC Film Sharpness + TC Grain 35mm, built from the files just written).
 """
 import sys, os, hashlib, uuid, shutil
 import numpy as np
@@ -402,7 +405,7 @@ def write_cube(path, title, vals, n, note):
 
 def main():
     out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "release"))
-    for sub in ("Profiles", "LUTs (cube)", "Presets"):
+    for sub in ("Profiles", "LUTs (cube)", "Presets", "Recipes"):   # 2.2: Recipes
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
         os.makedirs(os.path.join(out, sub))
     for stem, (name, _theater, text) in PROFILES.items():
@@ -417,6 +420,8 @@ def main():
             write_cube(os.path.join(d, fn), title, cube_values(model, space, n), n, SPACE_NOTE[space])
     import presets as PR                                # 2.1
     PR.write_presets(os.path.join(out, "Presets"), VERSION)
+    import recipes as RC                                # 2.2: one-click recipes from the files just written
+    RC.write(VERSION, out)
     for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
         if os.path.exists(os.path.join(HERE, f)):
             shutil.copy(os.path.join(HERE, f), os.path.join(out, f))

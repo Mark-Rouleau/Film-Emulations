@@ -37,6 +37,10 @@ Revision history
                    the shipped sharpness and the per-size values in the description reproduce
                    tools/fit_film_sharpness.py's 4-screen-width fit; the 1949 definition data file names its source;
                    the guide names both (2.1 kept as old/check_2_1.py).
+  2.2  2026-12-15  (before release; the first 2.2 check kept as old/check_2_2a.py) TC Grain 35mm (naming rule; keeps the
+                   IDs of "TC Grain"); Recipes/ rebuilt and compared; recipes.verify (each recipe = TC Grain 35mm's settings
+                   and mask + TC Film Sharpness's mask with the same IDs + its profile as a Look); recipe names follow the
+                   rule; the guide names the recipes and explains why the sharpness preset softens.
 """
 import filecmp, os, re, subprocess, sys, tempfile, uuid
 from pathlib import Path
@@ -65,7 +69,7 @@ def cube_vals(p):
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, str(ROOT / "build.py"), tmp], check=True, capture_output=True)
     TT = Path(tmp)
-    for sub in ("Profiles", "LUTs (cube)", "Presets"):   # 2.1: Presets
+    for sub in ("Profiles", "LUTs (cube)", "Presets", "Recipes"):   # 2.1: Presets; 2.2: Recipes
         a = sorted(str(p.relative_to(REL / sub)) for p in (REL / sub).rglob("*") if p.is_file())
         c = sorted(str(p.relative_to(TT / sub)) for p in (TT / sub).rglob("*") if p.is_file())
         ok(a == c and len(a) > 0, f"{sub}: same {len(a)} files")
@@ -226,8 +230,8 @@ ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, both profile
 import math, presets as PR
 _ff = REL / "Presets" / (PR.FILL_NAME.replace(" ", "_") + ".xmp")
 _tpl = (ROOT / "data" / "lrc_fill_flash_template.xmp").read_text(encoding="utf-8")
-ok(sorted(p.name for p in (REL / "Presets").glob("*")) == ["TC_Fill_Flash.xmp", "TC_Film_Sharpness.xmp", "TC_Grain.xmp"],
-   "Presets: TC Fill Flash, TC Film Sharpness, TC Grain (2.2; no reset: TC Grain's description says how to undo it)")
+ok(sorted(p.name for p in (REL / "Presets").glob("*")) == ["TC_Fill_Flash.xmp", "TC_Film_Sharpness.xmp", "TC_Grain_35mm.xmp"],
+   "Presets: TC Fill Flash, TC Film Sharpness, TC Grain 35mm (2.2; no reset: TC Grain 35mm's description says how to undo it)")
 ok(all(not (ROOT.parent / f).exists() or (ROOT.parent / f).read_text(encoding="utf-8") == _tpl for f in
        ("gold200/data/lrc_fill_flash_template.xmp", "kodachrome/src/data/lrc_fill_flash_template.xmp", "tmax100/data/lrc_fill_flash_template.xmp.txt")),
    "fill-flash template identical to the other films' copies of Mark's file")
@@ -253,7 +257,7 @@ ok(_gtpl == (ROOT.parent / "kodachrome/src/data/lrc_grain_mask_template.xmp").re
 def _vals(t, k):
     return re.findall(rf'crs:{k}="([^"]*)"', t)
 _fs = (REL / "Presets" / "TC_Film_Sharpness.xmp").read_text(encoding="utf-8") if (REL / "Presets" / "TC_Film_Sharpness.xmp").exists() else ""
-_gr = (REL / "Presets" / "TC_Grain.xmp").read_text(encoding="utf-8") if (REL / "Presets" / "TC_Grain.xmp").exists() else ""
+_gr = (REL / "Presets" / "TC_Grain_35mm.xmp").read_text(encoding="utf-8") if (REL / "Presets" / "TC_Grain_35mm.xmp").exists() else ""
 ok(_vals(_fs, "LocalSharpness") == ["-0.55"] and _vals(_fs, "LocalTexture") == ["-0.30"] and _vals(_fs, "LocalGrain") == ["0"]
    and _vals(_fs, "LumRange") == ["0.000000 0.000000 1.000000 1.000000"] and not _vals(_fs, "GrainAmount")
    and 'crs:CorrectionName="Film sharpness"' in _fs and not _vals(_fs, "PostCropVignetteAmount"),
@@ -262,14 +266,14 @@ ok(_vals(_gr, "GrainAmount") == ["6"] and _vals(_gr, "GrainSize") == ["70"] and 
    and _vals(_gr, "LocalGrain") == [f"{PR.GR_LOCAL}"] and abs(6 + 100 * 1.42 * float(PR.GR_LOCAL) - 26) < 0.05
    and _vals(_gr, "LumRange") == ["0.570000 0.730000 0.830000 0.950000"] and 'crs:CorrectionName="Grain light tones"' in _gr
    and _vals(_gr, "LocalSharpness") == ["0"] and _vals(_gr, "LocalTexture") == ["0"] and not _vals(_gr, "PostCropVignetteAmount"),
-   "TC Grain: global 6, mask 'Grain light tones' (input lightness 57-95, full 73-83) to ~26 at Size 70, no vignette setting")
+   "TC Grain 35mm: global 6, mask 'Grain light tones' (input lightness 57-95, full 73-83) to ~26 at Size 70, no vignette setting")
 import difflib
-for _n, _t2, _nd in (("TC Film Sharpness", _fs, 16), ("TC Grain", _gr, 13)):
+for _n, _t2, _nd in (("TC Film Sharpness", _fs, 16), ("TC Grain 35mm", _gr, 13)):
     _ops = [o for o in difflib.SequenceMatcher(None, _gtpl.splitlines(), _t2.splitlines(), autojunk=False).get_opcodes() if o[0] != "equal"]
     _nch = sum(max(i2 - i1, j2 - j1) for _, i1, i2, j1, j2 in _ops)
     ok(_nch == _nd and all(o[0] in ("replace", "delete") for o in _ops),
        f"{_n}: {_nch} template lines replaced or removed ({_nd} expected: names, IDs, values, ranges, description, grain / vignette lines)")
-    ok(f"Version {B.VERSION}." in _t2 and ">TC<" in _t2 and f'crs:UUID="{PR._id(_n)}"' in _t2, f"{_n}: version stamp, group TC, own UUID")
+    ok(f"Version {B.VERSION}." in _t2 and ">TC<" in _t2 and f'crs:UUID="{PR.preset_id(_n)}"' in _t2, f"{_n}: version stamp, group TC, own UUID")
 sys.path.insert(0, str(ROOT / "tools"))
 import fit_film_sharpness as FS
 _sf = FS.seat_fit(4)
@@ -280,7 +284,28 @@ ok("-53" in PR.FS_DESC and "-59" in PR.FS_DESC and "-55" in PR.FS_DESC, "TC Film
 _dd = (ROOT / "data" / "technicolor_1949_definition.csv").read_text(encoding="utf-8")
 ok("Isham" in _dd and "April 30, 1949" in _dd and "George Eastman Museum" in _dd and "MID-SPP002" in _dd,
    "1949 definition data file names its source and the museum collection")
-ok(PR.FS_NAME in _gt and PR.GR_NAME in _gt, "guide names TC Film Sharpness and TC Grain")
+ok(PR.FS_NAME in _gt and PR.GR_NAME in _gt, "guide names TC Film Sharpness and TC Grain 35mm")
+
+# 2.2 (before release): naming rule and recipes
+ok(PR.GR_NAME == "TC Grain 35mm" and PR.preset_id("TC Grain 35mm") == PR._id("TC Grain")
+   and 'crs:MaskSyncID="' + PR._id("TC Grain m") + '"' in _gr,
+   "TC Grain 35mm: named by the rule (prefix, role, format), keeps the preset and mask IDs of the test name 'TC Grain'")
+_names = [re.search(r'<crs:Name>\s*<rdf:Alt>\s*<rdf:li xml:lang="x-default">([^<]*)<', p.read_text(encoding="utf-8")).group(1)
+          for p in sorted((REL / "Presets").glob("*.xmp"))]
+ok(all(n.startswith("TC ") and (REL / "Presets" / (n.replace(" ", "_") + ".xmp")).exists() for n in _names),
+   f"preset names start with the prefix and the files are named after them: {_names}")
+import recipes as RC
+_re = RC.verify(B.VERSION)
+ok(not _re, f"recipes: TC Print 35mm and TC Theater 35mm each equal TC Grain 35mm + TC Film Sharpness's mask + their profile"
+   + ("" if not _re else f" - {_re}"))
+ok(sorted(p.name for p in (REL / "Recipes").glob("*")) == ["TC_Print_35mm.xmp", "TC_Theater_35mm.xmp"]
+   and all(n in _gt for n in RC.RECIPES) and "TC Recipes" in _gt, "Recipes: two files named after the recipes; the guide names them and the group")
+_rx = [(REL / "Recipes" / f).read_text(encoding="utf-8") for f in ("TC_Print_35mm.xmp", "TC_Theater_35mm.xmp")]
+ok(all(x.count('crs:CorrectionName="Film sharpness"') == 1 and x.count('crs:CorrectionName="Grain light tones"') == 1
+       and 'crs:SupportsAmount="False"' in x and f"Version {B.VERSION}." in x for x in _rx),
+   "recipes: one Film sharpness and one Grain light tones mask each, no Amount slider, version stamp")
+ok("Why a sharpness preset adds blur" in _gt and "not a sharpening effect" in PR.FS_DESC,
+   "guide and TC Film Sharpness's description say why the preset softens")
 
 # ---------------------------------------------------------------- 6. privacy / data scan
 ALLOWED_BINARY = {f"release/{_MG.OUT_NAME}"}
@@ -295,7 +320,7 @@ for p in ROOT.rglob("*"):
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         txt = TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(txt)]
-        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py")]
+        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py", "old/check_2_2a.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

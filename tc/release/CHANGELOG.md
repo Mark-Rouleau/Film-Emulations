@@ -9,7 +9,8 @@
   by tools/fit_film_sharpness.py 0.2 (new) for a print seen from 4 screen widths in a theater at a full-screen view; the
   seat is Mark's choice after tests at 41.6 / 36 / 30 degrees and 3 / 4 widths (Mark, 2026-12-15: "4 widths ... gives it
   that slightly soft film glow"). For ~24 MP files; -53 up to ~16 MP and -59 for ~42 MP in the description.
-- New preset **TC Grain**: global Amount 6 plus one mask "Grain light tones" (input lightness 57-95, full 73-83) to about
+- New preset **TC Grain 35mm** (named by the preset naming rule of 2026-12-13, as KC Grain 35mm; during testing it was
+  "TC Grain" and it keeps that name's preset and mask IDs): global Amount 6 plus one mask "Grain light tones" (input lightness 57-95, full 73-83) to about
   Amount 26, Size 70 - twice Mark's measured just-visible level (Mark: "2x seems about right", after 1x / 2x / 3x tests).
   Tone shape from Andreas's 1942 memo on print graininess (AT-106 F35): worst at print densities 0.2-0.4, much smoother
   in denser areas. Strength, size and the dark-tone share are labeled choices; Technicolor's digitized records hold no
@@ -18,6 +19,14 @@
   byte-identical to kodachrome/src/data/). presets.py 1.1, build.py 2.2, check.py 2.2 (both presets' values, the
   template, the sharpness fit reproduced, the data file's citation), guide 2.2 (quick start, "Film sharpness and grain",
   installing, tips, choices, sources). 2.1 versions and fit_film_sharpness 0.1 kept in old/.
+- New one-click recipes (group "TC Recipes"; Mark, 2026-12-15: "we can now add recipes for a one-click change"):
+  **TC Print 35mm** (TC-Print + TC Film Sharpness + TC Grain 35mm) and **TC Theater 35mm** (TC-Theater + the same).
+  recipes.py 1.0 (new) builds them from the shipped files - the grain preset's mask and settings, TC Film Sharpness's mask
+  with the same IDs, the profile embedded as a Look; check.py verifies each recipe equals its parts.
+- Why a sharpness preset softens: a note in the guide ("Film sharpness and grain"), in this folder's README and in the
+  preset's description - "sharpness" is the print's; a print held much less fine detail than a digital file.
+- presets.py 1.2 (rename, descriptions), recipes.py 1.0, build.py / check.py / guide revised within 2.2 (the first 2.2
+  versions kept in old/ as *_2_2a.py and presets_1_1.py).
 - Profiles, LUTs and TC Fill Flash: version stamp only.
 
 ## 2.1 - 2026-12-13

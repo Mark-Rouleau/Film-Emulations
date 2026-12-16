@@ -13,6 +13,9 @@ Revisions: 1.0 2026-12-08 first version (TC 1.0).
                           filter row cites Troland's 1931 diary; 2.0 kept as old/make_guide_2_0.py.
            2.2 2026-12-15 TC 2.2: TC Film Sharpness and TC Grain (quick start, how the pieces fit, a "Film sharpness and grain"
                           section, installing, tips, choices, sources); 2.1 kept as old/make_guide_2_1.py.
+           2.2 2026-12-15 (before release; the first 2.2 guide kept as old/make_guide_2_2a.py) TC Grain -> TC Grain 35mm (naming
+                          rule); "why a sharpness preset softens" paragraph (Mark); a "Recipes" section and the recipes in the
+                          quick start, how the pieces fit and installing.
 """
 import os, sys
 from reportlab import rl_config
@@ -96,13 +99,14 @@ def story():
     NL(2, "Set the <b>white balance</b> so that grays are neutral. Technicolor balanced everything to daylight and printed a gray neutral.")
     NL(3, f"Pick <b>{prn}</b> or <b>{thr}</b> in the Profile Browser (group <b>TC</b>). Lightroom sets the base rendering underneath, "
           "so there is no need to choose Adobe Standard first.")
-    NL(4, "Optionally add <b>TC Film Sharpness</b> and <b>TC Grain</b> for the softness and texture of a projected print, and "
-          "<b>TC Fill Flash</b> where a near subject needs light (Presets panel, group <b>TC</b>).")
+    NL(4, "Optionally add <b>TC Film Sharpness</b> and <b>TC Grain 35mm</b> for the softness and texture of a projected print, and "
+          "<b>TC Fill Flash</b> where a near subject needs light (Presets panel, group <b>TC</b>). Or do steps 3 and 4 in one click with a "
+          "recipe, <b>TC Print 35mm</b> or <b>TC Theater 35mm</b> (group <b>TC Recipes</b>).")
     NL(5, "Only then make creative changes; every slider still works with the profile.")
     P("<b>How the pieces fit together.</b> The <b>profile</b> is the camera, the print and the projection: it alone sets the color and tone. "
       "The optional presets each work through one mask and change nothing else: <b>TC Film Sharpness</b> softens fine detail as a "
-      "dye-transfer print did, <b>TC Grain</b> adds the print's grain where it showed (plus a little overall), <b>TC Fill Flash</b> adds light to near subjects. "
-      "The <b>LUTs</b> carry the same look to other apps.")
+      "dye-transfer print did, <b>TC Grain 35mm</b> adds the print's grain where it showed (plus a little overall), <b>TC Fill Flash</b> adds light to near subjects. "
+      "A <b>recipe</b> is a profile with TC Film Sharpness and TC Grain 35mm, in one click. The <b>LUTs</b> carry the same look to other apps.")
 
     P("Profiles (Profile Browser &gt; TC)", H1)
     S.append(tbl([["Profile", "What it is"],
@@ -142,11 +146,27 @@ def story():
       "widths</b> back in a theater - a middle-to-back seat of a classic house. Seen closer it would look softer still. Made for files of "
       "about 24 MP; Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to <b>-53</b> for files up to about 16 MP and "
       "<b>-59</b> for about 42 MP (Masking panel). At 100 % zoom any of this looks soft, as a 35 mm frame does under a loupe.")
-    P("<b>TC Grain</b> adds grain where Technicolor found it: in 1942 its laboratory saw the grain of its prints most in light areas such as "
+    P("<b>Why a sharpness preset adds blur.</b> \"Sharpness\" here is the print's, not a sharpening effect. A digital file holds far more "
+      "fine detail than a dye-transfer print did - a 24 MP file can record up to about 140 lines per millimeter on a 35 mm frame, the print "
+      "21-38 - and Lightroom sharpens raw files on top of that. So matching the print means taking detail away, and more than KC Film "
+      "Sharpness takes away in the Kodachrome profiles, because a dye-transfer print was much softer than a Kodachrome slide. Lightroom can "
+      "remove detail only through a mask's Sharpness below -50, which blurs, and negative Texture; that blur is a fixed number of pixels, "
+      "hence the values by file size. The preset matches the print from a theater seat, so it is gentler than the print under a "
+      "magnifier, and TC Grain 35mm puts crisp grain over the softer image, which brings back much of the impression of sharpness.")
+    P("<b>TC Grain 35mm</b> adds grain where Technicolor found it: in 1942 its laboratory saw the grain of its prints most in light areas such as "
       "skies and much less in denser ones. One mask, <b>Grain light tones</b>, follows that (about Amount 26 there, 6 elsewhere, Size 70). "
       "Its strength - twice the level at which grain is just visible on a full screen - and its size are choices: no grain strength "
       "survives in Technicolor's records. The two presets work together: grain restores some apparent crispness in textures that the "
       "softening takes away. To remove them, delete the Film sharpness and Grain light tones masks, and set Grain Amount to 0.")
+
+    P("Recipes (Presets panel &gt; TC Recipes)", H1)                                          # 2.2
+    S.append(tbl([["Recipe", "What it sets"],
+        ["TC Print 35mm", f"{prn} + TC Film Sharpness + TC Grain 35mm"],
+        ["TC Theater 35mm", f"{thr} + TC Film Sharpness + TC Grain 35mm"]], [1.6, 5.4]))
+    P("A recipe is the profile and both presets in one click, with exactly the presets' settings and masks (applying a preset again "
+      "afterwards does not add a second mask). It replaces Grain Amount, Size and Frequency and adds the Film sharpness and Grain light "
+      "tones masks; made for files of about 24 MP (set the Film sharpness mask to -53 up to about 16 MP, -59 for about 42 MP). Fill flash "
+      "is per photo and not included. To undo a recipe, choose another profile, delete the two masks and set Grain Amount to 0.")
 
     P("Using the LUTs in other apps", H1)
     P("Each profile also comes as a .cube LUT, built from the same table: <b>TC_Print.cube</b> and <b>TC_Theater.cube</b> (sRGB / Rec.709, 33 points), "
@@ -155,11 +175,11 @@ def story():
       "your document. Apply it to an image rendered like Lightroom's Adobe Standard; other apps' raw rendering can give different results.")
 
     P("Installing and upgrading", H1)
-    P("Copy the files in Profiles and Presets into Camera Raw's Settings folder and restart Lightroom: Windows %APPDATA%\\Adobe\\CameraRaw\\Settings; "
+    P("Copy the files in Profiles, Presets and Recipes into Camera Raw's Settings folder and restart Lightroom: Windows %APPDATA%\\Adobe\\CameraRaw\\Settings; "
       "macOS ~/Library/Application Support/Adobe/CameraRaw/Settings. When upgrading, quit Lightroom and delete the earlier TC files first; "
       "Lightroom can keep old versions on import. From 2.0, TC-Dense is called TC-Print and keeps its ID, so photos edited with TC-Dense "
       "use TC-Print (its midtones are slightly denser). TC-Standard is retired: keep its old file (TC_Standard.xmp) if past edits should "
-      "keep their look. From 2.1 there is a preset, TC Fill Flash; from 2.2 also TC Film Sharpness and TC Grain.")
+      "keep their look. From 2.1 there is a preset, TC Fill Flash; from 2.2 also TC Film Sharpness, TC Grain 35mm and two recipes.")
 
     P("Tips and known limits", H1)
     for t in ["Expose for the midtones. Like the original process, the profile has a short, steep scale: bright skies and deep shadows "
@@ -168,7 +188,7 @@ def story():
               "The blue, green, saturation and lightness corrections were fitted to one 1953 test of a three-strip print, matched by eye to Munsell "
               "papers in steps of 2.5-5 hue units. They are good to a step or two, not exact.",
               "Not modeled: the slight color fringes of the original prints, the softer red record, the faint gray key image of the 1930s, "
-              "projection flare and screen falloff. Softness and grain are optional presets (TC Film Sharpness, TC Grain)."]:
+              "projection flare and screen falloff. Softness and grain are optional presets (TC Film Sharpness, TC Grain 35mm) or recipes."]:
         BL(t)
 
     P("Questions", H1)

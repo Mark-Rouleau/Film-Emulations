@@ -28,7 +28,7 @@
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">TC Grain</rdf:li>
+     <rdf:li xml:lang="x-default">TC Grain 35mm</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
@@ -48,7 +48,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Grain for the TC profiles: about Amount 26 in light tones and 6 in darker ones (Size 70). Technicolor found the grain of its prints worst in light areas such as skies (print densities 0.2-0.4) and much smoother in denser ones (1942); one mask, 'Grain light tones', follows that. The strength - twice the just-visible level at a full-screen view - and the grain size are choices: Technicolor's records give no grain strength. For any file size. Optional; pairs with TC Film Sharpness. To remove it, delete the Grain light tones mask in the Masking panel and set Grain Amount to 0. Version 2.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Grain for the TC profiles: about Amount 26 in light tones and 6 in darker ones (Size 70). Technicolor found the grain of its prints worst in light areas such as skies (print densities 0.2-0.4) and much smoother in denser ones (1942); one mask, 'Grain light tones', follows that. The strength - twice the just-visible level at a full-screen view - and the grain size are choices: Technicolor's records give no grain strength. For any file size. Optional; pairs with TC Film Sharpness (both are in the recipes TC Print 35mm and TC Theater 35mm). To remove it, delete the Grain light tones mask in the Masking panel and set Grain Amount to 0. Version 2.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

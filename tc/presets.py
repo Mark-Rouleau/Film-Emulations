@@ -1,4 +1,4 @@
-"""presets.py - TC presets (written into release/Presets/ by build.py).
+"""presets.py 1.2 - TC presets (written into release/Presets/ by build.py).
 
 1.0 (2026-12-13, TC 2.1): TC Fill Flash, the fill-flash preset of the other films (KC Fill Flash, Kodachrome 2.1; G200 Fill
 Flash, Gold 200 1.0; TMax100 Fill Flash, T-MAX 1.0), replicated for TC (Mark, 2026-12-13: "yes" to the preset normalization -
@@ -35,6 +35,14 @@ description replaced (each replacement must match exactly once), as KC Film Shar
   so one preset. Lightroom adds the grain after the blur, so it stays crisp; a dye-transfer print's grain was softened in
   the transfer - a known difference, and part of why the grain restores some apparent sharpness (Kurihara et al. 2011:
   noise raises perceived sharpness in texture).
+
+1.2 (2026-12-15, TC 2.2 before release; 1.1 kept as old/presets_1_1.py): naming rule of 2026-12-13 ("<Prefix> <Role> [Format]
+[Camera]", project note claude/preset-normalization.md section 7; Mark, 2026-12-15: "make sure the naming convention follows
+the normalization"): TC Grain -> TC Grain 35mm (file TC_Grain_35mm.xmp), as KC Grain 35mm - the grain is a 35 mm release
+print's. Its preset and mask IDs stay those of "TC Grain" (ID_KEY), so a test install is replaced, not duplicated. TC Film
+Sharpness keeps its name (as KC Film Sharpness). Descriptions: why the sharpness preset softens (Mark: a note on why film
+sharpness adds blur) and the recipes that include both. Settings unchanged. Still no TC Reset: presets cannot delete masks,
+and TC Grain 35mm's global Amount 6 is the only global setting any TC preset sets - its description says to set it to 0.
 """
 import hashlib, math, os, re
 from xml.etree import ElementTree as ET
@@ -91,12 +99,13 @@ TEMPLATE = os.path.join(HERE, "data", "lrc_grain_mask_template.xmp")
 FS_NAME, FS_SHARP, FS_TEXTURE = "TC Film Sharpness", -55, -30
 FS_BY_SIZE = {"up to ~16 MP": -53, "~24 MP": -55, "~42 MP": -59}
 FS_DESC = ("The softness of a three-strip dye-transfer print, from Technicolor's own definition readings (1949; the 1939 production "
-           "dyes agree): removes Lightroom's digital sharpening and softens fine detail, as a 35 mm print looked from four screen "
+           "dyes agree). 'Sharpness' is the print's, not a sharpening effect: a print held much less fine detail than a digital file, "
+           "so matching it means taking detail away. It removes Lightroom's digital sharpening and softens fine detail, as a 35 mm print looked from four screen "
            "widths back in a theater (a mask over every tone with Sharpness -55 and Texture -30). Made for files of about 24 MP: "
            "Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -53 for files up to about 16 MP and -59 "
            "for about 42 MP (Masking panel). The seat distance is a viewing choice; the print data are Technicolor's. Optional - "
-           "the profiles look right without it. Pairs with TC Grain. To remove it, delete the Film sharpness mask in the Masking panel.")
-GR_NAME, GR_GLOBAL, GR_LIGHT, GR_SIZE, GR_FREQ = "TC Grain", 6, 26, 70, 50
+           "the profiles look right without it. Pairs with TC Grain 35mm; both are in the recipes TC Print 35mm and TC Theater 35mm. To remove it, delete the Film sharpness mask in the Masking panel.")
+GR_NAME, GR_GLOBAL, GR_LIGHT, GR_SIZE, GR_FREQ = "TC Grain 35mm", 6, 26, 70, 50   # 1.2: was "TC Grain"
 GR_GAIN = 1.42                       # Lightroom mask grain per unit vs global, measured at Size 70 (Gold 200 0.8.0)
 GR_LOCAL = round((GR_LIGHT - GR_GLOBAL) / (100 * GR_GAIN), 4)
 GR_RANGE = "0.570000 0.730000 0.830000 0.950000"
@@ -104,14 +113,21 @@ GR_DESC = ("Grain for the TC profiles: about Amount 26 in light tones and 6 in d
            "its prints worst in light areas such as skies (print densities 0.2-0.4) and much smoother in denser ones (1942); one "
            "mask, 'Grain light tones', follows that. The strength - twice the just-visible level at a full-screen view - and the "
            "grain size are choices: Technicolor's records give no grain strength. For any file size. Optional; pairs with TC Film "
-           "Sharpness. To remove it, delete the Grain light tones mask in the Masking panel and set Grain Amount to 0.")
+           "Sharpness (both are in the recipes TC Print 35mm and TC Theater 35mm). To remove it, delete the Grain light tones mask in the Masking panel and set Grain Amount to 0.")
+
+
+ID_KEY = {"TC Grain 35mm": "TC Grain"}   # 1.2: renamed presets keep their preset and mask IDs
+
+
+def preset_id(name):
+    return _id(ID_KEY.get(name, name))
 
 
 def _template_preset(name, desc, version, reps):
     with open(TEMPLATE, encoding="utf-8") as f:
         t = f.read()
-    h = lambda k: _id(name + " " + k)
-    reps = [('crs:UUID="B1922E0D642F8E49B53228508E11215D"', f'crs:UUID="{_id(name)}"'),
+    h = lambda k: _id(ID_KEY.get(name, name) + " " + k)
+    reps = [('crs:UUID="B1922E0D642F8E49B53228508E11215D"', f'crs:UUID="{preset_id(name)}"'),
             ('<rdf:li xml:lang="x-default">Grain Mask Test</rdf:li>', f'<rdf:li xml:lang="x-default">{name}</rdf:li>'),
             ('<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Group>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{GROUP}</rdf:li>'),
             ('<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default"/>', f'<crs:Description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">{desc} Version {version}.</rdf:li>'),
