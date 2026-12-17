@@ -22,6 +22,10 @@
   1.017 / 1.031). Mutation-tested (No-AA at Sharpening 30 fails). package.py puts it in the source zip.
 - test_repo.py 1.2 check 4: a name sweep of tmax100/ (text files, XMP text outside encoded tables - the regression
   baselines included - and the guide's text) by the shared ../tools/name_sweep.py 1.0 (SHA-256 fingerprints only).
+- test_repo.py 1.3 check 5: the top-level README's film table now has a download link per film (Mark: one-click
+  downloads in place of an all-films bundle); the new shared ../tools/readme_downloads.py 1.0 checks that the T-MAX row
+  links tmax100-v<VERSION>/TMax100_for_Lightroom_<VERSION>.zip and nothing else, so a release whose row is not updated
+  fails the check. Self-test: 24 of 24 mutations fail. No shipped file changed.
 
 ## 1.3 - 2026-12-13
 - New: 12 one-click recipes, group "TMax 100 Recipes" (recipes/; Mark, 2026-12-13: recipes "as a one-click

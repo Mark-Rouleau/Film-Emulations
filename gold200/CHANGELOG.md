@@ -6,6 +6,10 @@
   only SHA-256 fingerprints of the names (the list itself would name them). Until now the sweep was run by hand.
   Mutation-tested on every name in the list (as words, run together, in an XMP description, in a PDF). No shipped file
   changed.
+- check.py: the top-level README's film table now has a download link per film (Mark: one-click downloads in place of an
+  all-films bundle); the new shared ../tools/readme_downloads.py 1.0 checks that this film's row links
+  gold200-v<VERSION>/Gold200_for_Lightroom_<VERSION>.zip and nothing else, so a release whose row is not updated fails the
+  check. Self-test: 24 of 24 mutations fail. No shipped file changed.
 
 ## 1.3 - 2026-12-13
 - New: three one-click recipes, group "Gold 200 Recipes" (release/Recipes; Mark, 2026-12-13: recipes "as a one-click

@@ -11,10 +11,10 @@ repository "MIT" from the code license file; that label covers the code only. De
 
 | Film | Folder | Current release | What you get |
 |---|---|---|---|
-| Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.3 (December 13, 2026) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, film sharpness for cameras with and without an anti-aliasing filter, edge burn, fill flash and reset presets, 12 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
-| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.5.1 (December 16, 2026) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 12 presets (grain, fill flash, film sharpness, print looks with an edge burn, resets), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
-| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.3 (December 13, 2026) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), grain presets for 35 mm and 120 (tone-dependent), film sharpness (plus a 120 setting for cameras with an anti-aliasing filter), fill flash, edge burn and reset presets, 3 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
-| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 2.2 (December 15, 2026) | 2 profiles "TC-Print" and "TC-Theater" (wide color), built on Technicolor's own 1938-39 dye curves, film sharpness (from Technicolor's 1949 definition readings), grain and fill-flash presets, 2 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
+| Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.3 (December 13, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tmax100-v1.3/TMax100_for_Lightroom_1.3.zip) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, film sharpness for cameras with and without an anti-aliasing filter, edge burn, fill flash and reset presets, 12 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
+| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.5.1 (December 16, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/kodachrome-v2.5.1/Kodachrome_for_Lightroom_2.5.1.zip) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 12 presets (grain, fill flash, film sharpness, print looks with an edge burn, resets), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
+| Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.3 (December 13, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/gold200-v1.3/Gold200_for_Lightroom_1.3.zip) | 4 profiles "Gold 200 Lab Print" with warm, bright and warm-bright versions (wide color), grain presets for 35 mm and 120 (tone-dependent), film sharpness (plus a 120 setting for cameras with an anti-aliasing filter), fill flash, edge burn and reset presets, 3 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
+| TC: modeled on the three-strip Technicolor dye-transfer process (No. IV) | [`tc/`](tc/) | 2.2 (December 15, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tc-v2.2/TC_for_Lightroom_2.2.zip) | 2 profiles "TC-Print" and "TC-Theater" (wide color), built on Technicolor's own 1938-39 dye curves, film sharpness (from Technicolor's 1949 definition readings), grain and fill-flash presets, 2 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
 
 Preset names follow one pattern in every film (December 13, 2026): prefix (KC, G200, TMax100, TC), role (Fill Flash,
 Grain, Film Sharpness, Edge Burn, Reset), then the negative format (35mm, 120) or camera type (No-AA, AA) where a
@@ -48,6 +48,9 @@ LUTs matching their profiles), so a change cannot slip in unnoticed.
 
 ## Installing
 
+Download a film's zip from the **Download** link in the table above (all releases, with their notes: [Releases](https://github.com/Mark-Rouleau/Film-Emulations/releases)), unzip it and follow the install steps linked below.
+The same files are in each film's folder:
+
 - **T-MAX 100:** the shipped files are in `tmax100/profiles/`, `tmax100/presets/` and `tmax100/cubes/`; the guide is
   `tmax100/guide/TMax100_for_Lightroom_Guide.pdf`. Install steps: [`tmax100/README.md`](tmax100/README.md).
 - **Kodachrome:** everything is in [`kodachrome/release/`](kodachrome/release/); install steps in
@@ -66,6 +69,7 @@ gold200/      Gold 200: film + print model, Kodak data traces, check.py, release
 tc/           TC: three-strip camera + dye-transfer print model, 1938-39 dye data, check.py, release/ (shipped files)
 tools/        shared development tools: visibility.py (would a candidate profile look different? used before any test is sent),
               name_sweep.py (no third-party product names; holds only SHA-256 fingerprints; every film's check runs it)
+              readme_downloads.py (the download links in the table above name each film's current release; every film's check runs it)
 LICENSE       MIT - all build and test code
 LICENSE-CONTENT  CC BY-NC 4.0 - profiles, presets, recipes, LUTs, tables, guides
 LICENSING.md  which license covers what, and the trademark notice

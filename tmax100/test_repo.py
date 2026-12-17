@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_repo.py 1.2 (2026-12-16; 1.1: check 3; 1.2: check 4) - repository checks for T-MAX 100 that Gold 200 and TC already have.
+"""test_repo.py 1.3 (2026-12-16; 1.1: check 3; 1.2: check 4; 1.3: check 5) - repository checks for T-MAX 100 that Gold 200 and TC already have.
 
   1. The guide rebuilds byte for byte: guide/make_guide.py (reportlab invariant mode since 1.16.1) run twice gives the
      same PDF, identical to the committed guide/TMax100_for_Lightroom_Guide.pdf, and the same three figures as
@@ -9,6 +9,8 @@
      previews/ folder (third-party comparison renders were dropped in 0.17.0).
   3. (1.1) The film sharpness fit reproduces the shipped presets: fit_film_sharpness.py --check.
   4. (1.2) Name sweep: no third-party product names in tmax100/ (text files and the guide's text) - ../tools/name_sweep.py.
+  5. (1.3) The top-level README's T-MAX row links the install zip of this release
+     (tmax100-v<VERSION>/TMax100_for_Lightroom_<VERSION>.zip) and no other - ../tools/readme_downloads.py.
 Non-zero exit on any failure.
 """
 import os, re, subprocess, sys
@@ -59,4 +61,9 @@ ns = os.path.join(HERE, "..", "tools", "name_sweep.py")
 if os.path.isfile(ns):
     r = subprocess.run([sys.executable, ns, HERE, "--git-log", "0"], capture_output=True, text=True)
     ok(r.returncode == 0, (r.stdout.strip().splitlines() or [r.stderr[-200:]])[-1])
+# 5. README download link (1.3)
+rd = os.path.join(HERE, "..", "tools", "readme_downloads.py")
+if os.path.isfile(rd):
+    r = subprocess.run([sys.executable, rd, "tmax100"], capture_output=True, text=True)
+    ok(r.returncode == 0, "\n      ".join(r.stdout.strip().splitlines() or [r.stderr[-200:]]))
 print(f"{len(fail)} failure(s)"); sys.exit(1 if fail else 0)

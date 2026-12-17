@@ -330,4 +330,10 @@ if _ns.is_file():
     _r = _sp.run([sys.executable, str(_ns), str(ROOT), str(ROOT.parent / "README.md"), str(ROOT.parent / "LICENSING.md"), str(ROOT.parent / "tools"), "--git-log", "0"], capture_output=True, text=True)
     ok(_r.returncode == 0, (_r.stdout.strip().splitlines() or [_r.stderr[-300:]])[-1])
 
+# README download link (2026-12-16): the top-level README's row links this release's install zip - ../tools/readme_downloads.py
+_rd = ROOT.parent / "tools" / "readme_downloads.py"
+if _rd.is_file():
+    _r = _sp.run([sys.executable, str(_rd), "tc"], capture_output=True, text=True)
+    ok(_r.returncode == 0, "\n      ".join(_r.stdout.strip().splitlines() or [_r.stderr[-300:]]))
+
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)

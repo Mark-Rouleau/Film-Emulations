@@ -23,7 +23,11 @@ Changes per release, newest first. Each release's README.txt has the install and
  * check.py 8: the self-test of the new shared tools/visibility.py (the visibility gate, rebuilt from its record).
  * check.py 9: a name sweep - no third-party product names in kodachrome/, the top-level README / LICENSING.md and
    tools/ - by the new shared tools/name_sweep.py 1.0, which holds only SHA-256 fingerprints of the names (a list would
-   name them). Run by hand until now. Mutation-tested on every name in the list.
+   name them). Run by hand until now. Mutation-tested on every name in the list. * check.py 10: the top-level README's film table now has a download link per film (Mark: one-click downloads in place
+   of an all-films bundle); the new shared tools/readme_downloads.py 1.0 checks that the Kodachrome row links
+   kodachrome-v<RELEASE>/Kodachrome_for_Lightroom_<RELEASE>.zip and nothing else, so a release whose row is not updated
+   fails the check. Self-test: 24 of 24 mutations (stale link, wrong zip name, tag without "v", row version not the
+   film's, two links, link removed - for each film) fail. No shipped file changed.
 ```
 
 ## Repository only (December 16, 2026, no release)

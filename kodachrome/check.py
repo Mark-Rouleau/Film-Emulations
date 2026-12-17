@@ -35,6 +35,8 @@
   8. (2026-12-16) The shared visibility tool's self-test: ../tools/visibility.py --selftest.
   9. (2026-12-16) Name sweep: no third-party product names in kodachrome/, the top-level README / LICENSING.md and
      tools/ - ../tools/name_sweep.py (SHA-256 fingerprints only; the names stay in the private project notes).
+  10. (2026-12-16) The top-level README's Kodachrome row links the install zip of this release
+     (kodachrome-v<RELEASE>/Kodachrome_for_Lightroom_<RELEASE>.zip) and no other - ../tools/readme_downloads.py.
   Exit code 1 on any failure."""
 import sys, re, subprocess, filecmp
 from pathlib import Path
@@ -200,4 +202,8 @@ _ns = ROOT.parent / "tools" / "name_sweep.py"   # 9
 if _ns.is_file():
     _r = subprocess.run([sys.executable, str(_ns), str(ROOT), str(ROOT.parent / "README.md"), str(ROOT.parent / "LICENSING.md"), str(ROOT.parent / "tools"), "--git-log", "0"], capture_output=True, text=True)
     print(_r.stdout.strip().splitlines()[-1] if _r.stdout.strip() else _r.stderr[-300:]); bad += _r.returncode != 0
+_rd = ROOT.parent / "tools" / "readme_downloads.py"   # 10
+if _rd.is_file():
+    _r = subprocess.run([sys.executable, str(_rd), "kodachrome"], capture_output=True, text=True)
+    print(_r.stdout.strip() if _r.stdout.strip() else _r.stderr[-300:]); bad += _r.returncode != 0
 print("ALL CHECKS OK" if not bad else f"{bad} CHECK(S) FAILED"); sys.exit(1 if bad else 0)
