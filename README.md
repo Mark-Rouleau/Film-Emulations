@@ -48,7 +48,8 @@ LUTs matching their profiles), so a change cannot slip in unnoticed.
 
 ## Installing
 
-Download a film's zip from the **Download** link in the table above (all releases, with their notes: [Releases](https://github.com/Mark-Rouleau/Film-Emulations/releases)), unzip it and follow the install steps linked below.
+Download a film's zip from the **Download** link in the table above (all releases, with their notes: [Releases](https://github.com/Mark-Rouleau/Film-Emulations/releases); the "All films" release there holds every
+film's zip in one download), unzip it and follow the install steps linked below.
 The same files are in each film's folder:
 
 - **T-MAX 100:** the shipped files are in `tmax100/profiles/`, `tmax100/presets/` and `tmax100/cubes/`; the guide is
@@ -70,6 +71,7 @@ tc/           TC: three-strip camera + dye-transfer print model, 1938-39 dye dat
 tools/        shared development tools: visibility.py (would a candidate profile look different? used before any test is sent),
               name_sweep.py (no third-party product names; holds only SHA-256 fingerprints; every film's check runs it)
               readme_downloads.py (the download links in the table above name each film's current release; every film's check runs it)
+              make_bundle.py (builds the "All films" zip from the four published release zips, nested unchanged)
 LICENSE       MIT - all build and test code
 LICENSE-CONTENT  CC BY-NC 4.0 - profiles, presets, recipes, LUTs, tables, guides
 LICENSING.md  which license covers what, and the trademark notice
