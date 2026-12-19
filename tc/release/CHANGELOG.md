@@ -1,11 +1,22 @@
 # Changelog
 
+## 2.3 - 2026-12-19
+- **TC Film Sharpness** refitted (Mark, 2026-12-19: "update technicolor with the new sharpening values"): its yardstick,
+  Kodachrome 25's MTF (kodachrome/data/kodachrome_e55.json, read by tools/fit_film_sharpness.py), was about 20 % low
+  until Kodachrome 2.6 corrected it. Same method, seat (4 screen widths) and Texture -30, tools/fit_film_sharpness.py 0.4
+  (0.3 kept in old/; it reads data/k25_mtf_as_fitted_2.2.csv, the record of what 2.2 was fitted on): Sharpness -54 at
+  ~24 MP (was -55); per file size -52 / -53 / -57 for ~12 / ~16 / ~42 MP (was -53 up to ~16 MP, -59 for ~42 MP). 12 and
+  14.6 MP now differ, so the description gives both (-53 at 12 MP: worst error x1.635 vs -52 x1.468). presets.py 1.3
+  (1.2 kept), recipes.py 1.1 (1.0 kept; descriptions and mask follow), make_guide.py 2.3 (2.2 kept; values in the
+  sharpness section and the recipes paragraph), build.py 2.3, check.py 2.3 (values read from presets.py; all four file
+  sizes must reproduce the fit). README updated. Profiles, LUTs, TC Grain 35mm and TC Fill Flash: version stamp only.
+
 ## Repository only (2026-12-19, no release)
 - tools/fit_film_sharpness.py 0.3 (0.2 kept in old/): its yardstick, Kodachrome 25's MTF, is read from the new
   data/k25_mtf_as_fitted_2.2.csv - the values TC 2.2 was fitted on - because Kodachrome 2.6 corrects
   kodachrome/data/kodachrome_e55.json (its MTF was about 20 % low). TC Film Sharpness is unchanged and check.py still
   reproduces it. On the corrected curve the fit would move by 0-2 mask units (12 / 14.6 / 24 / 42 MP -52 / -53 / -54 /
-  -57 vs shipped -53 / -53 / -55 / -59 at Texture -30); a refit is a later TC release. No shipped file changed.
+  -57 vs shipped -53 / -53 / -55 / -59 at Texture -30); a refit is a later TC release (done in 2.3). No shipped file changed.
 
 ## Repository only (2026-12-16, no release)
 - check.py: a name sweep - no third-party product names in this folder (text files, XMP text outside encoded tables, the

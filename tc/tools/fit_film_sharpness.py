@@ -49,9 +49,14 @@ Seat (0.2): a theater audience saw the print smaller than a full-screen view, so
   exponential shapes x print / x negative, 24 MP (mask / Texture): 41.6 deg -89 / -58; 36 deg -85 / -42; 30 deg -71 / -52;
   2 widths (28 deg) -70 / -46; 3 widths (19 deg) -58 / -38; 4 widths (14 deg) -55 / -30; 5-6 widths -53 / -16.
   Mark chose 4 widths (TC 2.2, TC Film Sharpness): "4 widths ... gives it that slightly soft film glow". At 4 widths with
-  Texture -30: 12 MP -53, 14.6 MP -53, 24 MP -55, 42 MP -59 (python fit_film_sharpness.py --seat 4).
+  Texture -30: 12 MP -53, 14.6 MP -53, 24 MP -55, 42 MP -59 (python fit_film_sharpness.py --seat 4; 0.2 / 0.3, on the
+  uncorrected K25 curve). 0.4, corrected curve: -52, -53, -54, -57 (TC 2.3).
 
 Revision history
+  0.4  2026-12-19  K25's MTF read from kodachrome/data/kodachrome_e55.json again, now corrected (Kodachrome 2.6); TC 2.3
+                   ships this fit: at 4 widths, Texture -30: 12 / 14.6 / 24 / 42 MP -52 / -53 / -54 / -57 (2.2: -53 / -53 /
+                   -55 / -59). data/k25_mtf_as_fitted_2.2.csv kept as the record of what 2.2 was fitted on (read by
+                   old/fit_film_sharpness_0.3.py). 0.3 kept as old/fit_film_sharpness_0.3.py.
   0.3  2026-12-19  K25's MTF read from data/k25_mtf_as_fitted_2.2.csv - the curve TC 2.2 was fitted on - instead of
                    kodachrome/data/kodachrome_e55.json, which Kodachrome 2.6 corrects (its MTF was about 20 % low). Results
                    unchanged. On the corrected curve the 4-width fit at Texture -30 would be -52 / -53 / -54 / -57 (12 /
@@ -81,8 +86,7 @@ ROWS = [r for r in csv.DictReader(l for l in open(os.path.join(TC, "data", "tech
                                   if not l.startswith("#"))]
 RP = {(r["material"], r["record"]): {k: float(r[k]) for k in MOD} for r in ROWS}
 
-_k = [l.split(",") for l in open(os.path.join(TC, "data", "k25_mtf_as_fitted_2.2.csv")) if l[0].isdigit()]   # 0.3: pinned
-k25 = {"mtf_cycles_mm": [float(a) for a, b in _k], "mtf_percent": [float(b) for a, b in _k]}                # (revision history)
+k25 = json.load(open(os.path.join(REPO, "kodachrome", "data", "kodachrome_e55.json")))["films"]["25"]   # 0.4: corrected (Kodachrome 2.6)
 KF = np.array([f for f, m in zip(k25["mtf_cycles_mm"], k25["mtf_percent"]) if m is not None], float)
 KM = np.array([m for m in k25["mtf_percent"] if m is not None], float) / 100
 

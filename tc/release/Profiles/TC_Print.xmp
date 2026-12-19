@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955). A three-strip dye-transfer print: three camera records (green filter and bipack behind the prism) printed with Technicolor's own 1938-39 standard dyes. Tone fitted to Technicolor's own 1953 measurement of a print's gray scale: dense midtones with a dye-transfer toe. Blues, greens, saturation and lightness by hue matched to Technicolor's 1953 test of a three-strip print. Grays neutral. Wide color (ProPhoto table). Version 2.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955). A three-strip dye-transfer print: three camera records (green filter and bipack behind the prism) printed with Technicolor's own 1938-39 standard dyes. Tone fitted to Technicolor's own 1953 measurement of a print's gray scale: dense midtones with a dye-transfer toe. Blues, greens, saturation and lightness by hue matched to Technicolor's 1953 test of a three-strip print. Grays neutral. Wide color (ProPhoto table). Version 2.3.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

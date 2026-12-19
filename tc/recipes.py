@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""recipes.py 1.0 (2026-12-15, TC 2.2) - one-click recipes: profile + TC Film Sharpness + TC Grain 35mm.
+"""recipes.py 1.1 (2026-12-19, TC 2.3: the per-size Sharpness in the descriptions follows TC Film Sharpness 2.3; 1.0 kept as
+old/recipes_1_0.py). 1.0 (2026-12-15, TC 2.2) - one-click recipes: profile + TC Film Sharpness + TC Grain 35mm.
 
 Mark, 2026-12-15: "we can now add recipes for a one-click change" (the 2026-12-13 recipe decision left TC out because it had
 only TC Fill Flash, which is per photo; project note claude/preset-normalization.md section 9). Two recipes, group "TC
@@ -109,7 +110,7 @@ def recipes(version, rel=REL):
         pname = alt(read("Profiles", prof), "Name")
         desc = (f"Recipe: {pname} + {sname} + {gname}, in one click - {words}, with the softness and grain of a 35 mm "
                 f"dye-transfer print. The softness takes away fine detail a print did not hold (made for files of about 24 MP: "
-                f"set the Film sharpness mask's Sharpness to -53 up to about 16 MP, -59 for about 42 MP). Replaces your Grain "
+                f"set the Film sharpness mask's Sharpness to -52 for about 12 MP, -53 for about 16 MP, -57 for about 42 MP). Replaces your Grain "
                 f"Amount, Size and Frequency and adds two masks, Grain light tones and Film sharpness (the same masks as the "
                 f"presets, so applying them again does not add more). Add TC Fill Flash per photo if wanted. To undo: delete the "
                 f"two masks in the Masking panel and set Grain Amount to 0. Version {version}.")

@@ -1,4 +1,4 @@
-TC for Lightroom - version 2.2 (December 15, 2026). Modeled on the three-strip Technicolor dye-transfer process
+TC for Lightroom - version 2.3 (December 19, 2026). Modeled on the three-strip Technicolor dye-transfer process
 (No. IV, 1932-1955).
 
 CONTENTS
@@ -10,10 +10,10 @@ CONTENTS
                 Both: Technicolor's own 1938-39 standard dyes; blues, greens, saturation and lightness by hue
                 matched to Technicolor's 1953 test of a three-strip print; grays neutral; wide color (ProPhoto table).
  Presets\       (group "TC", 3) optional
-                TC Film Sharpness    NEW in 2.2: the softness of a dye-transfer print, from Technicolor's own
+                TC Film Sharpness    2.2, values updated in 2.3: the softness of a dye-transfer print, from Technicolor's own
                                      definition readings (1949; the 1939 dyes agree), as seen from four screen
-                                     widths in a theater (a mask: Sharpness -55, Texture -30). For ~24 MP files;
-                                     set the mask's Sharpness to -53 up to ~16 MP, -59 for ~42 MP.
+                                     widths in a theater (a mask: Sharpness -54, Texture -30). For ~24 MP files;
+                                     set the mask's Sharpness to -52 for ~12 MP, -53 for ~16 MP, -57 for ~42 MP.
                                      Why it blurs: "sharpness" is the print's. A print held far less fine detail
                                      than a digital file (21-38 lines/mm vs up to ~140 for 24 MP on a 35 mm
                                      frame), so matching it means taking detail away; grain brings back crispness.
@@ -43,6 +43,14 @@ INSTALL (Lightroom Classic / Camera Raw)
  UPGRADING: quit Lightroom and delete the earlier TC files from that folder first (TC*.xmp) - but keep
  TC_Standard.xmp if photos edited with TC-Standard should keep their look (it is retired in 2.0). TC-Print keeps
  TC-Dense's ID, so photos edited with TC-Dense use TC-Print after the upgrade (slightly denser midtones).
+
+WHAT CHANGED IN 2.3
+ TC Film Sharpness and the two recipes: Sharpness -54 (was -55); for other file sizes -52 (~12 MP), -53 (~16 MP),
+ -57 (~42 MP) (were -53 up to ~16 MP, -59). Texture -30 unchanged. The fit is measured against Kodachrome 25's
+ sharpness curve, which had been misread about 20 % low (corrected in Kodachrome 2.6); refitted on the corrected curve,
+ the print comes out slightly less soft. Guide 2.3. Profiles, LUTs, TC Grain 35mm and TC Fill Flash unchanged apart
+ from the version stamp. Upgrade: replace TC_Film_Sharpness.xmp and the two recipes (or all TC*.xmp files, as below).
+ Photos already edited keep their mask's -55 until you apply the preset or recipe again or set the mask by hand.
 
 WHAT CHANGED IN 2.2
  New presets TC Film Sharpness and TC Grain 35mm; new recipes TC Print 35mm and TC Theater 35mm. Profiles, LUTs and TC Fill Flash unchanged apart from the version stamp.

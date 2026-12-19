@@ -24,7 +24,7 @@ description replaced (each replacement must match exactly once), as KC Film Shar
   tools/fit_film_sharpness.py 0.2 for a 35 mm print seen from 4 screen widths (14 degrees; classic seating ran from 2 to 6
   screen widths) at a full-screen view, ~24 MP file, best over two MTF shapes that both reproduce the readings. The seat
   distance is a viewing choice (Mark, from tests at 41.6 / 36 / 30 degrees and 3 / 4 widths). Lightroom's blur is fixed in
-  pixels: -53 for files up to ~16 MP, -59 for ~42 MP (Texture -30 in all; in the description).
+  pixels: -53 for files up to ~16 MP, -59 for ~42 MP (Texture -30 in all; in the description). (1.3: -54; -52 / -53 / -57.)
 - TC Grain: global Amount 6 plus one mask "Grain light tones" (LocalGrain 0.1408, LumRange 0.57 0.73 0.83 0.95 on input
   lightness), Size 70, Frequency 50: about Amount 26 in light tones - twice Mark's measured just-visible level at a
   full-screen view (Amount 13.1 at Size 70, Gold 200's blind test) - and a quarter of that in darker tones. Shape from
@@ -36,6 +36,11 @@ description replaced (each replacement must match exactly once), as KC Film Shar
   the transfer - a known difference, and part of why the grain restores some apparent sharpness (Kurihara et al. 2011:
   noise raises perceived sharpness in texture).
 
+1.3 (2026-12-19, TC 2.3; 1.2 kept as old/presets_1_2.py): TC Film Sharpness refitted - its yardstick, Kodachrome 25's MTF
+(kodachrome/data/kodachrome_e55.json), was about 20 % low until Kodachrome 2.6 corrected it. Same method, seat (4 screen
+widths) and Texture -30 (tools/fit_film_sharpness.py 0.4): Sharpness -54 at ~24 MP (was -55); per size -52 / -53 / -57 for
+~12 / ~16 / ~42 MP (was -53 up to ~16 MP, -59 for ~42). 12 and 14.6 MP now differ (-52 / -53; -53 at 12 MP x1.635 worst
+error vs x1.468), so the description gives both. Mark (2026-12-19): "update technicolor with the new sharpening values".
 1.2 (2026-12-15, TC 2.2 before release; 1.1 kept as old/presets_1_1.py): naming rule of 2026-12-13 ("<Prefix> <Role> [Format]
 [Camera]", project note claude/preset-normalization.md section 7; Mark, 2026-12-15: "make sure the naming convention follows
 the normalization"): TC Grain -> TC Grain 35mm (file TC_Grain_35mm.xmp), as KC Grain 35mm - the grain is a 35 mm release
@@ -96,14 +101,14 @@ def fill_flash_xmp(version):
 
 # 1.1: TC Film Sharpness and TC Grain from the Lightroom-saved grain-mask template
 TEMPLATE = os.path.join(HERE, "data", "lrc_grain_mask_template.xmp")
-FS_NAME, FS_SHARP, FS_TEXTURE = "TC Film Sharpness", -55, -30
-FS_BY_SIZE = {"up to ~16 MP": -53, "~24 MP": -55, "~42 MP": -59}
+FS_NAME, FS_SHARP, FS_TEXTURE = "TC Film Sharpness", -54, -30   # 1.3: -54 (1.1-1.2: -55)
+FS_BY_SIZE = {"~12 MP": -52, "~16 MP": -53, "~24 MP": -54, "~42 MP": -57}   # 1.3 (1.1-1.2: -53 up to ~16 MP, -55, -59)
 FS_DESC = ("The softness of a three-strip dye-transfer print, from Technicolor's own definition readings (1949; the 1939 production "
            "dyes agree). 'Sharpness' is the print's, not a sharpening effect: a print held much less fine detail than a digital file, "
            "so matching it means taking detail away. It removes Lightroom's digital sharpening and softens fine detail, as a 35 mm print looked from four screen "
-           "widths back in a theater (a mask over every tone with Sharpness -55 and Texture -30). Made for files of about 24 MP: "
-           "Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -53 for files up to about 16 MP and -59 "
-           "for about 42 MP (Masking panel). The seat distance is a viewing choice; the print data are Technicolor's. Optional - "
+           "widths back in a theater (a mask over every tone with Sharpness -54 and Texture -30). Made for files of about 24 MP: "
+           "Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -52 for files of about 12 MP, -53 for about 16 MP "
+           "and -57 for about 42 MP (Masking panel). The seat distance is a viewing choice; the print data are Technicolor's. Optional - "
            "the profiles look right without it. Pairs with TC Grain 35mm; both are in the recipes TC Print 35mm and TC Theater 35mm. To remove it, delete the Film sharpness mask in the Masking panel.")
 GR_NAME, GR_GLOBAL, GR_LIGHT, GR_SIZE, GR_FREQ = "TC Grain 35mm", 6, 26, 70, 50   # 1.2: was "TC Grain"
 GR_GAIN = 1.42                       # Lightroom mask grain per unit vs global, measured at Size 70 (Gold 200 0.8.0)

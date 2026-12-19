@@ -36,6 +36,10 @@ to the 1953 chart; research notes revisions 1-92).
          2.2  2026-12-15  (before release; the first 2.2 build kept as old/build_2_2a.py) TC Grain renamed TC Grain 35mm
                           (presets.py 1.2, naming rule); new folder Recipes/ with TC Print 35mm and TC Theater 35mm
                           (recipes.py 1.0: profile + TC Film Sharpness + TC Grain 35mm, built from the files just written).
+         2.3  2026-12-19  TC Film Sharpness refitted on Kodachrome 25's corrected E-55 MTF (Kodachrome 2.6), the yardstick
+                          of tools/fit_film_sharpness.py 0.4: Sharpness -54 (was -55), per size -52 / -53 / -57 for about
+                          12 / 16 / 42 MP (were -53 up to 16 MP, -59), Texture -30 kept (presets.py 1.3, recipes.py 1.1);
+                          profiles and LUTs: version stamp only (2.2 kept as old/build_2_2.py).
 """
 import sys, os, hashlib, uuid, shutil
 import numpy as np
@@ -47,7 +51,7 @@ import process as T          # tc/process.py
 import model as MD           # gold200/model.py: Adobe Standard curve, local camera fit, helpers
 import adobe_table as AT     # gold200/adobe_table.py: Lightroom RGBTable encoder
 
-VERSION = "2.2"
+VERSION = "2.3"
 INSPIRED = "Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955)"
 TM_NOTICE = ("Technicolor is a trademark of its owner. This independent project is not affiliated with, sponsored or "
              "endorsed by the owner of the Technicolor brand.")

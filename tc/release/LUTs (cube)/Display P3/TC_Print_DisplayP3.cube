@@ -1,7 +1,7 @@
 TITLE "TC-Print (Display P3)"
 # Modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955). (c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0.
 # Technicolor is a trademark of its owner. This independent project is not affiliated with, sponsored or endorsed by the owner of the Technicolor brand.
-# Input and output: Display P3 (P3 primaries, D65, sRGB curve). Colors past P3 are clipped. Model v2.2.
+# Input and output: Display P3 (P3 primaries, D65, sRGB curve). Colors past P3 are clipped. Model v2.3.
 LUT_3D_SIZE 33
 DOMAIN_MIN 0.0 0.0 0.0
 DOMAIN_MAX 1.0 1.0 1.0

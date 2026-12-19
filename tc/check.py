@@ -41,6 +41,9 @@ Revision history
                    IDs of "TC Grain"); Recipes/ rebuilt and compared; recipes.verify (each recipe = TC Grain 35mm's settings
                    and mask + TC Film Sharpness's mask with the same IDs + its profile as a Look); recipe names follow the
                    rule; the guide names the recipes and explains why the sharpness preset softens.
+  2.3  2026-12-19  TC Film Sharpness's values are read from presets.py (FS_SHARP, FS_BY_SIZE) instead of typed in, and the
+                   fit must reproduce all four file sizes (12 / 14.6 MP now differ: -52 / -53); refitted on Kodachrome 25's
+                   corrected MTF (2.2 kept as old/check_2_2.py).
 """
 import filecmp, os, re, subprocess, sys, tempfile, uuid
 from pathlib import Path
@@ -258,10 +261,10 @@ def _vals(t, k):
     return re.findall(rf'crs:{k}="([^"]*)"', t)
 _fs = (REL / "Presets" / "TC_Film_Sharpness.xmp").read_text(encoding="utf-8") if (REL / "Presets" / "TC_Film_Sharpness.xmp").exists() else ""
 _gr = (REL / "Presets" / "TC_Grain_35mm.xmp").read_text(encoding="utf-8") if (REL / "Presets" / "TC_Grain_35mm.xmp").exists() else ""
-ok(_vals(_fs, "LocalSharpness") == ["-0.55"] and _vals(_fs, "LocalTexture") == ["-0.30"] and _vals(_fs, "LocalGrain") == ["0"]
+ok(_vals(_fs, "LocalSharpness") == [f"{PR.FS_SHARP / 100:.2f}"] and _vals(_fs, "LocalTexture") == ["-0.30"] and _vals(_fs, "LocalGrain") == ["0"]
    and _vals(_fs, "LumRange") == ["0.000000 0.000000 1.000000 1.000000"] and not _vals(_fs, "GrainAmount")
    and 'crs:CorrectionName="Film sharpness"' in _fs and not _vals(_fs, "PostCropVignetteAmount"),
-   "TC Film Sharpness: one mask 'Film sharpness' over every tone, Sharpness -55, Texture -30, no grain, no vignette setting")
+   f"TC Film Sharpness: one mask 'Film sharpness' over every tone, Sharpness {PR.FS_SHARP}, Texture -30, no grain, no vignette setting")
 ok(_vals(_gr, "GrainAmount") == ["6"] and _vals(_gr, "GrainSize") == ["70"] and _vals(_gr, "GrainFrequency") == ["50"]
    and _vals(_gr, "LocalGrain") == [f"{PR.GR_LOCAL}"] and abs(6 + 100 * 1.42 * float(PR.GR_LOCAL) - 26) < 0.05
    and _vals(_gr, "LumRange") == ["0.570000 0.730000 0.830000 0.950000"] and 'crs:CorrectionName="Grain light tones"' in _gr
@@ -277,10 +280,9 @@ for _n, _t2, _nd in (("TC Film Sharpness", _fs, 16), ("TC Grain 35mm", _gr, 13))
 sys.path.insert(0, str(ROOT / "tools"))
 import fit_film_sharpness as FS
 _sf = FS.seat_fit(4)
-ok(_sf[24][2][0] == PR.FS_SHARP and [_sf[mp][2][0] for mp in (12, 24, 42)] == [PR.FS_BY_SIZE[k] for k in ("up to ~16 MP", "~24 MP", "~42 MP")]
-   and _sf[14.6][2][0] == PR.FS_BY_SIZE["up to ~16 MP"],
+ok(_sf[24][2][0] == PR.FS_SHARP and [_sf[mp][2][0] for mp in (12, 14.6, 24, 42)] == [PR.FS_BY_SIZE[k] for k in ("~12 MP", "~16 MP", "~24 MP", "~42 MP")],   # 2.3
    f"TC Film Sharpness reproduces the 4-screen-width fit (Texture -30): 12 / 14.6 / 24 / 42 MP {[_sf[mp][2][0] for mp in (12, 14.6, 24, 42)]}")
-ok("-53" in PR.FS_DESC and "-59" in PR.FS_DESC and "-55" in PR.FS_DESC, "TC Film Sharpness description gives the per-size Sharpness")
+ok(all(f"{v}" in PR.FS_DESC for v in PR.FS_BY_SIZE.values()), "TC Film Sharpness description gives the per-size Sharpness")   # 2.3: read from FS_BY_SIZE
 _dd = (ROOT / "data" / "technicolor_1949_definition.csv").read_text(encoding="utf-8")
 ok("Isham" in _dd and "April 30, 1949" in _dd and "George Eastman Museum" in _dd and "MID-SPP002" in _dd,
    "1949 definition data file names its source and the museum collection")
@@ -320,7 +322,7 @@ for p in ROOT.rglob("*"):
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         txt = TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(txt)]
-        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py", "old/check_2_2a.py")]
+        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py", "old/check_2_2a.py", "old/check_2_2.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
 # name sweep (2026-12-16): no third-party product names - ../tools/name_sweep.py (SHA-256 fingerprints only)

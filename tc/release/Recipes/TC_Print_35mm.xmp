@@ -47,7 +47,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Recipe: TC-Print + TC Film Sharpness + TC Grain 35mm, in one click - the print itself, with the softness and grain of a 35 mm dye-transfer print. The softness takes away fine detail a print did not hold (made for files of about 24 MP: set the Film sharpness mask's Sharpness to -53 up to about 16 MP, -59 for about 42 MP). Replaces your Grain Amount, Size and Frequency and adds two masks, Grain light tones and Film sharpness (the same masks as the presets, so applying them again does not add more). Add TC Fill Flash per photo if wanted. To undo: delete the two masks in the Masking panel and set Grain Amount to 0. Version 2.2.</rdf:li>
+     <rdf:li xml:lang="x-default">Recipe: TC-Print + TC Film Sharpness + TC Grain 35mm, in one click - the print itself, with the softness and grain of a 35 mm dye-transfer print. The softness takes away fine detail a print did not hold (made for files of about 24 MP: set the Film sharpness mask's Sharpness to -52 for about 12 MP, -53 for about 16 MP, -57 for about 42 MP). Replaces your Grain Amount, Size and Frequency and adds two masks, Grain light tones and Film sharpness (the same masks as the presets, so applying them again does not add more). Add TC Fill Flash per photo if wanted. To undo: delete the two masks in the Masking panel and set Grain Amount to 0. Version 2.3.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>
@@ -120,7 +120,7 @@
        crs:LocalSaturation="0"
        crs:LocalContrast="0"
        crs:LocalClarity="0"
-       crs:LocalSharpness="-0.55"
+       crs:LocalSharpness="-0.54"
        crs:LocalBrightness="0"
        crs:LocalToningHue="240"
        crs:LocalToningSaturation="0"

@@ -1,6 +1,6 @@
-# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.2
+# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.3
 
-Version 2.2 (December 15, 2026): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
+Version 2.3 (December 19, 2026; TC Film Sharpness refitted): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
 (No. IV, 1932-1955), their LUTs, three presets (TC Fill Flash, 2.1; TC Film Sharpness and TC Grain 35mm, 2.2), two one-click recipes (TC Print 35mm and TC Theater 35mm, 2.2) and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
 
 ## Where the files are
@@ -92,16 +92,17 @@ fixed in pixels, hence the values by file size below. The preset matches the pri
 gentler than the print looks under a magnifier. TC Grain 35mm puts crisp grain over the softer image, which brings back much
 of the impression of sharpness, as grain did on the screen.
 
-TC Film Sharpness: one mask over every tone with Sharpness -55 and Texture -30, the softness of a dye-transfer print from
+TC Film Sharpness: one mask over every tone with Sharpness -54 and Texture -30, the softness of a dye-transfer print from
 Technicolor's own definition readings - data/technicolor_1949_definition.csv (C. L. Isham to L. M. Dearing, April 30,
 1949, Table II: the IB transfer resolved 38 / 30 / 21 lines/mm in its magenta record at 1000:1 / 8:1 / 2:1, about a third
 of its matrix); C. F. J. Overhage, November 14, 1939, read the 1939 production dyes W-142 / W-141 at 27 / 22 lines/mm by
-machine transfer. tools/fit_film_sharpness.py 0.2 turns the readings into a print MTF (threshold model calibrated on
+machine transfer. tools/fit_film_sharpness.py 0.4 turns the readings into a print MTF (threshold model calibrated on
 Kodachrome 25's own MTF and resolving power; two MTF shapes that reproduce the readings, a third that does not is dropped),
 divides by a modeled sensor and fits Lightroom's measured mask blur and Texture over 12 / 14.6 / 24 / 42 MP files with
 and without an anti-aliasing filter. The print is seen from 4 screen widths in a theater (14 degrees; classic seating ran
 from 2 to 6 widths), matched at a full-screen view - Mark's choice after tests at 41.6 / 36 / 30 degrees and 3 widths.
-Lightroom's blur is fixed in pixels: -53 for files up to ~16 MP, -59 for ~42 MP (in the description). Negative Texture is
+Lightroom's blur is fixed in pixels: -52 for ~12 MP, -53 for ~16 MP, -57 for ~42 MP (in the description). 2.3 refitted
+these on Kodachrome 25's corrected MTF (Kodachrome 2.6); 2.2 had -55 and -53 / -59. Negative Texture is
 Lightroom's measured +50 response extended (not measured).
 TC Grain 35mm (named by the preset naming rule, as KC Grain 35mm; it keeps the IDs of the earlier test name "TC Grain"): global Amount 6 plus one mask "Grain light tones" (input lightness 57-95, full 73-83) to about Amount 26, Size 70 -
 twice Mark's measured just-visible level at a full-screen view (Gold 200's blind test). The shape follows J. M. Andreas

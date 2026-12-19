@@ -1,4 +1,4 @@
-"""make_guide.py 2.2 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
+"""make_guide.py 2.3 - writes release/TC_for_Lightroom_Guide.pdf (TC guide).
 
 Layout as the Gold 200 guide (gold200/make_guide.py 1.2): title, contents, Part 1 "Using it" (quick start, profiles,
 which profile, LUTs, installing, tips and limits, questions), Part 2 "Background" (the process in brief, how the profiles
@@ -11,6 +11,7 @@ Revisions: 1.0 2026-12-08 first version (TC 1.0).
                           theater step; 1.1 kept as old/make_guide_1_1.py.
            2.1 2026-12-13 TC 2.1: TC Fill Flash (quick start, how the pieces fit, a "Fill flash" section, installing); the green
                           filter row cites Troland's 1931 diary; 2.0 kept as old/make_guide_2_0.py.
+           2.3 2026-12-19 TC 2.3: TC Film Sharpness values (-54; -52 / -53 / -57 by file size); 2.2 kept as old/make_guide_2_2.py.
            2.2 2026-12-15 TC 2.2: TC Film Sharpness and TC Grain (quick start, how the pieces fit, a "Film sharpness and grain"
                           section, installing, tips, choices, sources); 2.1 kept as old/make_guide_2_1.py.
            2.2 2026-12-15 (before release; the first 2.2 guide kept as old/make_guide_2_2a.py) TC Grain -> TC Grain 35mm (naming
@@ -30,7 +31,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B
 
-GUIDE_VERSION = "2.2"
+GUIDE_VERSION = "2.3"
 OUT_NAME = "TC_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE + " Nor is it affiliated with the George Eastman Museum. Adobe, Lightroom and Camera Raw are trademarks of "
       "Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -142,10 +143,10 @@ def story():
     P("<b>TC Film Sharpness</b> gives the softness of a dye-transfer print. Technicolor measured it: in 1949 a print's magenta image resolved "
       "about 30 lines per millimeter at ordinary contrast - about a third of the matrix it was printed from - and its 1939 production dyes "
       "read 22-27. On a 35 mm frame that is fine detail a modern camera records and the print did not. The preset removes Lightroom's "
-      "sharpening and softens fine detail (a mask over every tone: Sharpness -55, Texture -30), as the print looked from <b>four screen "
+      "sharpening and softens fine detail (a mask over every tone: Sharpness -54, Texture -30), as the print looked from <b>four screen "
       "widths</b> back in a theater - a middle-to-back seat of a classic house. Seen closer it would look softer still. Made for files of "
-      "about 24 MP; Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to <b>-53</b> for files up to about 16 MP and "
-      "<b>-59</b> for about 42 MP (Masking panel). At 100 % zoom any of this looks soft, as a 35 mm frame does under a loupe.")
+      "about 24 MP; Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to <b>-52</b> for files of about 12 MP, <b>-53</b> for about 16 MP and "
+      "<b>-57</b> for about 42 MP (Masking panel). At 100 % zoom any of this looks soft, as a 35 mm frame does under a loupe.")
     P("<b>Why a sharpness preset adds blur.</b> \"Sharpness\" here is the print's, not a sharpening effect. A digital file holds far more "
       "fine detail than a dye-transfer print did - a 24 MP file can record up to about 140 lines per millimeter on a 35 mm frame, the print "
       "21-38 - and Lightroom sharpens raw files on top of that. So matching the print means taking detail away, and more than KC Film "
@@ -165,7 +166,7 @@ def story():
         ["TC Theater 35mm", f"{thr} + TC Film Sharpness + TC Grain 35mm"]], [1.6, 5.4]))
     P("A recipe is the profile and both presets in one click, with exactly the presets' settings and masks (applying a preset again "
       "afterwards does not add a second mask). It replaces Grain Amount, Size and Frequency and adds the Film sharpness and Grain light "
-      "tones masks; made for files of about 24 MP (set the Film sharpness mask to -53 up to about 16 MP, -59 for about 42 MP). Fill flash "
+      "tones masks; made for files of about 24 MP (set the Film sharpness mask to -52 for about 12 MP, -53 for about 16 MP, -57 for about 42 MP). Fill flash "
       "is per photo and not included. To undo a recipe, choose another profile, delete the two masks and set Grain Amount to 0.")
 
     P("Using the LUTs in other apps", H1)
