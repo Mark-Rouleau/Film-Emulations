@@ -4,7 +4,7 @@
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
    crs:PresetType="Normal"
    crs:Cluster=""
-   crs:UUID="AD8AF59B0A4124FE245F451CCF74A54B"
+   crs:UUID="588928D719E2C60D124F8B90CDEAA881"
    crs:SupportsAmount2="True"
    crs:SupportsAmount="True"
    crs:SupportsColor="True"
@@ -22,10 +22,11 @@
    crs:Version="18.7"
    crs:CompatibleVersion="251920384"
    crs:ProcessVersion="15.4"
+   crs:Texture="+35"
    crs:HasSettings="True">
    <crs:Name>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">KC Film Sharpness</rdf:li>
+     <rdf:li xml:lang="x-default">KC Film Sharpness K25</rdf:li>
     </rdf:Alt>
    </crs:Name>
    <crs:ShortName>
@@ -45,7 +46,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Kodachrome's sharpness on a 35 mm frame, from Kodak's MTF data for Kodachrome 25 and 64: removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51). Made for files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP (Masking panel). No sharpness data exist for earlier Kodachrome. Optional - the profiles look right without it. The K25 / K64 slide recipes include the same mask; applying it again does not add a second one. To remove it, delete the Film sharpness mask in the Masking panel. Version 2.5.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Kodachrome 25's sharpness on a 35 mm frame, from Kodak's MTF data (E-55): removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51), and sets Texture +35 for the film's lift in medium detail (about 26-38 % above a digital file, from development edge effects). Made for files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP (Masking panel). Texture is set, not added - it replaces your Texture. No sharpness data exist for earlier Kodachrome. Optional - the profiles look right without it. The K25 / K64 slide recipes and the other film's preset use the same mask; applying another does not add a second one. To remove it, delete the Film sharpness mask in the Masking panel. Version 2.6.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

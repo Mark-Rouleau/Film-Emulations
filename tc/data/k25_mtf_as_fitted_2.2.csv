@@ -1,0 +1,17 @@
+# Kodachrome 25 MTF exactly as TC Film Sharpness (TC 2.2) was fitted on: the values of
+# kodachrome/data/kodachrome_e55.json before Kodachrome 2.6. Those were about 20 % low (axis misread; corrected in
+# Kodachrome 2.6 by kodachrome/tools/trace_e55_mtf.py). Pinned 2026-12-19 so TC 2.2's shipped fit stays reproducible;
+# a refit of TC Film Sharpness on the corrected curve is pending (corrected: 12 / 14.6 / 24 / 42 MP -52 / -53 / -54 /
+# -57 at Texture -30, shipped -53 / -53 / -55 / -59).
+cycles_mm,percent
+3,94.66433685447046
+5,102.81062109614946
+7,108.04747743817201
+10,107.75707740117052
+15,97.3136815088771
+20,85.86709562779183
+30,61.884570816288225
+40,43.451551605896235
+50,28.7408024222544
+60,19.286032751239883
+70,12.47828593532455

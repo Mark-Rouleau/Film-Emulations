@@ -2,6 +2,40 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.6 (December 19, 2026)
+
+```
+ * data/kodachrome_e55.json: Kodak E-55's MTF curves (mtf_percent) corrected. The values stored with the other E-55
+   traces were about 20 % low at every frequency - their axis was most likely calibrated on the response labels, and
+   the "150" label is printed at the top of the frame, about 7 pt above where 150 % falls on the grid. New
+   tools/trace_e55_mtf.py 1.0 reads the curves from the PDF's vector paths on the chart's own gridlines (residual
+   under 0.008 log10; the PDF is not in the repository). Corrected vs before, K25: 10 c/mm 137.9 vs 107.8 %, 20: 106.1
+   vs 85.9, 30: 76.5 vs 61.9, 50: 34.8 vs 28.7; K64: 10: 116.0 vs 96.4, 20: 90.0 vs 72.9, 30: 67.0 vs 54.2, 50: 29.3 vs
+   25.0. Kodak's December 1977 data sheets for Kodachrome 25 / 64 (DS-26, DS-29; private scans) agree: K25 20 c/mm
+   107 %, K64 91 %. Kodachrome 200's curve (unused) is drawn identical to K64's in the PDF. No profile uses these data.
+ * tools/fit_film_sharpness.py 1.1 (1.0 kept), same method on the corrected curves: the mask -51 is still the best at
+   24 MP for K25 and K64, -50 the best at 12 / 14.6 MP with an AA filter (now also without one - the K64 exception kept
+   on 2026-12-13 is gone); at 42 MP K64 -52, K25 a tie (-51 x1.337, -52 x1.341), so the advice is unchanged and the
+   check accepts an advised mask within 1 % of the best. "Lightroom's default clearly worse" is judged on the log of
+   the error factors (K25 1.8 x, K64 3.4 x as far from the film as -51). Texture is searched from -60 to +60 (1.0:
+   -30 to +30, which would have stopped K25 at +30). It reads mask and Texture from both the recipes and the new
+   presets and fails if they disagree (mutation-tested: preset Texture +20, preset mask -52).
+ * KC Film Sharpness split into KC Film Sharpness K25 and KC Film Sharpness K64 (Mark: "two presets please"): the same
+   "Film sharpness" mask (same sync IDs - the presets and recipes never stack a second mask) plus the film's Texture.
+   Applied alone, the mask without Texture is x1.39 off K25's medium detail (+35: x1.02) and x1.16 off K64 (+7: x1.13).
+   KC Film Sharpness K64 keeps KC Film Sharpness's internal ID; K25 gets a new one. make_presets 1.44 (1.43 kept);
+   KC Reset All's description names the new presets.
+ * CHANGED KC 1974-2010 K25 Slide: Texture +35 (was +8) - best over the K25 edge-effect band (12-32 px on 24 MP),
+   rms error x1.024 (+8: x1.274). KC 1974-2010 K64 Slide: Texture +7 (was -10) - best over the whole curve, x1.133
+   (-10: x1.282). Kodak's 1977 curves give +29 / +5. Descriptions name KC Film Sharpness K25 / K64. make_recipes 1.33
+   (1.32 kept); internal IDs unchanged. Mark (2026-12-19): "yes", after "KC was known for being crisp".
+ * Guide 1.69 (make_guide 1.68 kept): the Sharpness paragraph (finest detail at two-fifths to nine-tenths of a
+   digital file's contrast; medium detail lifted 26-38 % for K25, 13-22 % for K64), the presets table, the masks
+   paragraph and the K25 / K64 recipe rows.
+ * RELEASE "2.6"; descriptions end "Version 2.6." Profiles, LUTs and every other preset and recipe setting unchanged.
+   check.py 7 runs fit_film_sharpness 1.1. TC keeps its sharpness fit on the curve it was fitted on (tc/CHANGELOG).
+```
+
 ## 2.5.1 (December 16, 2026)
 
 ```

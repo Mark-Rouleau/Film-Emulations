@@ -6,12 +6,12 @@ project is not affiliated with, sponsored or endorsed by Eastman Kodak Company o
 Camera profiles and develop presets for Adobe Lightroom Classic that render digital photos the way Kodachrome
 slides look, built from measurements of real slides rather than from memory of how Kodachrome "should" look.
 
-**Current release: 2.5.1 (December 16, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
+**Current release: 2.6 (December 19, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
 
 | Folder | What it is |
 |---|---|
 | `release/Profiles/` | 5 camera profiles (group "Kodachrome"): **1939-1954 KC Slide**, **1938-1951 KC Sheet**, **1955-1973 KC Slide**, **1974-2010 KC Slide K25** and **1974-2010 KC Slide K64** (the last three Display P3: they hold colors beyond sRGB). 1955-1973, K25 and K64 often look almost identical, because the data say they should |
-| `release/Presets/` | 12 presets: KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness, KC Projector Fading 20 min, KC Fill Flash, the print looks, KC Edge Burn for prints, and resets |
+| `release/Presets/` | 13 presets: KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness K25 and K64, KC Projector Fading 20 min, KC Fill Flash, the print looks, KC Edge Burn for prints, and resets |
 | `release/Recipes/` | 10 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1955-1973 Slide, KC 1974-2010 K64 Slide |
 | `release/LUTs (cube)/` | the same five looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
 | `release/Kodachrome_for_Lightroom_Guide.pdf` | 14-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
@@ -75,7 +75,7 @@ raise the preset's Amount.
 Use the preset's Amount slider. The effect scales linearly with projection time: Amount 50 = about 10 minutes,
 150 = about 30 minutes, and 200 (the maximum) = about 40 minutes.
 
-**Why does the KC Film Sharpness preset make fine detail more blurry?**
+**Why do the KC Film Sharpness K25 / K64 presets make fine detail more blurry?**
 Kodak's published data and MTF curves show that K25 and K64 could not resolve fine details to the level of modern digital cameras, and a slight blurring using a negative sharpening mask matched the data Kodak published. I don't have data for earlier versions of Kodachrome, so any sharpening settings would be a guess.
 
 ## How it was made
@@ -93,7 +93,7 @@ from 1940 to 1969, so a change in his slides is the film's (or its processing's)
 Kodachrome 25 and 64 (1974-2010) are built from Kodak's own data (E-55) through the film model used for Gold 200,
 then given small corrections measured against the slide archives (greens, skin, yellows, blues), each labeled as such,
 because Kodak's curves alone disagreed with the slides in consistent ways. Tone and grain come from Kodak's published
-datasheets (E-55, E-88); KC Film Sharpness from Kodak's MTF data; KC Projector Fading from published fading
+datasheets (E-55, E-88); KC Film Sharpness K25 / K64 from Kodak's MTF data; KC Projector Fading from published fading
 measurements (Wilhelm, 1993). Changes are now measured on a set of 53 test photos before they are tried in
 Lightroom; a change too small to see is held rather than shipped on its own. The guide explains the main findings: how the slide eras were set, how the K25 / K64 profiles are built from Kodak's data, how skies,
 oranges and yellows shift with exposure, and what was tested and left out.

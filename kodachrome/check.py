@@ -31,7 +31,9 @@
      all five profiles' largest step is in the first table cell); all hues (10); hue order - the largest backtrack of output
      hue along rings of input hue (L 40-88, C 4-16) under a ceiling recorded per profile (HUE_BACK), so none gets worse.
   7. (2026-12-16) The film sharpness fit reproduces the shipped settings: tools/fit_film_sharpness.py --check (KC Film
-     Sharpness mask -51, its per-size advice where it holds, the K25 / K64 recipes' Texture +8 / -10).
+     Sharpness mask -51, its per-size advice where it holds (within 1 % of the best), the K25 / K64 recipes' Texture
+     +35 / +7 - 2.6, on the corrected E-55 MTF; 2.5: +8 / -10), and KC Film Sharpness K25 / K64 (2.6) carrying
+     the same mask and Texture as their film's recipe.
   8. (2026-12-16) The shared visibility tool's self-test: ../tools/visibility.py --selftest.
   9. (2026-12-16) Name sweep: no third-party product names in kodachrome/, the top-level README / LICENSING.md and
      tools/ - ../tools/name_sweep.py (SHA-256 fingerprints only; the names stay in the private project notes).

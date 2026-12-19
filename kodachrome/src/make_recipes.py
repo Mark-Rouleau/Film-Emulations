@@ -1,4 +1,9 @@
-"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.5 = make_recipes 1.32; 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.6 = make_recipes 1.33; 1.32 kept as make_recipes_v1.32.py, 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+1.33 (2026-12-19): FS_TEXTURE K25 +35, K64 +7 (were +8 / -10). Kodak's E-55 MTF in data/kodachrome_e55.json was about 20 %
+low (tools/trace_e55_mtf.py 1.0); refitted with the same method (tools/fit_film_sharpness.py 1.1): K25 +35 over the 12-32 px
+band (x1.024; +8 x1.274; searched -60 to +60 - fit_film_sharpness 1.1 widened the search, which stopped at +30), K64 +7 over the whole curve (x1.133; -10 x1.282). Kodak's 1977 data sheets give +29 / +5. Mark
+(2026-12-19): "yes". Internal IDs unchanged (pinned). The descriptions name the film's preset, KC Film Sharpness K25 / K64
+(make_presets 1.44 split KC Film Sharpness; same mask, same Texture as the recipe).
 1.32 (2026-12-16): the K25 / K64 slide recipes set Texture with KC Film Sharpness (FS_TEXTURE): KC 1974-2010 K25 Slide +8,
 KC 1974-2010 K64 Slide -10. Fitted to Kodak's E-55 MTF over Mark's chart exports (mask -51 measured; Texture on top of the mask
 measured at +10 = 1.62 x the round-1 Texture model, two exports agree): K25's edge-effect lift at 16-25 px (film 1.08-1.09) -
@@ -76,7 +81,8 @@ KCG = {k: v for k, v in P0["KC Grain 35mm"][2].items() if k in GRAIN}; KCG_MASK 
 CLASSIC = S("KC Classic Slide"); EARLY_SLIDE = {**CLASSIC, "Exposure2012": "0.00"}
 G = "Kodachrome Recipes (KC)"
 FS_RECIPES = ("KC 1974-2010 K25 Slide", "KC 1974-2010 K64 Slide")   # 1.30
-FS_TEXTURE = {"KC 1974-2010 K25 Slide": "+8", "KC 1974-2010 K64 Slide": "-10"}   # 1.32: Texture with the sharpness mask
+FS_TEXTURE = {"KC 1974-2010 K25 Slide": "+35", "KC 1974-2010 K64 Slide": "+7"}
+FS_PRESET = {"KC 1974-2010 K25 Slide": "KC Film Sharpness K25", "KC 1974-2010 K64 Slide": "KC Film Sharpness K64"}   # 1.33   # 1.32: Texture with the sharpness mask (1.33: corrected MTF)
 R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1940s Slide", "Std", CLASSIC, dict(PRINT), True, "1939-1954 KC Slide + KC Old Lens (uncoated lenses, 1939 to ~1946; its glow needs Lightroom Classic 16) + KC Classic Slide."),
  ("KC 1940s Sheet Film", "Dense", dict(SLIDE), dict(PRINT), False, "1938-1951 KC Sheet: 4x5 Kodachrome Professional sheet film (1938-51). No slide or lens presets."),
@@ -96,12 +102,12 @@ for name, prof, sl, pr, old, desc in R:
     if name in FS_TEXTURE: s["Texture"] = FS_TEXTURE[name]   # 1.32
     pn, lx = look_xml(PROF[prof]); LOOK[name] = lx
     tx = f" (with Texture {FS_TEXTURE[name]}: Kodak's sharpness data for this film)" if name in FS_TEXTURE else ""
-    P[name] = (G, f"Recipe: {desc} Includes KC Grain 35mm{' and KC Film Sharpness' + tx if name in FS_RECIPES else ''}. Profile: {pn}.", s)   # 1.25: names the grain; 1.30: and the sharpness mask
+    P[name] = (G, f"Recipe: {desc} Includes KC Grain 35mm{' and ' + FS_PRESET[name] + tx if name in FS_RECIPES else ''}. Profile: {pn}.", s)   # 1.25: names the grain; 1.30: and the sharpness mask
 ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out; ns2["__file__"] = str(HERE / "make_presets.py")   # 1.30: the template path
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 FS_LI = ns2["film_sharpness_correction"]()   # 1.30
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.32", f.read_text(encoding="utf-8"), count=1)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.33", f.read_text(encoding="utf-8"), count=1)
     x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1)
     if name in FS_RECIPES:   # 1.30: the Film sharpness correction after the grain mask's
         end = "\n    </rdf:Seq>\n   </crs:MaskGroupBasedCorrections>"; assert x.count(end) == 1, name

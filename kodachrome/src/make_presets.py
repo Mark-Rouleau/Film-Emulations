@@ -1,4 +1,4 @@
-"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.5.1 = make_presets 1.43; 1.42 kept as make_presets_v1.42.py, 1.41 kept as make_presets_v1.41.py, 1.40 as make_presets_v1.40.py, 1.39 kept as make_presets_v1.39.py, 1.38 as make_presets_v1.38.py, 1.37 as make_presets_v1.37.py,
+"""make_presets.py OUT_DIR - writes the KC develop presets (Release 2.6 = make_presets 1.44; 1.43 kept as make_presets_v1.43.py, 1.42 kept as make_presets_v1.42.py, 1.41 kept as make_presets_v1.41.py, 1.40 as make_presets_v1.40.py, 1.39 kept as make_presets_v1.39.py, 1.38 as make_presets_v1.38.py, 1.37 as make_presets_v1.37.py,
 1.36 as make_presets_v1.36.py,
 1.35 as make_presets_v1.35.py,
 1.34 as make_presets_v1.34.py,
@@ -8,6 +8,12 @@
 1.30 as make_presets_v1.30.py).
 1.37 (2026-12-06): RELEASE "2.2" (2.1.1 was prepared but not released; its changes ship in 2.2 with the new 1962-1973
 KC Slide); version stamp and generator label only.
+1.44 (2026-12-19): RELEASE "2.6". KC Film Sharpness split into KC Film Sharpness K25 and KC Film Sharpness K64 (Mark: "two
+presets please"): the same "Film sharpness" mask (Sharpness -51, the best for both films; same sync IDs, so they and the
+recipes never stack a second mask) plus each film's Texture from Kodak's corrected E-55 MTF (tools/fit_film_sharpness.py 1.1):
+K25 +35, K64 +7 - the K25 / K64 slide recipes' values (make_recipes 1.33). Applied alone, the mask without Texture is x1.39
+off K25's medium detail (+35: x1.02) and x1.16 off K64 (+7: x1.13). KC Film Sharpness K64 keeps KC Film Sharpness's
+internal ID (so Lightroom replaces it); K25 gets a new one. KC Reset All's description names both.
 1.43 (2026-12-16): RELEASE "2.5.1" (version stamp only; the guide now reads RELEASE from this file - make_guide 1.68).
 1.42 (2026-12-16): RELEASE "2.5" (version stamp only; the K25 / K64 slide recipes set Texture - make_recipes 1.32).
 1.41 (2026-12-13): preset names normalized across the films (Mark, 2026-12-13: "yes"; project note
@@ -70,8 +76,8 @@ Every preset writes only its own layer's sliders, and all of them, so presets in
   FADE   KC Projector Fading 20 min color grading: highlight + global wheels, highlight / midtone / global luminance (1.31)
 KC Reset All resets every layer. No white balance, profile, crop or ProcessVersion. History: CHANGELOG.md."""
 import sys, hashlib, xml.etree.ElementTree as ET
-RELEASE = "2.5.1"          # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
-LABEL = "make_presets.py 1.43"   # 1.43
+RELEASE = "2.6"          # 1.35: the Kodachrome release these presets ship in - every description ends "Version <RELEASE>."
+LABEL = "make_presets.py 1.44"   # 1.44
 RESETS = ("KC Reset All", "KC Reset Print")   # 1.35: no Amount slider
 from pathlib import Path
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -251,7 +257,7 @@ P = {
   "KC Projector Fading 20 min": (G, "Projector fading: a Kodachrome slide after about 20 minutes of total projection - Wilhelm's limit of acceptable change for critical viewing (Wilhelm 1993, ch. 6, Table 6.3). The magenta dye fades first and most in the lightest areas, so light tones turn slightly green, pale skies lean teal and light skin turns a little yellow-green, while shadows barely change; the slide also gets a little lighter. The fading is close to linear in projection time and Amount scales every setting in proportion, so Amount sets the time: Amount = minutes / 20 x 100 - 50 = about 10 minutes (where the change starts to show side by side), 150 = about 30, 200 = about 40. Settings fitted to Wilhelm's numbers with test exports of a raw photo through 1956-2010 KC Slide. Color Grading, which Lightroom applies after the profile. Optional: the profiles show unfaded slides. KC Reset All undoes it.",
       layer(FADE, SplitToningHighlightHue="97", SplitToningHighlightSaturation="11", ColorGradeGlobalHue="97", ColorGradeGlobalSat="4",
             ColorGradeHighlightLum="+15", ColorGradeGlobalLum="+9", ColorGradeMidtoneLum="-1")),
-  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, post-crop vignette (KC Edge Burn), exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain 35mm, KC Fill Flash or KC Film Sharpness mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW, **VIGNETTE}),
+  "KC Reset All": (G, "Everything any KC preset (any version) has set, back to default: grain, glow, lens distortion and lens vignetting, post-crop vignette (KC Edge Burn), exposure, highlights, shadows, whites, blacks, texture, clarity, dehaze, tone curve, saturation, vibrance, HSL used, color grading (KC Projected and older highlight grades). Also clears your own edits to these sliders. It cannot remove masks: delete a KC Grain 35mm, KC Fill Flash or KC Film Sharpness K25 / K64 mask in the Masking panel. Profile and white balance untouched.", {**SLIDE, **PRINT, **FADE, **OPTIC, **GRAIN, **GLOW, **VIGNETTE}),
   "KC Gallery Print": (GP, "Exhibition print from a Kodachrome slide: a generic gallery-print look, not one specific material. Deep but open blacks, firm mid-tones, a gentle shoulder, neutral paper white; colors as the slide apart from a slight saturation lift (a judgment). Tone curve fitted to scans of 203 museum prints (161 dye transfers, 42 Cibachromes), so it includes how museums photograph prints. Ilford's published figures for Ilfochrome point to a print closer to the slide than this. Print layer.",
       layer(PRINT, ToneCurveName2012="Custom", _curve=[(0, 11), (16, 16), (32, 28), (64, 54), (96, 89), (128, 133), (160, 174), (192, 204), (224, 225), (240, 240), (255, 249)],
             Saturation="+5")),
@@ -396,19 +402,27 @@ def fill_flash_xmp(name, grp, desc, key):
     ET.fromstring(t); return t
 
 # 1.40 (2026-12-12): KC Film Sharpness - see the docstring. FS_SHARP = the mask's Sharpness / 100 (Lightroom stores -51 as -0.51).
-FS_NAME, FS_KEY, FS_SHARP = "KC Film Sharpness", "KC Film Sharpness fs 1.0", -0.51
-FS_DESC = ("Kodachrome's sharpness on a 35 mm frame, from Kodak's MTF data for Kodachrome 25 and 64: removes Lightroom's digital "
-           "sharpening and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51). Made for "
-           "files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to "
-           "about 16 MP and -52 for about 42 MP (Masking panel). No sharpness data exist for earlier Kodachrome. Optional - the "
-           "profiles look right without it. The K25 / K64 slide recipes include the same mask; applying it again does not add a "
-           "second one. To remove it, delete the Film sharpness mask in the Masking panel.")
-def film_sharpness_xmp(name, grp, desc):
+FS_KEY, FS_SHARP = "KC Film Sharpness fs 1.0", -0.51   # FS_KEY: the mask's sync IDs and K64's preset UUID (1.40's KC Film Sharpness)
+FS_TEXTURE = {"25": "+35", "64": "+7"}                 # 1.44: each film's Texture with the mask (= make_recipes FS_TEXTURE)
+FS_LIFT = {"25": "about 26-38 %", "64": "about 13-22 %"}
+def FS_DESC(film):
+    return (f"Kodachrome {film}'s sharpness on a 35 mm frame, from Kodak's MTF data (E-55): removes Lightroom's digital sharpening "
+            f"and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51), and sets Texture "
+            f"{FS_TEXTURE[film]} for the film's lift in medium detail ({FS_LIFT[film]} above a digital file, from development edge effects). "
+            "Made for files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files "
+            "up to about 16 MP and -52 for about 42 MP (Masking panel). Texture is set, not added - it replaces your Texture. No "
+            "sharpness data exist for earlier Kodachrome. Optional - the profiles look right without it. The K25 / K64 slide recipes "
+            "and the other film's preset use the same mask; applying another does not add a second one. To remove it, delete the "
+            "Film sharpness mask in the Masking panel.")
+FS_PRESETS = {"25": "KC Film Sharpness K25", "64": "KC Film Sharpness K64"}
+def film_sharpness_xmp(name, grp, desc, texture=None, ukey=""):
     """The Lightroom-saved grain-mask template with grain removed, the mask over every tone (LumRange 0-1), LocalSharpness
     FS_SHARP, LocalGrain 0, the correction named "Film sharpness" and fixed IDs (each replacement must match exactly once)."""
     t = (Path(__file__).parent / "data/lrc_grain_mask_template.xmp").read_text(encoding="utf-8")
     h = lambda k: hashlib.md5((FS_KEY + k).encode()).hexdigest().upper()
-    t = _re.sub(r'crs:UUID="[0-9A-F]{32}"', f'crs:UUID="{h("u")}"', t, count=1)
+    t = _re.sub(r'crs:UUID="[0-9A-F]{32}"', f'crs:UUID="{h("u" + ukey)}"', t, count=1)   # 1.44: ukey "" = 1.40's ID (K64)
+    if texture is not None:   # 1.44: the film's Texture, a global setting beside the mask
+        a = '   crs:ProcessVersion="15.4"\n'; assert t.count(a) == 1; t = t.replace(a, a + f'   crs:Texture="{texture}"\n')
     for a, b in [('   crs:GrainAmount="21"\n   crs:GrainSize="14"\n   crs:GrainFrequency="50"\n   crs:PostCropVignetteAmount="0"\n', ''),
                  ('   crs:OverrideLookVignette="False"\n', ''),
                  ('<rdf:li xml:lang="x-default">Grain Mask Test</rdf:li>', f'<rdf:li xml:lang="x-default">{name}</rdf:li>'),
@@ -425,10 +439,12 @@ def film_sharpness_xmp(name, grp, desc):
     ET.fromstring(t); return t
 def film_sharpness_correction():
     """The mask's correction (<rdf:li> ... </rdf:li> inside MaskGroupBasedCorrections) - the recipes insert this exact text."""
-    m = _re.search(r"<crs:MaskGroupBasedCorrections>\n    <rdf:Seq>\n(     <rdf:li>.*?\n     </rdf:li>)\n    </rdf:Seq>", film_sharpness_xmp(FS_NAME, G, FS_DESC), _re.S)
+    m = _re.search(r"<crs:MaskGroupBasedCorrections>\n    <rdf:Seq>\n(     <rdf:li>.*?\n     </rdf:li>)\n    </rdf:Seq>", film_sharpness_xmp(FS_PRESETS["64"], G, FS_DESC("64")), _re.S)
     return m.group(1)
 if __name__ != "recipes":   # make_recipes.py execs this file's preset loop and everything after it (as __name__ "recipes")
     (out / "KC_Fill_Flash.xmp").write_text(fill_flash_xmp("KC Fill Flash", G, FILL_DESC, "KC Fill Flash"), encoding="utf-8", newline="\n")
     print("template-built KC Fill Flash")
-    (out / "KC_Film_Sharpness.xmp").write_text(film_sharpness_xmp(FS_NAME, G, FS_DESC), encoding="utf-8", newline="\n")   # 1.40
-    print("template-built KC Film Sharpness")
+    for _f, _n in FS_PRESETS.items():   # 1.44: one per film (1.40-1.43: KC Film Sharpness, mask only)
+        (out / f"{_n.replace(' ', '_')}.xmp").write_text(film_sharpness_xmp(_n, G, FS_DESC(_f), FS_TEXTURE[_f], "" if _f == "64" else " K25"),
+                                                        encoding="utf-8", newline="\n")
+        print("template-built", _n)

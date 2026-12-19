@@ -52,6 +52,11 @@ Seat (0.2): a theater audience saw the print smaller than a full-screen view, so
   Texture -30: 12 MP -53, 14.6 MP -53, 24 MP -55, 42 MP -59 (python fit_film_sharpness.py --seat 4).
 
 Revision history
+  0.3  2026-12-19  K25's MTF read from data/k25_mtf_as_fitted_2.2.csv - the curve TC 2.2 was fitted on - instead of
+                   kodachrome/data/kodachrome_e55.json, which Kodachrome 2.6 corrects (its MTF was about 20 % low). Results
+                   unchanged. On the corrected curve the 4-width fit at Texture -30 would be -52 / -53 / -54 / -57 (12 /
+                   14.6 / 24 / 42 MP; shipped -53 / -53 / -55 / -59): refit pending, Mark's call (2026-12-19: "start with
+                   kc 2.6"). 0.2 kept as old/fit_film_sharpness_0.2.py.
   0.2  2026-12-15  --seat N (screen widths) prints the best mask per file size at Texture -30 and free; 0.1's printed
                    results unchanged without --seat (0.1 kept as old/fit_film_sharpness_0.1.py).
   0.1  2026-12-15  first version (TC Film Sharpness candidate; Mark: "yes" to fitting from the 1949 table). The
@@ -76,7 +81,8 @@ ROWS = [r for r in csv.DictReader(l for l in open(os.path.join(TC, "data", "tech
                                   if not l.startswith("#"))]
 RP = {(r["material"], r["record"]): {k: float(r[k]) for k in MOD} for r in ROWS}
 
-k25 = json.load(open(os.path.join(REPO, "kodachrome", "data", "kodachrome_e55.json")))["films"]["25"]
+_k = [l.split(",") for l in open(os.path.join(TC, "data", "k25_mtf_as_fitted_2.2.csv")) if l[0].isdigit()]   # 0.3: pinned
+k25 = {"mtf_cycles_mm": [float(a) for a, b in _k], "mtf_percent": [float(b) for a, b in _k]}                # (revision history)
 KF = np.array([f for f, m in zip(k25["mtf_cycles_mm"], k25["mtf_percent"]) if m is not None], float)
 KM = np.array([m for m in k25["mtf_percent"] if m is not None], float) / 100
 

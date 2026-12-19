@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.5.1 (December 16, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.6 (December 19, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -8,7 +8,7 @@ CONTENTS
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
- Presets\   "Kodachrome (KC)" (7): KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness,
+ Presets\   "Kodachrome (KC)" (8): KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness K25 and K64,
             KC Projector Fading 20 min, KC Fill Flash, KC Reset All
             "Kodachrome Prints (KC)" (5): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Edge Burn,
             KC Reset Print
@@ -18,6 +18,27 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 2.5.1
+ * KC Film Sharpness is now two presets, KC Film Sharpness K25 and KC Film Sharpness K64. Both keep the same mask
+   (Sharpness -51) and now also set Texture for the film: +35 for Kodachrome 25, +7 for Kodachrome 64. Texture is set,
+   not added - it replaces your Texture. The mask advice for other file sizes (-50 up to about 16 MP, -52 for about
+   42 MP) is unchanged.
+ * CHANGED KC 1974-2010 K25 Slide and K64 Slide: Texture +35 (K25) and +7 (K64), were +8 / -10. Kodak's sharpness
+   (MTF) curves had been misread: every value came out about 20 % low. Read correctly they agree with Kodak's 1977
+   data sheets and show both films lifting medium detail - the size of small objects in a 24 MP file - through
+   development edge effects, Kodachrome 25 by about 26-38 %, Kodachrome 64 by about 13-22 %. Texture restores that
+   lift. The sharpness mask itself is unchanged: the corrected curves confirm it.
+ * Guide 1.69: the Sharpness paragraph, the presets table and the K25 / K64 recipe rows. Descriptions end
+   "Version 2.6." Profiles, LUTs and every other preset and recipe setting unchanged.
+
+UPGRADING FROM 2.5.1
+ 1. In Lightroom's Presets panel, right-click KC Film Sharpness and choose Delete (KC Film Sharpness K64 has the same
+    internal ID, but a different name and file).
+ 2. Import every file in Presets\ and Recipes\ again (replace when asked) and replace the guide. Profiles and LUTs:
+    nothing to do. Photos already edited keep their settings; apply a recipe or preset again to get the new Texture.
+ FROM 2.5: also follow the 2.5.1 steps below.
+
+---- Release 2.5.1 notes ----
 CHANGED SINCE 2.5
  * Guide 1.68: its first page now says the right release (2.5 said "Release 2.4"). Text otherwise unchanged.
  * Descriptions end "Version 2.5.1." Profiles, LUTs and every preset and recipe setting unchanged.
