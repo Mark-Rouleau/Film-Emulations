@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository only (2026-12-20, no release)
+- Wording (Mark, 2026-12-20: use "Technicolor" more prominently - "repository only change for now"): the top-level
+  README's film table row, "How it was made" and install bullets and folder layout line now say "Technicolor (TC)";
+  tc/README.md's title and opening say what the TC profiles emulate in plain words. Descriptive use only, under the
+  existing trademark notice (README, LICENSING.md); product, profile and preset names unchanged. No shipped file changed;
+  the release files get the same wording at the next TC release.
+
 ## 2.3 - 2026-12-19
 - **TC Film Sharpness** refitted (Mark, 2026-12-19: "update technicolor with the new sharpening values"): its yardstick,
   Kodachrome 25's MTF (kodachrome/data/kodachrome_e55.json, read by tools/fit_film_sharpness.py), was about 20 % low

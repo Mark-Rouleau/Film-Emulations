@@ -1,4 +1,7 @@
-# TC - three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.3
+# TC - Technicolor three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.3
+
+Profiles that emulate the look of a Technicolor print - the three-strip dye-transfer process of the 1930s-50s - for
+Lightroom and Camera Raw. "TC" is the short name the profiles and presets carry in Lightroom.
 
 Version 2.3 (December 19, 2026; TC Film Sharpness refitted): two Look profiles, TC-Print and TC-Theater, modeled on the three-strip Technicolor dye-transfer process
 (No. IV, 1932-1955), their LUTs, three presets (TC Fill Flash, 2.1; TC Film Sharpness and TC Grain 35mm, 2.2), two one-click recipes (TC Print 35mm and TC Theater 35mm, 2.2) and a guide (TC_for_Lightroom_Guide.pdf, make_guide.py).
