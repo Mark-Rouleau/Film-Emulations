@@ -1,0 +1,17 @@
+# Kodak E-77 (December 1977), DS-14, KODAK EKTACHROME 64 Professional Film (Daylight), EPR: Modulation Transfer Curve (exposure daylight, process E-6, densitometry visual)
+# pixel-traced (tools/trace_e77_mtf.py 0.1) from a ~150 dpi scan, E-77_38.jpg: gridlines matched by spacing, 156.1 / 155.8 px per decade, tilt -0.0084 px/row / +0.0066 px/col, residuals 0.37 / 0.21 px; top frame (labeled 150) reads 144 % and is not used; curve 1.0-74.8 c/mm, 7 outlier points dropped
+# response %, one curve; a log-log line over +-0.05 decade at each frequency; 10 c/mm (curve on a gridline) a quadratic over a wider window
+cycles_per_mm,response_percent
+1.5,110.6
+2,110.2
+3,109.7
+5,108.7
+7,106.2
+10,98.9
+15,83.4
+20,67.3
+30,44.6
+40,30.9
+50,21.8
+60,16.5
+70,13.0

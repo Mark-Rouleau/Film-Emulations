@@ -1,0 +1,14 @@
+# Kodak E-77 (December 1977), DS-29, KODACHROME 64 Film (Daylight), KR: Modulation Transfer Curve (illuminant daylight, process K-14)
+# pixel-traced (tools/trace_e77_mtf.py 0.1) from a ~150 dpi scan, E-77_53.jpg: gridlines matched by spacing, 153.6 / 153.6 px per decade, tilt -0.0030 px/row / +0.0017 px/col, residuals 0.28 / 0.22 px; top frame (labeled 150) reads 150 % and is not used; curve 1.7-69.7 c/mm, 9 outlier points dropped
+# response %, one curve; a log-log line over +-0.05 decade at each frequency
+cycles_per_mm,response_percent
+2,104.5
+3,107.9
+5,111.3
+7,113.2
+10,113.3
+15,105.2
+30,64.1
+40,43.4
+50,28.9
+60,19.1

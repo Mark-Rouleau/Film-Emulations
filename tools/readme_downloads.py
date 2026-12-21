@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""readme_downloads.py 1.0 (2026-12-16) - the top-level README's download links point at each film's current release.
+"""readme_downloads.py 1.1 (2026-12-21) - the top-level README's download links point at each film's current release.
 
-  python tools/readme_downloads.py [FILM ...]     (FILM: tmax100, kodachrome, gold200, tc; default all four)
+  python tools/readme_downloads.py [FILM ...]     (FILM: tmax100, kodachrome, gold200, tc, ektachrome; default all five)
   python tools/readme_downloads.py --selftest
 
 Mark (2026-12-16): one-click downloads from the README's film table ("option 1"), in place of an all-films bundle. Each
@@ -13,6 +13,8 @@ catch it going stale. For each film this checks, offline: the row's version is t
 below), and the row holds exactly one download link, to that version's tag and zip. It cannot check that the release
 exists - Mark creates releases after the commit, and the link is right as soon as he does. Each film's check runs it
 for its own row.
+1.1 (2026-12-21): Ektachrome added (ektachrome/build.py VERSION, tag ektachrome-v<version>, Ektachrome_for_Lightroom_<version>.zip);
+nothing else changed. 1.0 kept as tools/old/readme_downloads_1_0.py.
 """
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
@@ -23,6 +25,7 @@ FILMS = {
     "kodachrome": ("kodachrome/src/make_presets.py", "RELEASE", "kodachrome", "Kodachrome_for_Lightroom"),
     "gold200":    ("gold200/build.py",             "VERSION", "gold200",    "Gold200_for_Lightroom"),
     "tc":         ("tc/build.py",                  "VERSION", "tc",         "TC_for_Lightroom"),
+    "ektachrome": ("ektachrome/build.py",          "VERSION", "ektachrome", "Ektachrome_for_Lightroom"),
 }
 LINK = re.compile(re.escape(BASE) + r"[^)\s]*")
 

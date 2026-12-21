@@ -1,0 +1,73 @@
+# Ektachrome for Lightroom - changelog
+
+## 1.0 (2026-12-21) - first release
+- E64 Slide: a fresh KODAK EKTACHROME 64 slide (1977, first E-6 generation) from Kodak's published data, with the film's
+  own slight cool cast (at the size of Kodak's advice for bluish slides) and dark blues fitted to identified E64 slides.
+- Presets: E64 Film Sharpness, E64 Grain 35mm, E64 Magazine Print, E64 Fill Flash. Recipes: E64 Slide 35mm, E64 Magazine
+  Print 35mm. LUTs in sRGB, Display P3 and ProPhoto. Guide (4 pages).
+- The test builds 0.1-0.8 below are the record of how it got here.
+- Repository: tools/tracing/ holds the working scripts that traced Kodak's data sheets (record; Kodak's documents not
+  included); the top-level README links this release's zip (tools/readme_downloads.py 1.1).
+
+## 0.8 (2026-12-21) - test build, not released
+- This changelog written in the first person, like the guide (earlier entries quoted my decisions in the third person).
+  Everything else: version stamp only.
+
+## 0.7 (2026-12-21) - test build, not released
+- Guide 1.1: written in the first person ("My choice" for the tone anchor; also README.md); the questions about
+  the slight cast and about E64 versus E100 removed. Everything else: version stamp only.
+
+## 0.6 (2026-12-21) - test build, not released
+- New guide, Ektachrome_for_Lightroom_Guide.pdf (make_guide.py 1.0; layout as TC's and Gold 200's): quick start with the
+  white-balance advice for the cast, the profile, presets, recipes, LUTs, installing, tips and limits, questions; how the
+  profile was made, choices, what was tried, sources. Rebuilt byte for byte by check.py.
+- Profile, LUTs, presets and recipes: version stamp only.
+
+## 0.5 (2026-12-21) - test build, not released
+- Recipes, as for the other films, group
+  "Ektachrome Recipes": E64 Slide 35mm (E64 Slide + E64 Film Sharpness + E64 Grain 35mm) and E64 Magazine Print 35mm
+  (the same + E64 Magazine Print). New recipes.py 0.1 (TC's method): written from the shipped presets and profile and
+  checked against them; same mask IDs as the presets; no Amount slider; no fill flash (per photo).
+- Profile, LUTs and presets: version stamp only.
+
+## 0.4 (2026-12-21) - test build, not released
+- New preset E64 Magazine Print (named generically): the slide as a magazine
+  printed it, offset on coated paper, fitted to the FOGRA39 characterization data (ISO 12647-2; Fogra's TVI table
+  reproduced): black lifted to the page's darkest (density 1.96, black point compensation) as a point curve; red / orange
+  Saturation -8 / -11 for the colors the inks cannot reach. New tools/fit_magazine_print.py (the data file is not included).
+- Push processing looked at: Kodak's 1977 data book gives only first-developer times ("a compromise in quality"; for
+  EKTACHROME 64 "in an emergency") - no curves, so no pushed variant.
+- E64 Slide, LUTs and the other presets: version stamp only.
+
+## 0.3 (2026-12-20) - test build, not released
+- E64 Slide: the cast reduced and dark blues corrected (src/ekta_model.py 0.4). On 0.2 the image looked very cool
+  even when properly white-balanced, and skin was pale. Measured: the same chain gives E100 (Kodak: "neutral color
+  balance") and Kodachrome 25 / 64 a cool cast too, so the profile now keeps EKTACHROME 64's cast relative to theirs
+  (tools/reference_cast.py, data/reference_gray_cast.csv), sized to Kodak's 1977 CC05Y advice for bluish slides (middle
+  gray Oklab chroma 3.37 -> about 0.9 x100, cyan-blue). Dark blues: -11.1 deg hue, fading in with darkness, fitted to two
+  identified EKTACHROME 64 scans. Same name and UUID: photos using E64 Slide update.
+- check.py 0.3: the step off black has a recorded ceiling of 4.6 for E64 Slide (4.58; was 4.43): with less cast the
+  film data's dark-red lift shows a little more (recorded rather than corrected: there is nothing to fit a correction to).
+- E64 Film Sharpness, E64 Grain 35mm, E64 Fill Flash: version stamp only. LUTs rebuilt from the new profile.
+
+## 0.2 (2026-12-20) - test build, not released
+- New preset E64 Film Sharpness: Kodak's sharpness data for EKTACHROME 64 (E-77, DS-14 MTF curve) fitted with
+  Kodachrome's method - a mask over every tone with Sharpness -51 (removes Lightroom's digital sharpening, softens the
+  finest detail slightly) and Texture -7. The curve is put on the footing of Kodak's later E-55 sheet, to which
+  Kodachrome 64's preset (+7) was fitted, so the two films compare on one scale (my choice; -10 on the 1977
+  curve as drawn). Per-size advice: mask -50 up to about 16 MP, -52 for about 42 MP.
+- New data: data/ektachrome64_1977_mtf.csv and data/kodachrome64_1977_mtf.csv, traced by tools/trace_e77_mtf.py 0.1
+  (gridlines given values by their spacing, never by labels: E-55's K25 trace was once calibrated on a misplaced "150";
+  on DS-14 the top frame reads 144 %). Checked on E-77's Kodachrome 25 / 64 charts against the corrected E-55 curves:
+  0.96 / 0.955 of them, matching at 50 c/mm. New tools/fit_film_sharpness.py 0.1.
+- Profile, LUTs, E64 Fill Flash and E64 Grain 35mm: version stamp only.
+
+## 0.1 (2026-12-20) - test build, not released
+- First version. Profile "E64 Slide": a fresh, unfaded KODAK EKTACHROME 64 slide (first E-6 generation) from Kodak's 1977
+  data (E-77, DS-14): spectral sensitivities, characteristic curves and dyes through the slide model of src/ekta_model.py
+  0.2 (Kodachrome K25 / K64's reversal chain on Gold 200's methods). Middle gray at Kodak's speed point for an average
+  metered scene (my choice). The film's own cool, cyan-blue gray cast kept; white stays white, black stays black. Wide color (ProPhoto table). No corrections.
+- LUTs: sRGB (33), Display P3 (33), ProPhoto (65).
+- Presets: E64 Fill Flash; E64 Grain 35mm (Kodachrome's grain method scaled by Kodak's rms granularity, 12 vs 10).
+- Data: traces of E-77 DS-14 (raster scan; speed from the traced curves 64.2, box 64; normalized dyes' visual density
+  0.998 at D50, Kodak: 1.0) and of E-4000 (E100, vector paths; speed 99.0, box 100; visual density 1.006).
