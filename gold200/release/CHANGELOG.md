@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4 - 2026-12-23
+- **Gold 200 Lab Print: corrected reds.** The step from camera color to film exposure had learned reds from idealized spectra and gave
+  real reds 0.2-0.5 stop too much on the film's red-sensitive layer, since 0.10.0. Dark reds printed too strong and too orange. The reds are now
+  fitted to 649 measured paint chips (tools/fit_red_map.py 1.0; Munsell reflectances from github.com/OwlMightyCh/film-scan-calibration, CC BY 4.0).
+  Median print error in reds on sets not used in the fit: 2.46 -> 1.72 (Academy) and 2.71 -> 1.64 (matt Munsell chips), Oklab x100. On six test photos 0-12 % of the
+  picture changes visibly. Grays and tone are identical, colors other than reds and their neighbors are as in 1.3. Same name and internal ID.
+- The warm, bright and warm-bright profiles are no longer included (Mark: "anyone who wants that look can adjust the temp or exposure sliders"). With the new
+  reds the bright ones would miss the all-hue smoothness limit (10.65 against 10). Keep 1.3's files for photos edited with them.
+- Presets: settings, masks and IDs unchanged; the grain descriptions no longer mention the dropped versions. Recipes: same parts, with the corrected profile.
+- model.py 1.10 (film_map="reds"; off by default, so other films that use this model do not change), build.py, check.py, presets.py 1.11,
+  recipes.py 1.1, guide 1.6 (6 pages). Earlier versions are in old/. check.py: grays as in 1.3, other colors as in 1.3, the accepted test table.
+
 ## Repository only (2026-12-16, no release)
 - check.py: a name sweep - no third-party product names in this folder (text files, XMP text outside encoded tables, the
   guide's text), the top-level README / LICENSING.md and tools/ - by the shared ../tools/name_sweep.py 1.0, which holds

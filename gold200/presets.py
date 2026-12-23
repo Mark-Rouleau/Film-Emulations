@@ -107,6 +107,8 @@ Revision history
                    tools/fit_film_sharpness.py 1.1 --120-aa); the fill-flash mask is named "Fill flash" (sentence case, as
                    every other mask). Global-setting presets share one writer, global_xmp (film_sharpness_xmp kept). presets()
                    now returns the grain presets only. Kept as old/presets_1.9.py.
+  1.11 2026-12-23  (Gold 200 1.4) grain descriptions: the warm and bright profiles are gone. Settings, masks and IDs
+                   unchanged. Kept as old/presets_1.10.py.
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -236,7 +238,7 @@ def presets():
                 mid = THRESHOLD * f * k
                 base, local = design(mid, paper)
                 assert round(mid) <= 100, (fmt, tier, mid)
-                use = "" if paper == "endura" else " For every Gold 200 Lab Print profile (warm and bright too)."
+                use = "" if paper == "endura" else " For Gold 200 Lab Print."
                 desc = (f"Gold 200 grain, {label} negative, for any file size (Amount {mid:.0f} at middle gray, Size {SIZE}; 12 to 42 MP files "
                         f"differ by under 10 %, less than a visible step).{use} Strength from "
                         f"Kodak's Print Grain Index for Gold 200 (E-7022) at a full-screen view (like a "

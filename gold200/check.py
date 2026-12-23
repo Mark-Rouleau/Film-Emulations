@@ -54,6 +54,10 @@ Revision history
   1.3 2026-12-13  Recipes/ rebuilt and compared; recipes.py verify: each of the three recipes = its profile (embedded as a
                      Look) + its grain preset with the same masks and IDs + its film sharpness settings, no Amount slider;
                      the guide names them. Kept 1.2 as old/check_1.2.py.
+  1.4 2026-12-23  one profile (the warm and bright versions are dropped). New: the reds (model.py 1.10, film_map="reds"):
+                     without film_map the model still equals 1.6; grays unchanged from 1.3; colors other than reds move by
+                     under 1 Oklab unit (x100); the shipped table = the test profile Mark accepted (tests/accepted_1.4.csv).
+                     Kept 1.3 as old/check_1.3.py.
   0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
                      ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
                      median 0.021, p99 0.068).
@@ -137,7 +141,9 @@ for p in sorted((ROOT / "data").glob("*.csv")):
            or (p.name == "gold200_standin_dyes.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:5]))
                and "vision3_250d_dyes.csv" in full)
            or (p.name == "gold200_layer_dye_amounts.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:6]))
-               and "ANSI/ISO 5-3-1995" in full))
+               and "ANSI/ISO 5-3-1995" in full)
+           or (p.name == "film_exposure_map_reds.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:5]))
+               and "CC BY 4.0" in full))                                                                 # 1.4
     ok(src, f"data/{p.name}: source in header")
 c = MD.read_csv("gold200_characteristic.csv"); x = c["log_exposure_lux_s"]
 H = {}
@@ -493,14 +499,23 @@ ok((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0].endswith(f"-
    f"README.md title names v{B.VERSION}")   # 0.9.0: the 0.8.0 title still said v0.7.0
 import uuid as _uuid
 ok(all(f"Version {B.VERSION}." in x for x in XMP.values()), "profile descriptions carry the version")
-ok(sorted(B.PROFILES) == ["Gold200_EDGE", "Gold200_EDGE_Bright", "Gold200_EDGE_Warm", "Gold200_EDGE_Warm_Bright"]
-   and not any("Endura" in p.name for p in REL.rglob("*") if p.is_file()),
-   "0.13.0: EDGE print, warm, bright and warm bright only; no Endura profile, LUT or preset shipped")
-for _st, _nm in (("Gold200_EDGE_Bright", "Gold 200 Lab Print, bright"), ("Gold200_EDGE_Warm_Bright", "Gold 200 Lab Print, warm, bright")):
-    ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:" + _st).hex.upper()}"' in XMP[_st] and
-       f"<rdf:li xml:lang=\"x-default\">{_nm}</rdf:li>" in XMP[_st], f"profile named {_nm}, its own UUID")
-ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE_Warm").hex.upper()}"' in XMP["Gold200_EDGE_Warm"] and
-   "<rdf:li xml:lang=\"x-default\">Gold 200 Lab Print, warm</rdf:li>" in XMP["Gold200_EDGE_Warm"], "profile named Gold 200 Lab Print, warm, its own UUID")
+ok(list(B.PROFILES) == ["Gold200_EDGE"] and not any(re.search("Endura|Warm|Bright", p.name) for p in REL.rglob("*") if p.is_file()),
+   "1.4: Gold 200 Lab Print only; no warm, bright or Endura file shipped")
+# 1.4: the reds
+_new = PMODELS["Gold200_EDGE"]; _old = MD.GoldPrint("edge"); _g = np.repeat(np.linspace(0, 1, 256)[:, None], 3, 1)
+_d = float(np.abs(_new(_g) - _old(_g)).max()); ok(_d < 1e-6, f"1.4: gray scale identical to 1.3 (largest difference {_d:.1e})")
+_lms = np.linalg.inv(B.BRADFORD_D65_D50) @ _PP                       # Oklab with ProPhoto's white adapted, so grays have no hue
+def _okn(lin): return _okpp(lin @ (np.linalg.inv(_PP) @ _lms).T)
+_i = _okn(MD.srgb_decode(_X)); _h = np.degrees(np.arctan2(_i[:, 2], _i[:, 1])) % 360; _c = np.hypot(_i[:, 1], _i[:, 2])
+_s = MD.srgb_decode(_X) @ np.linalg.inv(B.TO_PROPHOTO["sRGB"]).T; _in = np.all((_s > -1e-6) & (_s < 1 + 1e-6), axis=1)
+_e = np.linalg.norm(_okn(MD.srgb_decode(_new(_X))) - _okn(MD.srgb_decode(_old(_X))), axis=1)
+_far = _in & (_c > 2) & (_h > 60) & (_h < 300)
+ok(_far.sum() > 1000 and float(_e[_far].max()) < 1, f"1.4: greens, cyans, blues and yellows as in 1.3 (largest change {_e[_far].max():.2f} Oklab x100, {_far.sum()} colors)")
+_red = _in & (_c > 8) & ((_h < 25) | (_h > 345)); _cc = lambda m: np.median(np.hypot(*_okn(MD.srgb_decode(m(_X[_red]))).T[1:]))
+ok(_cc(_new) < _cc(_old), f"1.4: reds calmer than in 1.3 (median saturation x{_cc(_new) / _cc(_old):.2f})")
+_a = np.loadtxt(ROOT / "tests" / "accepted_1.4.csv", delimiter=",", comments="#", skiprows=2, dtype=int); _t = np.array(table_of(XMP["Gold200_EDGE"])["samples"], int).reshape(33, 33, 33, 3)
+_d = int(np.abs(_t[_a[:, 0], _a[:, 1], _a[:, 2]] - _a[:, 3:]).max()); ok(len(_a) == 729 and _d <= 1, f"1.4: table = the accepted test profile (largest difference {_d} of 65535, 729 nodes)")
+ok("CC BY-NC 4.0" in XMP["Gold200_EDGE"] and "BY-SA" not in XMP["Gold200_EDGE"] and "film-scan-calibration" in XMP["Gold200_EDGE"], "1.4: license CC BY-NC 4.0, paint-chip credit in the profile")
 ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE").hex.upper()}"' in XMP["Gold200_EDGE"] and
    "<rdf:li xml:lang=\"x-default\">Gold 200 Lab Print</rdf:li>" in XMP["Gold200_EDGE"], "profile named Gold 200 Lab Print, UUID kept from 0.7.0 (Gold 200 + EDGE)")
 

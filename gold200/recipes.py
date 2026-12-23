@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""recipes.py 1.0 (2026-12-13, Gold 200 1.3) - one-click recipes: profile + grain + film sharpness.
+"""recipes.py 1.1 (2026-12-23, Gold 200 1.4; 1.0 2026-12-13) - one-click recipes: profile + grain + film sharpness.
 
 Mark, 2026-12-13: recipes "as a one-click convenience" (T-MAX and Gold 200; TC has nothing to bundle). Three recipes,
 group "Gold 200 Recipes", one per negative format and camera type where the presets differ:
@@ -13,8 +13,8 @@ same builder as tmax100/recipes.py 1.0: the grain preset's text kept (grain sett
 same correction and mask IDs, so applying the grain preset on top uses the same IDs; Kodachrome 2.3 found that shared IDs
 do not stack, still to be confirmed in Lightroom for grain masks), the film sharpness settings (Texture, Sharpening
 Amount / Radius / Detail), and the profile embedded as a Look the way Lightroom saves one (UUID, name, group, settings and
-table unchanged). For the warm or bright print, switch the profile after applying (grain and sharpness do not depend on
-it). No edge burn or fill flash (taste, per photo). No Amount slider (it would scale profile, grain and sharpening
+table unchanged). 1.1: the description no longer mentions the warm and bright
+prints (dropped in 1.4); 1.0 kept as old/recipes_1.0.py. No edge burn or fill flash (taste, per photo). No Amount slider (it would scale profile, grain and sharpening
 together). verify() checks every recipe against its parts.
 """
 import hashlib, os, re
@@ -101,8 +101,7 @@ def recipes(version, rel=REL):
     for name, (g, s, words) in RECIPES.items():
         gname = alt(read("Presets", g), "Name")
         sname = alt(read("Presets", s), "Name")
-        desc = (f"Recipe: {pname} + {gname} + {sname}, in one click - for {words}. For the warm or bright print, switch the "
-                f"profile afterwards (grain and sharpness stay right). Replaces your Grain, Texture and Sharpening Amount, Radius "
+        desc = (f"Recipe: {pname} + {gname} + {sname}, in one click - for {words}. Replaces your Grain, Texture and Sharpening Amount, Radius "
                 f"and Detail and adds the two grain masks (the same masks as {gname}). No edge burn or fill flash: add them if "
                 f"wanted. G200 Reset undoes the settings; delete the grain masks in the Masking panel. Version {version}.")
         out[name] = (name.replace(" ", "_") + ".xmp", g, s, PROFILE, desc)

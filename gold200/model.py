@@ -153,11 +153,17 @@ Revision history
                    while the others stay near +4, so a near-white sky (Lightroom 0.95, 0.97, 1.0) prints as cyan
                    (Oklab L 80, C 23; "chart": L 99, C 4). The all-hue smoothness check had flagged it (17.9, limit 10).
                    With "chart" the model equals 1.8 / 1.6 exactly; "ramp" stays available for research.
+                   Kept as old/model_1.9.py.
+  1.10 2026-12-23  (Gold 200 1.4) GoldPrint(..., film_map="reds"): step 2 with the reds refitted to measured paint chips
+                   (data/film_exposure_map_reds.csv, tools/fit_red_map.py). 1.5-1.9 learned reds from idealized spectra
+                   and gave real reds 0.2-0.5 stop too much on the red-sensitive layer; dark reds printed too strong and
+                   too orange. Off by default: without film_map the model equals 1.9 exactly, and local_film_map, which
+                   the TC profiles use, is unchanged.
 """
 import os
 import numpy as np
 
-__version__ = "1.9"
+__version__ = "1.10"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 WL = np.arange(380, 731, 5, dtype=float)
@@ -392,12 +398,23 @@ def local_film_map(film_sens):
     return _LOCAL[key]
 
 
+_FITTED = {}
+def fitted_film_map(name):
+    """1.10: a stored camera -> film map (data/film_exposure_map_<name>.csv) on local_film_map's grid."""
+    if name not in _FITTED:
+        T = np.loadtxt(os.path.join(DATA, f"film_exposure_map_{name}.csv"), delimiter=",", comments="#",
+                       skiprows=6).reshape(LOCAL_GRID, LOCAL_GRID, 3)
+        _FITTED[name] = {"T": T, "corr": (1 / 3) / bilinear(np.linspace(-0.1, 1.0, LOCAL_GRID), T, np.full((1, 2), 1 / 3))[0]}
+    return _FITTED[name]
+
+
 # ---------------------------------------------------------------- the model
 class GoldPrint:
-    def __init__(self, paper="endura", warm_cc=0.0, exposure_ev=0.0, film_ev=0.0):
+    def __init__(self, paper="endura", warm_cc=0.0, exposure_ev=0.0, film_ev=0.0, film_map=None):
         if paper not in PAPERS:
             raise ValueError(f"unknown paper {paper!r}; one of {sorted(PAPERS)}")
         self.paper = paper
+        self.film_map = None if film_map is None else fitted_film_map(film_map)   # 1.10: "reds"
         self.film_ev = float(film_ev)                   # 1.9: film overexposed this many stops, printer corrected
         self.href = LOGH_REF + self.film_ev * np.log10(2.0)     # 18% gray's log exposure on the film
         # step 2: film exposure - chromaticity polynomial (1.1); the 3x3 matrix of 1.0 is kept for reports
@@ -508,6 +525,8 @@ class GoldPrint:
         rgb = np.maximum(np.asarray(scene_rgb, float), 0)
         s = rgb.sum(-1, keepdims=True); c = rgb / np.maximum(s, 1e-12)
         L = local_film_map(self.film_sens)
+        if self.film_map is not None:                   # 1.10: refitted reds, same grid and hull
+            L = dict(L, T=self.film_map["T"], corr=self.film_map["corr"])
         c2 = hull_project(c[..., :2].reshape(-1, 2), L["hull"])
         return s * (bilinear(L["ax"], L["T"], c2) * L["corr"]).reshape(c.shape)
 

@@ -6,7 +6,7 @@
                                                                     color the print model makes; the paper dyes reach
                                                                     past sRGB and Display P3), from 0.13.0:
                                                                     Gold200_EDGE ("Gold 200 Lab Print"; "Gold 200 + EDGE" 0.7.0-0.12.0),
-                                                                    Gold200_EDGE_Warm ("Gold 200 Lab Print, warm");
+                                                                    0.13.0-1.3 also warm and bright versions;
                                                                     0.1.0-0.12.0 also Gold200_Endura ("Gold 200 + Endura")
                                  -> LUTs (cube)/Gold200_<Paper>.cube                        sRGB / Rec.709, 33 points
                                     LUTs (cube)/Display P3/Gold200_<Paper>_DisplayP3.cube   Display P3, 33 points
@@ -47,6 +47,11 @@ Revision history
                      presets: version stamp only.
   1.3 2026-12-13  three one-click recipes, group "Gold 200 Recipes" (recipes.py 1.0): G200 35mm, G200 120 No-AA, G200 120
                      AA; guide 1.5. Profiles, LUTs and presets: version stamp only.
+  1.4 2026-12-23  reds corrected (model.py 1.10, FILM_MAP = "reds": camera -> film step refitted to measured paint chips);
+                     only Gold 200 Lab Print is built, the warm and bright versions are dropped (Mark: "anyone who wants that
+                     look can adjust the temp or exposure sliders"; with the new reds the bright ones fail the all-hue
+                     smoothness check, 10.65 against 10); guide 1.6. Presets: grain descriptions only. Kept 1.3 as
+                     old/build_1.3.py.
   0.13.0 2026-11-29  profiles and LUTs from model.py 1.8 (0.11.0's color: Status M negative, interlayer off; EDGE table
                      identical to 0.11.0's); new "Gold 200 Lab Print, warm" (2.5 CC printer filtration, model 1.8 warm_cc);
                      Endura profile, LUTs and grain presets dropped (presets.py 1.6). PROFILES entries carry warm_cc;
@@ -77,46 +82,31 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "1.3"
+VERSION = "1.4"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")
-COPYRIGHT = "(c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0"
+COPYRIGHT = ("(c) 2026 Mark Rouleau. Profiles licensed CC BY-NC 4.0. Reds fitted with paint-chip measurements from "
+             "OwlMightyCh/film-scan-calibration, CC BY 4.0")
 GROUP = "Gold 200"
 # 0.5.0: renamed from "Gold 200 Print" / Gold200_Print (Mark, 2026-11-27); the UUID keeps the old key so Lightroom treats
 # it as the same profile (photos using it keep it).
 UUID_KEYS = {"Gold200_Endura": "Gold200_Print"}
-BRIGHT_EV = 2 / 3   # 0.13.0: "bright" profiles - the print made 2/3 stop lighter (Mark, 2026-11-30)
+FILM_MAP = "reds"    # 1.4: camera -> film step with the reds refitted to measured paint chips (model.py 1.10)
 PROFILES = {   # file stem: (display name, model paper, description, warm_cc, print_ev)   (0.13.0: warm_cc, print_ev; Endura dropped)
     "Gold200_EDGE": ("Gold 200 Lab Print", "edge",
                      "Color negative film printed on Kodak EKTACOLOR EDGE paper (the everyday paper of most photo labs and minilabs), built from Kodak's data "
                      "sheets (E-7022 film curves, spectral sensitivities; E-7020 paper curves, dye spectra): the film's "
                      "own color response, EDGE's softer, longer-scaled print contrast and its dye colors. 18% gray at "
                      "Kodak's reference exposure, printed neutral at middle gray; grays neutral throughout. Wide color "
-                     "(ProPhoto table): print colors past sRGB are kept.", 0.0, 0.0),
-    "Gold200_EDGE_Warm": ("Gold 200 Lab Print, warm", "edge",
-                          "The Gold 200 Lab Print with a lab's warming: the printer's yellow filtration reduced by "
-                          "2.5 CC (Kodak color-compensating units), as a lab warms a print with its filter pack. Grays "
-                          "carry the warm cast; a choice offered as an option, not Kodak data. Otherwise the same as "
-                          "Gold 200 Lab Print (Kodak E-7022 film, E-7020 EDGE paper). Wide color (ProPhoto table).", 2.5, 0.0),
-    "Gold200_EDGE_Bright": ("Gold 200 Lab Print, bright", "edge",
-                            "The Gold 200 Lab Print printed 2/3 stop lighter, as a lab does when asked for a lighter print: "
-                            "the paper gets more light through the same negative, so midtones and shadows lighten (middle "
-                            "gray at L* 66 instead of 50) and the highlights ease into the paper's white instead of "
-                            "clipping. The amount is a choice; the tones follow Kodak's film and EDGE paper curves "
-                            "(E-7022, E-7020). Wide color (ProPhoto table).", 0.0, BRIGHT_EV),
-    "Gold200_EDGE_Warm_Bright": ("Gold 200 Lab Print, warm, bright", "edge",
-                                 "The warm Gold 200 Lab Print (2.5 CC less yellow printer filtration) printed 2/3 stop "
-                                 "lighter: midtones and shadows lighten (middle gray at L* 66), highlights ease into the "
-                                 "paper's white. Warmth and lightness are choices; the tones follow Kodak's film and EDGE "
-                                 "paper curves (E-7022, E-7020). Wide color (ProPhoto table).", 2.5, BRIGHT_EV),
+                     "(ProPhoto table): print colors past sRGB are kept.", 0.0, 0.0),   # 1.4: warm and bright versions dropped (old/build_1.3.py)
 }
 
 
 def make_model(stem):
     """0.13.0: the model behind one profile (paper, optional warm_cc printer filtration, optional lighter print)."""
     _, paper, _, warm, ev = PROFILES[stem]
-    return MD.GoldPrint(paper, warm_cc=warm, exposure_ev=ev)
+    return MD.GoldPrint(paper, warm_cc=warm, exposure_ev=ev, film_map=FILM_MAP)
 
 
 DIV, PRIMARIES_PROPHOTO, GAMMA_SRGB, GAMUT_CLIP = 33, 2, 1, 0

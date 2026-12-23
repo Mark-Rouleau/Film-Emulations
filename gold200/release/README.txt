@@ -1,24 +1,20 @@
-Gold 200 for Lightroom - version 1.3 (December 13, 2026). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 1.4 (December 23, 2026). Inspired by Kodak Gold 200 film.
 
 CONTENTS
- Profiles\      (group "Gold 200", 4)
+ Profiles\      (group "Gold 200", 1)
                 Gold 200 Lab Print        Gold 200 negative printed on Kodak EDGE paper (the everyday paper of
                                           most photo labs), from Kodak's data sheets; wide color (ProPhoto table)
-                Gold 200 Lab Print, warm  the same print with a lab's warming (2.5 CC less yellow filtration):
-                                          optional, a lab choice, not Kodak data
-                Gold 200 Lab Print, bright         the print made 2/3 stop lighter, as a lab does when
-                Gold 200 Lab Print, warm, bright   asked for a lighter print: brighter midtones, highlights
-                                                   easing into the paper's white instead of clipping
+                NEW in 1.4: calmer, more accurate reds (fitted to measured paint chips). Everything else is as in 1.3.
+                The warm and bright versions are gone: use the Temp and Exposure sliders.
                 (Named "Gold 200 + EDGE" before 0.13.0; photos using it keep the profile.)
- Recipes\       (group "Gold 200 Recipes", 3) NEW in 1.3: one click for profile + grain + sharpness
+ Recipes\       (group "Gold 200 Recipes", 3) one click for profile + grain + sharpness
                 G200 35mm                 Lab Print + G200 Grain 35mm + G200 Film Sharpness (any camera)
                 G200 120 No-AA            Lab Print + G200 Grain 120 + G200 Film Sharpness (camera without
                                           an anti-aliasing filter)
                 G200 120 AA               Lab Print + G200 Grain 120 + G200 Film Sharpness 120 AA (camera
                                           with one)
-                For the warm or bright print, switch the profile after applying. No edge burn or fill
-                flash; no Amount slider.
- Presets\       (group "Gold 200", 7) optional, for any of the profiles
+                No edge burn or fill flash; no Amount slider.
+ Presets\       (group "Gold 200", 7) optional
                 G200 Film Sharpness       (1.1) Gold 200's crispness - Texture +30, Sharpening
                                           0 / 1.0 / 25 (Lightroom's raw default is 40). From Kodak's
                                           MTF for Gold 200 (published in Germany, 2000): the film's edge
@@ -55,7 +51,7 @@ CONTENTS
                 ("Grain midtones / highlights"); to change grain presets, delete those masks in
                 the Masking panel first.
  Gold200_for_Lightroom_Guide.pdf   the guide: which profile to use, grain, LUTs, installing, how it was made
- LUTs (cube)\   one per profile: sRGB / Rec.709 (33 points); Display P3\ (33 points);
+ LUTs (cube)\   the profile for other apps: sRGB / Rec.709 (33 points); Display P3\ (33 points);
                 ProPhoto\ (ProPhoto RGB, gamma 1.8, 65 points; fixed in 0.13.1 - reinstall these if you use them).
                 A .cube has no color-space tag: use the one that matches your document. Built on Lightroom's
                 rendering; other apps can give different results.
@@ -65,7 +61,10 @@ INSTALL (Lightroom Classic / Camera Raw)
  Copy the Profiles\ and Presets\ files into Camera Raw's Settings folder and restart Lightroom:
    Windows: %APPDATA%\Adobe\CameraRaw\Settings
    macOS:   ~/Library/Application Support/Adobe/CameraRaw/Settings
- UPGRADING: quit Lightroom and delete the earlier Gold 200 files from that folder first (Gold200_*.xmp and
+ UPGRADING FROM 1.3: the reds are corrected. Photos edited with Gold 200 Lab Print take on the new reds (same internal
+ ID). KEEP Gold200_EDGE_Warm.xmp, Gold200_EDGE_Bright.xmp and Gold200_EDGE_Warm_Bright.xmp if you edited photos with them; they are
+ no longer included. Release 1.3 stays available.
+ Otherwise: quit Lightroom and delete the earlier Gold 200 files from that folder first (Gold200_*.xmp and
  G200_*.xmp, also inside subfolders such as "Gold 200"); Lightroom can keep the old versions when you import.
  1.3 adds the Recipes folder (import it with the rest). 1.2 was built but not released; its changes are in 1.3.
  From 1.2: G200 Grain Off is now G200 Reset (same internal ID; delete G200_Grain_Off.xmp), and the fill-flash
@@ -76,11 +75,12 @@ INSTALL (Lightroom Classic / Camera Raw)
  delete those from photos before applying a new grain preset).
  Order of work: correct the exposure first with Lightroom's Exposure slider only (leave Contrast, Highlights,
  Shadows, Whites and Blacks at zero - the profile supplies the tone); then set white balance so grays are neutral;
- then pick "Gold 200 Lab Print" (or its warm or bright versions) in the Profile Browser (group "Gold 200"). The profile
+ then pick "Gold 200 Lab Print" in the Profile Browser (group "Gold 200"). The profile
  sets the look, no other settings are needed. Add a grain preset for your negative size if you want grain,
  and G200 Film Sharpness (120 on a camera with an AA filter: G200 Film Sharpness 120 AA) for the film's crispness.
 
 Kodak, Gold, Endura, Ektacolor, Edge and VISION3 are trademarks of their respective owners. This independent project is not affiliated with,
 sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of
 Adobe; the profiles are independent and not made or endorsed by Adobe.
-Copyright 2026 Mark Rouleau. Profile, presets and LUTs: CC BY-NC 4.0. Build code: MIT. See LICENSING.md.
+Copyright 2026 Mark Rouleau. Profile, presets and LUTs: CC BY-NC 4.0. Build code: MIT. Reds fitted with paint-chip measurements
+from github.com/OwlMightyCh/film-scan-calibration (CC BY 4.0). See LICENSING.md.
