@@ -1,23 +1,26 @@
-# Slide profile inspired by Kodak EKTACHROME 64 (Lightroom / Camera Raw) - v1.0
+# Slide profile inspired by Kodak EKTACHROME 64 (Lightroom / Camera Raw) - v1.1
 
-One Lightroom profile, "E64 Slide", that renders a photo the way a fresh, unfaded KODAK EKTACHROME 64 slide of the first
-E-6 generation (1977) would have: built from Kodak's own published data for the film, not from memory of how it looked.
+Two Lightroom profiles. "E64 Slide" renders a photo the way a fresh, unfaded KODAK EKTACHROME 64 slide of the first
+E-6 generation (1977) would have: built from Kodak's own published data for the film, not from memory of how it looked. "E64 Dye-Bleach
+Print" is that slide printed directly on a silver-dye bleach material, from the maker's published data.
 
 ## What you get
 - Profile **E64 Slide** (group "Ektachrome"): wide color (ProPhoto table).
+- Profile **E64 Dye-Bleach Print** (same group): deeper shadows, brighter highlights, stronger and lighter reds.
 - Presets: **E64 Film Sharpness** (the film's sharpness, from Kodak's MTF data), **E64 Grain 35mm** (the film's grain, from
   Kodak's measured granularity), **E64 Magazine Print** (the slide as a magazine printed it) and **E64 Fill Flash**.
 - Recipes (group "Ektachrome Recipes", one click): **E64 Slide 35mm** = E64 Slide + E64 Film Sharpness + E64 Grain 35mm;
   **E64 Magazine Print 35mm** = the same + E64 Magazine Print. Built from the presets and profile (recipes.py), so they
-  always equal their parts; same masks as the presets, so applying a preset on top adds no second mask.
-- .cube LUTs of the profile in sRGB, Display P3 and ProPhoto RGB.
+  always equal their parts; **E64 Dye-Bleach Print 35mm** = E64 Dye-Bleach Print + the same two presets; same masks as the presets, so applying a preset on top adds no second mask.
+- .cube LUTs of both profiles in sRGB, Display P3 and ProPhoto RGB.
 
 ## How to use it
 1. Set exposure with Lightroom's Exposure slider only; leave Contrast, Highlights, Shadows, Whites and Blacks at 0 (the
    profile supplies the tone).
 2. White-balance so grays are neutral. The profile adds the film's slight cool cast on top: if your white balance is
    already cool, the cast will look stronger, as it would on a real slide.
-3. Pick the profile. 4. Optional: add the presets.
+3. Pick a profile. 4. Optional: add the presets (E64 Magazine Print with E64 Slide only).
+5. If dark areas block up in the dye-bleach print, open Shadows or dodge with a brush mask, as a printer would.
 
 ## How it was made
 - **Data:** Kodak publication E-77 (December 1977), data sheet DS-14 for EKTACHROME 64 Professional (EPR; the consumer
@@ -30,16 +33,26 @@ E-6 generation (1977) would have: built from Kodak's own published data for the 
 - **The model** (src/ekta_model.py) undoes Lightroom's default tone to get back to scene light, exposes the film's three
   layers with Kodak's spectral sensitivities, develops them with Kodak's characteristic curves, and views the slide's
   dyes under D50. Middle gray sits where Kodak's speed point and a standard exposure meter put an average scene.
+- **Camera to film (1.1):** two maps (tools/fit_exposure_maps.py), used half and half: from scene color, with reds fitted to
+  measured paint chips instead of idealized spectra, and from the color Adobe Standard hands to a profile, over 46 cameras.
+  Median error over the cameras on colors not used in the fit, 1.0 -> 1.1 (Oklab x100): Academy 190 2.21 -> 1.98 (its reds
+  3.21 -> 2.51), matt Munsell reds 2.41 -> 1.62, leaves 1.99 -> 1.44, skies 0.73 -> 0.54; 42 of 46 cameras better on average, none
+  worse by more than 0.14.
+- **The dye-bleach print (1.1, src/dye_bleach.py):** the slide's spectrum exposes the print material's three layers (its
+  published sensitivity), its curves and dyes make the print. The curves are of the maker's film version; the exposure axis is
+  stretched to the contrast published for the medium-grade paper (midtone contrast 1.15, exposure range 2.05: the print has 1.12
+  and 1.99). A profile and not a preset because a tone curve and all 24 HSL sliders on E64 Slide miss it by 4.7 (90th
+  percentile), against 1.8 for the magazine print's curve and two sliders; the project's rule is 2.
 - **The cast (measured, not straight from Kodak's curves):** run through this model, Kodak's curves give every film a cool
   cast - EKTACHROME 64 the most (Oklab chroma 3.45 x100 at middle gray), but also E100, which Kodak called "neutral color
   balance" (1.98), and Kodachrome 25 / 64 (1.20 / 1.57). The part they share is taken as a property of the curves or the
   chain, not of the film: the profile keeps EKTACHROME 64's cast relative to the mean of those three (tools/reference_cast.py),
   and at the size of Kodak's own 1977 advice for bluish slides, a CC05Y filter (about 0.9; the direction - cyan-blue - stays
   the data's). With the full cast, light skin lost up to half its color and identified EKTACHROME 64 scans looked far less
-  cool; at this size, skies match those scans (hue 260.6 vs 249.9-261.3).
+  cool; at this size, skies match those scans (hue 258.0 with Adobe Standard's skies as input, scans 249.9-261.3, median 257.9).
 - **Dark blues (measured correction):** Kodak's data turn blues toward violet, more the darker they are (+14 deg drift
   from light to dark blues). In two identified EKTACHROME 64 slide scans (a blue wall; a street in 1990) dark blues stay
-  within about 5 deg of light ones, so dark blues are turned back 11.1 deg (fitted per scan: 11.6 / 10.5), fading out by
+  within about 5 deg of light ones, so dark blues are turned back 12.9 deg (fitted per scan: 13.6 / 12.2; 11.1 before the 1.1 maps), fading out by
   mid-light tones. Skies, purples, skin and grays are unchanged. Two scans from unknown scanners - a small sample.
 - **Wide color:** the table is in ProPhoto primaries, so no color the film can show is clipped in the profile.
 
@@ -48,7 +61,8 @@ E-6 generation (1977) would have: built from Kodak's own published data for the 
   not included). The page's black is far lighter than the slide's (density 1.96 vs 2.98): black point compensation, as
   color-managed separations do, lifts it as a tone curve (paper white stays white). Reds and oranges lose color the inks
   cannot reach: Saturation -8 / -11, the values that bring natural colors closest to the page (90 % within 1.8 Oklab x100,
-  against 3.0 with the curve alone). Not one magazine or year.
+  against 3.0 with the curve alone; fitted on the 1.0 slide - the 1.1 slide would give about -9 / -12, not a visible change).
+  Not one magazine or year.
 
 ## Choices (not set by data)
 - Tone anchor: an average metered scene (my choice over a gray-card reading, which would print about 0.85 stop darker).
@@ -66,13 +80,15 @@ E-6 generation (1977) would have: built from Kodak's own published data for the 
   CC05Y advice, not on measured slides. Skin is not corrected: like every film here run from Kodak's data alone it comes
   out slightly less colorful than Lightroom's default (light skin x0.77 with the cast); Kodachrome's skin correction was
   fitted to archive scans that EKTACHROME 64 lacks.
+- The dye-bleach print rests on the maker's film version of the material, whose dyes it calls typical of the family. Contrast masks,
+  surface gloss and the paper base are not modeled; shadows block up as in an unmasked print.
 - No interlayer effects (not published), no fading (on purpose).
 - The darkest saturated reds step up from black a little more than in the other films (check.py records the ceiling).
 - Very saturated dark reds and magentas with almost no green come out lighter than they go in (the film's
   sensitivity overlap; Kodachrome 25 / 64 share this).
 
 ## Files
-build.py (builds release/), presets.py, src/ekta_model.py (the model), tools/statusa_map.py, data/ (traces and fits).
+build.py (builds release/), presets.py, src/ekta_model.py (the slide), src/dye_bleach.py (the print), tools/statusa_map.py, data/ (traces and fits).
 
 See LICENSING.md. Inspired by Kodak EKTACHROME 64 film. Kodak and Ektachrome are trademarks of their respective
 owners; this independent project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.

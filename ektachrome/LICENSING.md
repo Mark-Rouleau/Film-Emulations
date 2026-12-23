@@ -18,18 +18,25 @@ Selling or bundling the profiles or LUTs themselves needs separate permission fr
   density. Kodak's publication is not part of this repository.
 - data/e100_*.csv: our own traces of Kodak Alaris publication E-4000, KODAK PROFESSIONAL EKTACHROME Film E100 (August
   2018), read from the PDF's vector paths. Research data; no shipped file uses them.
-- data/*_statusA_map.csv: numbers fitted by tools/statusa_map.py through the Status A spectral products of
+- data/dye_bleach_characteristic.csv, _sensitivity.csv, _dyes.csv: our own traces of Ilford, "Technical Information ILFOCHROME
+  MICROGRAPHIC" (undated). Ilford's publication is not part of this repository.
+- data/film_exposure_map_accurate.csv, _adobe.csv: numbers fitted by tools/fit_exposure_maps.py. The reds use reflectances of
+  Munsell chips by OwlMightyCh, github.com/OwlMightyCh/film-scan-calibration, licensed CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/); changes: used in a fit, the reflectances themselves are not included. The
+  second map also uses published camera sensor data (Academy, github.com/ampas/rawtoaces-data) and measures how Adobe Standard
+  renders colors; no Adobe file is included. data/adobe_sky_colors.csv: the same measurement for daylight skies.
+- data/*_statusA_map.csv: numbers fitted by tools/statusa_map.py and tools/dye_bleach_data.py through the Status A spectral products of
   ANSI/ISO 5-3-1995 (the standard's table is not part of this repository).
 - data/lrc_fill_flash_template.xmp and data/lrc_grain_mask_template.xmp: Mark Rouleau's own Lightroom-saved presets (the
   same files as the other films' templates); CC BY-NC 4.0 as the presets.
 
 ## Trademarks
 "Inspired by Kodak EKTACHROME 64 film": the film is named only to say what the profile emulates.
-Kodak and Ektachrome are trademarks of their respective owners. This independent project is not affiliated with,
+Kodak, Ektachrome, Cibachrome and Ilfochrome are trademarks of their respective owners. This independent project is not affiliated with,
 sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of
 Adobe; the profiles are independent and not made or endorsed by Adobe.
 
 ## Not included
-Kodak's publications, the standards' tables, other people's slide scans and target data used only for comparison
+Kodak's and Ilford's publications, the standards' tables, Adobe's camera profiles, other people's slide scans and target data used only for comparison
 during development are not part of this repository. No data, images or settings from other film-emulation products
 or vendors are part of this project or its repository.

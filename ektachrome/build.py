@@ -3,12 +3,15 @@
 color spaces, the presets and the license / changelog files.
 
 Profile "E64 Slide": a fresh, unfaded KODAK EKTACHROME 64 slide (first E-6 generation, 1977) rendered from Kodak's
-published data (E-77, data sheet DS-14) by src/ekta_model.py 0.4: the film's own cast relative to films Kodak rated
+published data (E-77, data sheet DS-14) by src/ekta_model.py 0.5: the film's own cast relative to films Kodak rated
 neutral (keep_cast="relative"), sized to Kodak's own CC05Y advice for bluish slides (cast_scale=CC05_SCALE), and a
 dark-blue hue correction fitted to stated-E64 slide scans (blues=True); see the model's notes. Wide color: a 33-point table in ProPhoto primaries with the sRGB curve,
 written in Lightroom's RGBTable format by gold200/adobe_table.py, as Gold 200 and TC.
 
+Profile "E64 Dye-Bleach Print" (1.1): that slide printed on a silver-dye bleach material, src/dye_bleach.py 1.0.
+
 Revision history
+  1.1  2026-12-23  E64 Dye-Bleach Print; E64 Slide with real reds and Adobe Standard's own color (model 0.5). 1.0 kept in old/.
   0.1  2026-12-20  first version (test build, not released).
   0.2  2026-12-20  E64 Film Sharpness (presets.py 0.2).
   0.3  2026-12-20  model 0.4: CC05-sized relative cast and dark-blue correction (Mark: "significantly better").
@@ -25,10 +28,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, "src")); sys.path.insert(2, os.path.join(HERE, "..", "gold200"))
 import ekta_model as EM      # src/ekta_model.py
+import dye_bleach as DB      # src/dye_bleach.py
 import model as MD           # gold200/model.py: sRGB curve, ProPhoto matrices
 import adobe_table as AT     # gold200/adobe_table.py: Lightroom RGBTable encoder
 
-VERSION = "1.0"
+VERSION = "1.1"
 FILM = "ektachrome64_1977"
 INSPIRED = "Inspired by Kodak EKTACHROME 64 film (1977)"
 TM_NOTICE = ("Kodak and Ektachrome are trademarks of their respective owners. This independent project is not affiliated "
@@ -43,8 +47,13 @@ PROFILES = {   # stem: (name, description)
         "average metered scene. Grays keep a slight cool, cyan-blue cast - the film's own, relative to films Kodak rated "
         "neutral, sized to Kodak's 1977 advice for bluish slides (a CC05Y filter); white stays white and black stays "
         "black. Dark blues corrected toward blue to match identified EKTACHROME 64 slides. Wide color (ProPhoto table)."),
+    "E64_Dye_Bleach_Print": ("E64 Dye-Bleach Print",
+        "The same EKTACHROME 64 slide printed directly on a silver-dye bleach material, the glossy, contrasty print of darkrooms and "
+        "galleries: from the maker's published curves, sensitivity and dyes, at the contrast published for its medium-grade paper. "
+        "Deeper shadows, brighter highlights, stronger and lighter reds. Neutral grays, full black and white. A finished print: "
+        "do not add E64 Magazine Print. Wide color (ProPhoto table)."),
 }
-UUID_KEY = {"E64_Slide": "E64_Slide"}
+UUID_KEY = {"E64_Slide": "E64_Slide", "E64_Dye_Bleach_Print": "E64_Dye_Bleach_Print"}
 
 SRGB_TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 P3_TO_XYZ = np.array([[0.4865709, 0.2656677, 0.1982173], [0.2289746, 0.6917385, 0.0792869], [0.0, 0.0451134, 1.0439444]])
@@ -68,12 +77,14 @@ SPACE_NOTE = {"sRGB": "Input and output: sRGB-encoded (sRGB / Rec.709 primaries)
               "ProPhoto": "Input and output: ProPhoto RGB (ROMM: D50, gamma 1.8), as ProPhoto RGB documents."}
 
 
-MODEL_OPTS = dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True)
+MODEL_OPTS = dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True, film_maps=True)   # 1.1: film_maps
 
 
 def make_model(stem):
     """Profile function: Adobe Standard display value (ProPhoto primaries, sRGB curve) -> output in the same encoding."""
     m = EM.EktaSlide(FILM, **MODEL_OPTS)
+    if stem == "E64_Dye_Bleach_Print":
+        m = DB.DyeBleachPrint(m)
     return lambda disp: MD.srgb_encode(np.maximum(m.render(np.asarray(disp, float)), 0))
 
 

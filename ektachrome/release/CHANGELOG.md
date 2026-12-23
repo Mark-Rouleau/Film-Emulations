@@ -1,5 +1,19 @@
 # Ektachrome for Lightroom - changelog
 
+## 1.1 (2026-12-23)
+- New profile **E64 Dye-Bleach Print**: E64 Slide printed directly on a silver-dye bleach material (src/dye_bleach.py 1.0), from
+  the maker's published curves, sensitivity and dyes, at the contrast it published for medium-grade paper. LUTs in the three
+  color spaces and a recipe, E64 Dye-Bleach Print 35mm. On six test photos 49-94 % of the picture differs visibly from E64 Slide.
+- **E64 Slide: corrected color going into the film** (ekta_model.py 0.5). Reds are fitted to measured paint chips; 1.0 had
+  learned them from idealized spectra and gave real reds about a quarter stop too much on the red-sensitive layer. And half of a
+  correction for Adobe Standard's own color, measured over 46 cameras. Errors on colors not used in the fits: reds 3.21 -> 2.51
+  and 2.41 -> 1.62, leaves 1.99 -> 1.44, skies 0.73 -> 0.54 (Oklab x100). The dark-blue step is refitted to the same two scans (-12.9
+  degrees, was -11.1). On six test photos 0-12 % of the picture changes visibly, mostly reds. Grays and tone are unchanged; the step from black to the
+  darkest red is smaller (4.05, was 4.58). Same name and internal ID: photos edited with 1.0 change with it.
+- Presets: unchanged apart from the version stamp. E64 Magazine Print stays a preset because sliders reproduce its data; the
+  dye-bleach print is a profile because they do not (README).
+- Guide 1.2. Tools: fit_exposure_maps.py 1.0, dye_bleach_data.py 1.0, tracing/trace_dye_bleach.py. check.py 1.1. Earlier versions in old/.
+
 ## 1.0 (2026-12-21) - first release
 - E64 Slide: a fresh KODAK EKTACHROME 64 slide (1977, first E-6 generation) from Kodak's published data, with the film's
   own slight cool cast (at the size of Kodak's advice for bluish slides) and dark blues fitted to identified E64 slides.

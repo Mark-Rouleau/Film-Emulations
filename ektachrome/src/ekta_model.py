@@ -1,4 +1,4 @@
-"""ekta_model.py 0.2 - EKTACHROME slides rendered from Kodak's published data: EKTACHROME 64 Professional of 1977 (Kodak E-77,
+"""ekta_model.py 0.5 - EKTACHROME slides rendered from Kodak's published data: EKTACHROME 64 Professional of 1977 (Kodak E-77,
 data sheet DS-14) and EKTACHROME E100 of 2018 (Kodak E-4000). Fresh, unfaded film, viewed as a slide.
 
 Chain (kodachrome/src/kodak_model.py's reversal chain, itself built on gold200/model.py), for a profile-table input
@@ -47,6 +47,12 @@ Revision history
                    L >= 0.65), chroma taper .01-.03 (as Kodachrome's corrections). Fitted so the model's dark-minus-light blue
                    hue drift (+14.0 deg on a blue family) matches two stated-E64 slide scans (+4.6 blue wall, +5.5 Munich
                    1990; fitted per scan -11.6 / -10.5). Skies, purples, skin, grays and teals unchanged.
+  0.5  2026-12-23  (Ektachrome 1.1; 0.4 kept in old/) film_maps=True: step 2 through two stored maps, exposure = their geometric
+                   mean (tools/fit_exposure_maps.py). "accurate": 0.4's fit with real reds (measured paint chips instead of
+                   idealized spectra, which gave real reds about a quarter stop too much on the red-sensitive layer); "adobe":
+                   the same for the color Adobe Standard hands to the profile, pooled over 46 cameras. BLUE_DH: the dark-blue
+                   turn refitted to the same two scans with these maps (blues=True uses it). raw() split into color() and
+                   finish() for the tools and the dye-bleach print. Without film_maps the model equals 0.4 exactly.
 """
 import os, sys
 import numpy as np
@@ -63,6 +69,7 @@ _ramp = np.loadtxt(os.path.join(ROOT, "..", "gold200", "data", "adobe_standard_g
 YW = G.PROPHOTO_TO_XYZ[1] / G.PROPHOTO_TO_XYZ[1].sum()
 CC05_SCALE = 0.87 / 2.15                                                     # 0.4 (a)
 BLUE = dict(dh=-11.1, band=(225.0, 245.0, 265.0, 295.0), L=(0.45, 0.65), C=(0.01, 0.03))   # 0.4 (b)
+BLUE_DH = {False: BLUE["dh"], True: -12.9}                                    # 0.5: by film_maps (per scan -13.6 / -12.2)
 _SRGB_TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 _BRADFORD_D65_D50 = np.array([[1.0478112, 0.0228866, -0.0501270], [0.0295424, 0.9904844, -0.0170491], [-0.0092345, 0.0150436, 0.7521316]])
 PP_TO_S = np.linalg.inv(_SRGB_TO_XYZ) @ np.linalg.inv(_BRADFORD_D65_D50) @ G.PROPHOTO_TO_XYZ   # linear ProPhoto (D50) -> linear sRGB (D65)
@@ -89,12 +96,12 @@ def blue_weight(o):
     return band * _taper(C, *BLUE["C"]) * _taper(o[..., 0], BLUE["L"][1], BLUE["L"][0])
 
 
-def correct_blues(pp):
-    """0.4 (b): linear ProPhoto -> linear ProPhoto with dark blues turned BLUE["dh"] degrees (Oklab hue); others unchanged."""
+def correct_blues(pp, dh=BLUE["dh"]):
+    """0.4 (b): linear ProPhoto -> linear ProPhoto with dark blues turned dh degrees (Oklab hue); others unchanged."""
     pp = np.asarray(pp, float); o = pp_to_oklab(pp); w = blue_weight(o)
     if not np.any(w > 0):
         return pp
-    h = np.arctan2(o[..., 2], o[..., 1]) + np.radians(BLUE["dh"]) * w; C = np.hypot(o[..., 1], o[..., 2])
+    h = np.arctan2(o[..., 2], o[..., 1]) + np.radians(dh) * w; C = np.hypot(o[..., 1], o[..., 2])
     o2 = np.stack([o[..., 0], C * np.cos(h), C * np.sin(h)], -1)
     return np.where((w > 0)[..., None], oklab_to_pp(o2), pp)
 
@@ -111,6 +118,16 @@ def _statusA_map(film):
     return terms, np.array([[float(x) for x in r[1:]] for r in rows])
 
 
+def film_map(name):
+    """0.5: data/film_exposure_map_<name>.csv -> (grid axis, table, hull equations)."""
+    p = os.path.join(ROOT, "data", f"film_exposure_map_{name}.csv")
+    with open(p, encoding="utf-8") as f:
+        head = [f.readline() for _ in range(4)]
+    hull = np.array([[float(v) for v in q.split(",")] for q in head[3][len("# hull "):].split(";")]); n = G.LOCAL_GRID
+    T = np.loadtxt(p, delimiter=",", comments="#").reshape(n, n, 3); ax = np.linspace(-0.1, 1.0, n)
+    return ax, T * ((1 / 3) / G.bilinear(ax, T, np.full((1, 2), 1 / 3))[0]), hull
+
+
 def speed_point(H, Dg):
     """log Hm (ISO 2240-style) from a non-increasing green curve."""
     dmin = Dg.min(); h = lambda D: np.interp(-D, -Dg, H)
@@ -118,8 +135,9 @@ def speed_point(H, Dg):
 
 
 class EktaSlide:
-    def __init__(self, film, keep_cast=False, cast_scale=1.0, blues=False):
+    def __init__(self, film, keep_cast=False, cast_scale=1.0, blues=False, film_maps=None):
         self.film = film; self.keep_cast = keep_cast; self.cast_scale = cast_scale; self.blues = blues
+        self.film_maps = [film_map(n) for n in ("accurate", "adobe")] if film_maps else None
         h, s = _csv(f"{film}_sensitivity.csv"); sens = []
         for l in ("red", "green", "blue"):
             y = s[:, h.index(l)]; ok = ~np.isnan(y)
@@ -170,6 +188,10 @@ class EktaSlide:
     def exposure(self, scene):
         rgb = np.maximum(np.asarray(scene, float), 0)
         s = rgb.sum(-1, keepdims=True); c = rgb / np.maximum(s, 1e-12)
+        if self.film_maps:                                                             # 0.5: geometric mean of the two maps
+            c = np.where(s > 1e-12, c, 1 / 3)[..., :2].reshape(-1, 2)
+            e = [np.maximum(G.bilinear(ax, T, G.hull_project(c, h)), 1e-9) for ax, T, h in self.film_maps]
+            return s * np.sqrt(e[0] * e[1]).reshape(rgb.shape)
         L = G.local_film_map(self.film_sens)
         c2 = G.hull_project(c[..., :2].reshape(-1, 2), L["hull"])
         return s * (G.bilinear(L["ax"], L["T"], c2) * L["corr"]).reshape(c.shape)
@@ -186,7 +208,11 @@ class EktaSlide:
         return (F @ self.coef).reshape(D.shape)
 
     def raw(self, scene):
-        e = np.maximum(self.exposure(scene), 1e-9)
+        return self.color(self.exposure(scene))
+
+    def color(self, e):
+        """Layer exposures -> the slide's color before the gray balance."""
+        e = np.maximum(e, 1e-9)
         D = self.density(self.href + np.log10(e / 0.18))
         T = 10 ** -(self.dye_amounts(D) @ self.dyes)
         return G.spectra_to_prophoto(T.reshape(-1, len(WL))).reshape(D.shape)
@@ -199,7 +225,10 @@ class EktaSlide:
 
     def render(self, display_pp):
         """Adobe Standard display value (ProPhoto primaries, sRGB curve) -> linear ProPhoto output."""
-        r = self.raw(G.display_to_scene(G.srgb_decode(display_pp)))
+        return self.finish(self.raw(G.display_to_scene(G.srgb_decode(display_pp))))
+
+    def finish(self, r):
+        """Raw color -> gray balance, black and white, dark blues."""
         src, dst = self.gray; out = np.empty_like(r)
         for c in range(3):
             o = np.argsort(src[:, c], kind="stable"); x, y = src[o, c], (dst if dst.ndim == 1 else dst[:, c])[o]
@@ -207,4 +236,4 @@ class EktaSlide:
             first = np.r_[0, np.flatnonzero(np.diff(grp)) + 1]; last = np.r_[first[1:] - 1, len(x) - 1]
             pick = np.where(first >= len(x) // 2, last, first)
             out[..., c] = np.interp(r[..., c], x[first], y[pick])
-        return correct_blues(out) if self.blues else out
+        return correct_blues(out, BLUE_DH[bool(self.film_maps)]) if self.blues else out

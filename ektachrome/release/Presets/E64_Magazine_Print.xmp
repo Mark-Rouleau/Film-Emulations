@@ -32,7 +32,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">An EKTACHROME 64 slide as a magazine printed it, offset on coated paper (the published characterization of that printing, FOGRA39 / ISO 12647-2): the page's black is far lighter than the slide's (density 1.96 vs 2.98), so blacks open up as color-managed separations make them (black point compensation; paper white stays white); reds and oranges lose a little color the inks cannot reach (Saturation -8 / -11, fitted to natural colors). Not one magazine or year: separation craft varied and is not in the data. Sets the tone curve and red / orange saturation - your own settings for those are replaced; to remove it, set the tone curve to Linear and those two sliders to 0. Version 1.0.</rdf:li>
+     <rdf:li xml:lang="x-default">An EKTACHROME 64 slide as a magazine printed it, offset on coated paper (the published characterization of that printing, FOGRA39 / ISO 12647-2): the page's black is far lighter than the slide's (density 1.96 vs 2.98), so blacks open up as color-managed separations make them (black point compensation; paper white stays white); reds and oranges lose a little color the inks cannot reach (Saturation -8 / -11, fitted to natural colors). Not one magazine or year: separation craft varied and is not in the data. Sets the tone curve and red / orange saturation - your own settings for those are replaced; to remove it, set the tone curve to Linear and those two sliders to 0. Version 1.1.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>

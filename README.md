@@ -14,7 +14,7 @@ repository "MIT" from the code license file; that label covers the code only. De
 | Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.3 (December 13, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tmax100-v1.3/TMax100_for_Lightroom_1.3.zip) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, film sharpness for cameras with and without an anti-aliasing filter, edge burn, fill flash and reset presets, 12 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
 | Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.6 (December 19, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/kodachrome-v2.6/Kodachrome_for_Lightroom_2.6.zip) | 5 era profiles (1939-1954 slide, 1938-1951 sheet film, 1955-1973 slide, Kodachrome 25 and 64 from Kodak's data), 13 presets (grain, fill flash, film sharpness for K25 and K64, print looks with an edge burn, resets), 10 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
 | Inspired by Kodak Gold 200 (color negative, printed on EDGE paper) | [`gold200/`](gold200/) | 1.4 (December 23, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/gold200-v1.4/Gold200_for_Lightroom_1.4.zip) | 1 profile "Gold 200 Lab Print" (wide color), grain presets for 35 mm and 120 (tone-dependent), film sharpness (plus a 120 setting for cameras with an anti-aliasing filter), fill flash, edge burn and reset presets, 3 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
-| Inspired by Kodak EKTACHROME 64 (color slide, 1977) | [`ektachrome/`](ektachrome/) | 1.0 (December 21, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/ektachrome-v1.0/Ektachrome_for_Lightroom_1.0.zip) | 1 profile "E64 Slide" (wide color) from Kodak's 1977 data, with the film's slight cool cast and dark blues checked against identified slides, film sharpness and grain from Kodak's data, a magazine-print preset (offset on coated paper, from published printing data), fill flash, 2 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 4-page guide |
+| Inspired by Kodak EKTACHROME 64 (color slide, 1977) | [`ektachrome/`](ektachrome/) | 1.1 (December 23, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/ektachrome-v1.1/Ektachrome_for_Lightroom_1.1.zip) | 2 profiles (wide color): "E64 Slide" from Kodak's 1977 data and "E64 Dye-Bleach Print", that slide printed on a silver-dye bleach material, with the film's slight cool cast and dark blues checked against identified slides, film sharpness and grain from Kodak's data, a magazine-print preset (offset on coated paper, from published printing data), fill flash, 3 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 5-page guide |
 | Technicolor (TC): modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955) | [`tc/`](tc/) | 2.3 (December 19, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tc-v2.3/TC_for_Lightroom_2.3.zip) | 2 profiles "TC-Print" and "TC-Theater" (wide color), built on Technicolor's own 1938-39 dye curves, film sharpness (from Technicolor's 1949 definition readings), grain and fill-flash presets, 2 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
 
 Preset names follow one pattern in every film (December 13, 2026): prefix (KC, G200, TMax100, TC, E64), role (Fill Flash,
@@ -46,7 +46,8 @@ LUTs matching their profiles), so a change cannot slip in unnoticed.
   [More](gold200/README.md#how-it-was-made)
 - **EKTACHROME 64:** Kodak's 1977 data for the first E-6 generation - sensitivities, curves, dyes - through the same
   slide model as Kodachrome 25 / 64; the film's cast kept at the size of Kodak's own advice for bluish slides, dark
-  blues fitted to identified E64 slide scans, and a magazine-print preset from published offset-printing data.
+  blues fitted to identified E64 slide scans, a magazine-print preset from published offset-printing data, and a print profile on silver-dye bleach material from
+  its maker's published curves, sensitivity and dyes.
   [More](ektachrome/README.md)
 - **Technicolor (TC):** a model of the three-strip Technicolor camera and dye-transfer print, built on Technicolor's own 1938-39 dye curves
   and checked against Technicolor's 1953 test of a print against a color chart. [More](tc/README.md#how-it-was-made)
@@ -95,7 +96,7 @@ See [LICENSING.md](LICENSING.md).
 
 ## Trademarks
 
-The films are named only to say what the profiles emulate. Kodak, T-MAX, Kodachrome, Ektachrome, Gold, Endura, Ektacolor, Edge and VISION3 are trademarks of their
+The films are named only to say what the profiles emulate. Kodak, T-MAX, Kodachrome, Ektachrome, Gold, Endura, Ektacolor, Edge, VISION3, Cibachrome and Ilfochrome are trademarks of their
 respective owners. This independent project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or
 Kodak Alaris. Technicolor is a trademark of its owner; the TC profiles are an independent model of the historical
 process, not affiliated with, sponsored or endorsed by the owner of the Technicolor brand. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.

@@ -4,6 +4,10 @@
 Revision history
   0.1  2026-12-20  first version (test build 0.1). Limits as Gold 200 / TC / Kodachrome where they apply; the hue-order
                    ceiling is the value measured on 0.1 (recorded so it cannot get worse).
+  1.1  2026-12-23  E64 Dye-Bleach Print: the slide checks with neutral grays, plus its own section 3c (contrast between the maker's two
+                   figures, printer balance, middle gray, difference from the slide, one profile per recipe). Model 0.5: exposure maps'
+                   sources and neutrality, the red fix's reach; skies fed as Adobe Standard renders them (1.0 fed scene color). Step off
+                   black: ceiling tightened 4.6 -> 4.1 (measured 4.05 / 3.21). The magazine fit runs on 1.0's slide (see the tool).
   1.0  2026-12-21  first release: tools/readme_downloads.py on the top-level README row (was an INFO line).
   0.6  2026-12-21  the guide: rebuilt byte for byte, names everything shipped, gives the shipped numbers; the only PDF allowed.
   0.5  2026-12-21  Recipes/ rebuilt and compared; recipes.verify; one mask of each kind, profile once, curve only in the magazine recipe.
@@ -25,7 +29,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent; REL = ROOT / "release"
 sys.path.insert(0, str(ROOT)); sys.path.insert(1, str(ROOT / "src")); sys.path.insert(2, str(ROOT.parent / "gold200"))
-import build as B, ekta_model as EM, model as MD, adobe_table as AT
+import build as B, ekta_model as EM, dye_bleach as DB, model as MD, adobe_table as AT
 import importlib.util
 _spec = importlib.util.spec_from_file_location("ektachrome_presets", ROOT / "presets.py"); PR = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(PR)
 
@@ -78,6 +82,15 @@ for name, src in (("ektachrome64_1977", "E-77"), ("e100", "E-4000")):
         head = (ROOT / "data" / f"{name}_{kind}.csv").read_text(encoding="utf-8").splitlines()[0]
         ok(head.startswith("#") and src in head, f"data/{name}_{kind}.csv names its source ({src})")
     ok("ANSI/ISO 5-3-1995" in (ROOT / "data" / f"{name}_statusA_map.csv").read_text(encoding="utf-8"), f"data/{name}_statusA_map.csv names the standard")
+for kind in ("characteristic", "sensitivity", "dyes"):
+    ok("Ilford" in (ROOT / "data" / f"dye_bleach_{kind}.csv").read_text(encoding="utf-8").splitlines()[0], f"data/dye_bleach_{kind}.csv names its source (Ilford)")
+ok("ANSI/ISO 5-3-1995" in (ROOT / "data" / "dye_bleach_statusA_map.csv").read_text(encoding="utf-8"), "data/dye_bleach_statusA_map.csv names the standard")
+for _n, _src in (("accurate", "OwlMightyCh/film-scan-calibration"), ("adobe", "ampas/rawtoaces-data")):
+    _h = "".join((ROOT / "data" / f"film_exposure_map_{_n}.csv").read_text(encoding="utf-8").splitlines(True)[:4]); _ax, _T, _hu = EM.film_map(_n)
+    ok(_src in _h and "E-77" in _h and _T.shape == (97, 97, 3) and np.abs(MD.bilinear(_ax, _T, np.full((1, 2), 1 / 3)) - 1 / 3).max() < 1e-9, f"data/film_exposure_map_{_n}.csv names its sources; neutral exposes the three layers equally")
+_ax, _T, _hu = EM.film_map("accurate"); _L = MD.local_film_map(EM.EktaSlide("ektachrome64_1977").film_sens); _q = np.array([[.62, .22], [.80, .12], [.845, .078]])
+_d = np.log2(MD.bilinear(_ax, _T, _q)[:, 0] / (MD.bilinear(_L["ax"], _L["T"], _q) * _L["corr"])[:, 0])
+ok(-0.35 < _d[0] < -0.15 and np.abs(_d[1:]).max() < 0.01, f"red fix: real reds {_d[0]:+.2f} stop on the red layer; no change past the reddest measured chip ({np.abs(_d[1:]).max():.4f})")
 for _n, _src in (("ektachrome64_1977_mtf.csv", "DS-14"), ("kodachrome64_1977_mtf.csv", "DS-29")):
     _h = (ROOT / "data" / _n).read_text(encoding="utf-8")
     ok(_src in _h and "E-77" in _h and "trace_e77_mtf.py" in _h and "not used" in _h, f"data/{_n} names its source, tool and the unused top frame")
@@ -110,11 +123,13 @@ for stem, (pname, _) in B.PROFILES.items():
     ok(np.all(tab[0, 0, 0] == 0) and np.all(tab[-1, -1, -1] == 1), f"{stem}: black -> 0, white -> 1 ({tab[0,0,0]}, {tab[-1,-1,-1]})")
     v = np.linspace(0, 1, 256); g = model(np.repeat(v[:, None], 3, 1)); o = okpp(g)
     ok(bool(np.all(np.diff(o[:, 0]) >= -1e-6)), f"{stem}: gray lightness monotonic")
+    PRINT = stem == "E64_Dye_Bleach_Print"
     m = EM.EktaSlide(B.FILM, **{k: v for k, v in B.MODEL_OPTS.items() if k != "blues"}); want = okpp(MD.srgb_encode(np.maximum(m._tone(v)[:, None] * m._cast(v), 0)))
-    ok(float(np.abs(o[:, 1:] - want[:, 1:]).max()) < 0.05, f"{stem}: grays carry the film's own cast as designed (max a/b difference {np.abs(o[:, 1:] - want[:, 1:]).max():.3f})")
+    if PRINT: ok(float(np.hypot(o[:, 1], o[:, 2]).max()) < 0.2, f"{stem}: grays neutral (largest chroma {np.hypot(o[:, 1], o[:, 2]).max():.3f})")
+    else: ok(float(np.abs(o[:, 1:] - want[:, 1:]).max()) < 0.05, f"{stem}: grays carry the film's own cast as designed (max a/b difference {np.abs(o[:, 1:] - want[:, 1:]).max():.3f})")
     i = int(np.argmin(abs(v - MD.MID_DISPLAY))); C = float(np.hypot(*o[i, 1:])); hue = float(np.degrees(np.arctan2(o[i, 2], o[i, 1])) % 360)
-    ok(0.6 <= C <= 1.2 and 195 <= hue <= 230, f"{stem}: middle gray cast chroma {C:.2f}, hue {hue:.0f} (CC05Y-sized, cyan-blue: ~0.9 at hue ~212)")
-    raw = EM.EktaSlide(B.FILM, **B.MODEL_OPTS).render(X.reshape(-1, 3)); over = float(raw.max() - 1)
+    if not PRINT: ok(0.6 <= C <= 1.2 and 195 <= hue <= 230, f"{stem}: middle gray cast chroma {C:.2f}, hue {hue:.0f} (CC05Y-sized, cyan-blue: ~0.9 at hue ~212)")
+    _sl = EM.EktaSlide(B.FILM, **B.MODEL_OPTS); raw = (DB.DyeBleachPrint(_sl) if PRINT else _sl).render(X.reshape(-1, 3)); over = float(raw.max() - 1)
     ok(over <= 0.01, f"{stem}: model output past ProPhoto white at most {max(over, 0) * 100:.2f} % (limit 1 %; clipped in the table)")
     ok(float(np.hypot(*o[-1, 1:])) < 0.05 and float(np.hypot(*o[0, 1:])) < 0.05, f"{stem}: white and black neutral")
     L = okpp(tab.reshape(-1, 3)).reshape(33, 33, 33, 3); Li = okpp(X.reshape(-1, 3)).reshape(33, 33, 33, 3)
@@ -122,7 +137,7 @@ for stem, (pname, _) in B.PROFILES.items():
     si = max(np.linalg.norm(np.diff(Li, axis=a), axis=-1).max() for a in range(3))
     ok(so <= 15.0, f"{stem}: largest step between neighbouring nodes {so:.1f} Oklab x100 (input {si:.1f}; limit 15)")
     off = max(float(np.linalg.norm(L[1 if a == 0 else 0, 1 if a == 1 else 0, 1 if a == 2 else 0] - L[0, 0, 0])) for a in range(3))
-    OFF_BLACK_CEILING = 4.6   # 0.3: recorded ceiling (Mark, 2026-12-20: "1") - the darkest red node; was 4.43 with the full cast
+    OFF_BLACK_CEILING = 4.1   # 1.1: tightened from 4.6 (0.3, Mark: "1"): measured 4.05 slide, 3.21 print - the darkest red node
     ok(off <= OFF_BLACK_CEILING, f"{stem}: step off black {off:.2f} (ceiling {OFF_BLACK_CEILING}: the film data's dark-red lift, see notes)")
     # hue order on rings of constant input lightness and chroma (sRGB-gamut inputs)
     worst = 0.0; rings = 0
@@ -159,8 +174,8 @@ for stem, (pname, _) in B.PROFILES.items():
 # ---------------------------------------------------------------- 3b. cast size and dark blues (model 0.4)
 _r = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "reference_cast.py"), "--check"], capture_output=True, text=True)
 ok(_r.returncode == 0, (_r.stdout.strip().splitlines() or [_r.stderr[-300:]])[-1])
-ok(abs(EM.CC05_SCALE - 0.87 / 2.15) < 1e-12 and B.MODEL_OPTS == dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True),
-   f"model options: relative cast x{EM.CC05_SCALE:.3f} (CC05Y 0.87 / relative 2.15), dark-blue step on")
+ok(abs(EM.CC05_SCALE - 0.87 / 2.15) < 1e-12 and B.MODEL_OPTS == dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True, film_maps=True),
+   f"model options: relative cast x{EM.CC05_SCALE:.3f} (CC05Y 0.87 / relative 2.15), dark-blue step on, two exposure maps")
 _hk = lambda o: np.degrees(np.arctan2(o[:, 2], o[:, 1])) % 360
 _mb = EM.EktaSlide(B.FILM, **B.MODEL_OPTS); _m0 = EM.EktaSlide(B.FILM, **{k: v for k, v in B.MODEL_OPTS.items() if k != "blues"})
 _rng = np.random.default_rng(5); _n = 6000
@@ -172,7 +187,7 @@ def _drift(o):
     return md(.25, .40) - md(.60, .75)
 _o0, _o1 = EM.pp_to_oklab(_m0.render(_disp)), EM.pp_to_oklab(_mb.render(_disp))
 ok(abs(_drift(_o1) - 5.05) < 0.5 and _drift(_o0) > 12, f"dark blues: dark-minus-light hue drift {_drift(_o0):.1f} -> {_drift(_o1):.1f} deg (stated-E64 scans 4.6 / 5.5)")
-_sky = MD.natural_spectra(1)[400:800]; _sc = MD.spectra_to_prophoto(_sky); _sc = _sc * (0.35 / (_sc @ EM.YW))[:, None]
+_sc = np.loadtxt(ROOT / "data" / "adobe_sky_colors.csv", delimiter=",", comments="#"); _sc = _sc * (0.35 / (_sc @ EM.YW))[:, None]
 _vv = np.linspace(0, 1, 4097); _sv = MD.display_to_scene(np.repeat(MD.srgb_decode(_vv)[:, None], 3, 1))[:, 0]; _f1 = lambda x: np.interp(x, _sv, MD.srgb_decode(_vv))
 _hi, _lo = _sc.max(1), _sc.min(1); _dd = np.stack([_f1(_lo) + (_f1(_hi) - _f1(_lo)) * np.where(_hi > _lo, (_sc[:, c] - _lo) / np.maximum(_hi - _lo, 1e-12), 0) for c in range(3)], 1)
 _inp = EM.pp_to_oklab(_dd); _sel = (_hk(_inp) > 220) & (_hk(_inp) < 290) & (np.hypot(_inp[:, 1], _inp[:, 2]) > 0.03)
@@ -181,6 +196,19 @@ ok(249.9 <= _skyh <= 261.3, f"skies: median hue {_skyh:.1f} inside the stated-E6
 _keep = np.array([[94, 60, 108], [120, 60, 140], [80, 40, 120], [194, 150, 130], [115, 82, 68], [20, 80, 90], [40, 40, 40], [118, 118, 118], [200, 200, 200]]) / 255.0
 _kin = MD.srgb_encode(np.maximum(np.where(_keep <= 0.04045, _keep / 12.92, ((_keep + 0.055) / 1.055) ** 2.4) @ np.linalg.inv(PP_TO_S).T, 0))
 ok(float(np.abs(_mb.render(_kin) - _m0.render(_kin)).max()) < 1e-12, "dark-blue step leaves purples, skin, teal and grays unchanged")
+_old = EM.EktaSlide(B.FILM, **{k: v for k, v in B.MODEL_OPTS.items() if k != "film_maps"}); _g = np.repeat(np.linspace(0, 1, 101)[:, None], 3, 1)
+ok(float(np.abs(okpp(MD.srgb_encode(np.maximum(_mb.render(_g), 0))) - okpp(MD.srgb_encode(np.maximum(_old.render(_g), 0)))).max()) < 0.02, "E64 Slide: grays and tone as in 1.0")
+
+# ---------------------------------------------------------------- 3c. the dye-bleach print
+_x, _D = DB.material(); _m = _D.mean(0); _f = lambda t: float(np.interp(-t, -_m, _x)); _mid = 0.8 / (_f(0.6) - _f(1.4)); _rng = _f(0.04) - _f(0.9 * _m.max())
+ok(1.05 <= _mid <= 1.15 and 1.90 <= _rng <= 2.05, f"print contrast: midtone {_mid:.2f} (published for the paper 1.15), exposure range {_rng:.2f} (2.05)")
+_pr = DB.DyeBleachPrint(_mb); _eighteen = np.full((1, 3), 0.18); _w = _pr.color(np.zeros((1, 3)))[0]; _c = _pr.raw(_eighteen)[0] / _w
+_st = float(_mb.raw(_eighteen)[0] @ EM.YW / (_mb.raw(np.full((1, 3), 1e3))[0] @ EM.YW))
+ok(np.ptp(_c) / _c.mean() < 0.02 and abs(_c.mean() / _st - 1) < 0.02, f"print of 18 % gray: neutral, and as bright as on the slide ({_c.mean():.3f} / {_st:.3f} of white)")
+_a, _b = (okpp(np.clip(MD.srgb_encode(np.maximum(q.render(_g), 0)), 0, 1))[:, 0] for q in (_mb, _pr))
+ok(_b[25] < _a[25] - 2 and _b[75] > _a[75] + 4, f"print darker in the shadows and lighter in the highlights than the slide (L {_a[25]:.1f} -> {_b[25]:.1f}, {_a[75]:.1f} -> {_b[75]:.1f})")
+_before = okpp(MD.srgb_encode(np.maximum(_mb.render(_kin), 0)))
+ok(np.array_equal(_before, okpp(MD.srgb_encode(np.maximum(EM.EktaSlide(B.FILM, **B.MODEL_OPTS).render(_kin), 0)))), "rendering a print leaves the slide model as it was")
 
 # ---------------------------------------------------------------- 4. presets, version, names
 ok(PR.GR_AMOUNT == round(PR.KC_AMOUNT * PR.GR_RMS / PR.KC_RMS), f"E64 Grain 35mm Amount {PR.GR_AMOUNT} = Kodachrome 64's {PR.KC_AMOUNT} x rms {PR.GR_RMS}/{PR.KC_RMS}")
@@ -221,17 +249,19 @@ ok((REL / "README.txt").read_text(encoding="utf-8").startswith(f"Ektachrome for 
 
 _spec = importlib.util.spec_from_file_location("ektachrome_recipes", ROOT / "recipes.py"); RC = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(RC)
 _re = RC.verify(V, str(REL))
-ok(not _re, f"recipes: E64 Slide 35mm and E64 Magazine Print 35mm each equal their presets (settings, masks, curve) + E64 Slide {_re or ''}")
+ok(not _re, f"recipes: all three equal their presets (settings, masks, curve) + their profile {_re or ''}")
 _rx = {f.name: f.read_text(encoding="utf-8") for f in (REL / "Recipes").glob("*.xmp")}
-ok(sorted(_rx) == ["E64_Magazine_Print_35mm.xmp", "E64_Slide_35mm.xmp"] and all(t.count("<crs:MaskGroupBasedCorrections>") == 1 and t.count('crs:CorrectionName="Film sharpness"') == 1
+_uid = {n: re.search(r'crs:UUID="(\w+)"', (REL / "Profiles" / f"{n}.xmp").read_text(encoding="utf-8")).group(1) for n in B.PROFILES}
+ok(len(set(_uid.values())) == 2 and all((_uid["E64_Dye_Bleach_Print"] in t) == ("Dye_Bleach" in n) and (_uid["E64_Slide"] in t) == ("Dye_Bleach" not in n) for n, t in _rx.items()), "recipes: the print recipe holds the print profile, the others E64 Slide")
+ok(sorted(_rx) == ["E64_Dye_Bleach_Print_35mm.xmp", "E64_Magazine_Print_35mm.xmp", "E64_Slide_35mm.xmp"] and all(t.count("<crs:MaskGroupBasedCorrections>") == 1 and t.count('crs:CorrectionName="Film sharpness"') == 1
    and t.count('crs:CorrectionName="Grain highlights"') == 1 and 'crs:SupportsAmount="False"' in t and t.count("<crs:Look>") == 1 for t in _rx.values())
-   and "ToneCurvePV2012" in _rx["E64_Magazine_Print_35mm.xmp"] and "ToneCurvePV2012" not in _rx["E64_Slide_35mm.xmp"],
-   "recipes: two files; one Film sharpness and one Grain highlights mask each, the profile embedded once, no Amount slider; curve only in the magazine one")
+   and "ToneCurvePV2012" in _rx["E64_Magazine_Print_35mm.xmp"] and "ToneCurvePV2012" not in _rx["E64_Slide_35mm.xmp"] + _rx["E64_Dye_Bleach_Print_35mm.xmp"],
+   "recipes: three files; one Film sharpness and one Grain highlights mask each, the profile embedded once, no Amount slider; curve only in the magazine one")
 import pymupdf as _pm
 _gt = " ".join("".join(pg.get_text() for pg in _pm.open(str(REL / "Ektachrome_for_Lightroom_Guide.pdf"))).split())   # whitespace collapsed: lines break inside numbers
-_need = [f"Version {V}", "E64 Slide", PR.FS_NAME, PR.GR_NAME, PR.MP_NAME, PR.FILL_NAME, *RC.RECIPES, "E64_Slide.cube", "E64_Slide_DisplayP3.cube", "E64_Slide_ProPhoto.cube"]
-ok(all(n.replace(" - ", " – ") in _gt for n in _need), f"guide names version {V}, the profile, every preset and recipe and the LUT files {[n for n in _need if n not in _gt]}")
-ok("-51" in _gt and "-7" in _gt and "-8 / -11" in _gt and "0.88" in _gt and "11.1" in _gt, "guide gives the shipped numbers (sharpness -51 / -7, magazine -8 / -11, cast 0.88, dark blues 11.1)")
+_need = [f"Version {V}", "E64 Slide", PR.FS_NAME, PR.GR_NAME, PR.MP_NAME, PR.FILL_NAME, *RC.RECIPES, "E64 Dye-Bleach Print", "E64_Slide.cube", "E64_Dye_Bleach_Print.cube", "_DisplayP3", "_ProPhoto"]
+ok(all(n.replace(" - ", " – ") in _gt for n in _need), f"guide names version {V}, both profiles, every preset and recipe and the LUT files {[n for n in _need if n not in _gt]}")
+ok("-51" in _gt and "-7" in _gt and "-8 / -11" in _gt and "0.88" in _gt and f"{-EM.BLUE_DH[True]:.1f}" in _gt and f"{_mid:.2f} and {_rng:.2f}" in _gt, "guide gives the shipped numbers (sharpness -51 / -7, magazine -8 / -11, cast 0.88, dark blues, print contrast)")
 # privacy / data scan: no binaries or dumps, no e-mail addresses, no development-only files
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 found = []

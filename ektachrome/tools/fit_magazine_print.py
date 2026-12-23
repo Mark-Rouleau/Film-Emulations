@@ -20,6 +20,8 @@ Method (Mark, 2026-12-21, asked for a magazine-print preset - named generically,
     other hues keep their medians. The preset's red / orange saturation factors are the ones that minimize the 90th
     percentile Oklab error to that page rendering; written as Lightroom HSL Saturation = round(100 x (factor - 1)) - an
     assumption (that HSL Saturation scales chroma about linearly) to check on exports.
+Ektachrome 1.1 (2026-12-23): fitted on, and checked against, the 1.0 slide. On the 1.1 slide the same fit moves to about -9 / -12 (measured
+with a color profile made from the same FOGRA39L data), below anything visible, so the preset keeps -8 / -11.
 """
 import os, sys
 import numpy as np

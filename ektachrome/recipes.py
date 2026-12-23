@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""recipes.py 0.1 (2026-12-21, Ektachrome test build 0.5) - one-click recipes: the profile plus presets.
+"""recipes.py 0.2 (2026-12-23, Ektachrome 1.1; 0.1 of 1.0 in old/) - one-click recipes: the profile plus presets.
 
-Mark, 2026-12-21: "we'll want to ship this with both presets and recipes like we do for the other films". Two recipes, group
+Mark, 2026-12-21: "we'll want to ship this with both presets and recipes like we do for the other films". Three recipes, group
 "Ektachrome Recipes" (as "TC Recipes"; naming <Prefix> <Look> <Format>, as Gold 200's and TC's):
   E64 Slide 35mm           E64 Slide + E64 Film Sharpness + E64 Grain 35mm
   E64 Magazine Print 35mm  E64 Slide + E64 Film Sharpness + E64 Grain 35mm + E64 Magazine Print
+  E64 Dye-Bleach Print 35mm  E64 Dye-Bleach Print + E64 Film Sharpness + E64 Grain 35mm (0.2)
 Built from the shipped files (release/Presets, release/Profiles) by TC's method (tc/recipes.py 1.1: helpers copied
 unchanged), so a recipe always equals its parts. Differences from TC: E64 Film Sharpness also sets Texture (a global
 setting, added to the recipe's settings), and E64 Magazine Print's tone curve and red / orange saturation are added to the
@@ -18,12 +19,13 @@ from xml.etree import ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 REL = os.path.join(HERE, "release")
 GROUP = "Ektachrome Recipes"
-LABEL = "ektachrome recipes.py 0.1"
-PROFILE = "E64_Slide.xmp"
+LABEL = "ektachrome recipes.py 0.2"
+PROFILE, PRINT = "E64_Slide.xmp", "E64_Dye_Bleach_Print.xmp"
 GRAIN, SHARP, MAG = "E64_Grain_35mm.xmp", "E64_Film_Sharpness.xmp", "E64_Magazine_Print.xmp"
-# name -> (extra global presets, words for the description)
-RECIPES = {"E64 Slide 35mm": ((), "the slide itself"),
-           "E64 Magazine Print 35mm": ((MAG,), "the slide as a magazine printed it, offset on coated paper")}
+# name -> (extra global presets, words for the description, profile)
+RECIPES = {"E64 Slide 35mm": ((), "the slide itself", PROFILE),
+           "E64 Magazine Print 35mm": ((MAG,), "the slide as a magazine printed it, offset on coated paper", PROFILE),
+           "E64 Dye-Bleach Print 35mm": ((), "the slide printed directly on a silver-dye bleach material", PRINT)}
 META = {"PresetType", "Cluster", "UUID", "SupportsAmount2", "SupportsAmount", "SupportsColor", "SupportsMonochrome",
         "SupportsHighDynamicRange", "SupportsNormalDynamicRange", "SupportsSceneReferred", "SupportsOutputReferred",
         "RequiresRGBTables", "ShowInPresets", "ShowInQuickActions", "CameraModelRestriction", "Copyright", "ContactInfo",
@@ -107,10 +109,10 @@ def recipe_xmp(name, desc, rid, parts, profile_text):
 
 def recipes(version, rel=REL):
     read = lambda *p: open(os.path.join(rel, *p), encoding="utf-8").read()
-    pname = alt(read("Profiles", PROFILE), "Name")
     names = {f: alt(read("Presets", f), "Name") for f in (GRAIN, SHARP, MAG)}
     out = {}
-    for name, (extra, words) in RECIPES.items():
+    for name, (extra, words, prof) in RECIPES.items():
+        pname = alt(read("Profiles", prof), "Name")
         parts = " + ".join([pname, names[SHARP], names[GRAIN]] + [names[f] for f in extra])
         mag = (" Also sets the tone curve and red / orange saturation of E64 Magazine Print (the page's lighter black and the "
                "colors its inks cannot reach); to undo that part, set the tone curve to Linear and those two sliders to 0.") if MAG in extra else ""
@@ -121,7 +123,7 @@ def recipes(version, rel=REL):
                 f"highlights and Film sharpness (the same masks as the presets, so applying them again does not add more). Add "
                 f"E64 Fill Flash per photo if wanted. To undo: delete the two masks in the Masking panel and set Grain Amount and "
                 f"Texture to 0. Version {version}.")
-        out[name] = (name.replace(" ", "_") + ".xmp", (GRAIN, SHARP) + extra, desc)
+        out[name] = (name.replace(" ", "_").replace("-", "_") + ".xmp", (GRAIN, SHARP) + extra, desc)
     return out
 
 
@@ -136,22 +138,22 @@ def write(version, rel=REL):
         if f.endswith(".xmp"):
             os.remove(os.path.join(out, f))
     for name, (fn, parts, desc) in recipes(version, rel).items():
-        x = recipe_xmp(name, desc, rid(name), [read("Presets", p) for p in parts], read("Profiles", PROFILE))
+        x = recipe_xmp(name, desc, rid(name), [read("Presets", p) for p in parts], read("Profiles", RECIPES[name][2]))
         with open(os.path.join(out, fn), "w", newline="\n", encoding="utf-8") as f:
             f.write(x)
     return len(os.listdir(out))
 
 
 def verify(version, rel=REL):
-    """Every recipe = its presets' settings, masks and curve + E64 Slide; returns errors."""
+    """Every recipe = its presets' settings, masks and curve + its profile; returns errors."""
     errs = []
     read = lambda *p: open(os.path.join(rel, *p), encoding="utf-8").read()
     OUT = os.path.join(rel, "Recipes"); want = recipes(version, rel)
     have = sorted(f for f in os.listdir(OUT) if f.endswith(".xmp")) if os.path.isdir(OUT) else []
     if have != sorted(v[0] for v in want.values()):
         errs.append(f"recipe files {have}")
-    pt = read("Profiles", PROFILE); hp = dict(head(pt))
     for name, (fn, parts, desc) in want.items():
+        pt = read("Profiles", RECIPES[name][2]); hp = dict(head(pt))
         if not os.path.exists(os.path.join(OUT, fn)):
             continue
         x = open(os.path.join(OUT, fn), encoding="utf-8").read(); texts = [read("Presets", p) for p in parts]
@@ -166,7 +168,7 @@ def verify(version, rel=REL):
             errs.append(f"{name}: tone curve differs from its presets")
         lk = re.search(r"<crs:Look>.*</crs:Look>", x, re.S).group(0)
         if f'crs:UUID="{hp["UUID"]}"' not in lk or f'crs:Table_{hp["RGBTable"]}="{hp["Table_" + hp["RGBTable"]]}"' not in lk:
-            errs.append(f"{name}: embedded profile differs from {PROFILE}")
+            errs.append(f"{name}: embedded profile differs from {RECIPES[name][2]}")
         if hx.get("SupportsAmount") != "False" or alt(x, "Group") != GROUP or f"Version {version}." not in desc:
             errs.append(f"{name}: Amount slider, group or version")
     return errs
