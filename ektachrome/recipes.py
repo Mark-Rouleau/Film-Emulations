@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""recipes.py 0.2 (2026-12-23, Ektachrome 1.1; 0.1 of 1.0 in old/) - one-click recipes: the profile plus presets.
+"""recipes.py 0.2 (2026-12-23, Ektachrome 1.1; 0.1 of 1.0 in old/) - one-click recipes: a profile plus presets.
 
 Mark, 2026-12-21: "we'll want to ship this with both presets and recipes like we do for the other films". Three recipes, group
 "Ektachrome Recipes" (as "TC Recipes"; naming <Prefix> <Look> <Format>, as Gold 200's and TC's):
   E64 Slide 35mm           E64 Slide + E64 Film Sharpness + E64 Grain 35mm
-  E64 Magazine Print 35mm  E64 Slide + E64 Film Sharpness + E64 Grain 35mm + E64 Magazine Print
+  E64 Magazine Print 35mm  E64 Magazine Print + E64 Film Sharpness + E64 Grain 35mm (0.2: the profile; 1.0 added a preset)
   E64 Dye-Bleach Print 35mm  E64 Dye-Bleach Print + E64 Film Sharpness + E64 Grain 35mm (0.2)
 Built from the shipped files (release/Presets, release/Profiles) by TC's method (tc/recipes.py 1.1: helpers copied
 unchanged), so a recipe always equals its parts. Differences from TC: E64 Film Sharpness also sets Texture (a global
-setting, added to the recipe's settings), and E64 Magazine Print's tone curve and red / orange saturation are added to the
-magazine recipe. Same mask and correction IDs as the presets, so applying a preset on top does not add a second mask. The
+setting, added to the recipe's settings). Same mask and correction IDs as the presets, so applying a preset on top does not add a second mask. The
 profile is embedded as a Look the way Lightroom saves one. No fill flash (per photo). No Amount slider. verify() checks every
 recipe against its parts.
 """
@@ -20,11 +19,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REL = os.path.join(HERE, "release")
 GROUP = "Ektachrome Recipes"
 LABEL = "ektachrome recipes.py 0.2"
-PROFILE, PRINT = "E64_Slide.xmp", "E64_Dye_Bleach_Print.xmp"
-GRAIN, SHARP, MAG = "E64_Grain_35mm.xmp", "E64_Film_Sharpness.xmp", "E64_Magazine_Print.xmp"
+PROFILE, PRINT, MAG = "E64_Slide.xmp", "E64_Dye_Bleach_Print.xmp", "E64_Magazine_Print.xmp"
+GRAIN, SHARP = "E64_Grain_35mm.xmp", "E64_Film_Sharpness.xmp"
 # name -> (extra global presets, words for the description, profile)
 RECIPES = {"E64 Slide 35mm": ((), "the slide itself", PROFILE),
-           "E64 Magazine Print 35mm": ((MAG,), "the slide as a magazine printed it, offset on coated paper", PROFILE),
+           "E64 Magazine Print 35mm": ((), "the slide as a magazine printed it, offset on coated paper", MAG),
            "E64 Dye-Bleach Print 35mm": ((), "the slide printed directly on a silver-dye bleach material", PRINT)}
 META = {"PresetType", "Cluster", "UUID", "SupportsAmount2", "SupportsAmount", "SupportsColor", "SupportsMonochrome",
         "SupportsHighDynamicRange", "SupportsNormalDynamicRange", "SupportsSceneReferred", "SupportsOutputReferred",
@@ -109,17 +108,15 @@ def recipe_xmp(name, desc, rid, parts, profile_text):
 
 def recipes(version, rel=REL):
     read = lambda *p: open(os.path.join(rel, *p), encoding="utf-8").read()
-    names = {f: alt(read("Presets", f), "Name") for f in (GRAIN, SHARP, MAG)}
+    names = {f: alt(read("Presets", f), "Name") for f in (GRAIN, SHARP)}
     out = {}
     for name, (extra, words, prof) in RECIPES.items():
         pname = alt(read("Profiles", prof), "Name")
         parts = " + ".join([pname, names[SHARP], names[GRAIN]] + [names[f] for f in extra])
-        mag = (" Also sets the tone curve and red / orange saturation of E64 Magazine Print (the page's lighter black and the "
-               "colors its inks cannot reach); to undo that part, set the tone curve to Linear and those two sliders to 0.") if MAG in extra else ""
         desc = (f"Recipe: {parts}, in one click - {words}, with the sharpness and grain of a 35 mm EKTACHROME 64 frame. The "
                 f"sharpness preset takes away Lightroom's digital sharpening and some fine detail the film did not hold (made for "
                 f"files of about 24 MP: set the Film sharpness mask's Sharpness to -50 up to about 16 MP, -52 for about 42 MP), "
-                f"and sets Texture -7.{mag} Replaces your Grain Amount, Size and Frequency and Texture, and adds two masks, Grain "
+                f"and sets Texture -7. Replaces your Grain Amount, Size and Frequency and Texture, and adds two masks, Grain "
                 f"highlights and Film sharpness (the same masks as the presets, so applying them again does not add more). Add "
                 f"E64 Fill Flash per photo if wanted. To undo: delete the two masks in the Masking panel and set Grain Amount and "
                 f"Texture to 0. Version {version}.")

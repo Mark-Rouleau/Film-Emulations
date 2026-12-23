@@ -8,8 +8,8 @@ Usage: python3 make_guide.py [OUT.pdf]
 Revisions: 1.0 2026-12-21 first version (Ektachrome test build 0.6; Mark: "yes" to starting the guide).
            1.1 2026-12-21 (test build 0.7; Mark) first person for the author ("My choice"); the questions "Why is the cast so
                           slight?" and "Why EKTACHROME 64 and not today's E100?" removed; 1.0 kept as old/make_guide_1_0.py.
-           1.2 2026-12-23 (Ektachrome 1.1) E64 Dye-Bleach Print; why it is a profile and the magazine print a preset; dodging; the
-                          corrected reds; 1.1 kept as old/make_guide_1_1.py.
+           1.2 2026-12-23 (Ektachrome 1.1) E64 Dye-Bleach Print; E64 Magazine Print as a profile, and why; dodging; the corrected
+                          reds; 1.1 kept as old/make_guide_1_1.py.
 """
 import os, sys, importlib.util
 from reportlab import rl_config
@@ -83,7 +83,7 @@ def story():
     toc.tableStyle = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 0.5),
                                  ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                  ("RIGHTPADDING", (0, 0), (-1, -1), 0)])
-    prof = B.PROFILES["E64_Slide"][0]; prt = B.PROFILES["E64_Dye_Bleach_Print"][0]; r1, r2, r3 = list(RC.RECIPES)
+    prof = B.PROFILES["E64_Slide"][0]; prt = B.PROFILES["E64_Dye_Bleach_Print"][0]; mag = B.PROFILES["E64_Magazine_Print"][0]; r1, r2, r3 = list(RC.RECIPES)
     P("Ektachrome for Lightroom", ParagraphStyle("t", parent=ss["Title"], fontSize=22, textColor=ACC))
     P(f"{B.INSPIRED} &nbsp;|&nbsp; Version {B.VERSION} &nbsp;|&nbsp; Guide {GUIDE_VERSION} &nbsp;|&nbsp; December 2026",
       ParagraphStyle("st", parent=BODY, alignment=1, textColor=colors.gray))
@@ -96,16 +96,15 @@ def story():
           "the profile supplies the tone.")
     NL(2, "Set the <b>white balance</b> so that grays are neutral. The slide profile adds the film's own slight cool cast on top, so do not cool "
           "the white balance to get an Ektachrome look: a cool balance plus the cast looks stronger than the film did.")
-    NL(3, f"Pick <b>{prof}</b> or <b>{prt}</b> in the Profile Browser (group <b>{B.GROUP}</b>). Lightroom sets the base rendering underneath, so there is "
+    NL(3, f"Pick <b>{prof}</b>, <b>{prt}</b> or <b>{mag}</b> in the Profile Browser (group <b>{B.GROUP}</b>). Lightroom sets the base rendering underneath, so there is "
           "no need to choose Adobe Standard first.")
-    NL(4, f"Optionally add <b>{PR.FS_NAME}</b> and <b>{PR.GR_NAME}</b> for the film's sharpness and grain, <b>{PR.MP_NAME}</b> for the "
-          f"slide as a magazine printed it, and <b>{PR.FILL_NAME}</b> where a near subject needs light (Presets panel, group <b>{B.GROUP}</b>). "
+    NL(4, f"Optionally add <b>{PR.FS_NAME}</b> and <b>{PR.GR_NAME}</b> for the film's sharpness and grain, "
+          f"and <b>{PR.FILL_NAME}</b> where a near subject needs light (Presets panel, group <b>{B.GROUP}</b>). "
           f"Or do steps 3 and 4 in one click with a recipe, <b>{r1}</b>, <b>{r2}</b> or <b>{r3}</b> (group <b>{RC.GROUP}</b>).")
     NL(5, "Only then make creative changes; every slider still works with the profile.")
     P(f"<b>How the pieces fit together.</b> A <b>profile</b> is the film, or a print from it: it alone sets the color and tone. The presets "
       f"are optional and each does one thing: <b>{PR.FS_NAME}</b> and <b>{PR.GR_NAME}</b> add the film's softness and grain through one "
-      f"mask each, <b>{PR.MP_NAME}</b> turns the slide into its magazine reproduction (tone curve and two saturation sliders), "
-      f"<b>{PR.FILL_NAME}</b> adds light to near subjects. A <b>recipe</b> is the profile with presets, in one click. The <b>LUTs</b> "
+      f"mask each, and <b>{PR.FILL_NAME}</b> adds light to near subjects. A <b>recipe</b> is a profile with presets, in one click. The <b>LUTs</b> "
       "carry the profiles' looks to other apps.")
 
     P(f"The profiles (Profile Browser &gt; {B.GROUP})", H1)
@@ -115,7 +114,10 @@ def story():
                "of real E64 slides. Wide color (ProPhoto table)."],
         [prt, "The same slide printed directly on a silver-dye bleach material, the glossy, contrasty print of home darkrooms and galleries, "
               "best known as Cibachrome and later Ilfochrome. Deeper shadows, brighter highlights, stronger and lighter reds, slightly redder skin, "
-              "skies a little more cyan. Neutral grays: a lab balances the slide's cast out. Wide color (ProPhoto table)."]], [1.4, 5.6]))
+              "skies a little more cyan. Neutral grays: a lab balances the slide's cast out. Wide color (ProPhoto table)."],
+        [mag, "The same slide as a magazine printed it, offset on coated paper (ISO 12647-2 / FOGRA39 data). The page's black is much lighter than the "
+              "slide's (density 1.96 against 2.98), so blacks open up, and colors the inks cannot reach, mostly reds and oranges, lose "
+              "some saturation. Paper white stays white. Wide color (ProPhoto table)."]], [1.4, 5.6]))
     P("They are Look profiles, so they work with any camera Lightroom supports, and the Amount slider blends them. There is no faded "
       "version on purpose (aged early E-6 slides drift magenta).")
     P(f"<b>Shadows in the print.</b> Printing a slide on this material adds contrast to a contrasty film, so dark areas block up - as they did in the "
@@ -128,9 +130,6 @@ def story():
                      "softer). Made for about 24 MP: set the mask's Sharpness to -50 up to about 16 MP, -52 for about 42 MP."],
         [PR.GR_NAME, "The film's grain: Amount 25, Size 14, with less in the highlights - Kodachrome 64's calibrated grain scaled by the "
                      "films' measured granularity (12 against 10). At 100 % on a 24 MP file it is subtle, as it was on a 35 mm slide."],
-        [PR.MP_NAME, "The slide as a magazine printed it, offset on coated paper (ISO 12647-2 / FOGRA39 data): the page's black is much "
-                     "lighter than the slide's (density 1.96 against 2.98), so blacks open up as color-managed separations make them, "
-                     f"and reds and oranges lose a little color the inks cannot reach (Saturation -8 / -11). Paper white stays white. For {prof} only."],
         [PR.FILL_NAME, "Light added to near subjects, falling off toward the frame, like an on-camera flash about half a stop under the "
                        "ambient light. A starting point: move or resize the radial, or use the mask's Amount for flash power."]], [1.5, 5.5]))
     P(f"<b>Why a sharpness preset softens.</b> A raw file is sharpened by Lightroom and is crisper than a 35 mm slide: {PR.FS_NAME} "
@@ -139,14 +138,13 @@ def story():
     P(f"Recipes (Presets panel &gt; {RC.GROUP})", H1)
     S.append(tbl([["Recipe", "In one click"],
         [r1, f"{prof} + {PR.FS_NAME} + {PR.GR_NAME}: the slide itself."],
-        [r2, f"The same + {PR.MP_NAME}: the slide as a magazine page."],
+        [r2, f"{mag} + {PR.FS_NAME} + {PR.GR_NAME}: the slide as a magazine page."],
         [r3, f"{prt} + {PR.FS_NAME} + {PR.GR_NAME}: the slide as a dye-bleach print."]], [1.9, 5.1]))
     P("A recipe always equals its parts, so applying a preset afterwards adds no second mask. To undo a recipe, choose another profile, "
-      "delete its two masks in the Masking panel, set Grain Amount and Texture to 0 (and, for the magazine recipe, the tone curve to "
-      "Linear and red / orange saturation to 0). Add the fill flash per photo.")
+      "delete its two masks in the Masking panel, and set Grain Amount and Texture to 0. Add the fill flash per photo.")
 
     P("Using the LUTs in other apps", H1)
-    P("Each profile also comes as .cube LUTs from the same model: <b>E64_Slide.cube</b> and <b>E64_Dye_Bleach_Print.cube</b> (sRGB / Rec.709, 33 points), "
+    P("Each profile also comes as .cube LUTs from the same model: <b>E64_Slide.cube</b>, <b>E64_Dye_Bleach_Print.cube</b> and <b>E64_Magazine_Print.cube</b> (sRGB / Rec.709, 33 points), "
       "and in the folders Display P3 (33 points) and ProPhoto (ProPhoto RGB, gamma 1.8, 65 points) with <b>_DisplayP3</b> or <b>_ProPhoto</b> added to the name. "
       "A .cube has no color-space tag: use the one that matches your document.")
     P("<b>Results depend on the app.</b> The LUTs expect an image rendered like Lightroom's Adobe Standard; other apps' raw rendering "
@@ -158,6 +156,8 @@ def story():
       "Windows %APPDATA%\\Adobe\\CameraRaw\\Settings; macOS ~/Library/Application Support/Adobe/CameraRaw/Settings. When upgrading, "
       "delete the earlier Ektachrome files first; Lightroom can keep old versions on import. Version 1.1 corrects the reds of E64 Slide under the "
       "same name, so photos edited with 1.0 change a little in reds; keep 1.0's file instead if they should not.")
+    P(f"<b>{mag} was a preset in 1.0.</b> Delete that preset and the old magazine recipe. Photos you edited with them keep their settings. To move such a photo "
+      f"to the new profile, set the tone curve to Linear and red and orange Saturation to 0, then choose {mag}. Expect lighter blacks: the preset's were too deep.")
 
     P("Tips and known limits", H1)
     for t in ["<b>Expose for the midtones.</b> Slide film has a short scale: Kodak's curve holds highlight detail to about 2.5 stops "
@@ -165,20 +165,19 @@ def story():
               "than using Highlights - Lightroom has clipped to white about 2.9 stops over middle gray before the profile sees the "
               "image, so the film's last gentle roll into clear film cannot be shown.",
               "<b>Blacks are full black.</b> The film's own black (density about 3.1) is stretched to display black so prints use the "
-              "whole tonal range. For a lighter, printed-page black use the magazine preset with E64 Slide.",
+              "whole tonal range. For a lighter, printed-page black use E64 Magazine Print.",
               "<b>Skin</b> comes out a little less colorful than Lightroom's default (light skin about x0.8), as every film here does from "
               "Kodak's data alone; it is not corrected, because there are no measured E64 skin references to correct it to.",
               "The darkest, most saturated reds step up from black a little more than in the other films (the film's spectral data; checked and recorded).",
-              f"<b>{PR.MP_NAME}:</b> not one magazine or year - the separation craft of the period varied and is not in the data; the most "
-              "saturated purples, magentas and deep blues lose more on a real page than one saturation slider can show."]:
+              f"<b>{mag}:</b> not one magazine or year - the separation craft of the period varied and is not in the data. On paper, its lighter "
+              "black adds to your printer's own; for a full-black print use another profile.",
+              f"<b>{prt}:</b> built from the maker's data. I have not been able to compare it with a real print of an EKTACHROME 64 slide."]:
         BL(t)
 
     P("Questions", H1)
-    for q, a in [("Why is one print a preset and the other a profile?", "I fitted Lightroom's sliders to both. A magazine page reproduces the finished slide, "
-                  "and a tone curve with two saturation sliders matches it so closely that the difference is not visible: a preset. A dye-bleach print "
-                  "photographs the slide again onto a second material with its own three layers and dyes, so what happens to a color depends on its hue and "
-                  "its brightness together. Even a tone curve and all 24 color sliders leave 5 to 50 % of a photo visibly off: a profile."),
-                 ("Can I use both prints together?", f"No: {PR.MP_NAME} on top of {prt} would be a print of a print. Use the magazine preset with {prof}."),
+    for q, a in [("Why did the magazine preset become a profile?", "Lightroom applies a preset's tone curve and color sliders before the profile, and I had fitted this "
+                  "one as if they came after. The profile then darkened most of the lifted black again: about 3 % in Lightroom's readout, by calculation, where the "
+                  "printed page has 11 %. A profile is applied exactly as built, also works as a LUT, and leaves your tone curve and Color Mixer free."),
                  ("Why no halation or glow?", "Kodak's MTF curve shows none: halation would lower the film's response at coarse detail, "
                   "and E64's stays above 100 % there (106-111 % from 1.5 to 7 cycles/mm). Glow and bloom come from lenses and "
                   "projectors, not from the film's data."),
@@ -215,6 +214,9 @@ def story():
               "Ilfochrome Micrographic film, and says those dyes are typical of the whole family. That film is harder than the paper, so its curves are "
               "stretched to the contrast Ilford published for medium-grade paper (midtone contrast 1.15, exposure range 2.05; the print has 1.12 and "
               "1.99). Middle gray prints neutral and as bright as on the slide.",
+              "<b>The magazine page.</b> Fogra's measured patches give the darkest black and the most color this kind of printing reaches at every lightness and hue. "
+              "The slide's tones are fitted between that black and paper white (black point compensation), and colors past the inks' reach are brought to their edge at the "
+              "same lightness and hue; all others are left alone.",
               "<b>Checks</b> (check.py, all automatic): the release rebuilds identically from the code; the table matches the model at every "
               "node; grays, black and white; smooth steps and hue order; the LUTs against the profile; skies and dark blues against the "
               "scans; every preset and recipe against its source."]:

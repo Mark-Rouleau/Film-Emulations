@@ -25,6 +25,8 @@ Selling or bundling the profiles or LUTs themselves needs separate permission fr
   (https://creativecommons.org/licenses/by/4.0/); changes: used in a fit, the reflectances themselves are not included. The
   second map also uses published camera sensor data (Academy, github.com/ampas/rawtoaces-data) and measures how Adobe Standard
   renders colors; no Adobe file is included. data/adobe_sky_colors.csv: the same measurement for daylight skies.
+- data/magazine_page_gamut.csv: numbers computed by tools/magazine_page_gamut.py from Fogra's FOGRA39 characterization data (December 2006,
+  ISO 12647-2:2004/Amd 1). Fogra's data file is not part of this repository.
 - data/*_statusA_map.csv: numbers fitted by tools/statusa_map.py and tools/dye_bleach_data.py through the Status A spectral products of
   ANSI/ISO 5-3-1995 (the standard's table is not part of this repository).
 - data/lrc_fill_flash_template.xmp and data/lrc_grain_mask_template.xmp: Mark Rouleau's own Lightroom-saved presets (the

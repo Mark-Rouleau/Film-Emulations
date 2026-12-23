@@ -9,9 +9,10 @@ dark-blue hue correction fitted to stated-E64 slide scans (blues=True); see the 
 written in Lightroom's RGBTable format by gold200/adobe_table.py, as Gold 200 and TC.
 
 Profile "E64 Dye-Bleach Print" (1.1): that slide printed on a silver-dye bleach material, src/dye_bleach.py 1.0.
+Profile "E64 Magazine Print" (1.1): that slide on a magazine page, src/magazine_page.py 1.0 (a preset in 1.0).
 
 Revision history
-  1.1  2026-12-23  E64 Dye-Bleach Print; E64 Slide with real reds and Adobe Standard's own color (model 0.5). 1.0 kept in old/.
+  1.1  2026-12-23  E64 Dye-Bleach Print; E64 Magazine Print as a profile (was a preset); E64 Slide with real reds and Adobe Standard's own color (model 0.5). 1.0 kept in old/.
   0.1  2026-12-20  first version (test build, not released).
   0.2  2026-12-20  E64 Film Sharpness (presets.py 0.2).
   0.3  2026-12-20  model 0.4: CC05-sized relative cast and dark-blue correction (Mark: "significantly better").
@@ -29,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, "src")); sys.path.insert(2, os.path.join(HERE, "..", "gold200"))
 import ekta_model as EM      # src/ekta_model.py
 import dye_bleach as DB      # src/dye_bleach.py
+import magazine_page as MP    # src/magazine_page.py
 import model as MD           # gold200/model.py: sRGB curve, ProPhoto matrices
 import adobe_table as AT     # gold200/adobe_table.py: Lightroom RGBTable encoder
 
@@ -50,10 +52,14 @@ PROFILES = {   # stem: (name, description)
     "E64_Dye_Bleach_Print": ("E64 Dye-Bleach Print",
         "The same EKTACHROME 64 slide printed directly on a silver-dye bleach material, the glossy, contrasty print of darkrooms and "
         "galleries: from the maker's published curves, sensitivity and dyes, at the contrast published for its medium-grade paper. "
-        "Deeper shadows, brighter highlights, stronger and lighter reds. Neutral grays, full black and white. A finished print: "
-        "do not add E64 Magazine Print. Wide color (ProPhoto table)."),
+        "Deeper shadows, brighter highlights, stronger and lighter reds. Neutral grays, full black and white. Wide color (ProPhoto table)."),
+    "E64_Magazine_Print": ("E64 Magazine Print",
+        "The same EKTACHROME 64 slide as a magazine printed it, offset on coated paper, from the published characterization of that "
+        "printing (FOGRA39 / ISO 12647-2). The page's black is far lighter than the slide's (density 1.96 against 2.98), and colors "
+        "its inks cannot reach lose saturation; paper white stays white. Not one magazine or year. Replaces the preset of the same "
+        "name in version 1.0. Wide color (ProPhoto table)."),
 }
-UUID_KEY = {"E64_Slide": "E64_Slide", "E64_Dye_Bleach_Print": "E64_Dye_Bleach_Print"}
+UUID_KEY = {"E64_Slide": "E64_Slide", "E64_Dye_Bleach_Print": "E64_Dye_Bleach_Print", "E64_Magazine_Print": "E64_Magazine_Print"}
 
 SRGB_TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 P3_TO_XYZ = np.array([[0.4865709, 0.2656677, 0.1982173], [0.2289746, 0.6917385, 0.0792869], [0.0, 0.0451134, 1.0439444]])
@@ -85,6 +91,8 @@ def make_model(stem):
     m = EM.EktaSlide(FILM, **MODEL_OPTS)
     if stem == "E64_Dye_Bleach_Print":
         m = DB.DyeBleachPrint(m)
+    if stem == "E64_Magazine_Print":
+        m = MP.MagazinePage(m)
     return lambda disp: MD.srgb_encode(np.maximum(m.render(np.asarray(disp, float)), 0))
 
 

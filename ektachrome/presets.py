@@ -1,4 +1,7 @@
-"""presets.py 0.3 - EKTACHROME presets (written into release/Presets/ by build.py).
+"""presets.py 0.4 - EKTACHROME presets (written into release/Presets/ by build.py).
+
+0.4 (2026-12-23, Ektachrome 1.1): E64 Magazine Print removed; it is a profile now (src/magazine_page.py). Its curve and saturation had been
+  fitted as if Lightroom applied them after the profile; it applies them before, so its blacks were too deep. 0.3 = old/presets_1_0.py.
 
 0.3 (2026-12-21, test build): E64 Magazine Print - the slide reproduced in a magazine, offset on coated paper (FOGRA39,
   ISO 12647-2): black lifted to the darkest the page prints (black point compensation, Y 0.0111 of paper white) as a point
@@ -139,78 +142,8 @@ def film_sharpness_xmp(version):
         ('crs:LumRange="0.000000 0.000000 0.638298 0.638298"', 'crs:LumRange="0.000000 0.000000 1.000000 1.000000"')])
 
 
-MP_NAME, MP_BLACK_Y, MP_RED, MP_ORANGE = "E64 Magazine Print", 0.0111, -8, -11   # tools/fit_magazine_print.py (FOGRA39)
-MP_X = (0, 8, 16, 32, 48, 64, 96, 128, 160, 192, 224, 255)
-MP_DESC = ("An EKTACHROME 64 slide as a magazine printed it, offset on coated paper (the published characterization of that "
-           "printing, FOGRA39 / ISO 12647-2): the page's black is far lighter than the slide's (density 1.96 vs 2.98), so blacks "
-           "open up as color-managed separations make them (black point compensation; paper white stays white); reds and "
-           "oranges lose a little color the inks cannot reach (Saturation -8 / -11, fitted to natural colors). Not one "
-           "magazine or year: separation craft varied and is not in the data. Sets the tone curve and red / orange "
-           "saturation - your own settings for those are replaced; to remove it, set the tone curve to Linear and those two "
-           "sliders to 0.")
-
-
-def magazine_curve():
-    enc = lambda v: np.where(v <= 0.0031308, 12.92 * v, 1.055 * np.power(np.maximum(v, 0), 1 / 2.4) - 0.055)
-    dec = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
-    x = np.array(MP_X, float) / 255
-    return [(int(a), int(round(255 * float(enc(MP_BLACK_Y + (1 - MP_BLACK_Y) * dec(b)))))) for a, b in zip(MP_X, x)]
-
-
-def magazine_print_xmp(version):
-    pts = "\n".join(f"     <rdf:li>{a}, {b}</rdf:li>" for a, b in magazine_curve())
-    t = f"""<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="ektachrome presets.py">
- <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-  <rdf:Description rdf:about=""
-    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
-   crs:PresetType="Normal"
-   crs:Cluster=""
-   crs:UUID="{preset_id(MP_NAME)}"
-   crs:SupportsAmount="True"
-   crs:SupportsColor="True"
-   crs:SupportsMonochrome="True"
-   crs:SupportsHighDynamicRange="True"
-   crs:SupportsNormalDynamicRange="True"
-   crs:SupportsSceneReferred="True"
-   crs:SupportsOutputReferred="True"
-   crs:CameraModelRestriction=""
-   crs:Copyright=""
-   crs:ContactInfo=""
-   crs:Version="15.0"
-   crs:ToneCurveName2012="Custom"
-   crs:SaturationAdjustmentRed="{MP_RED}"
-   crs:SaturationAdjustmentOrange="{MP_ORANGE}"
-   crs:HasSettings="True">
-   <crs:Name>
-    <rdf:Alt>
-     <rdf:li xml:lang="x-default">{MP_NAME}</rdf:li>
-    </rdf:Alt>
-   </crs:Name>
-   <crs:Group>
-    <rdf:Alt>
-     <rdf:li xml:lang="x-default">{GROUP}</rdf:li>
-    </rdf:Alt>
-   </crs:Group>
-   <crs:Description>
-    <rdf:Alt>
-     <rdf:li xml:lang="x-default">{MP_DESC} Version {version}.</rdf:li>
-    </rdf:Alt>
-   </crs:Description>
-   <crs:ToneCurvePV2012>
-    <rdf:Seq>
-{pts}
-    </rdf:Seq>
-   </crs:ToneCurvePV2012>
-  </rdf:Description>
- </rdf:RDF>
-</x:xmpmeta>
-"""
-    ET.fromstring(t)
-    return t
-
-
 def write_presets(folder, version):
     os.makedirs(folder, exist_ok=True)
-    for name, xmp in ((FILL_NAME, fill_flash_xmp), (GR_NAME, grain_xmp), (FS_NAME, film_sharpness_xmp), (MP_NAME, magazine_print_xmp)):
+    for name, xmp in ((FILL_NAME, fill_flash_xmp), (GR_NAME, grain_xmp), (FS_NAME, film_sharpness_xmp)):
         with open(os.path.join(folder, name.replace(" ", "_") + ".xmp"), "w", newline="\n", encoding="utf-8") as f:
             f.write(xmp(version))

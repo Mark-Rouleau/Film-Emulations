@@ -8,6 +8,9 @@ Revision history
                    figures, printer balance, middle gray, difference from the slide, one profile per recipe). Model 0.5: exposure maps'
                    sources and neutrality, the red fix's reach; skies fed as Adobe Standard renders them (1.0 fed scene color). Step off
                    black: ceiling tightened 4.6 -> 4.1 (measured 4.05 / 3.21). The magazine fit runs on 1.0's slide (see the tool).
+                   E64 Magazine Print as a profile: section 3d compares the FINISHED profile with the page (tone, black, gamut), and section 4 allows
+                   no tone curve or color slider in any preset or recipe. 1.0's check compared the preset's values, not what they do in front of a
+                   profile, and so missed that its blacks were too deep. No profile's black is assumed to be 0 but the page's own.
   1.0  2026-12-21  first release: tools/readme_downloads.py on the top-level README row (was an INFO line).
   0.6  2026-12-21  the guide: rebuilt byte for byte, names everything shipped, gives the shipped numbers; the only PDF allowed.
   0.5  2026-12-21  Recipes/ rebuilt and compared; recipes.verify; one mask of each kind, profile once, curve only in the magazine recipe.
@@ -29,7 +32,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent; REL = ROOT / "release"
 sys.path.insert(0, str(ROOT)); sys.path.insert(1, str(ROOT / "src")); sys.path.insert(2, str(ROOT.parent / "gold200"))
-import build as B, ekta_model as EM, dye_bleach as DB, model as MD, adobe_table as AT
+import build as B, ekta_model as EM, dye_bleach as DB, magazine_page as MP, model as MD, adobe_table as AT
 import importlib.util
 _spec = importlib.util.spec_from_file_location("ektachrome_presets", ROOT / "presets.py"); PR = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(PR)
 
@@ -120,16 +123,20 @@ for stem, (pname, _) in B.PROFILES.items():
     tab = np.array(t["samples"], float).reshape(33, 33, 33, 3) / 65535
     model = B.make_model(stem)
     ok(np.abs(tab - model(X.reshape(-1, 3)).reshape(tab.shape)).max() < 1 / 65535 + 1e-9, f"{stem}: table = model at every node")
-    ok(np.all(tab[0, 0, 0] == 0) and np.all(tab[-1, -1, -1] == 1), f"{stem}: black -> 0, white -> 1 ({tab[0,0,0]}, {tab[-1,-1,-1]})")
+    MAG = stem == "E64_Magazine_Print"
+    if MAG: ok(np.all(np.abs(MD.srgb_decode(tab[0, 0, 0]) - 0.0111) < 2e-4) and np.all(tab[-1, -1, -1] == 1), f"{stem}: black -> the page's (Y 0.0111, {100 * tab[0,0,0,1]:.1f} % in Lightroom's readout), white -> 1")
+    else: ok(np.all(tab[0, 0, 0] == 0) and np.all(tab[-1, -1, -1] == 1), f"{stem}: black -> 0, white -> 1 ({tab[0,0,0]}, {tab[-1,-1,-1]})")
     v = np.linspace(0, 1, 256); g = model(np.repeat(v[:, None], 3, 1)); o = okpp(g)
     ok(bool(np.all(np.diff(o[:, 0]) >= -1e-6)), f"{stem}: gray lightness monotonic")
     PRINT = stem == "E64_Dye_Bleach_Print"
     m = EM.EktaSlide(B.FILM, **{k: v for k, v in B.MODEL_OPTS.items() if k != "blues"}); want = okpp(MD.srgb_encode(np.maximum(m._tone(v)[:, None] * m._cast(v), 0)))
     if PRINT: ok(float(np.hypot(o[:, 1], o[:, 2]).max()) < 0.2, f"{stem}: grays neutral (largest chroma {np.hypot(o[:, 1], o[:, 2]).max():.3f})")
+    elif MAG: ok(   # above input 0.95 (L 98) the page cannot print a gray cooler than its paper, and the cast fades out
+        float(np.hypot(o[:, 1], o[:, 2]).max()) < 1.0 and float(np.abs(o[128:243, 1:] - want[128:243, 1:]).max()) < 0.06, f"{stem}: grays keep the slide's slight cast (largest chroma {np.hypot(o[:, 1], o[:, 2]).max():.2f}; midtones to input 0.95 within {np.abs(o[128:243, 1:] - want[128:243, 1:]).max():.2f} of the slide)")
     else: ok(float(np.abs(o[:, 1:] - want[:, 1:]).max()) < 0.05, f"{stem}: grays carry the film's own cast as designed (max a/b difference {np.abs(o[:, 1:] - want[:, 1:]).max():.3f})")
     i = int(np.argmin(abs(v - MD.MID_DISPLAY))); C = float(np.hypot(*o[i, 1:])); hue = float(np.degrees(np.arctan2(o[i, 2], o[i, 1])) % 360)
     if not PRINT: ok(0.6 <= C <= 1.2 and 195 <= hue <= 230, f"{stem}: middle gray cast chroma {C:.2f}, hue {hue:.0f} (CC05Y-sized, cyan-blue: ~0.9 at hue ~212)")
-    _sl = EM.EktaSlide(B.FILM, **B.MODEL_OPTS); raw = (DB.DyeBleachPrint(_sl) if PRINT else _sl).render(X.reshape(-1, 3)); over = float(raw.max() - 1)
+    _sl = EM.EktaSlide(B.FILM, **B.MODEL_OPTS); raw = (DB.DyeBleachPrint(_sl) if PRINT else MP.MagazinePage(_sl) if MAG else _sl).render(X.reshape(-1, 3)); over = float(raw.max() - 1)
     ok(over <= 0.01, f"{stem}: model output past ProPhoto white at most {max(over, 0) * 100:.2f} % (limit 1 %; clipped in the table)")
     ok(float(np.hypot(*o[-1, 1:])) < 0.05 and float(np.hypot(*o[0, 1:])) < 0.05, f"{stem}: white and black neutral")
     L = okpp(tab.reshape(-1, 3)).reshape(33, 33, 33, 3); Li = okpp(X.reshape(-1, 3)).reshape(33, 33, 33, 3)
@@ -210,24 +217,31 @@ ok(_b[25] < _a[25] - 2 and _b[75] > _a[75] + 4, f"print darker in the shadows an
 _before = okpp(MD.srgb_encode(np.maximum(_mb.render(_kin), 0)))
 ok(np.array_equal(_before, okpp(MD.srgb_encode(np.maximum(EM.EktaSlide(B.FILM, **B.MODEL_OPTS).render(_kin), 0)))), "rendering a print leaves the slide model as it was")
 
+# ---------------------------------------------------------------- 3d. the magazine page, measured on the finished profile
+_mt = np.array(table_of((REL / "Profiles" / "E64_Magazine_Print.xmp").read_text(encoding="utf-8"))["samples"], float) / 65535; _st3 = np.array(table_of((REL / "Profiles" / "E64_Slide.xmp").read_text(encoding="utf-8"))["samples"], float) / 65535
+_my, _sy = (MD.srgb_decode(t) @ EM.YW / EM.YW.sum() for t in (_mt, _st3)); _i = np.arange(33) * (33 * 33 + 33 + 1); _yb, _, _, _C = MP.load_gamut()
+ok(np.abs(np.cbrt(_my[_i]) - np.cbrt(_yb + (1 - _yb) * _sy[_i])).max() < 0.002, f"magazine page: every gray is the slide's gray with the page's black (Y {_yb}) added, in the finished profile (largest lightness error {100 * np.abs(np.cbrt(_my[_i]) - np.cbrt(_yb + (1 - _yb) * _sy[_i])).max():.2f})")
+_mp = MP.MagazinePage(_mb); _o = MP.xyz_to_oklab(MD.srgb_decode(_mt) @ MD.PROPHOTO_TO_XYZ.T); _ov = 100 * (np.hypot(_o[:, 1], _o[:, 2]) - _mp.limit(_o))
+_so = MP.xyz_to_oklab(_yb * MP.D50 + (1 - _yb) * MD.srgb_decode(_st3) @ MD.PROPHOTO_TO_XYZ.T); _in = np.hypot(_so[:, 1], _so[:, 2]) < 0.98 * _mp.limit(_so)
+ok(_ov.max() < 0.15, f"magazine page: no color past what the inks print (largest excess {max(_ov.max(), 0):.2f} Oklab x100)")
+ok(100 * np.abs(_o[_in] - _so[_in]).max() < 0.15 and 0.05 < 1 - _in.mean() < 0.95, f"magazine page: colors the page can print are left alone ({100 * _in.mean():.0f} % of the table's nodes)")
+_fg = ROOT.parent.parent / "ekta_src" / "FOGRA39L.txt"; _fg = Path(os.environ.get("FOGRA39L", _fg))
+if _fg.is_file():
+    _r = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "magazine_page_gamut.py"), str(_fg), "--check"], capture_output=True, text=True)
+    ok(_r.returncode == 0, (_r.stdout.strip().splitlines() or [_r.stderr[-300:]])[-1])
+else:
+    print("INFO  FOGRA39L.txt not found: data/magazine_page_gamut.csv not recomputed (set FOGRA39L to its path)")
+
 # ---------------------------------------------------------------- 4. presets, version, names
+_tone = re.compile(r"ToneCurve|SaturationAdjustment|HueAdjustment|LuminanceAdjustment|crs:(?:Saturation|Vibrance|Contrast2012|Highlights2012|Shadows2012|Whites2012|Blacks2012|Exposure2012|Parametric\w+)=\"(?!0|\+0)")
+_hits = {p.name: sorted(set(_tone.findall(TABLE_RE.sub("", p.read_text(encoding="utf-8"))))) for d in ("Presets", "Recipes") for p in (REL / d).glob("*.xmp")}
+ok(not any(_hits.values()) and not (REL / "Presets" / "E64_Magazine_Print.xmp").exists(), f"no preset or recipe sets global tone or color (Lightroom applies those before the profile) { {k: v for k, v in _hits.items() if v} or ''}")
 ok(PR.GR_AMOUNT == round(PR.KC_AMOUNT * PR.GR_RMS / PR.KC_RMS), f"E64 Grain 35mm Amount {PR.GR_AMOUNT} = Kodachrome 64's {PR.KC_AMOUNT} x rms {PR.GR_RMS}/{PR.KC_RMS}")
 kc = (ROOT.parent / "kodachrome" / "release" / "Presets" / "KC_Grain_35mm.xmp").read_text(encoding="utf-8")
 ok(f'crs:GrainAmount="{PR.KC_AMOUNT}"' in kc and f'LocalGrain="{PR.KC_LOCAL}"' in kc and 'crs:GrainSize="14"' in kc,
    "Kodachrome's shipped KC Grain 35mm still has the values E64 Grain 35mm is scaled from")
 gx = (REL / "Presets" / "E64_Grain_35mm.xmp").read_text(encoding="utf-8")
 ok(f'crs:GrainAmount="{PR.GR_AMOUNT}"' in gx and f'LocalGrain="{PR.GR_LOCAL}"' in gx and PR.GR_RANGE in gx, "E64 Grain 35mm: values and mask range as presets.py")
-mx = (REL / "Presets" / "E64_Magazine_Print.xmp").read_text(encoding="utf-8")
-_pts = [tuple(int(v) for v in q.split(",")) for q in re.findall(r"<rdf:li>(\d+, \d+)</rdf:li>", mx)]
-ok(_pts == PR.magazine_curve() and _pts[0][1] > 20 and _pts[-1] == (255, 255) and all(b2 > b1 for (_, b1), (_, b2) in zip(_pts, _pts[1:]))
-   and f'SaturationAdjustmentRed="{PR.MP_RED}"' in mx and f'SaturationAdjustmentOrange="{PR.MP_ORANGE}"' in mx,
-   f"E64 Magazine Print: curve as black point Y {PR.MP_BLACK_Y} (black -> {_pts[0][1]}, white -> 255, rising), red / orange {PR.MP_RED} / {PR.MP_ORANGE}")
-_fg = [q for q in (ROOT.parent.parent / "ekta_src" / "FOGRA39L.txt", Path("/mnt/user-data/uploads/aff44cf3-attachment.txt")) if q.is_file()]
-if _fg:
-    _r = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "fit_magazine_print.py"), str(_fg[0]), "--check"], capture_output=True, text=True)
-    ok(_r.returncode == 0, (_r.stdout.strip().splitlines() or [_r.stderr[-300:]])[-1])
-else:
-    print("INFO  FOGRA39L.txt not found: E64 Magazine Print fit not rerun (values checked against presets.py only)")
 fx = (REL / "Presets" / "E64_Film_Sharpness.xmp").read_text(encoding="utf-8")
 ok(f'crs:Texture="{PR.FS_TEXTURE}"' in fx and f'crs:LocalSharpness="{PR.FS_SHARP:.2f}"' in fx and 'crs:LumRange="0.000000 0.000000 1.000000 1.000000"' in fx
    and 'crs:CorrectionName="Film sharpness"' in fx and "GrainAmount" not in fx and 'crs:LocalGrain="0"' in fx,
@@ -249,19 +263,19 @@ ok((REL / "README.txt").read_text(encoding="utf-8").startswith(f"Ektachrome for 
 
 _spec = importlib.util.spec_from_file_location("ektachrome_recipes", ROOT / "recipes.py"); RC = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(RC)
 _re = RC.verify(V, str(REL))
-ok(not _re, f"recipes: all three equal their presets (settings, masks, curve) + their profile {_re or ''}")
+ok(not _re, f"recipes: all three equal their presets (settings, masks) + their profile {_re or ''}")
 _rx = {f.name: f.read_text(encoding="utf-8") for f in (REL / "Recipes").glob("*.xmp")}
 _uid = {n: re.search(r'crs:UUID="(\w+)"', (REL / "Profiles" / f"{n}.xmp").read_text(encoding="utf-8")).group(1) for n in B.PROFILES}
-ok(len(set(_uid.values())) == 2 and all((_uid["E64_Dye_Bleach_Print"] in t) == ("Dye_Bleach" in n) and (_uid["E64_Slide"] in t) == ("Dye_Bleach" not in n) for n, t in _rx.items()), "recipes: the print recipe holds the print profile, the others E64 Slide")
+_pof = {"E64_Slide_35mm.xmp": "E64_Slide", "E64_Magazine_Print_35mm.xmp": "E64_Magazine_Print", "E64_Dye_Bleach_Print_35mm.xmp": "E64_Dye_Bleach_Print"}
+ok(len(set(_uid.values())) == 3 and all((u in t) == (_pof[n] == q) for n, t in _rx.items() for q, u in _uid.items()), "recipes: each holds its own profile and no other")
 ok(sorted(_rx) == ["E64_Dye_Bleach_Print_35mm.xmp", "E64_Magazine_Print_35mm.xmp", "E64_Slide_35mm.xmp"] and all(t.count("<crs:MaskGroupBasedCorrections>") == 1 and t.count('crs:CorrectionName="Film sharpness"') == 1
-   and t.count('crs:CorrectionName="Grain highlights"') == 1 and 'crs:SupportsAmount="False"' in t and t.count("<crs:Look>") == 1 for t in _rx.values())
-   and "ToneCurvePV2012" in _rx["E64_Magazine_Print_35mm.xmp"] and "ToneCurvePV2012" not in _rx["E64_Slide_35mm.xmp"] + _rx["E64_Dye_Bleach_Print_35mm.xmp"],
-   "recipes: three files; one Film sharpness and one Grain highlights mask each, the profile embedded once, no Amount slider; curve only in the magazine one")
+   and t.count('crs:CorrectionName="Grain highlights"') == 1 and 'crs:SupportsAmount="False"' in t and t.count("<crs:Look>") == 1 for t in _rx.values()),
+   "recipes: three files; one Film sharpness and one Grain highlights mask each, the profile embedded once, no Amount slider")
 import pymupdf as _pm
 _gt = " ".join("".join(pg.get_text() for pg in _pm.open(str(REL / "Ektachrome_for_Lightroom_Guide.pdf"))).split())   # whitespace collapsed: lines break inside numbers
-_need = [f"Version {V}", "E64 Slide", PR.FS_NAME, PR.GR_NAME, PR.MP_NAME, PR.FILL_NAME, *RC.RECIPES, "E64 Dye-Bleach Print", "E64_Slide.cube", "E64_Dye_Bleach_Print.cube", "_DisplayP3", "_ProPhoto"]
-ok(all(n.replace(" - ", " – ") in _gt for n in _need), f"guide names version {V}, both profiles, every preset and recipe and the LUT files {[n for n in _need if n not in _gt]}")
-ok("-51" in _gt and "-7" in _gt and "-8 / -11" in _gt and "0.88" in _gt and f"{-EM.BLUE_DH[True]:.1f}" in _gt and f"{_mid:.2f} and {_rng:.2f}" in _gt, "guide gives the shipped numbers (sharpness -51 / -7, magazine -8 / -11, cast 0.88, dark blues, print contrast)")
+_need = [f"Version {V}", "E64 Slide", PR.FS_NAME, PR.GR_NAME, PR.FILL_NAME, *RC.RECIPES, *(n for n, _ in B.PROFILES.values()), *(f"{q}.cube" for q in B.PROFILES), "_DisplayP3", "_ProPhoto"]
+ok(all(n.replace(" - ", " – ") in _gt for n in _need), f"guide names version {V}, every profile, and recipe, and the LUT files {[n for n in _need if n not in _gt]}")
+ok("-51" in _gt and "-7" in _gt and "1.96" in _gt and "0.88" in _gt and f"{-EM.BLUE_DH[True]:.1f}" in _gt and f"{_mid:.2f} and {_rng:.2f}" in _gt, "guide gives the shipped numbers (sharpness -51 / -7, page black density 1.96, cast 0.88, dark blues, print contrast)")
 # privacy / data scan: no binaries or dumps, no e-mail addresses, no development-only files
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 found = []
