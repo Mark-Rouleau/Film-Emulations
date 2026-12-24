@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Inspired by Kodak EKTACHROME 64 film (1977). A fresh, unfaded EKTACHROME 64 slide of the first E-6 generation, from Kodak's 1977 data: the film's spectral sensitivities, characteristic curves and dyes, seen as a slide. Middle gray where Kodak's speed point puts an average metered scene. Grays keep a slight cool, cyan-blue cast - the film's own, relative to films Kodak rated neutral, sized to Kodak's 1977 advice for bluish slides (a CC05Y filter); white stays white and black stays black. Dark blues corrected toward blue to match identified EKTACHROME 64 slides. Wide color (ProPhoto table). Version 1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Inspired by Kodak EKTACHROME 64 film (1977). A fresh, unfaded EKTACHROME 64 slide of the first E-6 generation, from Kodak's 1977 data: the film's spectral sensitivities, characteristic curves and dyes, seen as a slide. Middle gray where Kodak's speed point puts an average metered scene. Grays keep a slight cool, cyan-blue cast - the film's own, relative to films Kodak rated neutral, sized to Kodak's 1977 advice for bluish slides (a CC05Y filter); white stays white and black stays black. Dark blues corrected toward blue to match identified EKTACHROME 64 slides. Wide color (ProPhoto table). Version 1.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

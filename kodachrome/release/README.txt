@@ -1,23 +1,42 @@
-Kodachrome for Lightroom - Release 2.6 (December 19, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.7 (December 24, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
- Profiles\  (group "Kodachrome", 5)
+ Profiles\  (group "Kodachrome", 8)
             1939-1954 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
+            1955-1973 KC Dye-Bleach Print            that slide printed on a silver-dye bleach material (Display P3)
+            1974-2010 KC Dye-Bleach Print K25        the same print from Kodachrome 25 - wide color (ProPhoto)
+            1974-2010 KC Dye-Bleach Print K64        the same print from Kodachrome 64 - wide color (ProPhoto)
  Presets\   "Kodachrome (KC)" (8): KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness K25 and K64,
             KC Projector Fading 20 min, KC Fill Flash, KC Reset All
             "Kodachrome Prints (KC)" (5): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Edge Burn,
             KC Reset Print
- Recipes\   "Kodachrome Recipes (KC)" (10): one-click era looks (profile + presets), see the guide's Era recipes section
+ Recipes\   "Kodachrome Recipes (KC)" (13): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
  in subfolders - see the guide's section on the LUTs),
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+CHANGED SINCE 2.6
+ * NEW: three dye-bleach print profiles - the 1955-1973, K25 and K64 slides printed directly on a silver-dye bleach material, the
+   glossy, contrasty print best known as Cibachrome, later Ilfochrome. From the maker's published curves, sensitivity and
+   dyes. Deeper shadows, brighter highlights and stronger colors than the slides, with neutral grays. LUTs included.
+   They are finished prints: don't add a print preset. If dark areas block up, open Shadows a little or dodge with a brush mask.
+   The 1955-1973 print turns blue skies toward cyan. Strong reds keep the slide's detail; that is a printing choice (see the guide). I have not compared them with real prints.
+ * NEW recipes: KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25, KC 1970s Dye-Bleach Print K64.
+ * Guide 1.70. Descriptions end "Version 2.7." Every existing profile, LUT, preset and recipe setting unchanged.
+
+UPGRADING FROM 2.6
+ 1. Import the three *_KC_Dye_Bleach_Print*.xmp files from Profiles\ and the three *_Dye-Bleach_Print*.xmp files from Recipes\.
+    Everything else you have stays as it is; replace the guide.
+ 2. Optional: import every file in Presets\ and Recipes\ again (replace when asked) to update the version line.
+ FROM 2.5.1: also follow the 2.6 steps below.
+
+---- Release 2.6 notes ----
 CHANGED SINCE 2.5.1
  * KC Film Sharpness is now two presets, KC Film Sharpness K25 and KC Film Sharpness K64. Both keep the same mask
    (Sharpness -51) and now also set Texture for the film: +35 for Kodachrome 25, +7 for Kodachrome 64. Texture is set,

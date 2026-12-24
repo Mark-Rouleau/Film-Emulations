@@ -1,4 +1,4 @@
-Ektachrome for Lightroom 1.1
+Ektachrome for Lightroom 1.2
 
 Three Lightroom / Camera Raw profiles inspired by Kodak EKTACHROME 64 slide film (1977), built from published data: the slide,
 a dye-bleach print made from it, and the slide as a magazine printed it.
@@ -22,7 +22,9 @@ Install (Lightroom Classic)
   Upgrading: delete the old E64_*.xmp files from Lightroom first (Lightroom keeps old versions on import).
   Version 1.1 corrects the reds of E64 Slide under the same name: photos edited with 1.0 change a little in reds.
   Keep 1.0's E64_Slide.xmp instead if they should not.
-  E64 Magazine Print is a profile now. Delete the 1.0 preset and recipe of that name: the preset's blacks were too deep. Photos
+  Version 1.2 changes only E64 Dye-Bleach Print, under the same name: strong, vivid reds keep the slide's detail and come out
+  darker. Photos edited with it in 1.1 change in such reds; keep 1.1's E64_Dye_Bleach_Print.xmp instead if they should not.
+  From 1.0: E64 Magazine Print is a profile now. Delete the 1.0 preset and recipe of that name: the preset's blacks were too deep. Photos
   edited with them keep their settings; to use the profile on one, first set the tone curve to Linear and red and orange
   Saturation to 0.
 

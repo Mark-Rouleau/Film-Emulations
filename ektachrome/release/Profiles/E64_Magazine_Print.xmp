@@ -43,7 +43,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Inspired by Kodak EKTACHROME 64 film (1977). The same EKTACHROME 64 slide as a magazine printed it, offset on coated paper, from the published characterization of that printing (FOGRA39 / ISO 12647-2). The page's black is far lighter than the slide's (density 1.96 against 2.98), and colors its inks cannot reach lose saturation; paper white stays white. Not one magazine or year. Replaces the preset of the same name in version 1.0. Wide color (ProPhoto table). Version 1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Inspired by Kodak EKTACHROME 64 film (1977). The same EKTACHROME 64 slide as a magazine printed it, offset on coated paper, from the published characterization of that printing (FOGRA39 / ISO 12647-2). The page's black is far lighter than the slide's (density 1.96 against 2.98), and colors its inks cannot reach lose saturation; paper white stays white. Not one magazine or year. Replaces the preset of the same name in version 1.0. Wide color (ProPhoto table). Version 1.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

@@ -21,9 +21,9 @@ for stem, m in meta.items():
     T = np.load(ROOT / "tables" / f"{stem}.npy"); assert T.shape == (33, 33, 33, 3), stem   # sRGB table: the LUT (and the profile unless profile_table)
     TP = np.load(ROOT / "tables" / m.get("profile_table", f"{stem}.npy")); assert TP.shape == (33, 33, 33, 3), stem   # 1.30: profile table, may be Display P3
     h.write_xmp(out / "Profiles" / f"{stem}.xmp", TP, m["name"], m["group"], f'{INSPIRED}. {m["description"]}', gamut=m["gamut"],
-                copyright=COPYRIGHT, primaries=m.get("primaries", 0), gamma=m.get("gamma", 1))   # 1.30: RGB-table color space (3 = Display P3)
+                copyright=COPYRIGHT, primaries=m.get("primaries", 0), gamma=m.get("gamma", 1))   # 1.30: RGB-table color space (3 = Display P3, 2 = ProPhoto)
     h.write_cube(out / "LUTs (cube)" / f"{stem}.cube", T, m["name"], comments=(f"{INSPIRED}. {COPYRIGHT}.", TM_NOTICE))
-    tspace = "Display P3" if m.get("primaries", 0) == 3 else "sRGB"                                   # 1.31: wide-gamut LUTs
+    tspace = {2: "ProPhoto", 3: "Display P3"}.get(m.get("primaries", 0), "sRGB")                       # 1.31: wide-gamut LUTs; 2.7: ProPhoto tables (dye-bleach prints)
     for sp, fn, n in (("Display P3", ls.display_p3_lut, 33), ("ProPhoto", ls.prophoto_lut, 65)):
         (out / "LUTs (cube)" / sp).mkdir(exist_ok=True)
         h.write_cube(out / "LUTs (cube)" / sp / f"{stem}_{sp.replace(' ', '')}.cube", fn(TP, tspace, n), f"{m['name']} ({sp})",

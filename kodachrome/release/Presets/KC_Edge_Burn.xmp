@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.44">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="make_presets.py 1.45">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -35,7 +35,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Darkroom edge burning for a print: edges and corners a little darker, following the crop (Post-Crop Vignette, Color Priority, so hues hold), as printers gave a print's borders extra exposure to hold the eye in the frame. The same setting as TMax100 Edge Burn and G200 Edge Burn. A printing technique and a matter of taste, not film data; use the Amount slider. Replaces your post-crop vignette; KC Reset Print undoes it. Print layer. Version 2.6.</rdf:li>
+     <rdf:li xml:lang="x-default">Darkroom edge burning for a print: edges and corners a little darker, following the crop (Post-Crop Vignette, Color Priority, so hues hold), as printers gave a print's borders extra exposure to hold the eye in the frame. The same setting as TMax100 Edge Burn and G200 Edge Burn. A printing technique and a matter of taste, not film data; use the Amount slider. Replaces your post-crop vignette; KC Reset Print undoes it. Print layer. Version 2.7.</rdf:li>
     </rdf:Alt>
    </crs:Description>
   </rdf:Description>

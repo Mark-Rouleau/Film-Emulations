@@ -1,4 +1,6 @@
-"""lut_spaces.py 1.1 (2026-11-24; 1.1: sRGB <-> Display P3 matrix derived exactly from the primaries and the shared D65 white - the rounded
+"""lut_spaces.py 1.2 (2026-12-24, Kodachrome 2.7): a profile table may be ProPhoto (the K64 / K25 dye-bleach prints; ProPhoto primaries, sRGB
+curve). Its ProPhoto LUT reads the table directly; its Display P3 LUT moves colors past P3 to the edge at the same Oklab lightness and hue,
+so vivid reds keep their detail there too. sRGB and Display P3 tables: nothing changed (check.py compares their LUTs). 1.1 (2026-11-24; 1.1: sRGB <-> Display P3 matrix derived exactly from the primaries and the shared D65 white - the rounded
 published matrices put white at P3 1.00013, outside the gamut, so the 1956-2010 ProPhoto cube's white node got the Oklab extend and a .017
 tint; gamut tests use a 1e-6 tolerance; 1.0 kept as lut_spaces_1_0.py). 1.0 (2026-11-24) - Display P3 and ProPhoto versions of the Kodachrome LUTs (Release 1.31).
 Mark: "yes [add Display P3 LUTs]. At that point is there any point in retaining the srgb cubes? Photo editors pretty much all live in color
@@ -15,7 +17,7 @@ document is off by Oklab dE x100 median 1.5-2.7, p99 5.4-7 (visible); in a Displ
 Self-contained (numpy only) so build.py can use it. Nodes are computed with tetrahedral interpolation of the release table (as Lightroom
 applies the profile); the cubes are measured applied both tetrahedrally and trilinearly (applications differ)."""
 import numpy as np
-__version__ = "1.1"
+__version__ = "1.2"
 S_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 P3_XYZ = np.array([[0.4865709, 0.2656677, 0.1982173], [0.2289746, 0.6917385, 0.0792869], [0.0, 0.0451134, 1.0439444]])
 def _rgb_xyz(xy, w):   # RGB -> XYZ matrix from primaries xy and white xy
@@ -59,7 +61,8 @@ def trilinear(x, lat):
     return out
 def grid(n):
     g = np.linspace(0, 1, n); B_, G_, R_ = np.meshgrid(g, g, g, indexing="ij"); return np.stack([R_, G_, B_], -1).reshape(-1, 3)
-TABLE_SPACE = {"sRGB": (lambda l: l, lambda l: l), "Display P3": (lambda l: l @ S_TO_P3.T, lambda l: l @ P3_TO_S.T)}   # linear sRGB <-> table space
+TABLE_SPACE = {"sRGB": (lambda l: l, lambda l: l), "Display P3": (lambda l: l @ S_TO_P3.T, lambda l: l @ P3_TO_S.T),
+               "ProPhoto": (lambda l: l @ S_TO_PP.T, lambda l: l @ PP_TO_S.T)}   # linear sRGB <-> table space
 def _apply_table(lin_s, table, tspace, extend):
     """Linear sRGB in -> the table's result, linear sRGB out. extend: 'channel' (DNG per-channel) or 'oklab'."""
     to_t, from_t = TABLE_SPACE[tspace]; lt = to_t(lin_s)
@@ -75,9 +78,18 @@ def _apply_table(lin_s, table, tspace, extend):
         f = np.maximum(lo, 1e-3); inside = to_t(ok_lin(np.c_[o[:, 0], o[:, 1:] * f[:, None]]))
         t = lin_ok(from_t(s_dec(tetrahedral(np.clip(s_enc(inside), 0, 1), table)))); res[out] = ok_lin(np.c_[t[:, 0], t[:, 1:] / f[:, None]])
     return res
+def _to_p3_edge(lin_s):
+    """1.2: linear sRGB; colors past Display P3 -> its edge at the same Oklab lightness and hue."""
+    inside = lambda q: ((lambda t: ((t >= -1e-7) & (t <= 1 + 1e-7)).all(-1))(ok_lin(q) @ S_TO_P3.T)); o = lin_ok(lin_s); o[:, 0] = np.clip(o[:, 0], 0, 1); out = ~inside(o)
+    if not out.any(): return lin_s
+    q = o[out]; lo, hi = np.zeros(len(q)), np.ones(len(q))
+    for _ in range(40):
+        mid = (lo + hi) / 2; k = inside(np.c_[q[:, 0], q[:, 1:] * mid[:, None]]); lo, hi = np.where(k, mid, lo), np.where(k, hi, mid)
+    r = np.array(lin_s, float); r[out] = ok_lin(np.c_[q[:, 0], q[:, 1:] * lo[:, None]]); return r
 def display_p3_lut(table, tspace="sRGB", n=33):
     if tspace == "Display P3" and table.shape[0] == n: return np.clip(table, 0, 1).astype(np.float64)    # already a Display P3 table
     x = grid(n); res = _apply_table(s_dec(x) @ P3_TO_S.T, table, tspace, "channel")
+    if tspace == "ProPhoto": res = _to_p3_edge(res)                                                          # 1.2
     return np.clip(s_enc(res @ S_TO_P3.T), 0, 1).reshape(n, n, n, 3)
 def prophoto_lut(table, tspace="sRGB", n=65):
     x = grid(n); res = _apply_table(pp_dec(x) @ PP_TO_S.T, table, tspace, "oklab")

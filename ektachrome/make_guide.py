@@ -1,4 +1,4 @@
-"""make_guide.py 1.2 - writes release/Ektachrome_for_Lightroom_Guide.pdf (Ektachrome guide).
+"""make_guide.py 1.3 - writes release/Ektachrome_for_Lightroom_Guide.pdf (Ektachrome guide).
 
 Layout as the TC and Gold 200 guides (tc/make_guide.py 2.3; styles copied, blue accent): title, contents, Part 1 "Using it"
 (quick start, the profile, presets, recipes, LUTs, installing, tips and limits, questions), Part 2 "Background" (the film,
@@ -10,6 +10,7 @@ Revisions: 1.0 2026-12-21 first version (Ektachrome test build 0.6; Mark: "yes" 
                           slight?" and "Why EKTACHROME 64 and not today's E100?" removed; 1.0 kept as old/make_guide_1_0.py.
            1.2 2026-12-23 (Ektachrome 1.1) E64 Dye-Bleach Print; E64 Magazine Print as a profile, and why; dodging; the corrected
                           reds; 1.1 kept as old/make_guide_1_1.py.
+           1.3 2026-12-24 (Ektachrome 1.2) the dye-bleach print's strong reds: how made, choices, upgrading, source; 1.2 kept as old/make_guide_1_2.py.
 """
 import os, sys, importlib.util
 from reportlab import rl_config
@@ -28,7 +29,7 @@ def _load(name, fn):                  # gold200/ and tc/ have files of the same 
 sys.path[:0] = [HERE, os.path.join(HERE, "src"), os.path.join(HERE, "..", "gold200")]
 B = _load("ektachrome_build", "build.py"); PR = _load("ektachrome_presets", "presets.py"); RC = _load("ektachrome_recipes", "recipes.py")
 
-GUIDE_VERSION = "1.2"
+GUIDE_VERSION = "1.3"
 OUT_NAME = "Ektachrome_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE + " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made "
       "or endorsed by Adobe.")
@@ -214,6 +215,10 @@ def story():
               "Ilfochrome Micrographic film, and says those dyes are typical of the whole family. That film is harder than the paper, so its curves are "
               "stretched to the contrast Ilford published for medium-grade paper (midtone contrast 1.15, exposure range 2.05; the print has 1.12 and "
               "1.99). Middle gray prints neutral and as bright as on the slide.",
+              "<b>Strong reds in the print</b> (new in 1.2). In a vivid red the print's cyan dye runs out at about middle brightness, so an unmasked print turns "
+              "every brighter red into the same flat red. Printers fought that with masks made through a red filter. Here the redder a color is, the more its "
+              "lightness comes from the slide; its hue and strength stay the print's. The step starts above the redness of three quarters of 100 skin tones measured by "
+              "NIST and moves the reddest of them by 0.14 at most, which cannot be seen.",
               "<b>The magazine page.</b> Fogra's measured patches give the darkest black and the most color this kind of printing reaches at every lightness and hue. "
               "The slide's tones are fitted between that black and paper white (black point compensation), and colors past the inks' reach are brought to their edge at the "
               "same lightness and hue; all others are left alone.",
@@ -231,7 +236,8 @@ def story():
         ["Grain Size", "14", "As Kodachrome; strength from the measured granularity."],
         ["Film sharpness", "Texture -7", "E64's 1977 curve put on the footing of Kodak's later sheets that Kodachrome's preset uses (-10 as drawn)."],
         ["Magazine print", "Black point compensation", "The usual color-managed method; the period's separation craft varied and is not in the data."],
-        ["Dye-bleach print", "No contrast mask", "Printers often masked slides to hold shadows, each in their own way; Shadows or a dodging mask does the same."]],
+        ["Dye-bleach print", "No contrast mask", "Printers often masked slides to hold shadows, each in their own way; Shadows or a dodging mask does the same."],
+        ["Dye-bleach print, strong reds", "Lightness from the slide", "Keeps detail that an unmasked print loses. A printing choice, not a property of the material."]],
         [1.3, 1.9, 3.8]))
 
     P("Tried and not added", H1)
@@ -250,7 +256,7 @@ def story():
       "Color Input Targets (TI-2045), June 2003, and Kodak's Q-60E batch reference files 1993-2007. ANSI/ISO 5-3:1995 (Status A). "
       "Fogra, FOGRA39 characterization data (ISO 12647-2:2004/Amd 1), December 2006. Identified EKTACHROME 64 slide scans on Flickr "
       "(measured only; not included). Ilford, Technical Information Ilfochrome Micrographic (undated), and Ilfochrome Classic data sheet (2003). "
-      "Munsell chip reflectances: OwlMightyCh, film-scan-calibration (CC BY 4.0). Camera sensor data and test spectra: Academy, rawtoaces-data. B. Ottosson, Oklab color space (2020). Full history: CHANGELOG.md.", SMALL)
+      "NIST Reference Data Set of Human Skin Reflectance (Cooksey, Allen and Tsai, 2017). Munsell chip reflectances: OwlMightyCh, film-scan-calibration (CC BY 4.0). Camera sensor data and test spectra: Academy, rawtoaces-data. B. Ottosson, Oklab color space (2020). Full history: CHANGELOG.md.", SMALL)
     P(TM + " Cibachrome and Ilfochrome are trademarks of their respective owners, named here only to describe a historical process.", SMALL)
     P(LICENSE_LINE, SMALL)
     return S

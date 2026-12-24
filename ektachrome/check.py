@@ -4,6 +4,8 @@
 Revision history
   0.1  2026-12-20  first version (test build 0.1). Limits as Gold 200 / TC / Kodachrome where they apply; the hue-order
                    ceiling is the value measured on 0.1 (recorded so it cannot get worse).
+  1.2  2026-12-24  E64 Dye-Bleach Print: strong reds keep at least 0.65 of the slide's lightness range in their brighter half and never get
+                   darker (measured 0.71-0.91 on the print accepted in test 0.5; 1.1 had 0.20-0.51), on the finished profile; grays, blues, greens and skin-like colors as without the step (3c). 1.1 did not test this.
   1.1  2026-12-23  E64 Dye-Bleach Print: the slide checks with neutral grays, plus its own section 3c (contrast between the maker's two
                    figures, printer balance, middle gray, difference from the slide, one profile per recipe). Model 0.5: exposure maps'
                    sources and neutrality, the red fix's reach; skies fed as Adobe Standard renders them (1.0 fed scene color). Step off
@@ -214,6 +216,15 @@ _st = float(_mb.raw(_eighteen)[0] @ EM.YW / (_mb.raw(np.full((1, 3), 1e3))[0] @ 
 ok(np.ptp(_c) / _c.mean() < 0.02 and abs(_c.mean() / _st - 1) < 0.02, f"print of 18 % gray: neutral, and as bright as on the slide ({_c.mean():.3f} / {_st:.3f} of white)")
 _a, _b = (okpp(np.clip(MD.srgb_encode(np.maximum(q.render(_g), 0)), 0, 1))[:, 0] for q in (_mb, _pr))
 ok(_b[25] < _a[25] - 2 and _b[75] > _a[75] + 4, f"print darker in the shadows and lighter in the highlights than the slide (L {_a[25]:.1f} -> {_b[25]:.1f}, {_a[75]:.1f} -> {_b[75]:.1f})")
+_tb = {n: np.array(table_of((REL / "Profiles" / f"{n}.xmp").read_text(encoding="utf-8"))["samples"], float).reshape(33, 33, 33, 3) / 65535 for n in ("E64_Dye_Bleach_Print", "E64_Slide")}
+_keepr, _fall = 9.0, 0.0
+for _c in ((1, 0, 0), (1, .15, .12), (.85, .1, .12)):          # three artificial reds (encoded sRGB), dark to full, through the finished profiles
+    _rx3 = MD.srgb_encode(np.maximum((MD.srgb_decode(np.linspace(.15, 1, 33))[:, None] * MD.srgb_decode(np.array(_c, float))) @ np.linalg.inv(PP_TO_S).T, 0))
+    _ra, _rb = (okpp(trilinear(_tb[n], 33, _rx3))[:, 0] for n in ("E64_Dye_Bleach_Print", "E64_Slide")); _keepr = min(_keepr, (_ra[-1] - _ra[16]) / (_rb[-1] - _rb[16])); _fall = min(_fall, float(np.diff(_ra).min()))
+ok(_keepr >= .65 and _fall > -.05, f"print: detail kept in bright strong reds {100 * _keepr:.0f} % of the slide's (at least 65; 1.1 kept 20), none gets darker as it brightens")
+_calm = MD.srgb_encode(np.maximum(np.where(_keep <= 0.04045, _keep / 12.92, ((_keep + 0.055) / 1.055) ** 2.4)[[3, 4, 5, 6, 7, 8]] @ np.linalg.inv(PP_TO_S).T, 0)); _nr = DB.DyeBleachPrint(_mb, red_lo=None)
+_cd = np.abs(okpp(MD.srgb_encode(np.maximum(_pr.render(_calm), 0))) - okpp(MD.srgb_encode(np.maximum(_nr.render(_calm), 0)))).max()
+ok(_cd < .15, f"print: the red step leaves skin, teal and grays alone (largest change {_cd:.3f} Oklab x100)")
 _before = okpp(MD.srgb_encode(np.maximum(_mb.render(_kin), 0)))
 ok(np.array_equal(_before, okpp(MD.srgb_encode(np.maximum(EM.EktaSlide(B.FILM, **B.MODEL_OPTS).render(_kin), 0)))), "rendering a print leaves the slide model as it was")
 

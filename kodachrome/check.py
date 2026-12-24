@@ -11,6 +11,12 @@
      them with src/kodak_model.py and compares with tables/ (max difference under 1e-6).
   1d. (2.0 work) The 1955-1973 KC Slide tables reproduce from the 1956-2010 tables: src/make_middle_tables.py --check.
   (1f, added for the unreleased 2.2, checked the 1962-1973 KC Slide tables; removed in 2.1.1 with that profile.)
+  1h. (2.7) The dye-bleach print tables reproduce: src/make_print_tables.py --check.
+  1i. (2.7) The dye-bleach prints, measured on their finished profile tables: grays neutral and rising; largest step between table
+     nodes 15 (Oklab x100, Ektachrome's limit); and strong reds keep detail - along ramps of three artificial reds the brighter half
+     must cover at least 0.8 of the lightness range it has on the slide profile, and never get darker. (Ektachrome 1.1, without
+     the red step, kept 0.20-0.51 of it; the fault showed on a photo of a tower lit by red LEDs.)
+     Hue order of the profile tables: 0.15 deg (K25, K64), 2.0 (1955-1973).
   1e. (2.1.1) Every table in tables/ reaches black (black node <= 0.001) and white (white node >= 0.99 in every channel;
      the 1956-2010-based tables end at 0.990, the early ones at 1.0). 2.0 and 2.1 shipped K25 with white at 0.9527.
   1g. (2.3) The 1955-1973 darks correction (make_middle_tables 1.3) changes only the darks: against the lift-only table,
@@ -28,7 +34,7 @@
      ("Version <RELEASE>."). The guide said "Release 2.4" in 2.5 (and 2.1.1 through 2.3) because its number was typed in.
   6. (2026-12-16) Shapes, as Gold 200 / TC check theirs, on every table in tables/ that ships (tetrahedral, Oklab x100): grays
      neutral and monotonic at the nodes; smoothness through greens (limit 8, where output L > 5); the step off black (4.5 -
-     all five profiles' largest step is in the first table cell); all hues (10); hue order - the largest backtrack of output
+     the slide profiles' largest step is in the first table cell); all hues (10); hue order - the largest backtrack of output
      hue along rings of input hue (L 40-88, C 4-16) under a ceiling recorded per profile (HUE_BACK), so none gets worse.
   7. (2026-12-16) The film sharpness fit reproduces the shipped settings: tools/fit_film_sharpness.py --check (KC Film
      Sharpness mask -51, its per-size advice where it holds (within 1 % of the best), the K25 / K64 recipes' Texture
@@ -73,10 +79,35 @@ kt = subprocess.run([sys.executable, str(ROOT / "src" / "make_kodak_tables.py"),
 print(kt.stdout.strip().splitlines()[-1] if kt.stdout.strip() else kt.stderr[-300:]); bad += kt.returncode != 0
 mt = subprocess.run([sys.executable, str(ROOT / "src" / "make_middle_tables.py"), "--check"], capture_output=True, text=True)   # 2.0 work
 print(mt.stdout.strip().splitlines()[-1] if mt.stdout.strip() else mt.stderr[-300:]); bad += mt.returncode != 0
+pt = subprocess.run([sys.executable, str(ROOT / "src" / "make_print_tables.py"), "--check"], capture_output=True, text=True)   # 1h (2.7)
+print(pt.stdout.strip().splitlines()[-1] if pt.stdout.strip() else pt.stderr[-300:]); bad += pt.returncode != 0
 import numpy as np   # 1e (2.1.1): every table reaches black and white (2.0 / 2.1 shipped K25 with white at 0.9527)
 ends = {t.name: (float(np.load(t)[0, 0, 0].max()), float(np.load(t)[-1, -1, -1].min())) for t in sorted((ROOT / "tables").glob("*.npy"))}
 short = {n: e for n, e in ends.items() if e[0] > 1e-3 or e[1] < 0.99}
 print(f"tables reach black and white ({len(ends)}):", "OK" if not short else f"FAILED {short}"); bad += bool(short)
+# 1i (2.7): the dye-bleach prints on their finished tables
+def _prints():
+    import json, lut_spaces as L
+    meta = json.load(open(ROOT / "tables" / "profiles.json", encoding="utf-8")); sp = lambda m: {2: "ProPhoto", 3: "Display P3"}.get(m.get("primaries", 0), "sRGB"); f = []; hr = np.arange(0, 360, .5)
+    def back(T, s):          # hue order on the profile table: largest backtrack, as on the sRGB tables below
+        w = 0.0
+        for q in range(40, 92, 4):
+            for c in (4, 8, 12, 16):
+                x = L.ok_lin(np.stack([np.full_like(hr, q), c * np.cos(np.radians(hr)), c * np.sin(np.radians(hr))], 1) / 100); k = np.all((x >= 0) & (x <= 1), 1)
+                if k.sum() < 2: continue
+                o = L.lin_ok(np.maximum(L._apply_table(np.clip(x, 0, 1), T, s, "channel"), 0)); h = np.degrees(np.unwrap(np.arctan2(o[:, 2], o[:, 1])))[k]; w = max(w, float((np.maximum.accumulate(h) - h).max()))
+        return w
+    tab = lambda k: (np.load(ROOT / "tables" / meta[k]["profile_table"]).astype(float), sp(meta[k])); lab = lambda t, s: 100 * L.lin_ok(np.maximum(L.TABLE_SPACE[s][1](L.s_dec(t.reshape(-1, 3))), 0))
+    for k, slide in (("1955-1973_KC_Dye_Bleach_Print", "1955-1973_KC_Slide"), ("1974-2010_KC_Dye_Bleach_Print_K25", "1974-2010_KC_Slide_K25"), ("1974-2010_KC_Dye_Bleach_Print_K64", "1974-2010_KC_Slide_K64")):
+        T, s = tab(k); S, ss = tab(slide); o = lab(T, s).reshape(33, 33, 33, 3); i = np.arange(33); g = o[i, i, i]
+        step = max(np.linalg.norm(np.diff(o, axis=a), axis=-1).max() for a in range(3)); keep, fall = 9.0, 0.0
+        for c in ((1, 0, 0), (1, .15, .12), (.85, .1, .12)):
+            x = L.s_dec(np.linspace(.15, 1, 33))[:, None] * L.s_dec(np.array(c, float))[None]
+            a, b = (100 * L.lin_ok(np.maximum(L._apply_table(x, t, q, "channel"), 0))[:, 0] for t, q in ((T, s), (S, ss))); keep = min(keep, (a[-1] - a[16]) / (b[-1] - b[16])); fall = min(fall, float(np.diff(a).min()))
+        bad_ = [n for n, v in (("grays", np.hypot(g[:, 1], g[:, 2]).max() > .05 or np.diff(g[:, 0]).min() < 0), ("step", step > 15), ("red detail", keep < .8 or fall < -.05), ("hue order", back(T, s) > (2.0 if k.startswith("1955") else .15))) if v]
+        print(f"  {k}: largest step {step:.1f} (15), detail kept in bright strong reds {100 * keep:.0f} % of the slide's (80), hue backtrack {back(T, s):.2f} deg" + (f"  FAILED {bad_}" if bad_ else "")); f += bad_
+    return f
+_pf = _prints(); print("dye-bleach prints (grays, steps, red detail):", "OK" if not _pf else f"FAILED {_pf}"); bad += bool(_pf)
 # 1g (2.3): the 1955-1973 darks correction changes only the darks
 import json as _json, importlib.util as _iu
 import make_middle_tables as _MT, lut_spaces as _LS
@@ -164,9 +195,13 @@ _okinv = lambda o: _LS.ok_lin(o / 100)
 # Held fix for K25 / K64: yellows' lower taper 62-85 (kodak_model correct(); private notes) - when it ships, lower their
 # ceilings to the new measured values (K25 0.30: a light-cyan backtrack near hue 202 remains; mutation test 2026-12-16). The early tables have no generator in the repo (fitted by private research scripts).
 HUE_BACK = {"1938-1951_KC_Sheet": 4.85, "1939-1954_KC_Slide": 3.75, "1955-1973_KC_Slide": 0.05,
-            "1974-2010_KC_Slide_K25": 0.90, "1974-2010_KC_Slide_K64": 0.20}
+            "1974-2010_KC_Slide_K25": 0.90, "1974-2010_KC_Slide_K64": 0.20,
+            "1955-1973_KC_Dye_Bleach_Print": 2.0, "1974-2010_KC_Dye_Bleach_Print_K25": 1.65, "1974-2010_KC_Dye_Bleach_Print_K64": 3.9}
+# 2.7, measured 2026-12-24: the prints' backtracks (1.9 / 1.6 / 3.8 deg, dark browns) are the red-detail step sampled on 33 points of the sRGB LUT
+# tables: at most 1.1 Oklab x100 (visible from 2). The K25 / K64 models have none, nor do their ProPhoto profile tables (check 1i holds those to 0.15).
 _sh = []
-for _n in ("1938-1951_KC_Sheet", "1939-1954_KC_Slide", "1955-1973_KC_Slide", "1974-2010_KC_Slide_K25", "1974-2010_KC_Slide_K64"):
+for _n in ("1938-1951_KC_Sheet", "1939-1954_KC_Slide", "1955-1973_KC_Slide", "1974-2010_KC_Slide_K25", "1974-2010_KC_Slide_K64",
+           "1955-1973_KC_Dye_Bleach_Print", "1974-2010_KC_Dye_Bleach_Print_K25", "1974-2010_KC_Dye_Bleach_Print_K64"):
     _T = np.transpose(np.load(ROOT / "tables" / f"{_n}.npy").astype(float), (2, 1, 0, 3)); _m = lambda x: _tetra(_T, x)
     _g = np.array([_T[i, i, i] for i in range(_T.shape[0])])
     if np.abs(_g - _g[:, 1:2]).max() > 1e-6 or np.diff(_g, axis=0).min() < -1e-9: _sh.append(f"{_n}: grays not neutral / monotonic")

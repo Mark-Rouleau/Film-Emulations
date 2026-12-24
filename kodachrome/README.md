@@ -6,15 +6,15 @@ project is not affiliated with, sponsored or endorsed by Eastman Kodak Company o
 Camera profiles and develop presets for Adobe Lightroom Classic that render digital photos the way Kodachrome
 slides look, built from measurements of real slides rather than from memory of how Kodachrome "should" look.
 
-**Current release: 2.6 (December 19, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
+**Current release: 2.7 (December 24, 2026).** Everything a Lightroom user needs is in [`release/`](release/):
 
 | Folder | What it is |
 |---|---|
-| `release/Profiles/` | 5 camera profiles (group "Kodachrome"): **1939-1954 KC Slide**, **1938-1951 KC Sheet**, **1955-1973 KC Slide**, **1974-2010 KC Slide K25** and **1974-2010 KC Slide K64** (the last three Display P3: they hold colors beyond sRGB). 1955-1973, K25 and K64 often look almost identical, because the data say they should |
+| `release/Profiles/` | 8 camera profiles (group "Kodachrome"): **1939-1954 KC Slide**, **1938-1951 KC Sheet**, **1955-1973 KC Slide**, **1974-2010 KC Slide K25** and **1974-2010 KC Slide K64** (the last three Display P3: they hold colors beyond sRGB). 1955-1973, K25 and K64 often look almost identical, because the data say they should. New in 2.7, the same slides printed on a silver-dye bleach material: **1955-1973 KC Dye-Bleach Print**, **1974-2010 KC Dye-Bleach Print K25** and **K64** |
 | `release/Presets/` | 13 presets: KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness K25 and K64, KC Projector Fading 20 min, KC Fill Flash, the print looks, KC Edge Burn for prints, and resets |
-| `release/Recipes/` | 10 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1955-1973 Slide, KC 1974-2010 K64 Slide |
-| `release/LUTs (cube)/` | the same five looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
-| `release/Kodachrome_for_Lightroom_Guide.pdf` | 14-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
+| `release/Recipes/` | 13 one-click era looks (profile + presets), e.g. KC 1940s Slide, KC 1955-1973 Slide, KC 1970s Dye-Bleach Print K64 |
+| `release/LUTs (cube)/` | the same eight looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
+| `release/Kodachrome_for_Lightroom_Guide.pdf` | 15-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
 
 Install steps are in [`release/README.txt`](release/README.txt). KC Old Lens, KC Reset All and the recipes need
 Lightroom Classic 16 (they use the Glow panel); KC Fill Flash needs a recent Lightroom with Depth Range masking (made in
@@ -98,9 +98,18 @@ measurements (Wilhelm, 1993). Changes are now measured on a set of 53 test photo
 Lightroom; a change too small to see is held rather than shipped on its own. The guide explains the main findings: how the slide eras were set, how the K25 / K64 profiles are built from Kodak's data, how skies,
 oranges and yellows shift with exposure, and what was tested and left out.
 
+The dye-bleach prints (2.7) are a second photograph: the slide's own dye spectra expose a model of the silver-dye bleach material
+built on the curves, sensitivity and dyes Ilford published for it (src/dye_bleach_print.py; the material itself is shared with
+EKTACHROME 64's print, ektachrome/src/dye_bleach.py). The K25 and K64 prints start from Kodak's data without the slide profiles'
+archive corrections, because those are colors measured on scans, not dyes a print could be exposed through; so their greens are
+fuller than the slides'. The 1955-1973 print takes its slide profile apart with Kodachrome 64's dyes, a stand-in, as none were
+published for those films. One printing choice: strong reds take their lightness from the slide, because in an unmasked print every
+bright vivid red comes out the same; measured skin tones do not visibly change. Contrast masks, gloss and paper base are not modeled, and I have
+not compared the prints with real ones. There is no such print for the earlier eras: the material was sold from 1967.
+
 Design rules the files are checked against: grays stay neutral and monotonic, no hue reversals, no vignette or grain
 in the profiles, colors follow the slide data, and colors beyond sRGB only where Kodak's measurements of the film reach
-(1955-1973, K25 and K64; Kodak's Q-60 K3 target and datasheets).
+(1955-1973, K25 and K64; Kodak's Q-60 K3 target and datasheets) or the print material's dyes do.
 
 ## Repository layout
 
@@ -111,11 +120,12 @@ tables/    the profile tables (float32 .npy) + names and descriptions (profiles.
            tables). 1956-2010_KC_Slide*.npy is no longer shipped (Release 2.0); it is the source of 1955-1973 and of the
            K25 / K64 tone. 1955-1973 tables: src/make_middle_tables.py; K25 / K64: src/make_kodak_tables.py
            (src/make_k2_tables.py: retired in 2.1.1 with the unreleased 1962-1973 profile)
+           Dye-bleach prints (*_PP.npy are ProPhoto profile tables): src/make_print_tables.py from src/dye_bleach_print.py
            (src/kodak_model.py, Kodak's E-55 data, data/kodachrome*_statusA_map.csv from tools/statusa_map.py)
 src/       generators: hald_cube.py (xmp / cube writer), lut_spaces.py (Display P3 / ProPhoto LUTs), make_presets.py,
            make_recipes.py, make_guide.py, notice.py
 tools/     compare_release.py (wording-only release check)
-data/      our traces of Kodak's published Kodachrome curves (see data/SOURCES.txt)
+data/      our traces of Kodak's published Kodachrome curves and the prints' fitted exposure maps (see data/SOURCES.txt)
 build.py   rebuilds every file in release/ from tables/ and src/
 check.py   rebuilds and compares with release/ (tables value for value), plus license, name, privacy, release-number and shape checks (grays, smoothness, hue order), the film sharpness fit (tools/fit_film_sharpness.py) and the visibility tool's self-test
 ```
@@ -123,7 +133,7 @@ check.py   rebuilds and compares with release/ (tables value for value), plus li
 ## Building and checking
 
 ```
-pip install numpy pypdf reportlab
+pip install numpy scipy pypdf reportlab
 python check.py          # builds into build/ and compares with release/ - must end with "ALL CHECKS OK"
 ```
 
@@ -142,5 +152,5 @@ Copyright 2026 Mark Rouleau. Build code: MIT ([LICENSE](LICENSE)). Profiles, pre
 guide: CC BY-NC 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)) - free to use, share and adapt with credit, not to sell.
 Editing your own photos with them, including photos you sell, is fine. Details: [LICENSING.md](LICENSING.md).
 
-Kodak and Kodachrome are trademarks of their respective owners. This independent project is not affiliated with, sponsored
+Kodak, Kodachrome, Cibachrome and Ilfochrome are trademarks of their respective owners. This independent project is not affiliated with, sponsored
 or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.

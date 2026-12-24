@@ -1,4 +1,4 @@
-# Slide profile inspired by Kodak EKTACHROME 64 (Lightroom / Camera Raw) - v1.1
+# Slide profile inspired by Kodak EKTACHROME 64 (Lightroom / Camera Raw) - v1.2
 
 Three Lightroom profiles. "E64 Slide" renders a photo the way a fresh, unfaded KODAK EKTACHROME 64 slide of the first
 E-6 generation (1977) would have: built from Kodak's own published data for the film, not from memory of how it looked. "E64 Dye-Bleach
@@ -6,7 +6,7 @@ Print" is that slide printed directly on a silver-dye bleach material, from the 
 
 ## What you get
 - Profile **E64 Slide** (group "Ektachrome"): wide color (ProPhoto table).
-- Profile **E64 Dye-Bleach Print** (same group): deeper shadows, brighter highlights, stronger and lighter reds.
+- Profile **E64 Dye-Bleach Print** (same group): deeper shadows, brighter highlights, stronger reds that keep the slide's detail (1.2).
 - Profile **E64 Magazine Print** (same group; a preset in 1.0): the page's lighter black, and only the colors its inks print.
 - Presets: **E64 Film Sharpness** (the film's sharpness, from Kodak's MTF data), **E64 Grain 35mm** (the film's grain, from
   Kodak's measured granularity) and **E64 Fill Flash**.
@@ -43,7 +43,9 @@ Print" is that slide printed directly on a silver-dye bleach material, from the 
 - **The dye-bleach print (1.1, src/dye_bleach.py):** the slide's spectrum exposes the print material's three layers (its
   published sensitivity), its curves and dyes make the print. The curves are of the maker's film version; the exposure axis is
   stretched to the contrast published for the medium-grade paper (midtone contrast 1.15, exposure range 2.05: the print has 1.12
-  and 1.99). A tone curve and all 24 HSL sliders on E64 Slide miss it by 4.7 (90th percentile, Oklab x100).
+  and 1.99). Since 1.2 strong reds take their lightness from the slide, keeping the print's hue and strength: the print's cyan runs
+  out at about middle brightness, so without this every bright vivid red printed as the same flat red. A printing choice (printers
+  used red-filter masks); measured skin tones move by 0.14 at most (Oklab x100, invisible). A tone curve and all 24 HSL sliders on E64 Slide miss it by 4.7 (90th percentile, Oklab x100).
 - **Prints are profiles:** a print modeled on a real material or printing condition is a profile in this project. Lightroom runs a
   preset's tone curve and color sliders before the profile, so a preset cannot act on the finished slide.
 - **The cast (measured, not straight from Kodak's curves):** run through this model, Kodak's curves give every film a cool
@@ -81,7 +83,7 @@ Print" is that slide printed directly on a silver-dye bleach material, from the 
   CC05Y advice, not on measured slides. Skin is not corrected: like every film here run from Kodak's data alone it comes
   out slightly less colorful than Lightroom's default (light skin x0.77 with the cast); Kodachrome's skin correction was
   fitted to archive scans that EKTACHROME 64 lacks.
-- The dye-bleach print rests on the maker's film version of the material, whose dyes it calls typical of the family. Contrast masks,
+- The dye-bleach print rests on the maker's film version of the material, whose dyes it calls typical of the family. Contrast masks for shadows,
   surface gloss and the paper base are not modeled; shadows block up as in an unmasked print. It has not been compared
   with a real print of an EKTACHROME 64 slide.
 - No interlayer effects (not published), no fading (on purpose).

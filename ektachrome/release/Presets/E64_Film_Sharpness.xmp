@@ -46,7 +46,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">EKTACHROME 64's sharpness on a 35 mm frame, from Kodak's MTF data (E-77, 1977): removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51), and sets Texture -7 - the film has only a small lift in medium detail from development edge effects and loses detail sooner than Kodachrome 64 (whose preset sets +7). Made for files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP (Masking panel). Texture is set, not added - it replaces your Texture. Optional - the profile looks right without it. To remove it, delete the Film sharpness mask in the Masking panel and set Texture to 0. Version 1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">EKTACHROME 64's sharpness on a 35 mm frame, from Kodak's MTF data (E-77, 1977): removes Lightroom's digital sharpening and softens the finest detail slightly, as the film did (a mask over every tone with Sharpness -51), and sets Texture -7 - the film has only a small lift in medium detail from development edge effects and loses detail sooner than Kodachrome 64 (whose preset sets +7). Made for files of about 24 MP: Lightroom's blur is a fixed number of pixels, so set the mask's Sharpness to -50 for files up to about 16 MP and -52 for about 42 MP (Masking panel). Texture is set, not added - it replaces your Texture. Optional - the profile looks right without it. To remove it, delete the Film sharpness mask in the Masking panel and set Texture to 0. Version 1.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

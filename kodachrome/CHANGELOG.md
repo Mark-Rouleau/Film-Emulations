@@ -2,6 +2,40 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## 2.7 (December 24, 2026)
+
+```
+ * NEW profiles 1955-1973 KC Dye-Bleach Print, 1974-2010 KC Dye-Bleach Print K25 and K64: the slides printed directly on a
+   silver-dye bleach material (src/dye_bleach_print.py 1.0). Material, curves, dyes and contrast are EKTACHROME 64's print
+   (ektachrome/src/dye_bleach.py 1.1; Ilford's published data). LUTs in three color spaces. All existing profiles, LUTs,
+   presets and recipes are unchanged apart from the version line.
+   - K25 / K64: Kodak's E-55 data without the slide profiles' archive corrections (colors measured on scans; dyes solved
+     from them turned skies teal in print: hue 222, 235 without). Color going into the film as in Ektachrome 1.1: the mean
+     of two maps (tools/fit_print_exposure_maps.py 1.0). Errors on colors not used in the fits, before -> after, Oklab
+     x100: K64 test colors 2.37 -> 2.04, reds 2.30 -> 1.82, leaves 2.03 -> 1.39, skies 0.74 -> 0.53; K25 2.31 -> 2.05,
+     2.12 -> 1.59, 1.99 -> 1.43, 0.53 -> 0.51. The slide profiles keep their map: their corrections were fitted on it.
+     Wide color (ProPhoto tables; src/lut_spaces.py 1.2, 1.1 kept).
+   - 1955-1973: its slide table taken apart with Kodachrome 64's dyes, a stand-in. Display P3, as its slide.
+     Skies lean toward cyan: a clear sky's Oklab hue goes from 246 to 232 (E64 print 232, K64 print 238, K25 print 246).
+     There is no film data to print from without the archive colors, so this stays.
+   - Strong reds keep the slide's lightness, the print's hue and strength. Without it the print's cyan runs out at
+     mid-brightness and bright vivid reds go flat. A printing choice; it starts above the redness of 75 of 100 measured
+     skin tones (NIST; ektachrome/tools/fit_red_limits.py) and moves the reddest by 0.1 at most. A lower print strength and a contrast mask were tried first and
+     dropped: neither brought back fine detail in a photo of a red-lit tower. Detail there, bright reds, Oklab x100: K64
+     2.28 -> 3.16 (slide 3.78), K25 2.43 -> 3.20 (4.03). Vivid reds are 3.6-4.8 darker than without it.
+   - No print of 1939-1954 or 1938-1951: the material was shown in 1963 and sold to professionals from 1967.
+   - Not compared with real prints.
+ * NEW recipes KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and K64 (make_recipes 1.34, 1.33 kept).
+ * KC Gallery Print and its recipes stay: a generic exhibition print, a preset for any of the slide profiles.
+ * check.py: 1h the print tables reproduce; 1i the prints' finished profiles - neutral grays, largest step (15), detail kept in
+   strong reds (80 % of the slide's), hue order; the prints in the shape checks. Their sRGB LUTs step back in hue by up to
+   3.8 degrees in dark browns, at most 1.1 Oklab x100 (visible from 2): the red step on 33 points. The profiles do not
+   (K25, K64) or by 1.8 degrees, 0.6 (1955-1973).
+ * Guide 1.70 (1.69 kept): the prints in the tables, quick start, limits, sources and "The dye-bleach prints". It no longer
+   says that no curve or dye data exist for this kind of material; that is true only of the paper's own data sheet.
+ * RELEASE "2.7"; make_presets 1.45 (1.44 kept); descriptions end "Version 2.7."
+```
+
 ## 2.6 (December 19, 2026)
 
 ```

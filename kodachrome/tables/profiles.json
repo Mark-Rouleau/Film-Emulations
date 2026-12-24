@@ -37,5 +37,32 @@
   "profile_table": "1955-1973_KC_Slide_P3.npy",
   "primaries": 3,
   "gamma": 1
+ },
+ "1974-2010_KC_Dye_Bleach_Print_K25": {
+  "name": "1974-2010 KC Dye-Bleach Print K25",
+  "group": "Kodachrome",
+  "description": "A Kodachrome 25 slide printed directly on a silver-dye bleach material, the glossy, contrasty print sold to professionals from 1967 and to home darkrooms: from the maker's published curves, sensitivity and dyes, at the contrast published for its medium-grade paper. Deeper shadows, brighter highlights, stronger colors. The slide is Kodak's published data for the film (E-55) without the slide profile's corrections toward archives, so greens are fuller. Strong reds keep the slide's lightness, so they hold their detail, as printers did with masks (a printing choice). Neutral grays, full black and white. A print already: do not add a KC print preset. Not compared with real prints. Wide color (ProPhoto table).",
+  "gamut": "clip",
+  "profile_table": "1974-2010_KC_Dye_Bleach_Print_K25_PP.npy",
+  "primaries": 2,
+  "gamma": 1
+ },
+ "1974-2010_KC_Dye_Bleach_Print_K64": {
+  "name": "1974-2010 KC Dye-Bleach Print K64",
+  "group": "Kodachrome",
+  "description": "A Kodachrome 64 slide printed directly on a silver-dye bleach material, the glossy, contrasty print sold to professionals from 1967 and to home darkrooms: from the maker's published curves, sensitivity and dyes, at the contrast published for its medium-grade paper. Deeper shadows, brighter highlights, stronger colors. The slide is Kodak's published data for the film (E-55) without the slide profile's corrections toward archives, so greens are fuller. Strong reds keep the slide's lightness, so they hold their detail, as printers did with masks (a printing choice). Neutral grays, full black and white. A print already: do not add a KC print preset. Not compared with real prints. Wide color (ProPhoto table).",
+  "gamut": "clip",
+  "profile_table": "1974-2010_KC_Dye_Bleach_Print_K64_PP.npy",
+  "primaries": 2,
+  "gamma": 1
+ },
+ "1955-1973_KC_Dye_Bleach_Print": {
+  "name": "1955-1973 KC Dye-Bleach Print",
+  "group": "Kodachrome",
+  "description": "The 1955-1973 KC Slide printed directly on a silver-dye bleach material, the glossy, contrasty print sold to professionals from 1967 and to home darkrooms: from the maker's published curves, sensitivity and dyes, at the contrast published for its medium-grade paper. Deeper shadows, brighter highlights, stronger colors. The slide's colors come from slide archives; no dye data were published for these films, so Kodachrome 64's dyes stand in for theirs. Strong reds keep the slide's lightness, so they hold their detail, as printers did with masks (a printing choice). Neutral grays, full black and white. A print already: do not add a KC print preset. Not compared with real prints. Wide color: a Display P3 table.",
+  "gamut": "extend",
+  "profile_table": "1955-1973_KC_Dye_Bleach_Print_P3.npy",
+  "primaries": 3,
+  "gamma": 1
  }
 }

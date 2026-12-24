@@ -48,7 +48,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Film grain of EKTACHROME 64 (Kodak's rms granularity 12, 1977): Amount 25, Size 14, with a little less grain in the highlights (mask 'Grain highlights'). Scaled from Kodachrome 64's grain preset by the two films' measured granularity (12 vs 10), so it is subtle at a full-screen view, as the film was. For a 35 mm frame, any file size. Optional - the profile looks right without it. To remove it, delete the Grain highlights mask in the Masking panel and set Grain Amount to 0. Version 1.1.</rdf:li>
+     <rdf:li xml:lang="x-default">Film grain of EKTACHROME 64 (Kodak's rms granularity 12, 1977): Amount 25, Size 14, with a little less grain in the highlights (mask 'Grain highlights'). Scaled from Kodachrome 64's grain preset by the two films' measured granularity (12 vs 10), so it is subtle at a full-screen view, as the film was. For a 35 mm frame, any file size. Optional - the profile looks right without it. To remove it, delete the Grain highlights mask in the Masking panel and set Grain Amount to 0. Version 1.2.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>

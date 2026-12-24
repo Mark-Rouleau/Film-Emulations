@@ -21,7 +21,14 @@ Published data:
 - **ANSI/ISO 5-3-1995** (ANSI/NAPM IT2.18-1996), Table 3: Status A spectral products. Used to fit the maps from
   Status A densities to dye amounts (`data/kodachrome25_statusA_map.csv`, `data/kodachrome64_statusA_map.csv`); only the
   fitted numbers are included, not the standard's table.
-- **Ilford** Ilfochrome Classic datasheet (2003) - print preset check.
+- **Ilford** Ilfochrome Classic datasheet (2003) - print preset check, and the contrast of the dye-bleach prints.
+- **Ilford** Technical Information ILFOCHROME MICROGRAPHIC (undated) - curves, sensitivity and dyes of the dye-bleach print material
+  (our traces are in `ektachrome/data/`; the publication is not included).
+- **OwlMightyCh**, github.com/OwlMightyCh/film-scan-calibration: reflectances of Munsell chips, CC BY 4.0 - reds in the dye-bleach prints'
+  exposure maps (used in a fit; the reflectances are not included).
+- **Academy** rawtoaces-data (github.com/ampas/rawtoaces-data): camera sensor data for the second exposure map.
+- **NIST** Reference Data Set of Human Skin Reflectance (Cooksey, Allen and Tsai, 2017, doi 10.6028/jres.122.026) - where the prints'
+  red-detail step begins, above most skin (not included).
 - **Adobe** DNG SDK default tone table - used during development to model Lightroom's rendering; not redistributed.
 
 Methods and cross-checks:

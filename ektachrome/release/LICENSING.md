@@ -25,6 +25,8 @@ Selling or bundling the profiles or LUTs themselves needs separate permission fr
   (https://creativecommons.org/licenses/by/4.0/); changes: used in a fit, the reflectances themselves are not included. The
   second map also uses published camera sensor data (Academy, github.com/ampas/rawtoaces-data) and measures how Adobe Standard
   renders colors; no Adobe file is included. data/adobe_sky_colors.csv: the same measurement for daylight skies.
+- src/dye_bleach.py, RED_LO: one number read from the NIST Reference Data Set of Human Skin Reflectance (Cooksey, Allen and Tsai, 2017,
+  doi 10.6028/jres.122.026) by tools/fit_red_limits.py; the data set is not part of this repository.
 - data/magazine_page_gamut.csv: numbers computed by tools/magazine_page_gamut.py from Fogra's FOGRA39 characterization data (December 2006,
   ISO 12647-2:2004/Amd 1). Fogra's data file is not part of this repository.
 - data/*_statusA_map.csv: numbers fitted by tools/statusa_map.py and tools/dye_bleach_data.py through the Status A spectral products of

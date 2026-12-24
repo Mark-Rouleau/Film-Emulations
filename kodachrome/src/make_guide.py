@@ -1,4 +1,7 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.6 = guide 1.69).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.7 = guide 1.70).
+1.70 (2026-12-24): Release 2.7 - the three dye-bleach print profiles (src/dye_bleach_print.py): Profiles table and a paragraph under it, recipe
+rows, quick start step 5, the LUT count, a limit, how they were made ("The dye-bleach prints"), sources and trademarks; the paragraph on KC
+Gallery Print no longer says that no curve or dye data exist for this kind of material (true only of the paper's own sheet). 1.69 kept as make_guide_v1.69.py.
 1.69 (2026-12-19): Release 2.6 - the Sharpness paragraph and the K25 / K64 recipe rows give the corrected sharpness data and
 the recipes' new Texture (+35 / +7; 2.5 / 2.5.1: +8 / -10); KC Film Sharpness K25 / K64 replace KC Film Sharpness in the
 Presets table, the reset row, the masks paragraph and the recipe rows. Text otherwise unchanged. 1.68 kept as make_guide_v1.68.py.
@@ -148,7 +151,7 @@ NL(2, "Then set the <b>white balance</b>. For <b>pleasing</b> results, balance i
   "rebalanced, so open shade came out blue, late sun gold and indoor light orange.")
 NL(3, "Pick one <b>Kodachrome profile</b> - this is the slide; Lightroom automatically uses Adobe Standard as its starting point.")
 NL(4, "Optionally add <b>KC Classic Slide</b> and/or <b>KC Old Lens</b> (Old Lens after Classic Slide), or use an era recipe (Era recipes, below).")
-NL(5, "Optionally add <b>one</b> print preset - this is the print made from the slide.")
+NL(5, "For a print made from the slide, either pick a <b>Dye-Bleach Print</b> profile in step 3, or add <b>one</b> print preset to a slide profile - not both.")
 P("Each preset has an Amount slider; presets of the same kind replace each other rather than stacking.")
 P("<b>How the pieces fit together.</b> The <b>profile</b> is the film: it alone sets the Kodachrome color and tone, measured from slides, and "
   "the photo looks right with the profile and nothing else. The <b>presets</b> are optional extras for how a slide was shot or shown - exposure habit "
@@ -160,12 +163,17 @@ S.append(tbl([["Profile", "What it is", "Built from"],
   ["1938-1951 KC Sheet", "4x5 Kodachrome Professional sheet film: the color of the 1939-1954 Slide, denser tone.", "As the 1939-1954 Slide; tone from the OWI 4x5 transparencies"],
   ["1955-1973 KC Slide", "Kodachrome (K-11 process), Kodachrome II and X as a scanned 35 mm slide.", "Three archives, equal weight: ~200 Creative Commons scans, Indiana University Cushman 1956-61, Library of Congress Margolies 1974-2008; tone from Kodak's K64 datasheet; foliage lightened to the archives' relative lightness; below the midtones colors keep their saturation as Kodak's film data does (Release 2.3)"],
   ["1974-2010 KC Slide K25", "Kodachrome 25 as a scanned 35 mm slide.", "Kodak's published data for the film (spectral sensitivity, curves, dyes); tone as 1955-1973 with Kodak's own deepest shadows; greens, skin, yellows and blues corrected toward the slide archives"],
-  ["1974-2010 KC Slide K64", "Kodachrome 64 as a scanned 35 mm slide.", "As K25, with Kodak's Kodachrome 64 data"]],
+  ["1974-2010 KC Slide K64", "Kodachrome 64 as a scanned 35 mm slide.", "As K25, with Kodak's Kodachrome 64 data"],
+  ["1974-2010 KC Dye-Bleach Print K25 / K64", "That Kodachrome 25 or 64 slide printed directly on a silver-dye bleach material - the glossy, contrasty print best known as Cibachrome, later Ilfochrome.", "Kodak's film data, printed on the maker's published curves, sensitivity and dyes for the material"],
+  ["1955-1973 KC Dye-Bleach Print", "The 1955-1973 slide printed the same way (the material was sold from 1967).", "The slide profile's colors, taken apart with Kodachrome 64's dyes as a stand-in, on the same material"]],
   [1.75, 2.55, 2.7]))
 P("<b>1955-1973, K25 and K64 often look almost identical - on purpose.</b> That is what the data shows: slides from 1955-1973 and from "
   "1974-2010, and Kodak's own measurements of Kodachrome 25 and 64, differ only a little. The differences are in foliage, skin, yellows and deep "
   "blues, and K25's oranges are a little more golden; on many photos you will barely see them. The profiles were not pushed apart to make the "
   "choice look bigger. If you know the film, pick it; if not, any of the three is a faithful later Kodachrome.")
+P("<b>The dye-bleach prints</b> have deeper shadows, brighter highlights and stronger colors than the slides; their greens are fuller too. They are finished "
+  "prints, so don't add a print preset. If dark areas block up, do what a printer did: open Shadows a little, or dodge, with a brush mask set to a higher "
+  "Exposure. The 1955-1973 print turns blue skies toward cyan; K25's are the deepest blue, K64's between. Most other pictures look nearly the same on both. I have not been able to compare them with real prints.")
 P("Presets", H1)
 S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Classic Slide", "Exposure -0.33 (tone is left to the profile, which is measured)", "Kodachrome was usually exposed a little under for density and color (common practice). No added sharpness since Release 2.3 - see Sharpness under Principles."],
@@ -191,6 +199,8 @@ S.append(tbl([["Your slide is from...", "Profile", "Presets", "One-click recipe"
   ["1974-2010, Kodachrome 25", "1974-2010 KC Slide K25", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness K25, Texture +35", "KC 1974-2010 K25 Slide"],
   ["1974-2010, Kodachrome 64", "1974-2010 KC Slide K64", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness K64, Texture +7", "KC 1974-2010 K64 Slide"],
   ["1960s-70s lab print", "1955-1973 KC Slide", "KC Type R Print + KC Grain 35mm", "KC 1960s-70s Lab Print"],
+  ["1960s-70s dye-bleach print (sold from 1967)", "1955-1973 KC Dye-Bleach Print", "KC Grain 35mm", "KC 1960s-70s Dye-Bleach Print"],
+  ["1970s-2000s dye-bleach print (K25 or K64)", "1974-2010 KC Dye-Bleach Print K25 or K64", "KC Grain 35mm + KC Film Sharpness K25 / K64, Texture +35 / +7", "KC 1970s Dye-Bleach Print K25 / K64"],
   ["1970s gallery print (K25 or K64)", "1974-2010 KC Slide K25 or K64", "KC Gallery Print + KC Grain 35mm", "KC 1970s Gallery Print K25 / K64"]],
   [1.75, 1.75, 2.0, 1.5]))
 P("Recipes overwrite the profile and every KC slider (slide, lens, glow, grain and print). Every recipe includes KC Grain 35mm and its "
@@ -198,7 +208,7 @@ P("Recipes overwrite the profile and every KC slider (slide, lens, glow, grain a
   "(Lightroom Classic 16). For slides from about 1953-57 try both 1939-1954 and 1955-1973: the change between them falls in the "
   "mid 1950s and cannot be dated to the year.")
 P("Print presets", H1)
-P("Slides were made to be projected. A print from a slide was a second process with its own look, so each print preset sits on top of a profile.")
+P("Slides were made to be projected. A print from a slide was a second process with its own look, so each print preset sits on top of a slide profile. (The dye-bleach prints are profiles of their own: they model a real material, which sliders cannot reproduce.)")
 S.append(tbl([["Print preset", "Process and era", "Look", "How the settings were chosen"],
   ["KC Gallery Print", "An exhibition print from the slide, 1946-2011 - a generic look, not one material.", "Deep but open blacks, firm mid-tones, gentle highlight shoulder, neutral paper white.", "Tone curve fitted to 203 museum prints (161 dye transfers, 42 Cibachromes); saturation +5; no other color change."],
   ["KC Type R Print", "Direct reversal color paper, 1954 on - the standard lab print from a slide.", "Contrasty, less deep black, slightly orange yellows, muddier greens.", "Print model contrast 1.2, black density ~2.2; yellow hue -6, green saturation -8."],
@@ -207,7 +217,7 @@ S.append(tbl([["Print preset", "Process and era", "Look", "How the settings were
   [1.25, 1.85, 1.9, 2.0]))
 P("KC Reset Print clears the print presets and KC Edge Burn. Why a print preset looks the way it does, and how the print methods differ: Printing Kodachrome in depth, in Part 2.")
 P("Using the LUTs in other apps", H1)
-P("The folder <b>LUTs (cube)</b> holds the five profiles as .cube files, for photo editors and video tools that read LUTs, in three versions: "
+P("The folder <b>LUTs (cube)</b> holds the eight profiles as .cube files, for photo editors and video tools that read LUTs, in three versions: "
   "<b>sRGB</b> (the files at the top of the folder - also right for Rec.709 video), <b>Display P3</b> and <b>ProPhoto</b> (subfolders). "
   "A LUT carries the profile only: the presets (exposure, sharpness, lens, glow, fading, print looks) are Lightroom settings and are not in the LUTs.")
 P("<b>Results depend on the app.</b> A LUT changes whatever picture the app hands it, and every raw editor has its own way of rendering "
@@ -222,7 +232,7 @@ for t in ["<b>A neutral, finished rendering.</b> The LUTs were built on Lightroo
           "<b>The version that matches the document.</b> A .cube file cannot say which color space it is in: the app feeds it the document's "
           "(or timeline's) numbers. Use the sRGB set in sRGB documents and Rec.709 video, the Display P3 set in Display P3 documents and the ProPhoto set "
           "in ProPhoto documents. A mismatch shifts the colors - the sRGB LUT in a ProPhoto document is clearly off, in a Display P3 document only "
-          "slightly. The wide colors of the 1955-1973, K25 and K64 profiles are in their Display P3 and ProPhoto LUTs; the sRGB LUTs stop at sRGB."]:
+          "slightly. The wide colors of the 1955-1973, K25, K64 and dye-bleach print profiles are in their Display P3 and ProPhoto LUTs; the sRGB LUTs stop at sRGB."]:
     BL(t)
 P("Applying them", H2)
 for t in ["<b>Photoshop:</b> Layer &gt; New Adjustment Layer &gt; Color Lookup, then 3DLUT File &gt; Load 3D LUT - the version that matches the "
@@ -246,6 +256,7 @@ for t in ["Lightroom presets set fixed values: applying one again changes nothin
           "Resets also clear your own edits to the same sliders.",
           "Install cleanly: delete all older Kodachrome profiles and KC presets first (README). Old files with the same names or IDs show up as duplicates or hide the era recipes. Exception: keep 1956-2010 KC Slide (no longer included) if photos you edited with it should keep their look.",
           "Era recipes overwrite the profile and every KC slider.",
+          "Don't add a print preset to a Dye-Bleach Print profile: that would print the print.",
           "Some blue/violet flowers recorded pinker on film because they reflect far-red light. Cameras filter that light out, so no profile can recreate it."]:
     BL(t)
 S[kl0:] = [KeepTogether(S[kl0:])]
@@ -346,6 +357,23 @@ for t in ["<b>What they are.</b> Kodak published spectral sensitivities, charact
           "<b>Why they look so alike.</b> After the corrections the three later profiles differ by little - often less than what the eye picks out in a "
           "single photo. That is the result, not a shortcoming: nothing in the data says K25, K64 and late-1950s-60s Kodachrome looked more different."]:
     BL(t)
+P("The dye-bleach prints (Release 2.7)", H2)
+for t in ["<b>A second photograph, not an adjustment.</b> The slide is a color filter in front of the print material. Its own spectrum, from its dyes, exposes the material's "
+          "three layers; the material's curves say how much dye is bleached away, and what is left gives the print's color. Ilford published the curves, "
+          "sensitivity and dyes of its Ilfochrome Micrographic film and says those dyes are typical of the whole family. That film is harder than the paper, so "
+          "its curves are stretched to the contrast Ilford published for medium-grade paper. Middle gray prints neutral and as bright as on the slide. It is "
+          "the same material as this project's EKTACHROME 64 dye-bleach print.",
+          "<b>The slide behind the K25 and K64 prints</b> is Kodak's data without the slide profiles' corrections toward archives. Those corrections are colors measured "
+          "on scans; a print is exposed by dyes, and the dyes that would make the corrected colors printed skies teal. The price is fuller greens than on the slides. "
+          "Reds going into the film are fitted to measured paint chips.",
+          "<b>The 1955-1973 print</b> starts from that slide profile. No dye data were published for those films, so Kodachrome 64's dyes stand in; Kodachrome "
+          "25's gave the same picture. Its skies lean toward cyan (a clear sky goes from hue 246 on the slide to 232, as in the EKTACHROME 64 print; K64's print 238, "
+          "K25's 246): the slide's colors come from archives, and there is no film data to print from instead. There is no dye-bleach print of the earlier Kodachromes, because the material was not sold in their time.",
+          "<b>Strong reds keep their detail - a printing choice.</b> In a vivid red the print's cyan dye runs out at about middle brightness, so an unmasked print turns "
+          "every brighter red into the same flat red. Printers fought that with masks made through a red filter. Here the redder a color is, the more its lightness "
+          "comes from the slide, while its hue and strength stay the print's. Skin does not visibly change: the step starts above the redness of three quarters of 100 skin "
+          "tones measured by NIST, and moves the reddest of them by 0.1 at most (Oklab x100; about 2 is visible). Contrast masks for shadows, surface gloss and the paper base are not modeled."]:
+    BL(t)
 P("Color by color", H2)
 for t in ["<b>Skies:</b> in a typical slide, clear skies sit slightly on the violet side of a modern camera's rendering. Earlier releases pulled blues toward cyan by eye; that adjustment is gone.",
           "<b>Skies, oranges and yellows change with exposure and lightness (Release 1.27).</b> On Kodachrome a blue sky drifts toward teal as it gets brighter and leans violet when darker - Kodak's film data predict it, and 2,463 Cushman slides show it (brighter frames, tealer skies). Oranges and yellows turn more golden when lighter and redder when darker; the slides show it, and an independent spectral model of Kodachrome 64 (Spektrafilm) reproduces it. A camera keeps hues steady, so the profiles now add these shifts. This is why underexposed slides - Cushman's habit, and KC Classic Slide's -1/3 stop - keep their skies blue. Reds stay steady on the film and are unchanged. A similar shift for foliage was tried and dropped: only one of three measures supported it, and it made the edge between sunlit and shaded leaves look harsh.",
@@ -391,7 +419,7 @@ for t in ["<b>Dyes formed in the paper (chromogenic)</b> - Type R, internegative
     BL(t)
 S.append(KeepTogether(tbl([["Method", "Route", "Contrast", "Color", "Permanence", "Typical use"],
   ["Dye transfer (1946-94)", "Separation negatives -> 3 matrices", "Set by printer; long scale", "Purest yellows, most accurate; rich darks", "Excellent in the dark", "Ads, magazines, gallery prints"],
-  ["Cibachrome / Ilfochrome (1963-2011)", "Direct from slide", "High (masked for exhibitions)", "Brilliant, pure; very sharp", "Very good", "Exhibition and enthusiast prints"],
+  ["Cibachrome / Ilfochrome (1963-2011) - the Dye-Bleach Print profiles", "Direct from slide", "High (masked for exhibitions)", "Brilliant, pure; very sharp", "Very good", "Exhibition and enthusiast prints"],
   ["Type R (1954 on)", "Direct from slide", "High", "Good; orange-leaning yellow", "Moderate", "Lab prints from slides"],
   ["Internegative C-print (1950s on)", "Slide -> copy negative -> print", "Low, muddy shadows", "Muted", "Moderate (older: poor)", "Drugstore prints from slides"],
   ["Kodachrome Prints / Minicolor (1941-55)", "Kodachrome-type reversal on white plastic, Kodak only", "Lowered by masking for enlargements", "Kodachrome-like", "-", "Early wallet prints and enlargements (no preset)"]],
@@ -400,11 +428,11 @@ S.append(Spacer(1, 6))
 P("How the print presets' settings were chosen", H2)
 P("Curves come from a simple print model built on published figures (Ilford's Ilfochrome datasheet; Ctein on dye transfer). "
   "Color was checked against 161 dye transfer, 399 chromogenic and 11 Cibachrome prints at the Art Institute of Chicago, and tone against 42 Cibachromes by 32 photographers (Art Institute of Chicago, Minneapolis Institute of Art): the prints' reds look more orange than the slides' in the museum photographs, but that comes from the warm museum lighting: with each print corrected by its own paper border, saturated reds match the slides, so the presets leave red hue alone; "
-  "the dye transfers' blues came out weaker than the slides' in pooled comparisons, but the Cibachromes did not show it and the prints and slides are of different subjects, so since Release 1.21 KC Gallery Print leaves blues alone. Other saturation amounts remain judgment. All three print curves were refitted in Release 1.12 for the order in which Lightroom applies them (before the profile), and since Release 1.22 KC Gallery Print no longer warms the paper white: the museum dye transfers' margins are very slightly warm, but it cannot be told whether the paper was off-white when new or has yellowed since. <b>What KC Gallery Print is not:</b> a measured Ilfochrome (Cibachrome). Ilford's data sheet for the print material gives only three figures per paper grade (medium grade: exposure range 2.05, density range 2.05, mid-tone contrast 1.15) and no curve or dye data. A print computed from them, with shadows opened the way printers masked contrasty slides, comes out close to the slide itself - too subtle to be worth a preset - while the museum scans the Gallery curve was fitted to are stronger, partly because of how prints are photographed. So Gallery Print stays as a generic exhibition-print look. <b>Why one gallery preset:</b> real dye transfers and Cibachromes differ mainly in shadow depth (Cibachrome's blacks are deeper), and separate presets fitted to each differed too little to be worth choosing between - so one preset sits between them.")
+  "the dye transfers' blues came out weaker than the slides' in pooled comparisons, but the Cibachromes did not show it and the prints and slides are of different subjects, so since Release 1.21 KC Gallery Print leaves blues alone. Other saturation amounts remain judgment. All three print curves were refitted in Release 1.12 for the order in which Lightroom applies them (before the profile), and since Release 1.22 KC Gallery Print no longer warms the paper white: the museum dye transfers' margins are very slightly warm, but it cannot be told whether the paper was off-white when new or has yellowed since. <b>What KC Gallery Print is not:</b> a measured Ilfochrome (Cibachrome). Ilford's data sheet for the paper gives only three figures per grade (medium grade: exposure range 2.05, density range 2.05, mid-tone contrast 1.15). A print preset computed from those alone, with shadows opened the way printers masked contrasty slides, comes out close to the slide itself - too subtle to be worth a preset - while the museum scans the Gallery curve was fitted to are stronger, partly because of how prints are photographed. So Gallery Print stays as a generic exhibition-print look, for any of the slide profiles; for a print on this material use the Dye-Bleach Print profiles (Release 2.7), built since from curves and dyes Ilford published for a film version of it. <b>Why one gallery preset:</b> real dye transfers and Cibachromes differ mainly in shadow depth (Cibachrome's blacks are deeper), and separate presets fitted to each differed too little to be worth choosing between - so one preset sits between them.")
 P("Sources: a private collection of family slides; Library of Congress FSA/OWI and John Margolies collections; Kodak publications E-88 (Kodachrome 64) and E-55 (Kodachrome 25/64/200 Professional); Kodak Q-60 K3 Kodachrome target reference data (1999:10 batch); ANSI/ISO 5-3-1995 Status A spectral products (fitted numbers only); openly licensed Kodachrome scans on Flickr (via Openverse); Indiana University Charles W. Cushman collection (color statistics only; no images included); "
-  "Ilford Ilfochrome Classic datasheet (2003); Art Institute of Chicago and Minneapolis Institute of Art print images (analysis only); Ctein, ctein.com and The Online Photographer on dye transfer; filmcolors.org; Photrio forum. "
+  "Ilford Ilfochrome Classic datasheet (2003) and Technical Information Ilfochrome Micrographic (undated); Munsell chip reflectances by OwlMightyCh, film-scan-calibration (CC BY 4.0); camera sensor data, Academy rawtoaces-data; NIST Reference Data Set of Human Skin Reflectance (Cooksey, Allen and Tsai, 2017); Art Institute of Chicago and Minneapolis Institute of Art print images (analysis only); Ctein, ctein.com and The Online Photographer on dye transfer; filmcolors.org; Photrio forum. "
   "Full revision history: CHANGELOG.md.", ParagraphStyle("src", parent=C, textColor=colors.gray, spaceBefore=6))
-P(TM_NOTICE, ParagraphStyle("tm", parent=C, textColor=colors.gray, spaceBefore=4))   # 1.40
+P(TM_NOTICE + " Cibachrome and Ilfochrome are trademarks of their respective owners, named here only to describe a historical process.", ParagraphStyle("tm", parent=C, textColor=colors.gray, spaceBefore=4))   # 1.40
 P(LICENSE_LINE, ParagraphStyle("lic", parent=C, textColor=colors.gray, spaceBefore=2))
 def foot(c, d):
     c.saveState(); c.setFont("Helvetica", 7.5); c.setFillColor(colors.gray); c.drawRightString(7.75 * inch, 0.4 * inch, f"Kodachrome for Lightroom - page {d.page}"); c.restoreState()

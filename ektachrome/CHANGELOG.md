@@ -1,5 +1,17 @@
 # Ektachrome for Lightroom - changelog
 
+## 1.2 (2026-12-24)
+- **E64 Dye-Bleach Print: strong reds keep the slide's detail** (src/dye_bleach.py 1.1). In 1.1 a vivid red lost its detail in the
+  brighter half of its range: the print's cyan dye runs out at about middle brightness, and every brighter red printed as the same
+  flat red. Now the redder a color is, the more its lightness comes from the slide; hue and color strength stay the print's. Detail in
+  the bright reds of a photo of a red-lit tower: 2.77 -> 3.81 (slide 3.85, Oklab x100). Vivid reds come out 3.6-4.8 darker. Measured
+  skin tones move by 0.14 at most; greens, blues, grays and tone are unchanged. A printing choice, not a property of the material.
+  A lower print strength and a contrast mask were tried first and dropped: neither brought the fine detail back.
+- E64 Slide, E64 Magazine Print, the presets, the other two recipes and their LUTs: version stamp only.
+- New tool fit_red_limits.py 1.0 (where the step begins, from NIST's skin reflectances). check.py 1.2 measures the detail kept in
+  strong reds on the finished profile. Guide 1.3. The material model now also serves Kodachrome's dye-bleach prints.
+  Earlier versions in old/ (build_1_1, dye_bleach_1_0, make_guide_1_2, check_1_1).
+
 ## 1.1 (2026-12-23)
 - New profile **E64 Dye-Bleach Print**: E64 Slide printed directly on a silver-dye bleach material (src/dye_bleach.py 1.0), from
   the maker's published curves, sensitivity and dyes, at the contrast it published for medium-grade paper. LUTs in the three

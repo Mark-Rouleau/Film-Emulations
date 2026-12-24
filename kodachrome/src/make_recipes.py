@@ -1,4 +1,7 @@
-"""make_recipes.py OUT_DIR - writes the ten "Kodachrome Recipes (KC)" presets (Release 2.6 = make_recipes 1.33; 1.32 kept as make_recipes_v1.32.py, 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+"""make_recipes.py OUT_DIR - writes the thirteen "Kodachrome Recipes (KC)" presets (Release 2.7 = make_recipes 1.34; 1.33 kept as make_recipes_v1.33.py, 1.32 kept as make_recipes_v1.32.py, 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+1.34 (2026-12-24): three recipes on the new dye-bleach print profiles - KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and
+K64: the profile + KC Grain 35mm, and for K25 / K64 the film's KC Film Sharpness with its Texture (as Ektachrome's E64 Dye-Bleach Print 35mm).
+No print preset: the profile is the print. The ten earlier recipes are unchanged.
 1.33 (2026-12-19): FS_TEXTURE K25 +35, K64 +7 (were +8 / -10). Kodak's E-55 MTF in data/kodachrome_e55.json was about 20 %
 low (tools/trace_e55_mtf.py 1.0); refitted with the same method (tools/fit_film_sharpness.py 1.1): K25 +35 over the 12-32 px
 band (x1.024; +8 x1.274; searched -60 to +60 - fit_film_sharpness 1.1 widened the search, which stopped at +30), K64 +7 over the whole curve (x1.133; -10 x1.282). Kodak's 1977 data sheets give +29 / +5. Mark
@@ -44,7 +47,8 @@ import os
 assert os.environ.get("KC_PROFILES"), "set KC_PROFILES to the folder with the three profile .xmp files"
 _PD = Path(os.environ["KC_PROFILES"])
 PROF = {"Std": _PD / "1939-1954_KC_Slide.xmp", "Dense": _PD / "1938-1951_KC_Sheet.xmp", "Mid": _PD / "1955-1973_KC_Slide.xmp",
-        "K25": _PD / "1974-2010_KC_Slide_K25.xmp", "K64": _PD / "1974-2010_KC_Slide_K64.xmp"}   # 1.24
+        "K25": _PD / "1974-2010_KC_Slide_K25.xmp", "K64": _PD / "1974-2010_KC_Slide_K64.xmp",   # 1.24
+        "MidP": _PD / "1955-1973_KC_Dye_Bleach_Print.xmp", "K25P": _PD / "1974-2010_KC_Dye_Bleach_Print_K25.xmp", "K64P": _PD / "1974-2010_KC_Dye_Bleach_Print_K64.xmp"}   # 1.34
 def look_xml(p):
     t = p.read_text(encoding="utf-8"); g = lambda k: re.search(rf'crs:{k}="([^"]*)"', t).group(1)
     name = re.search(r'<crs:Name>.*?x-default">([^<]*)<', t, re.S).group(1); grp = re.search(r'<crs:Group>.*?x-default">([^<]*)<', t, re.S).group(1)
@@ -80,9 +84,10 @@ OLD = {k: v for k, v in P0["KC Old Lens"][2].items() if k in OPTIC or k in GLOW 
 KCG = {k: v for k, v in P0["KC Grain 35mm"][2].items() if k in GRAIN}; KCG_MASK = P0["KC Grain 35mm"][2]["_rangemask"]   # 1.25; 1.31: renamed
 CLASSIC = S("KC Classic Slide"); EARLY_SLIDE = {**CLASSIC, "Exposure2012": "0.00"}
 G = "Kodachrome Recipes (KC)"
-FS_RECIPES = ("KC 1974-2010 K25 Slide", "KC 1974-2010 K64 Slide")   # 1.30
-FS_TEXTURE = {"KC 1974-2010 K25 Slide": "+35", "KC 1974-2010 K64 Slide": "+7"}
-FS_PRESET = {"KC 1974-2010 K25 Slide": "KC Film Sharpness K25", "KC 1974-2010 K64 Slide": "KC Film Sharpness K64"}   # 1.33   # 1.32: Texture with the sharpness mask (1.33: corrected MTF)
+FS_RECIPES = ("KC 1974-2010 K25 Slide", "KC 1974-2010 K64 Slide", "KC 1970s Dye-Bleach Print K25", "KC 1970s Dye-Bleach Print K64")   # 1.30
+FS_TEXTURE = {"KC 1974-2010 K25 Slide": "+35", "KC 1974-2010 K64 Slide": "+7", "KC 1970s Dye-Bleach Print K25": "+35", "KC 1970s Dye-Bleach Print K64": "+7"}
+FS_PRESET = {"KC 1974-2010 K25 Slide": "KC Film Sharpness K25", "KC 1974-2010 K64 Slide": "KC Film Sharpness K64",
+             "KC 1970s Dye-Bleach Print K25": "KC Film Sharpness K25", "KC 1970s Dye-Bleach Print K64": "KC Film Sharpness K64"}   # 1.33   # 1.32: Texture with the sharpness mask (1.33: corrected MTF)
 R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1940s Slide", "Std", CLASSIC, dict(PRINT), True, "1939-1954 KC Slide + KC Old Lens (uncoated lenses, 1939 to ~1946; its glow needs Lightroom Classic 16) + KC Classic Slide."),
  ("KC 1940s Sheet Film", "Dense", dict(SLIDE), dict(PRINT), False, "1938-1951 KC Sheet: 4x5 Kodachrome Professional sheet film (1938-51). No slide or lens presets."),
@@ -94,6 +99,9 @@ R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1960s-70s Lab Print", "Mid", dict(SLIDE), PR("KC Type R Print"), False, "1955-1973 KC Slide + KC Type R Print: the lab print made straight from the slide."),
  ("KC 1970s Gallery Print K25", "K25", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K25 + KC Gallery Print: an exhibition print from a Kodachrome 25 slide."),
  ("KC 1970s Gallery Print K64", "K64", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K64 + KC Gallery Print: an exhibition print from a Kodachrome 64 slide."),
+ ("KC 1960s-70s Dye-Bleach Print", "MidP", dict(SLIDE), dict(PRINT), False, "1955-1973 KC Dye-Bleach Print: the slide printed directly on a silver-dye bleach material (sold from 1967). No print preset needed."),   # 1.34
+ ("KC 1970s Dye-Bleach Print K25", "K25P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Dye-Bleach Print K25: a Kodachrome 25 slide printed directly on a silver-dye bleach material. No print preset needed."),
+ ("KC 1970s Dye-Bleach Print K64", "K64P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Dye-Bleach Print K64: a Kodachrome 64 slide printed directly on a silver-dye bleach material. No print preset needed."),
 ]
 P = {}; LOOK = {}
 for name, prof, sl, pr, old, desc in R:
@@ -107,7 +115,7 @@ ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out; ns2["__file__"] = str(HERE / "ma
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 FS_LI = ns2["film_sharpness_correction"]()   # 1.30
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.33", f.read_text(encoding="utf-8"), count=1)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.34", f.read_text(encoding="utf-8"), count=1)
     x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1)
     if name in FS_RECIPES:   # 1.30: the Film sharpness correction after the grain mask's
         end = "\n    </rdf:Seq>\n   </crs:MaskGroupBasedCorrections>"; assert x.count(end) == 1, name

@@ -8,10 +8,11 @@ neutral (keep_cast="relative"), sized to Kodak's own CC05Y advice for bluish sli
 dark-blue hue correction fitted to stated-E64 slide scans (blues=True); see the model's notes. Wide color: a 33-point table in ProPhoto primaries with the sRGB curve,
 written in Lightroom's RGBTable format by gold200/adobe_table.py, as Gold 200 and TC.
 
-Profile "E64 Dye-Bleach Print" (1.1): that slide printed on a silver-dye bleach material, src/dye_bleach.py 1.0.
+Profile "E64 Dye-Bleach Print" (1.1): that slide printed on a silver-dye bleach material, src/dye_bleach.py 1.1 (strong reds keep the slide's detail).
 Profile "E64 Magazine Print" (1.1): that slide on a magazine page, src/magazine_page.py 1.0 (a preset in 1.0).
 
 Revision history
+  1.2  2026-12-24  E64 Dye-Bleach Print: strong reds keep the slide's detail (src/dye_bleach.py 1.1). 1.1 kept in old/.
   1.1  2026-12-23  E64 Dye-Bleach Print; E64 Magazine Print as a profile (was a preset); E64 Slide with real reds and Adobe Standard's own color (model 0.5). 1.0 kept in old/.
   0.1  2026-12-20  first version (test build, not released).
   0.2  2026-12-20  E64 Film Sharpness (presets.py 0.2).
@@ -34,7 +35,7 @@ import magazine_page as MP    # src/magazine_page.py
 import model as MD           # gold200/model.py: sRGB curve, ProPhoto matrices
 import adobe_table as AT     # gold200/adobe_table.py: Lightroom RGBTable encoder
 
-VERSION = "1.1"
+VERSION = "1.2"
 FILM = "ektachrome64_1977"
 INSPIRED = "Inspired by Kodak EKTACHROME 64 film (1977)"
 TM_NOTICE = ("Kodak and Ektachrome are trademarks of their respective owners. This independent project is not affiliated "
@@ -52,7 +53,7 @@ PROFILES = {   # stem: (name, description)
     "E64_Dye_Bleach_Print": ("E64 Dye-Bleach Print",
         "The same EKTACHROME 64 slide printed directly on a silver-dye bleach material, the glossy, contrasty print of darkrooms and "
         "galleries: from the maker's published curves, sensitivity and dyes, at the contrast published for its medium-grade paper. "
-        "Deeper shadows, brighter highlights, stronger and lighter reds. Neutral grays, full black and white. Wide color (ProPhoto table)."),
+        "Deeper shadows, brighter highlights, stronger reds that keep the slide's detail (a printing choice). Neutral grays, full black and white. Wide color (ProPhoto table)."),
     "E64_Magazine_Print": ("E64 Magazine Print",
         "The same EKTACHROME 64 slide as a magazine printed it, offset on coated paper, from the published characterization of that "
         "printing (FOGRA39 / ISO 12647-2). The page's black is far lighter than the slide's (density 1.96 against 2.98), and colors "
