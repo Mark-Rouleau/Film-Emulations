@@ -1,4 +1,4 @@
-"""dye_bleach.py 1.1 (2026-12-24, Ektachrome 1.2; 1.0 in old/) - E64 Slide printed on a silver-dye bleach material.
+"""dye_bleach.py 1.2 (2026-12-24, Ektachrome 1.2; 1.0 and 1.1 in old/) - E64 Slide printed on a silver-dye bleach material.
 
 The slide is a color filter in front of the print material, so the print is a second photograph, not an adjustment of the slide:
   1. the slide's transmittance spectrum (ekta_model.EktaSlide: its dye amounts and Kodak's dye spectra);
@@ -18,8 +18,16 @@ stretched so that the neutral curve lands between the two figures Ilford publish
      density for that color at one fixed brightness (redness); no change up to RED_LO, all of the slide's lightness at sRGB red.
      RED_LO is the 75th percentile of NIST's 100 measured skin reflectances (tools/fit_red_limits.py), so skin does not visibly change (at most 0.14 Oklab x100).
      A PRINTING CHOICE, not a property of the material. Mark, 1.2, on a tower lit by red LEDs: "we are still holding detail".
+7. (1.2) Greens. Dark leaves land at the bottom of the material's curves, where red and blue light run out together: yellow is lost, the hue jumps
+     to blue-green, and stretching the print's black to display black then removes the gray that muted it. Leaves of a test photo (K64): hue
+     128 -> 145, strength C/L 0.17 -> 0.28, "radioactive" (Mark). Now a green is the slide PROFILE's color times what this material does to that
+     green - its change of strength and hue from the slide that exposes it - at the scene's brightness, but never darker than middle gray
+     (GREEN_MID), where the print is balanced. So the material's own effect stays (middle gray: x1.10-1.14 stronger, 0-10 degrees bluer), and
+     brighter greens keep it exactly. Lightness stays the print's. Band: ekta_model.green_weight; other colors are returned untouched.
+     A PRINTING CHOICE. First tried: strength only (hue was the larger fault), then the slide's color alone, which lost the material's
+     character. Mark on this one: "keeping the bold greens but losing the artificialness of the earlier version".
 Not modeled: contrast masks for shadows; surface gloss; the paper base.
-Kodachrome's dye-bleach prints (kodachrome/src/dye_bleach_print.py) use this material and step 6.
+Kodachrome's dye-bleach prints (kodachrome/src/dye_bleach_print.py) use this material and steps 6-7.
 """
 import numpy as np
 from scipy.optimize import least_squares
@@ -27,6 +35,7 @@ import ekta_model as EM
 G = EM.G
 CONTRAST = (0.704 * 0.663) ** 0.5
 RED_LO = 0.265                                # step 6: EKTACHROME 64; Kodachrome has its own
+GREEN_MID = 0.18                              # step 7: scene luminance below which a green is treated as at this brightness
 PIVOT = 1.85                                  # log exposure the stretch turns about (only shifts the printer settings)
 
 
@@ -59,9 +68,35 @@ def keep_red_detail(print_pp, slide_pp, w):
     return out
 
 
+_V = np.linspace(0, 1, 4097); _SV = G.display_to_scene(np.repeat(G.srgb_decode(_V)[:, None], 3, 1))[:, 0]
+
+
+def scene_to_display(scene):
+    """Inverse of display_to_scene(srgb_decode(..)), the DNG hue-preserving way."""
+    s = np.asarray(scene, float); hi, lo = s.max(1), s.min(1); f = lambda x: np.interp(x, _SV, G.srgb_decode(_V)); a, b = f(hi), f(lo)
+    return np.clip(G.srgb_encode(b[:, None] + (a - b)[:, None] * ((s - lo[:, None]) / np.maximum(hi - lo, 1e-12)[:, None])), 0, 1)
+
+
+def keep_green_character(print_pp, display_pp, shown_pp, print_of, slide_of):
+    """Step 7. print_pp: the print so far; shown_pp: the slide profile's color; print_of, slide_of: display value -> the print, and the slide
+    that exposes it. Linear ProPhoto."""
+    out = np.array(print_pp, float); q = EM.oklab_signed(shown_pp); w = EM.green_weight(q); i = np.flatnonzero(w > 0)
+    if not len(i): return out
+    ab = lambda o: o[:, 1] + 1j * o[:, 2]
+    s = G.display_to_scene(G.srgb_decode(np.asarray(display_pp, float)[i])); Y = np.maximum(s @ EM.YW, 1e-9)
+    d = scene_to_display(s * (np.maximum(Y, GREEN_MID) / Y)[:, None]); a, b = EM.oklab_signed(print_of(d)), EM.oklab_signed(slide_of(d))
+    den = ab(b) / np.maximum(b[:, 0], 1e-4); den = np.where(np.abs(den) < 1e-4, 1e-4, den); z = ab(a) / np.maximum(a[:, 0], 1e-4) / den
+    z = np.clip(np.abs(z), .7, 1.5) * np.exp(1j * np.clip(np.angle(z), -np.radians(25), np.radians(25)))      # limits for near-grays only
+    p, q, w = EM.oklab_signed(out[i]), q[i], w[i]; r = np.clip(p[:, 0] / np.maximum(q[:, 0], 1e-4), 0, 1.5)
+    c = (1 - w) * ab(p) + w * ab(q) * r * z; new = np.maximum(EM.oklab_to_pp(np.c_[p[:, 0], c.real, c.imag]), 0)
+    # a few near-white greens would pass white by up to 3 %: held at white, as the table does (at most 1.2 Oklab x100). Less chroma at the same
+    # lightness instead was tried: it moved such greens by up to 7.
+    out[i] = np.minimum(new, np.maximum(out[i].max(1), 1)[:, None]); return out
+
+
 class DyeBleachPrint:
-    def __init__(self, slide, contrast=CONTRAST, red_lo=RED_LO):
-        self.slide = slide; self.red_lo = red_lo; self.H, self.D = material(contrast)
+    def __init__(self, slide, contrast=CONTRAST, red_lo=RED_LO, greens=True):
+        self.slide = slide; self.red_lo = red_lo; self.greens = greens; self.H, self.D = material(contrast)
         _, a = EM._csv("dye_bleach_sensitivity.csv"); S = 10 ** a[:, 1:4].T; self.S = S / S.sum(1, keepdims=True)
         _, a = EM._csv("dye_bleach_dyes.csv"); self.dyes = a[:, 1:4].T; self.terms, self.coef = EM._statusA_map("dye_bleach")
         W = self.color(np.zeros((1, 3)))[0]; mid = np.full((1, 3), 0.18); e = self.received(mid)[0]
@@ -82,6 +117,11 @@ class DyeBleachPrint:
     def raw(self, scene): return self.color(self.amounts(self.received(scene) + self.printer))
 
     def render(self, display_pp):
+        out = self._print(display_pp); s = self.slide
+        if not self.greens: return out                                             # 1.1
+        return keep_green_character(out, display_pp, s.render(display_pp), self._print, lambda d: s.render(d, greens=False))
+
+    def _print(self, display_pp):
         s = self.slide; own = s.gray, s.blues
         try:                                      # the slide's finish step (gray balance, ends, dark blues) with the print's grays
             s.gray, s.blues = self.gray, True
@@ -89,5 +129,5 @@ class DyeBleachPrint:
         finally:
             s.gray, s.blues = own
         if self.red_lo is None: return out                                        # 1.0
-        return keep_red_detail(out, s.render(display_pp), red_weight(s, scene, self.red_lo))
+        return keep_red_detail(out, s.render(display_pp, greens=False), red_weight(s, scene, self.red_lo))
 

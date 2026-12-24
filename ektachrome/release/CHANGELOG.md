@@ -5,12 +5,22 @@
   brighter half of its range: the print's cyan dye runs out at about middle brightness, and every brighter red printed as the same
   flat red. Now the redder a color is, the more its lightness comes from the slide; hue and color strength stay the print's. Detail in
   the bright reds of a photo of a red-lit tower: 2.77 -> 3.81 (slide 3.85, Oklab x100). Vivid reds come out 3.6-4.8 darker. Measured
-  skin tones move by 0.14 at most; greens, blues, grays and tone are unchanged. A printing choice, not a property of the material.
+  skin tones move by 0.14 at most; blues, grays and tone are unchanged. A printing choice, not a property of the material.
   A lower print strength and a contrast mask were tried first and dropped: neither brought the fine detail back.
-- E64 Slide, E64 Magazine Print, the presets, the other two recipes and their LUTs: version stamp only.
+- **E64 Dye-Bleach Print: greens no longer look artificial** (src/dye_bleach.py 1.2). Dark leaves fell to the bottom of the material's
+  curves, where red and blue run out together, and came out blue-green and far too strong. Now a green is the slide's color times what
+  the material does to it, and for greens darker than middle gray, what it does at middle gray. The material's own effect stays: greens
+  about 10 % stronger than the slide's. Lightness is the print's as before; other colors are untouched. A printing choice. First tried:
+  less strength only (the hue was the larger fault) and the slide's color alone, which lost the material's character.
+- **E64 Slide: greens at 0.83 of their strength** (src/ekta_model.py 0.6), same lightness and hue. Kodak's data alone gave Kodachrome 64 and
+  25 greens stronger than slide archives show, by 0.82 and 0.84. I have no such archive for EKTACHROME 64, so this film borrows their mean:
+  a judgment, not a measurement of this film. E64 Magazine Print is made from the slide and follows it. On seven test photos E64 Slide
+  changes visibly on 0-8 % of the picture (most on a cornfield), E64 Magazine Print on under 1 %, E64 Dye-Bleach Print by its greens on
+  0-19 %. Same names and internal IDs: photos edited with 1.1 change with them; keep 1.1's files if they should not.
+- The presets: version stamp only. The recipes carry the new profiles.
 - New tool fit_red_limits.py 1.0 (where the step begins, from NIST's skin reflectances). check.py 1.2 measures the detail kept in
-  strong reds on the finished profile. Guide 1.3. The material model now also serves Kodachrome's dye-bleach prints.
-  Earlier versions in old/ (build_1_1, dye_bleach_1_0, make_guide_1_2, check_1_1).
+  strong reds and the strength and hue of leaf greens on the finished profile, and that nothing outside the greens moves. Guide 1.4. The material model now also serves Kodachrome's dye-bleach prints.
+  Earlier versions in old/ (build_1_1, dye_bleach_1_0 and 1_1, ekta_model_0_5, make_guide_1_2 and 1_3, check_1_1).
 
 ## 1.1 (2026-12-23)
 - New profile **E64 Dye-Bleach Print**: E64 Slide printed directly on a silver-dye bleach material (src/dye_bleach.py 1.0), from

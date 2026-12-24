@@ -22,8 +22,9 @@ Install (Lightroom Classic)
   Upgrading: delete the old E64_*.xmp files from Lightroom first (Lightroom keeps old versions on import).
   Version 1.1 corrects the reds of E64 Slide under the same name: photos edited with 1.0 change a little in reds.
   Keep 1.0's E64_Slide.xmp instead if they should not.
-  Version 1.2 changes only E64 Dye-Bleach Print, under the same name: strong, vivid reds keep the slide's detail and come out
-  darker. Photos edited with it in 1.1 change in such reds; keep 1.1's E64_Dye_Bleach_Print.xmp instead if they should not.
+  Version 1.2 keeps the names and changes colors. E64 Dye-Bleach Print: strong, vivid reds keep the slide's detail and come out darker;
+  greens are less strong and less blue, most of all in dark leaves. E64 Slide, and E64 Magazine Print made from it: greens a little
+  milder. Photos edited with 1.1 change with them; keep 1.1's profile files instead if they should not.
   From 1.0: E64 Magazine Print is a profile now. Delete the 1.0 preset and recipe of that name: the preset's blacks were too deep. Photos
   edited with them keep their settings; to use the profile on one, first set the tone curve to Linear and red and orange
   Saturation to 0.

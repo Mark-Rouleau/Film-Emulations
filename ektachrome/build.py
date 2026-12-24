@@ -3,16 +3,16 @@
 color spaces, the presets and the license / changelog files.
 
 Profile "E64 Slide": a fresh, unfaded KODAK EKTACHROME 64 slide (first E-6 generation, 1977) rendered from Kodak's
-published data (E-77, data sheet DS-14) by src/ekta_model.py 0.5: the film's own cast relative to films Kodak rated
+published data (E-77, data sheet DS-14) by src/ekta_model.py 0.6: the film's own cast relative to films Kodak rated
 neutral (keep_cast="relative"), sized to Kodak's own CC05Y advice for bluish slides (cast_scale=CC05_SCALE), and a
-dark-blue hue correction fitted to stated-E64 slide scans (blues=True); see the model's notes. Wide color: a 33-point table in ProPhoto primaries with the sRGB curve,
+dark-blue hue correction fitted to stated-E64 slide scans (blues=True), greens at the strength Kodachrome's slide archives set (greens); see the model's notes. Wide color: a 33-point table in ProPhoto primaries with the sRGB curve,
 written in Lightroom's RGBTable format by gold200/adobe_table.py, as Gold 200 and TC.
 
-Profile "E64 Dye-Bleach Print" (1.1): that slide printed on a silver-dye bleach material, src/dye_bleach.py 1.1 (strong reds keep the slide's detail).
+Profile "E64 Dye-Bleach Print" (1.1): that slide printed on a silver-dye bleach material, src/dye_bleach.py 1.2 (strong reds keep the slide's detail; greens as the material prints them at middle gray).
 Profile "E64 Magazine Print" (1.1): that slide on a magazine page, src/magazine_page.py 1.0 (a preset in 1.0).
 
 Revision history
-  1.2  2026-12-24  E64 Dye-Bleach Print: strong reds keep the slide's detail (src/dye_bleach.py 1.1). 1.1 kept in old/.
+  1.2  2026-12-24  E64 Dye-Bleach Print: strong reds keep the slide's detail, greens keep the material's character without going artificial (src/dye_bleach.py 1.2). E64 Slide, and so E64 Magazine Print: milder greens (src/ekta_model.py 0.6). 1.1 kept in old/.
   1.1  2026-12-23  E64 Dye-Bleach Print; E64 Magazine Print as a profile (was a preset); E64 Slide with real reds and Adobe Standard's own color (model 0.5). 1.0 kept in old/.
   0.1  2026-12-20  first version (test build, not released).
   0.2  2026-12-20  E64 Film Sharpness (presets.py 0.2).
@@ -49,11 +49,11 @@ PROFILES = {   # stem: (name, description)
         "sensitivities, characteristic curves and dyes, seen as a slide. Middle gray where Kodak's speed point puts an "
         "average metered scene. Grays keep a slight cool, cyan-blue cast - the film's own, relative to films Kodak rated "
         "neutral, sized to Kodak's 1977 advice for bluish slides (a CC05Y filter); white stays white and black stays "
-        "black. Dark blues corrected toward blue to match identified EKTACHROME 64 slides. Wide color (ProPhoto table)."),
+        "black. Dark blues corrected toward blue to match identified EKTACHROME 64 slides. Greens at 0.83 of the strength the data alone give, a factor borrowed from Kodachrome's slide archives. Wide color (ProPhoto table)."),
     "E64_Dye_Bleach_Print": ("E64 Dye-Bleach Print",
         "The same EKTACHROME 64 slide printed directly on a silver-dye bleach material, the glossy, contrasty print of darkrooms and "
         "galleries: from the maker's published curves, sensitivity and dyes, at the contrast published for its medium-grade paper. "
-        "Deeper shadows, brighter highlights, stronger reds that keep the slide's detail (a printing choice). Neutral grays, full black and white. Wide color (ProPhoto table)."),
+        "Deeper shadows, brighter highlights, stronger reds that keep the slide's detail, and bolder greens that stay natural in the shadows (two printing choices). Neutral grays, full black and white. Wide color (ProPhoto table)."),
     "E64_Magazine_Print": ("E64 Magazine Print",
         "The same EKTACHROME 64 slide as a magazine printed it, offset on coated paper, from the published characterization of that "
         "printing (FOGRA39 / ISO 12647-2). The page's black is far lighter than the slide's (density 1.96 against 2.98), and colors "
@@ -84,7 +84,7 @@ SPACE_NOTE = {"sRGB": "Input and output: sRGB-encoded (sRGB / Rec.709 primaries)
               "ProPhoto": "Input and output: ProPhoto RGB (ROMM: D50, gamma 1.8), as ProPhoto RGB documents."}
 
 
-MODEL_OPTS = dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True, film_maps=True)   # 1.1: film_maps
+MODEL_OPTS = dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True, film_maps=True, greens=EM.GREEN["scale"])   # 1.1: film_maps; 1.2: greens
 
 
 def make_model(stem):

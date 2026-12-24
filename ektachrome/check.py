@@ -5,7 +5,9 @@ Revision history
   0.1  2026-12-20  first version (test build 0.1). Limits as Gold 200 / TC / Kodachrome where they apply; the hue-order
                    ceiling is the value measured on 0.1 (recorded so it cannot get worse).
   1.2  2026-12-24  E64 Dye-Bleach Print: strong reds keep at least 0.65 of the slide's lightness range in their brighter half and never get
-                   darker (measured 0.71-0.91 on the print accepted in test 0.5; 1.1 had 0.20-0.51), on the finished profile; grays, blues, greens and skin-like colors as without the step (3c). 1.1 did not test this.
+                   darker (measured 0.71-0.91 on the print accepted in test 0.5; 1.1 had 0.20-0.51), on the finished profile; grays, blues, greens and skin-like colors as without the step (3c). 1.1 did not test this. Greens (3c): 72 leaf colors on the finished profile, median
+                   strength 1.05-1.20 of E64 Slide's, none over 1.45, hue at most 17 deg bluer (measured 7); the print's green step and E64 Slide's green factor
+                   change nothing outside the green band; the factor is what Kodachrome's CORR gives; lightness and hue of the slide's greens kept.
   1.1  2026-12-23  E64 Dye-Bleach Print: the slide checks with neutral grays, plus its own section 3c (contrast between the maker's two
                    figures, printer balance, middle gray, difference from the slide, one profile per recipe). Model 0.5: exposure maps'
                    sources and neutrality, the red fix's reach; skies fed as Adobe Standard renders them (1.0 fed scene color). Step off
@@ -183,8 +185,8 @@ for stem, (pname, _) in B.PROFILES.items():
 # ---------------------------------------------------------------- 3b. cast size and dark blues (model 0.4)
 _r = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "reference_cast.py"), "--check"], capture_output=True, text=True)
 ok(_r.returncode == 0, (_r.stdout.strip().splitlines() or [_r.stderr[-300:]])[-1])
-ok(abs(EM.CC05_SCALE - 0.87 / 2.15) < 1e-12 and B.MODEL_OPTS == dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True, film_maps=True),
-   f"model options: relative cast x{EM.CC05_SCALE:.3f} (CC05Y 0.87 / relative 2.15), dark-blue step on, two exposure maps")
+ok(abs(EM.CC05_SCALE - 0.87 / 2.15) < 1e-12 and B.MODEL_OPTS == dict(keep_cast="relative", cast_scale=EM.CC05_SCALE, blues=True, film_maps=True, greens=EM.GREEN["scale"]),
+   f"model options: relative cast x{EM.CC05_SCALE:.3f} (CC05Y 0.87 / relative 2.15), dark-blue step on, two exposure maps, greens x{EM.GREEN['scale']:.3f}")
 _hk = lambda o: np.degrees(np.arctan2(o[:, 2], o[:, 1])) % 360
 _mb = EM.EktaSlide(B.FILM, **B.MODEL_OPTS); _m0 = EM.EktaSlide(B.FILM, **{k: v for k, v in B.MODEL_OPTS.items() if k != "blues"})
 _rng = np.random.default_rng(5); _n = 6000
@@ -225,6 +227,18 @@ ok(_keepr >= .65 and _fall > -.05, f"print: detail kept in bright strong reds {1
 _calm = MD.srgb_encode(np.maximum(np.where(_keep <= 0.04045, _keep / 12.92, ((_keep + 0.055) / 1.055) ** 2.4)[[3, 4, 5, 6, 7, 8]] @ np.linalg.inv(PP_TO_S).T, 0)); _nr = DB.DyeBleachPrint(_mb, red_lo=None)
 _cd = np.abs(okpp(MD.srgb_encode(np.maximum(_pr.render(_calm), 0))) - okpp(MD.srgb_encode(np.maximum(_nr.render(_calm), 0)))).max()
 ok(_cd < .15, f"print: the red step leaves skin, teal and grays alone (largest change {_cd:.3f} Oklab x100)")
+_lab = np.array([[l, l * s * np.cos(np.radians(h)), l * s * np.sin(np.radians(h))] for l in np.arange(.30, .66, .05) for h in (118, 128, 138) for s in (.12, .17, .22)])
+_lf = MD.srgb_encode(np.maximum(((_lab @ np.linalg.inv(OK2).T) ** 3) @ np.linalg.inv(OK1).T @ np.linalg.inv(PP_TO_S).T, 0))
+_ga, _gb = (okpp(trilinear(_tb[n], 33, _lf)) for n in ("E64_Dye_Bleach_Print", "E64_Slide")); _cl = lambda z: np.hypot(z[:, 1], z[:, 2]) / z[:, 0]
+_gr = _cl(_ga) / _cl(_gb); _gh = (_hk(_ga) - _hk(_gb) + 180) % 360 - 180
+ok(1.05 <= np.median(_gr) <= 1.20 and _gr.max() <= 1.45 and _gh.max() <= 17, f"print: leaf greens x{np.median(_gr):.2f} of E64 Slide's strength (1.05-1.20; at most x{_gr.max():.2f}), at most {_gh.max():+.0f} deg bluer")
+_rd = np.random.default_rng(3).random((4000, 3)); _shown = _mb.render(_rd); _out = EM.green_weight(EM.oklab_signed(_shown)) == 0; _p1, _p0 = _pr.render(_rd), _pr._print(_rd)
+ok(np.array_equal(_p1[_out], _p0[_out]) and .3 < _out.mean() < .95, f"print: the green step leaves everything outside its band exactly alone ({100 * _out.mean():.0f} % of random colors)")
+_s0 = _mb.render(_rd, greens=False); _b0, _b1 = EM.oklab_signed(_s0), EM.oklab_signed(_shown); _w = EM.green_weight(_b0); _in = (_w > .999) & (_shown > 0).all(1); _rt = np.hypot(_b1[_in, 1], _b1[_in, 2]) / np.hypot(_b0[_in, 1], _b0[_in, 2])
+ok(np.array_equal(_shown[_w == 0], _s0[_w == 0]) and _in.sum() > 200 and np.abs(_rt - EM.GREEN["scale"]).max() < 1e-3 and np.abs(_b1[_in, 0] - _b0[_in, 0]).max() < 1e-4,
+   f"E64 Slide: greens x{_rt.min():.3f}-{_rt.max():.3f}, same lightness; other colors exactly alone")
+_kc = [float(q) for q in re.findall(r"dict\(green=([0-9.]+)", (ROOT.parent / "kodachrome" / "src" / "kodak_model.py").read_text(encoding="utf-8"))]
+ok(len(_kc) == 2 and abs(EM.GREEN["scale"] - (_kc[0] * _kc[1]) ** .5) < 1e-9, f"E64 Slide: green factor = geometric mean of Kodachrome's archive factors {_kc}")
 _before = okpp(MD.srgb_encode(np.maximum(_mb.render(_kin), 0)))
 ok(np.array_equal(_before, okpp(MD.srgb_encode(np.maximum(EM.EktaSlide(B.FILM, **B.MODEL_OPTS).render(_kin), 0)))), "rendering a print leaves the slide model as it was")
 

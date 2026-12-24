@@ -1,4 +1,4 @@
-"""make_guide.py 1.3 - writes release/Ektachrome_for_Lightroom_Guide.pdf (Ektachrome guide).
+"""make_guide.py 1.4 - writes release/Ektachrome_for_Lightroom_Guide.pdf (Ektachrome guide).
 
 Layout as the TC and Gold 200 guides (tc/make_guide.py 2.3; styles copied, blue accent): title, contents, Part 1 "Using it"
 (quick start, the profile, presets, recipes, LUTs, installing, tips and limits, questions), Part 2 "Background" (the film,
@@ -11,6 +11,7 @@ Revisions: 1.0 2026-12-21 first version (Ektachrome test build 0.6; Mark: "yes" 
            1.2 2026-12-23 (Ektachrome 1.1) E64 Dye-Bleach Print; E64 Magazine Print as a profile, and why; dodging; the corrected
                           reds; 1.1 kept as old/make_guide_1_1.py.
            1.3 2026-12-24 (Ektachrome 1.2) the dye-bleach print's strong reds: how made, choices, upgrading, source; 1.2 kept as old/make_guide_1_2.py.
+           1.4 2026-12-24 (Ektachrome 1.2) greens: the print's, and E64 Slide's borrowed factor; upgrading; choices; 1.3 kept as old/make_guide_1_3.py.
 """
 import os, sys, importlib.util
 from reportlab import rl_config
@@ -29,7 +30,7 @@ def _load(name, fn):                  # gold200/ and tc/ have files of the same 
 sys.path[:0] = [HERE, os.path.join(HERE, "src"), os.path.join(HERE, "..", "gold200")]
 B = _load("ektachrome_build", "build.py"); PR = _load("ektachrome_presets", "presets.py"); RC = _load("ektachrome_recipes", "recipes.py")
 
-GUIDE_VERSION = "1.3"
+GUIDE_VERSION = "1.4"
 OUT_NAME = "Ektachrome_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE + " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made "
       "or endorsed by Adobe.")
@@ -114,7 +115,7 @@ def story():
                "Kodak's published sensitivities, curves and dyes, with the film's own slight cool, cyan-blue cast and the deep blues "
                "of real E64 slides. Wide color (ProPhoto table)."],
         [prt, "The same slide printed directly on a silver-dye bleach material, the glossy, contrasty print of home darkrooms and galleries, "
-              "best known as Cibachrome and later Ilfochrome. Deeper shadows, brighter highlights, stronger and lighter reds, slightly redder skin, "
+              "best known as Cibachrome and later Ilfochrome. Deeper shadows, brighter highlights, stronger and lighter reds, bolder greens, slightly redder skin, "
               "skies a little more cyan. Neutral grays: a lab balances the slide's cast out. Wide color (ProPhoto table)."],
         [mag, "The same slide as a magazine printed it, offset on coated paper (ISO 12647-2 / FOGRA39 data). The page's black is much lighter than the "
               "slide's (density 1.96 against 2.98), so blacks open up, and colors the inks cannot reach, mostly reds and oranges, lose "
@@ -156,7 +157,8 @@ def story():
       "presets and recipes. Or copy the files in Profiles, Presets and Recipes into Camera Raw's Settings folder and restart Lightroom: "
       "Windows %APPDATA%\\Adobe\\CameraRaw\\Settings; macOS ~/Library/Application Support/Adobe/CameraRaw/Settings. When upgrading, "
       "delete the earlier Ektachrome files first; Lightroom can keep old versions on import. Version 1.1 corrects the reds of E64 Slide under the "
-      "same name, so photos edited with 1.0 change a little in reds; keep 1.0's file instead if they should not.")
+      "same name, so photos edited with 1.0 change a little in reds; keep 1.0's file instead if they should not. Version 1.2 makes the greens of E64 Slide and E64 Magazine Print a little milder, and changes the "
+      "strong reds and the greens of E64 Dye-Bleach Print; to keep the look of 1.1, keep its profile files.")
     P(f"<b>{mag} was a preset in 1.0.</b> Delete that preset and the old magazine recipe. Photos you edited with them keep their settings. To move such a photo "
       f"to the new profile, set the tone curve to Linear and red and orange Saturation to 0, then choose {mag}. Expect lighter blacks: the preset's were too deep.")
 
@@ -211,6 +213,9 @@ def story():
               "of Kodak's CC05Y advice: Oklab chroma 0.88 at middle gray, cyan-blue.",
               "<b>Dark blues.</b> Kodak's data turn blues toward violet, more the darker they are; identified E64 slide scans keep dark blues "
               "within about 5 degrees of light ones. Dark blues are turned back 12.9 degrees, fading out by the mid-light tones.",
+              "<b>Greens in the slide</b> (new in 1.2). Kodak's data alone made Kodachrome 64 and 25 greens stronger than slide archives show, by factors of 0.82 "
+              "and 0.84. The same steps are used here, but I have no archive of identified EKTACHROME 64 greens, so this film borrows the mean, 0.83, at the same "
+              "lightness and hue. A judgment, not a measurement of this film.",
               "<b>The dye-bleach print.</b> The slide's own spectrum exposes the print material: Ilford published the curves, sensitivity and dyes of its "
               "Ilfochrome Micrographic film, and says those dyes are typical of the whole family. That film is harder than the paper, so its curves are "
               "stretched to the contrast Ilford published for medium-grade paper (midtone contrast 1.15, exposure range 2.05; the print has 1.12 and "
@@ -219,6 +224,9 @@ def story():
               "every brighter red into the same flat red. Printers fought that with masks made through a red filter. Here the redder a color is, the more its "
               "lightness comes from the slide; its hue and strength stay the print's. The step starts above the redness of three quarters of 100 skin tones measured by "
               "NIST and moves the reddest of them by 0.14 at most, which cannot be seen.",
+              "<b>Greens in the print</b> (new in 1.2). Dark leaves fall to the bottom of the material's curves, where red and blue run out together: they turned "
+              "blue-green and far too strong. Now a green is the slide's color times what the material does to it, and for greens darker than middle gray, what it does "
+              "at middle gray, where the print is balanced. So greens stay about 10 % bolder than the slide's, as the material makes them, in light and shade alike.",
               "<b>The magazine page.</b> Fogra's measured patches give the darkest black and the most color this kind of printing reaches at every lightness and hue. "
               "The slide's tones are fitted between that black and paper white (black point compensation), and colors past the inks' reach are brought to their edge at the "
               "same lightness and hue; all others are left alone.",
@@ -237,6 +245,8 @@ def story():
         ["Film sharpness", "Texture -7", "E64's 1977 curve put on the footing of Kodak's later sheets that Kodachrome's preset uses (-10 as drawn)."],
         ["Magazine print", "Black point compensation", "The usual color-managed method; the period's separation craft varied and is not in the data."],
         ["Dye-bleach print", "No contrast mask", "Printers often masked slides to hold shadows, each in their own way; Shadows or a dodging mask does the same."],
+        ["Slide greens", "Strength x0.83", "Borrowed from Kodachrome's slide archives; no E64 greens to measure."],
+        ["Dye-bleach print, greens", "No darker than middle gray", "The material's effect on greens is held at its middle-gray size in the shadows. A printing choice."],
         ["Dye-bleach print, strong reds", "Lightness from the slide", "Keeps detail that an unmasked print loses. A printing choice, not a property of the material."]],
         [1.3, 1.9, 3.8]))
 
@@ -247,6 +257,7 @@ def story():
               "<b>A pushed version:</b> no Kodak curves for pushed E64.",
               "<b>Halation:</b> Kodak's MTF shows none.",
               "<b>A dye-bleach print from Ilford's film curves as they are:</b> much harder than the paper; shadows blocked.",
+              "<b>Dye-bleach greens with the slide's color alone:</b> natural, but the material's bolder greens were lost.",
               "<b>A faded version:</b> left out on purpose."]:
         BL(t)
 

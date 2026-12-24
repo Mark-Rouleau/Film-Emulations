@@ -1,12 +1,12 @@
-"""dye_bleach_print.py 1.0 (2026-12-24, Kodachrome 2.7) - Kodachrome slides printed directly on a silver-dye bleach material.
+"""dye_bleach_print.py 1.1 (2026-12-24, Kodachrome 2.7; 1.0 kept as dye_bleach_print_v1.0.py) - Kodachrome slides printed directly on a silver-dye bleach material.
 
-The material and the printing steps are the Ektachrome print's: ektachrome/src/dye_bleach.py 1.1 (curves, sensitivity and dyes published
+The material and the printing steps are the Ektachrome print's: ektachrome/src/dye_bleach.py 1.2 (curves, sensitivity and dyes published
 by the maker, the contrast it published for medium-grade paper, neutral grays, full black and white, strong reds that keep the
-slide's detail). What is Kodachrome's here is the slide that exposes it.
+slide's detail, greens that keep the material's character without going artificial in dark leaves). What is Kodachrome's here is the slide that exposes it.
 
 Kodachrome 64 and 25 (film_print): Kodak's E-55 data, kodak_model.KCSlide. Two differences from the shipped slide profiles:
   - Without their archive corrections. Those corrections are measured on scans of slides, as colors; a print is exposed by the dyes, and dyes
-    solved from the corrected colors turned skies teal in the print (hue 222; 235 without). So greens are fuller than on the slide profiles.
+    solved from the corrected colors turned skies teal in the print (hue 222; 235 without). Greens (1.1): the slide profile's own, archive correction included, times what the material does to them (step 7).
   - Color goes into the film as in Ektachrome 1.1: the mean of two exposure maps (tools/fit_print_exposure_maps.py), one with reds from
     measured paint chips, one as Adobe Standard renders the scene. The slide profiles keep their own map: their corrections were fitted on it.
   Middle gray prints as bright as the shipped slide shows it.
@@ -78,7 +78,11 @@ class FilmPrint(DB.DyeBleachPrint):
         r = self.raw(G.display_to_scene(np.repeat(G.srgb_decode(v)[:, None], 3, 1))); y = r @ YW
         self.gray = r, np.maximum.accumulate(np.clip((y - y.min()) / (y[-1] - y.min()), 0, 1))
 
-    def render(self, display_pp, reds=True):
+    def render(self, display_pp, greens=True):
+        d = np.asarray(display_pp, float); out = self._print(d)
+        return DB.keep_green_character(out, d, self.shown(d), self._print, self.slide.render) if greens else out
+
+    def _print(self, display_pp, reds=True):
         d = np.asarray(display_pp, float); scene = G.display_to_scene(G.srgb_decode(d)); out = _through_grays(*self.gray, self.raw(scene))
         return DB.keep_red_detail(out, self.shown(d), DB.red_weight(self.slide, scene, self.red_lo)) if reds else out
 
@@ -96,7 +100,7 @@ class EarlyPrint:
         self.printer = least_squares(miss, DB.PIVOT - e).x
         r = self._through(base.raw(G.display_to_scene(np.repeat(G.srgb_decode(v)[:, None], 3, 1)))); y = r @ YW
         self.first = self._curves((r, np.maximum.accumulate(np.clip((y - y.min()) / (y[-1] - y.min()), 0, 1))))
-        r = self._print(np.repeat(v[:, None], 3, 1)); y = r @ YW; y = np.maximum.accumulate((y - y[0]) / (y[-1] - y[0])); self.balance = []
+        r = self._unbalanced(np.repeat(v[:, None], 3, 1)); y = r @ YW; y = np.maximum.accumulate((y - y[0]) / (y[-1] - y[0])); self.balance = []
         for c in range(3): a, i = np.unique(np.maximum.accumulate(r[:, c]), return_index=True); self.balance.append((a, np.r_[y[i[:-1]], 1.0]))
 
     @staticmethod
@@ -121,11 +125,14 @@ class EarlyPrint:
     def _received(self, raw): return np.log10(10 ** -(self.dye_amounts(raw) @ self.dyes) @ self.p.S.T)
     def _through(self, raw): return self.p.color(self.p.amounts(self._received(raw) + self.printer))
 
-    def _print(self, display_pp):
+    def _unbalanced(self, display_pp):
         pp = self.slide(display_pp); r = self._through(np.stack([np.interp(pp[:, c], y, x) for c, (x, y) in enumerate(self.film_curve)], 1))
         return np.stack([np.interp(r[:, c], *self.first[c]) for c in range(3)], 1)
 
-    def render(self, display_pp, reds=True):
-        d = np.asarray(display_pp, float); r = self._print(d); out = np.stack([np.interp(r[:, c], *self.balance[c]) for c in range(3)], 1)
+    def render(self, display_pp, greens=True):
+        d = np.asarray(display_pp, float); out = self._print(d); return DB.keep_green_character(out, d, self.slide(d), self._print, self.slide) if greens else out
+
+    def _print(self, display_pp, reds=True):
+        d = np.asarray(display_pp, float); r = self._unbalanced(d); out = np.stack([np.interp(r[:, c], *self.balance[c]) for c in range(3)], 1)
         if not reds: return out
         return DB.keep_red_detail(out, self.slide(d), DB.red_weight(self.p.slide, G.display_to_scene(G.srgb_decode(d)), self.p.red_lo))

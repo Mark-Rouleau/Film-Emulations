@@ -16,6 +16,10 @@
      nodes 15 (Oklab x100, Ektachrome's limit); and strong reds keep detail - along ramps of three artificial reds the brighter half
      must cover at least 0.8 of the lightness range it has on the slide profile, and never get darker. (Ektachrome 1.1, without
      the red step, kept 0.20-0.51 of it; the fault showed on a photo of a tower lit by red LEDs.)
+     Leaf greens (72 colors, Oklab L .30-.65, hue 118-138, C/L .12-.22): median strength C/L 1.05-1.20 of the slide profile's (the material's
+     character, x1.11-1.14 at middle gray, is there), none over 1.45, hue at most 17 deg bluer (measured 16.1 on 1955-1973, 14 and 13 on K25 and K64).
+     The first build fails: strength reached 1.57 / 1.99 / 1.97 and hue 19 / 22 / 20 deg.
+     Outside the green band the model's green step changes nothing at all.
      Hue order of the profile tables: 0.15 deg (K25, K64), 2.0 (1955-1973).
   1e. (2.1.1) Every table in tables/ reaches black (black node <= 0.001) and white (white node >= 0.99 in every channel;
      the 1956-2010-based tables end at 0.990, the early ones at 1.0). 2.0 and 2.1 shipped K25 with white at 0.9527.
@@ -89,6 +93,7 @@ print(f"tables reach black and white ({len(ends)}):", "OK" if not short else f"F
 def _prints():
     import json, lut_spaces as L
     meta = json.load(open(ROOT / "tables" / "profiles.json", encoding="utf-8")); sp = lambda m: {2: "ProPhoto", 3: "Display P3"}.get(m.get("primaries", 0), "sRGB"); f = []; hr = np.arange(0, 360, .5)
+    LEAF = np.array([[l, l * s * np.cos(np.radians(h)), l * s * np.sin(np.radians(h))] for l in np.arange(.30, .66, .05) for h in (118, 128, 138) for s in (.12, .17, .22)])
     def back(T, s):          # hue order on the profile table: largest backtrack, as on the sRGB tables below
         w = 0.0
         for q in range(40, 92, 4):
@@ -104,10 +109,17 @@ def _prints():
         for c in ((1, 0, 0), (1, .15, .12), (.85, .1, .12)):
             x = L.s_dec(np.linspace(.15, 1, 33))[:, None] * L.s_dec(np.array(c, float))[None]
             a, b = (100 * L.lin_ok(np.maximum(L._apply_table(x, t, q, "channel"), 0))[:, 0] for t, q in ((T, s), (S, ss))); keep = min(keep, (a[-1] - a[16]) / (b[-1] - b[16])); fall = min(fall, float(np.diff(a).min()))
-        bad_ = [n for n, v in (("grays", np.hypot(g[:, 1], g[:, 2]).max() > .05 or np.diff(g[:, 0]).min() < 0), ("step", step > 15), ("red detail", keep < .8 or fall < -.05), ("hue order", back(T, s) > (2.0 if k.startswith("1955") else .15))) if v]
-        print(f"  {k}: largest step {step:.1f} (15), detail kept in bright strong reds {100 * keep:.0f} % of the slide's (80), hue backtrack {back(T, s):.2f} deg" + (f"  FAILED {bad_}" if bad_ else "")); f += bad_
+        gp = L.ok_lin(LEAF); ga, gb = (L.lin_ok(np.maximum(L._apply_table(gp, t, q, "channel"), 0)) for t, q in ((T, s), (S, ss))); cl = lambda z: np.hypot(z[:, 1], z[:, 2]) / z[:, 0]
+        gr = cl(ga) / cl(gb); gh = (np.degrees(np.arctan2(ga[:, 2], ga[:, 1]) - np.arctan2(gb[:, 2], gb[:, 1])) + 180) % 360 - 180
+        bad_ = [n for n, v in (("leaf greens", not 1.05 <= np.median(gr) <= 1.20 or gr.max() > 1.45 or gh.max() > 17), ("grays", np.hypot(g[:, 1], g[:, 2]).max() > .05 or np.diff(g[:, 0]).min() < 0), ("step", step > 15), ("red detail", keep < .8 or fall < -.05), ("hue order", back(T, s) > (2.0 if k.startswith("1955") else .15))) if v]
+        print(f"  {k}: largest step {step:.1f} (15), detail kept in bright strong reds {100 * keep:.0f} % of the slide's (80), hue backtrack {back(T, s):.2f} deg, leaf greens x{np.median(gr):.2f} (at most {gr.max():.2f}), {gh.max():+.0f} deg" + (f"  FAILED {bad_}" if bad_ else "")); f += bad_
+    import dye_bleach_print as KP       # the green step leaves everything outside its band exactly alone
+    d = np.random.default_rng(3).random((4000, 3))
+    for n, m, shown in (("K64", KP.FilmPrint("64"), None), ("1955-1973", KP.EarlyPrint(), None)):
+        o = KP.EM.green_weight(KP.EM.oklab_signed((m.shown if n == "K64" else m.slide)(d))) == 0; a, b = m.render(d), m._print(d)
+        if not (np.array_equal(a[o], b[o]) and .3 < o.mean() < .95 and np.abs(a[~o] - b[~o]).max() > .01): f.append(f"{n}: green step outside its band")
     return f
-_pf = _prints(); print("dye-bleach prints (grays, steps, red detail):", "OK" if not _pf else f"FAILED {_pf}"); bad += bool(_pf)
+_pf = _prints(); print("dye-bleach prints (grays, steps, red detail, greens):", "OK" if not _pf else f"FAILED {_pf}"); bad += bool(_pf)
 # 1g (2.3): the 1955-1973 darks correction changes only the darks
 import json as _json, importlib.util as _iu
 import make_middle_tables as _MT, lut_spaces as _LS

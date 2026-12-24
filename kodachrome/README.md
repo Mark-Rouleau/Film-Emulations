@@ -101,10 +101,11 @@ oranges and yellows shift with exposure, and what was tested and left out.
 The dye-bleach prints (2.7) are a second photograph: the slide's own dye spectra expose a model of the silver-dye bleach material
 built on the curves, sensitivity and dyes Ilford published for it (src/dye_bleach_print.py; the material itself is shared with
 EKTACHROME 64's print, ektachrome/src/dye_bleach.py). The K25 and K64 prints start from Kodak's data without the slide profiles'
-archive corrections, because those are colors measured on scans, not dyes a print could be exposed through; so their greens are
-fuller than the slides'. The 1955-1973 print takes its slide profile apart with Kodachrome 64's dyes, a stand-in, as none were
-published for those films. One printing choice: strong reds take their lightness from the slide, because in an unmasked print every
-bright vivid red comes out the same; measured skin tones do not visibly change. Contrast masks, gloss and paper base are not modeled, and I have
+archive corrections, because those are colors measured on scans, not dyes a print could be exposed through. The 1955-1973 print takes its slide profile apart with Kodachrome 64's dyes, a stand-in, as none were
+published for those films. Two printing choices: strong reds take their lightness from the slide, because in an unmasked print every
+bright vivid red comes out the same; measured skin tones do not visibly change. And
+one for greens: dark leaves fall to the bottom of the material's curves and would turn blue-green and far too strong, so a green is the slide
+profile's color times what the material does to it, held in the shadows at what it does at middle gray. Contrast masks, gloss and paper base are not modeled, and I have
 not compared the prints with real ones. There is no such print for the earlier eras: the material was sold from 1967.
 
 Design rules the files are checked against: grays stay neutral and monotonic, no hue reversals, no vignette or grain

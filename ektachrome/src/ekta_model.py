@@ -1,4 +1,4 @@
-"""ekta_model.py 0.5 - EKTACHROME slides rendered from Kodak's published data: EKTACHROME 64 Professional of 1977 (Kodak E-77,
+"""ekta_model.py 0.6 - EKTACHROME slides rendered from Kodak's published data: EKTACHROME 64 Professional of 1977 (Kodak E-77,
 data sheet DS-14) and EKTACHROME E100 of 2018 (Kodak E-4000). Fresh, unfaded film, viewed as a slide.
 
 Chain (kodachrome/src/kodak_model.py's reversal chain, itself built on gold200/model.py), for a profile-table input
@@ -53,6 +53,12 @@ Revision history
                    the same for the color Adobe Standard hands to the profile, pooled over 46 cameras. BLUE_DH: the dark-blue
                    turn refitted to the same two scans with these maps (blues=True uses it). raw() split into color() and
                    finish() for the tools and the dye-bleach print. Without film_maps the model equals 0.4 exactly.
+  0.6  2026-12-24  (Ektachrome 1.2; 0.5 kept in old/) greens=GREEN["scale"]: greens' color strength x0.829 in render(), lightness and hue kept.
+                   BORROWED: no green measured on identified EKTACHROME 64 slides exists, so the factor is the geometric mean of what the
+                   slide archives gave for Kodachrome 64 and 25 through this same kind of model (0.822, 0.837; kodak_model.CORR), on the same
+                   band. Mark, on the prints made from it: "perhaps our base E64 was too strong"; eight scans with foliage found under
+                   the film's name lie below both versions (direction only, not fitted). The dye-bleach print is exposed through the uncorrected slide
+                   (render(..., greens=False), raw()). Without greens the model equals 0.5 exactly.
 """
 import os, sys
 import numpy as np
@@ -69,6 +75,7 @@ _ramp = np.loadtxt(os.path.join(ROOT, "..", "gold200", "data", "adobe_standard_g
 YW = G.PROPHOTO_TO_XYZ[1] / G.PROPHOTO_TO_XYZ[1].sum()
 CC05_SCALE = 0.87 / 2.15                                                     # 0.4 (a)
 BLUE = dict(dh=-11.1, band=(225.0, 245.0, 265.0, 295.0), L=(0.45, 0.65), C=(0.01, 0.03))   # 0.4 (b)
+GREEN = dict(scale=(0.822 * 0.837) ** 0.5, band=(90.0, 110.0, 160.0, 180.0), C=(0.01, 0.03))   # 0.6
 BLUE_DH = {False: BLUE["dh"], True: -12.9}                                    # 0.5: by film_maps (per scan -13.6 / -12.2)
 _SRGB_TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 _BRADFORD_D65_D50 = np.array([[1.0478112, 0.0228866, -0.0501270], [0.0295424, 0.9904844, -0.0170491], [-0.0092345, 0.0150436, 0.7521316]])
@@ -106,6 +113,23 @@ def correct_blues(pp, dh=BLUE["dh"]):
     return np.where((w > 0)[..., None], oklab_to_pp(o2), pp)
 
 
+def green_weight(o):
+    """0.6: the green band (hue x chroma taper) for Oklab colors o; the band of Kodachrome's green correction."""
+    h = np.degrees(np.arctan2(o[..., 2], o[..., 1])) % 360; a, b, c, d = GREEN["band"]
+    return np.where(h < b, _taper(h, a, b), np.where(h > c, _taper(h, d, c), 1.0)) * _taper(np.hypot(o[..., 1], o[..., 2]), *GREEN["C"])
+
+
+def oklab_signed(pp):
+    """pp_to_oklab without its clip at 0, for colors outside the visible gamut's cone range (wide-gamut greens)."""
+    return np.cbrt(np.asarray(pp, float) @ PP_TO_S.T @ _OK1.T) @ _OK2.T
+
+
+def correct_greens(pp, scale):
+    """0.6: greens' chroma x scale at the same lightness and hue; colors outside the band are returned untouched."""
+    pp = np.asarray(pp, float); o = oklab_signed(pp); w = green_weight(o); o[..., 1:] *= (1 + (scale - 1) * w)[..., None]
+    return np.where((w > 0)[..., None], np.maximum(oklab_to_pp(o), 0), pp)
+
+
 def _csv(name):
     rows = [l.strip().split(",") for l in open(os.path.join(ROOT, "data", name), encoding="utf-8") if not l.startswith("#")]
     return rows[0], np.array(rows[1:], float)
@@ -135,8 +159,8 @@ def speed_point(H, Dg):
 
 
 class EktaSlide:
-    def __init__(self, film, keep_cast=False, cast_scale=1.0, blues=False, film_maps=None):
-        self.film = film; self.keep_cast = keep_cast; self.cast_scale = cast_scale; self.blues = blues
+    def __init__(self, film, keep_cast=False, cast_scale=1.0, blues=False, film_maps=None, greens=None):
+        self.film = film; self.keep_cast = keep_cast; self.cast_scale = cast_scale; self.blues = blues; self.greens = greens
         self.film_maps = [film_map(n) for n in ("accurate", "adobe")] if film_maps else None
         h, s = _csv(f"{film}_sensitivity.csv"); sens = []
         for l in ("red", "green", "blue"):
@@ -223,9 +247,10 @@ class EktaSlide:
         XYZ = G.PROPHOTO_TO_XYZ @ r
         return XYZ, XYZ[:2] / XYZ.sum()
 
-    def render(self, display_pp):
+    def render(self, display_pp, greens=True):
         """Adobe Standard display value (ProPhoto primaries, sRGB curve) -> linear ProPhoto output."""
-        return self.finish(self.raw(G.display_to_scene(G.srgb_decode(display_pp))))
+        out = self.finish(self.raw(G.display_to_scene(G.srgb_decode(display_pp))))
+        return correct_greens(out, self.greens) if greens and self.greens else out
 
     def finish(self, r):
         """Raw color -> gray balance, black and white, dark blues."""

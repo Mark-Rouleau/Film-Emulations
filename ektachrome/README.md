@@ -6,7 +6,7 @@ Print" is that slide printed directly on a silver-dye bleach material, from the 
 
 ## What you get
 - Profile **E64 Slide** (group "Ektachrome"): wide color (ProPhoto table).
-- Profile **E64 Dye-Bleach Print** (same group): deeper shadows, brighter highlights, stronger reds that keep the slide's detail (1.2).
+- Profile **E64 Dye-Bleach Print** (same group): deeper shadows, brighter highlights, stronger reds that keep the slide's detail, bolder greens that stay natural in the shadows (1.2).
 - Profile **E64 Magazine Print** (same group; a preset in 1.0): the page's lighter black, and only the colors its inks print.
 - Presets: **E64 Film Sharpness** (the film's sharpness, from Kodak's MTF data), **E64 Grain 35mm** (the film's grain, from
   Kodak's measured granularity) and **E64 Fill Flash**.
@@ -45,7 +45,10 @@ Print" is that slide printed directly on a silver-dye bleach material, from the 
   stretched to the contrast published for the medium-grade paper (midtone contrast 1.15, exposure range 2.05: the print has 1.12
   and 1.99). Since 1.2 strong reds take their lightness from the slide, keeping the print's hue and strength: the print's cyan runs
   out at about middle brightness, so without this every bright vivid red printed as the same flat red. A printing choice (printers
-  used red-filter masks); measured skin tones move by 0.14 at most (Oklab x100, invisible). A tone curve and all 24 HSL sliders on E64 Slide miss it by 4.7 (90th percentile, Oklab x100).
+  used red-filter masks); measured skin tones move by 0.14 at most (Oklab x100, invisible). Greens (1.2): dark leaves
+  fall to the bottom of the material's curves, where red and blue run out together, and turned blue-green and far too strong. A green is
+  now the slide's color times what the material does to it, and below middle gray, what it does at middle gray: about 10 % stronger
+  than the slide's. Also a printing choice. A tone curve and all 24 HSL sliders on 1.1's E64 Slide missed 1.1's print by 4.7 (90th percentile, Oklab x100).
 - **Prints are profiles:** a print modeled on a real material or printing condition is a profile in this project. Lightroom runs a
   preset's tone curve and color sliders before the profile, so a preset cannot act on the finished slide.
 - **The cast (measured, not straight from Kodak's curves):** run through this model, Kodak's curves give every film a cool
@@ -59,6 +62,9 @@ Print" is that slide printed directly on a silver-dye bleach material, from the 
   from light to dark blues). In two identified EKTACHROME 64 slide scans (a blue wall; a street in 1990) dark blues stay
   within about 5 deg of light ones, so dark blues are turned back 12.9 deg (fitted per scan: 13.6 / 12.2; 11.1 before the 1.1 maps), fading out by
   mid-light tones. Skies, purples, skin and grays are unchanged. Two scans from unknown scanners - a small sample.
+- **Greens (1.2, borrowed correction):** strength x0.83, lightness and hue kept. Kodak's data alone gave Kodachrome 64 and 25 stronger greens
+  than slide archives show (x0.82, x0.84); the same chain is used here, but I have no archive of identified EKTACHROME 64 greens, so the
+  factor is their mean. A judgment, not a measurement of this film.
 - **Wide color:** the table is in ProPhoto primaries, so no color the film can show is clipped in the profile.
 
 - **E64 Magazine Print (src/magazine_page.py):** the slide on a magazine page, offset on coated paper, from the published

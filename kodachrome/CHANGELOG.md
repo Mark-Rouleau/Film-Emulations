@@ -6,8 +6,8 @@ Changes per release, newest first. Each release's README.txt has the install and
 
 ```
  * NEW profiles 1955-1973 KC Dye-Bleach Print, 1974-2010 KC Dye-Bleach Print K25 and K64: the slides printed directly on a
-   silver-dye bleach material (src/dye_bleach_print.py 1.0). Material, curves, dyes and contrast are EKTACHROME 64's print
-   (ektachrome/src/dye_bleach.py 1.1; Ilford's published data). LUTs in three color spaces. All existing profiles, LUTs,
+   silver-dye bleach material (src/dye_bleach_print.py 1.1). Material, curves, dyes and contrast are EKTACHROME 64's print
+   (ektachrome/src/dye_bleach.py 1.2; Ilford's published data). LUTs in three color spaces. All existing profiles, LUTs,
    presets and recipes are unchanged apart from the version line.
    - K25 / K64: Kodak's E-55 data without the slide profiles' archive corrections (colors measured on scans; dyes solved
      from them turned skies teal in print: hue 222, 235 without). Color going into the film as in Ektachrome 1.1: the mean
@@ -23,15 +23,21 @@ Changes per release, newest first. Each release's README.txt has the install and
      skin tones (NIST; ektachrome/tools/fit_red_limits.py) and moves the reddest by 0.1 at most. A lower print strength and a contrast mask were tried first and
      dropped: neither brought back fine detail in a photo of a red-lit tower. Detail there, bright reds, Oklab x100: K64
      2.28 -> 3.16 (slide 3.78), K25 2.43 -> 3.20 (4.03). Vivid reds are 3.6-4.8 darker than without it.
+   - Greens keep the material's character without going artificial (step 7 of dye_bleach.py). In the first build dark leaves fell to
+     the bottom of the material's curves, where red and blue run out together: on a photo of trees, K64, hue 128 -> 145 and strength
+     (Oklab chroma / lightness) 0.17 -> 0.28. Now a green is the slide profile's color times what the material does to that green, and below
+     middle gray, what it does at middle gray (strength x1.11-1.14, about 9 degrees bluer): 0.20 and hue 140 on the same leaves. Lightness and all
+     other colors are untouched. A printing choice. Tried first and dropped: less strength only; the slide's color alone.
+     1.0 of the module never shipped; kept as src/dye_bleach_print_v1.0.py.
    - No print of 1939-1954 or 1938-1951: the material was shown in 1963 and sold to professionals from 1967.
    - Not compared with real prints.
  * NEW recipes KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and K64 (make_recipes 1.34, 1.33 kept).
  * KC Gallery Print and its recipes stay: a generic exhibition print, a preset for any of the slide profiles.
  * check.py: 1h the print tables reproduce; 1i the prints' finished profiles - neutral grays, largest step (15), detail kept in
-   strong reds (80 % of the slide's), hue order; the prints in the shape checks. Their sRGB LUTs step back in hue by up to
+   strong reds (80 % of the slide's), leaf greens' strength and hue against the slide, nothing outside the greens moved, hue order; the prints in the shape checks. Their sRGB LUTs step back in hue by up to
    3.8 degrees in dark browns, at most 1.1 Oklab x100 (visible from 2): the red step on 33 points. The profiles do not
    (K25, K64) or by 1.8 degrees, 0.6 (1955-1973).
- * Guide 1.70 (1.69 kept): the prints in the tables, quick start, limits, sources and "The dye-bleach prints". It no longer
+ * Guide 1.71 (1.69 and the unreleased 1.70 kept): the prints in the tables, quick start, limits, sources and "The dye-bleach prints". It no longer
    says that no curve or dye data exist for this kind of material; that is true only of the paper's own data sheet.
  * RELEASE "2.7"; make_presets 1.45 (1.44 kept); descriptions end "Version 2.7."
 ```

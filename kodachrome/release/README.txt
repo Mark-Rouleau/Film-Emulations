@@ -26,9 +26,10 @@ CHANGED SINCE 2.6
    glossy, contrasty print best known as Cibachrome, later Ilfochrome. From the maker's published curves, sensitivity and
    dyes. Deeper shadows, brighter highlights and stronger colors than the slides, with neutral grays. LUTs included.
    They are finished prints: don't add a print preset. If dark areas block up, open Shadows a little or dodge with a brush mask.
-   The 1955-1973 print turns blue skies toward cyan. Strong reds keep the slide's detail; that is a printing choice (see the guide). I have not compared them with real prints.
+   The 1955-1973 print turns blue skies toward cyan. Strong reds keep the slide's detail, and dark greens stay natural; those are
+   printing choices (see the guide). I have not compared them with real prints.
  * NEW recipes: KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25, KC 1970s Dye-Bleach Print K64.
- * Guide 1.70. Descriptions end "Version 2.7." Every existing profile, LUT, preset and recipe setting unchanged.
+ * Guide 1.71. Descriptions end "Version 2.7." Every existing profile, LUT, preset and recipe setting unchanged.
 
 UPGRADING FROM 2.6
  1. Import the three *_KC_Dye_Bleach_Print*.xmp files from Profiles\ and the three *_Dye-Bleach_Print*.xmp files from Recipes\.

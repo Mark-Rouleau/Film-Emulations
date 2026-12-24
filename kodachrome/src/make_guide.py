@@ -1,4 +1,6 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.7 = guide 1.70).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.7 = guide 1.71).
+1.71 (2026-12-24): Release 2.7 - greens in the dye-bleach prints (src/dye_bleach_print.py 1.1): the paragraph under the Profiles table and "The
+dye-bleach prints"; the K25 / K64 prints no longer have fuller greens as the price of their slide. 1.70 kept as make_guide_v1.70.py.
 1.70 (2026-12-24): Release 2.7 - the three dye-bleach print profiles (src/dye_bleach_print.py): Profiles table and a paragraph under it, recipe
 rows, quick start step 5, the LUT count, a limit, how they were made ("The dye-bleach prints"), sources and trademarks; the paragraph on KC
 Gallery Print no longer says that no curve or dye data exist for this kind of material (true only of the paper's own sheet). 1.69 kept as make_guide_v1.69.py.
@@ -171,7 +173,7 @@ P("<b>1955-1973, K25 and K64 often look almost identical - on purpose.</b> That 
   "1974-2010, and Kodak's own measurements of Kodachrome 25 and 64, differ only a little. The differences are in foliage, skin, yellows and deep "
   "blues, and K25's oranges are a little more golden; on many photos you will barely see them. The profiles were not pushed apart to make the "
   "choice look bigger. If you know the film, pick it; if not, any of the three is a faithful later Kodachrome.")
-P("<b>The dye-bleach prints</b> have deeper shadows, brighter highlights and stronger colors than the slides; their greens are fuller too. They are finished "
+P("<b>The dye-bleach prints</b> have deeper shadows, brighter highlights and stronger colors than the slides, greens included. They are finished "
   "prints, so don't add a print preset. If dark areas block up, do what a printer did: open Shadows a little, or dodge, with a brush mask set to a higher "
   "Exposure. The 1955-1973 print turns blue skies toward cyan; K25's are the deepest blue, K64's between. Most other pictures look nearly the same on both. I have not been able to compare them with real prints.")
 P("Presets", H1)
@@ -364,7 +366,7 @@ for t in ["<b>A second photograph, not an adjustment.</b> The slide is a color f
           "its curves are stretched to the contrast Ilford published for medium-grade paper. Middle gray prints neutral and as bright as on the slide. It is "
           "the same material as this project's EKTACHROME 64 dye-bleach print.",
           "<b>The slide behind the K25 and K64 prints</b> is Kodak's data without the slide profiles' corrections toward archives. Those corrections are colors measured "
-          "on scans; a print is exposed by dyes, and the dyes that would make the corrected colors printed skies teal. The price is fuller greens than on the slides. "
+          "on scans; a print is exposed by dyes, and the dyes that would make the corrected colors printed skies teal. Greens are the exception: they start from the slide profile's own color, archive correction included (below). "
           "Reds going into the film are fitted to measured paint chips.",
           "<b>The 1955-1973 print</b> starts from that slide profile. No dye data were published for those films, so Kodachrome 64's dyes stand in; Kodachrome "
           "25's gave the same picture. Its skies lean toward cyan (a clear sky goes from hue 246 on the slide to 232, as in the EKTACHROME 64 print; K64's print 238, "
@@ -372,7 +374,12 @@ for t in ["<b>A second photograph, not an adjustment.</b> The slide is a color f
           "<b>Strong reds keep their detail - a printing choice.</b> In a vivid red the print's cyan dye runs out at about middle brightness, so an unmasked print turns "
           "every brighter red into the same flat red. Printers fought that with masks made through a red filter. Here the redder a color is, the more its lightness "
           "comes from the slide, while its hue and strength stay the print's. Skin does not visibly change: the step starts above the redness of three quarters of 100 skin "
-          "tones measured by NIST, and moves the reddest of them by 0.1 at most (Oklab x100; about 2 is visible). Contrast masks for shadows, surface gloss and the paper base are not modeled."]:
+          "tones measured by NIST, and moves the reddest of them by 0.1 at most (Oklab x100; about 2 is visible).",
+          "<b>Greens keep the material's character - also a printing choice.</b> Dark leaves fall to the bottom of the material's curves, where red and blue run out together, "
+          "so they turned blue-green and far too strong. Now a green is the slide profile's color times what the material does to that green, and for greens darker than middle "
+          "gray, what it does at middle gray, where the print is balanced. There the material makes them 11-14 % stronger and about 9 degrees bluer than the slide, so greens stay "
+          "bolder than the slide's in light and shade alike. Using the slide's color alone was tried and lost that character. "
+          "Contrast masks for shadows, surface gloss and the paper base are not modeled."]:
     BL(t)
 P("Color by color", H2)
 for t in ["<b>Skies:</b> in a typical slide, clear skies sit slightly on the violet side of a modern camera's rendering. Earlier releases pulled blues toward cyan by eye; that adjustment is gone.",

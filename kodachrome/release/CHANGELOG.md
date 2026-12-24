@@ -6,8 +6,8 @@ Changes per release, newest first. Each release's README.txt has the install and
 
 ```
  * NEW profiles 1955-1973 KC Dye-Bleach Print, 1974-2010 KC Dye-Bleach Print K25 and K64: the slides printed directly on a
-   silver-dye bleach material (src/dye_bleach_print.py 1.0). Material, curves, dyes and contrast are EKTACHROME 64's print
-   (ektachrome/src/dye_bleach.py 1.1; Ilford's published data). LUTs in three color spaces. All existing profiles, LUTs,
+   silver-dye bleach material (src/dye_bleach_print.py 1.1). Material, curves, dyes and contrast are EKTACHROME 64's print
+   (ektachrome/src/dye_bleach.py 1.2; Ilford's published data). LUTs in three color spaces. All existing profiles, LUTs,
    presets and recipes are unchanged apart from the version line.
    - K25 / K64: Kodak's E-55 data without the slide profiles' archive corrections (colors measured on scans; dyes solved
      from them turned skies teal in print: hue 222, 235 without). Color going into the film as in Ektachrome 1.1: the mean
@@ -23,15 +23,21 @@ Changes per release, newest first. Each release's README.txt has the install and
      skin tones (NIST; ektachrome/tools/fit_red_limits.py) and moves the reddest by 0.1 at most. A lower print strength and a contrast mask were tried first and
      dropped: neither brought back fine detail in a photo of a red-lit tower. Detail there, bright reds, Oklab x100: K64
      2.28 -> 3.16 (slide 3.78), K25 2.43 -> 3.20 (4.03). Vivid reds are 3.6-4.8 darker than without it.
+   - Greens keep the material's character without going artificial (step 7 of dye_bleach.py). In the first build dark leaves fell to
+     the bottom of the material's curves, where red and blue run out together: on a photo of trees, K64, hue 128 -> 145 and strength
+     (Oklab chroma / lightness) 0.17 -> 0.28. Now a green is the slide profile's color times what the material does to that green, and below
+     middle gray, what it does at middle gray (strength x1.11-1.14, about 9 degrees bluer): 0.20 and hue 140 on the same leaves. Lightness and all
+     other colors are untouched. A printing choice. Tried first and dropped: less strength only; the slide's color alone.
+     1.0 of the module never shipped; kept as src/dye_bleach_print_v1.0.py.
    - No print of 1939-1954 or 1938-1951: the material was shown in 1963 and sold to professionals from 1967.
    - Not compared with real prints.
  * NEW recipes KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and K64 (make_recipes 1.34, 1.33 kept).
  * KC Gallery Print and its recipes stay: a generic exhibition print, a preset for any of the slide profiles.
  * check.py: 1h the print tables reproduce; 1i the prints' finished profiles - neutral grays, largest step (15), detail kept in
-   strong reds (80 % of the slide's), hue order; the prints in the shape checks. Their sRGB LUTs step back in hue by up to
+   strong reds (80 % of the slide's), leaf greens' strength and hue against the slide, nothing outside the greens moved, hue order; the prints in the shape checks. Their sRGB LUTs step back in hue by up to
    3.8 degrees in dark browns, at most 1.1 Oklab x100 (visible from 2): the red step on 33 points. The profiles do not
    (K25, K64) or by 1.8 degrees, 0.6 (1955-1973).
- * Guide 1.70 (1.69 kept): the prints in the tables, quick start, limits, sources and "The dye-bleach prints". It no longer
+ * Guide 1.71 (1.69 and the unreleased 1.70 kept): the prints in the tables, quick start, limits, sources and "The dye-bleach prints". It no longer
    says that no curve or dye data exist for this kind of material; that is true only of the paper's own data sheet.
  * RELEASE "2.7"; make_presets 1.45 (1.44 kept); descriptions end "Version 2.7."
 ```
@@ -68,6 +74,42 @@ Changes per release, newest first. Each release's README.txt has the install and
    paragraph and the K25 / K64 recipe rows.
  * RELEASE "2.6"; descriptions end "Version 2.6." Profiles, LUTs and every other preset and recipe setting unchanged.
    check.py 7 runs fit_film_sharpness 1.1. TC keeps its sharpness fit on the curve it was fitted on (tc/CHANGELOG).
+```
+
+## Repository only (December 16, 2026, after 2.5.1, no release)
+
+```
+ * check.py 6: shape checks on the shipped tables, as Gold 200 and TC run them - grays neutral and monotonic, smoothness
+   through greens (8, where output L > 5), the step off black (4.5), all hues (10), and hue order: the largest backtrack
+   of output hue along rings of input hue, under a ceiling per profile recorded today - 1938-1951 4.67 deg, 1939-1954
+   3.59 (both in dark browns, hue ~42), 1955-1973 0.02, K25 0.88 (tans, hue ~64), K64 0.15. Each is about 1 Oklab x100
+   or less, under a just-noticeable difference; Mark: "wait til we have a visible change to fix anything". A fix for K25
+   / K64 (the yellows' turn fading in over hue 62-85 instead of 70-85; largest change 1.4 Oklab x100 on 2 million
+   colors) is held until a visible K25 / K64 change ships. Mutation-tested: a K25 table with the turn fading in over
+   77-85 fails (backtrack 3.98 deg). No shipped file changed.
+ * tools/fit_film_sharpness.py 1.0 (new; the 2.3 / 2.5 fits lived in session workspaces only, rebuilt from their record)
+   and check.py 7: the fit of Kodak's E-55 MTF reproduces the shipped settings, read from release/ - KC Film Sharpness's
+   mask -51 is the best mask at 24 MP for K25 and K64; its description's advice (-50 for 12-16 MP, -52 for 42 MP) is the
+   best at 12 and 14.6 MP with an AA filter and at 42 MP; the K25 / K64 slide recipes' Texture +8 / -10 within 2 of the
+   best (+9 / -10). Mask -51 / -52 responses as measured from Mark's chart exports. Known exception, kept by Mark on
+   2026-12-13: without an AA filter at 12-14.6 MP, K64 fits -51 better than -50 (12 MP x1.095 vs x1.201). Mutation-
+   tested (a recipe at Texture +20 fails).
+ * check.py 8: the self-test of the new shared tools/visibility.py (the visibility gate, rebuilt from its record).
+ * check.py 9: a name sweep - no third-party product names in kodachrome/, the top-level README / LICENSING.md and
+   tools/ - by the new shared tools/name_sweep.py 1.0, which holds only SHA-256 fingerprints of the names (a list would
+   name them). Run by hand until now. Mutation-tested on every name in the list. * check.py 10: the top-level README's film table now has a download link per film (Mark: one-click downloads in place
+   of an all-films bundle); the new shared tools/readme_downloads.py 1.0 checks that the Kodachrome row links
+   kodachrome-v<RELEASE>/Kodachrome_for_Lightroom_<RELEASE>.zip and nothing else, so a release whose row is not updated
+   fails the check. Self-test: 24 of 24 mutations (stale link, wrong zip name, tag without "v", row version not the
+   film's, two links, link removed - for each film) fail. No shipped file changed.
+```
+
+## Repository only (December 16, 2026, no release)
+
+```
+ * README.md FAQ: new question "Why does the film sharpening preset make fine detail more blurry?" (Mark's text,
+   added on GitHub in 918844c / 669b4db); its bold marks fixed (two asterisks, no inner spaces) and a double space
+   removed; the question names the preset KC Film Sharpness (Mark, b59a947). No shipped file changed.
 ```
 
 ## 2.5.1 (December 16, 2026)
@@ -136,6 +178,17 @@ Changes per release, newest first. Each release's README.txt has the install and
    (name and description only), KC Reset All / KC Reset Print (vignette lines and description), KC Fill Flash (mask
    name and description) and the new KC Edge Burn; every other preset and recipe differs only in the version stamp,
    generator label and (recipes) the grain preset's name; all internal IDs kept.
+```
+
+## Repository only (December 12, 2026, no release)
+
+```
+ * README.md "How it was made": the first paragraph rewritten as two and extended to the 2.x profiles - which archives
+   each era profile is fitted to, how the 1955 split was measured (Cushman), K25 / K64 from Kodak's E-55 data with
+   labeled corrections measured against the archives, the sources of grain, film sharpness and projector fading, and the
+   visibility check on 53 test photos. Every fact of the old paragraph is kept; the design-rules paragraph is unchanged.
+ * README.md and the top-level README.md said the guide has 13 pages; the 2.3 guide (1.65) has 14 (its last page holds
+   only the license line). No shipped file changed.
 ```
 
 ## 2.3 (December 12, 2026)
@@ -379,6 +432,21 @@ Changes per release, newest first. Each release's README.txt has the install and
    make_presets 1.34, make_guide 1.55 (earlier versions kept); check.py verifies the new tables reproduce. CREDITS.md updated.
 ```
 
+## Repository only (November 28, 2026, no release)
+
+```
+ * Top-level README: a license line near the top (profiles, presets, LUTs and guides CC BY-NC 4.0; code MIT; GitHub's
+   "MIT" label covers the code only). The top-level LICENSE was briefly renamed LICENSE-CODE (ddc3e99) and renamed
+   back: GitHub still read it as the repository's license. Shipped files unchanged.
+```
+
+## Repository only (November 27, 2026, no release)
+
+```
+ * README.md (top level) and kodachrome/README.md: the guide is 10 pages since 1.35 (the intro page); both said 9.
+   No shipped file changed.
+```
+
 ## 1.35 (November 27, 2026)
 
 ```
@@ -411,6 +479,13 @@ Changes per release, newest first. Each release's README.txt has the install and
    slides use KC 1960s-2000s Slide and add the KC Grain preset for your file size.
  * Guide 1.49. Profiles, LUTs, the other presets and recipes unchanged.
  * src/make_presets.py 1.32 (1.31 kept), src/make_recipes.py 1.23 (1.22 kept), src/make_guide.py 1.49 (1.48 kept).
+```
+
+## Repository only (November 26, 2026, no release)
+
+```
+ * README.md: the trademark notice matches the rest of the repository (Kodak and Kodak Alaris) and names Adobe's
+   trademarks. Shipped files unchanged.
 ```
 
 ## 1.32 (November 26, 2026)
