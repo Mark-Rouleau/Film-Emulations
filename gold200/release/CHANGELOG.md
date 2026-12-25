@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5 - 2026-12-25
+- **Finer grain.** G200 Grain 35mm, G200 Grain 120 and the three recipes use Lightroom's grain Size 25 (was 70). On smooth areas such as skin the
+  old grain looked "more blotchy than grainy" (Mark). Amount at middle gray 38 (35 mm) and 27 (120); 1.4: 36 / 25 at Size 70.
+- How it was set: a new blind test on Size 25 grain (just noticeable at Amount 21.7, 95 % range 19.9-23.8) times Kodak's Print Grain Index for a
+  4x6 in. print (44 / 33). To 1.4 the reference was a full-screen view, which would give 59 / 41; the 4x6 view is a choice, made after Mark
+  preferred that strength in test presets. Size 25 is a choice too, guided by a model of film grain in an enlarged print.
+- **File size matters more at Size 25:** the presets are set for about 24 MP; use the preset's Amount slider at about 75 for 12 MP and 120 for 42 MP.
+  1.4's "any file size" held for Size 70 only.
+- Already edited photos keep their old grain. Delete their two "Grain ..." masks before applying the new preset or recipe.
+- Unchanged: the profile's color table and all LUT values, fill flash, film sharpness, edge burn and reset (version stamp only); names, internal IDs, mask
+  shapes and mask IDs.
+- presets.py 1.12, build.py, check.py, guide 1.7, tools/measure_grain_exports.py 1.1; new tools/grain_blind_test/. Earlier versions are in old/.
+
 ## 1.4 - 2026-12-23
 - **Gold 200 Lab Print: corrected reds.** The step from camera color to film exposure had learned reds from idealized spectra and gave
   real reds 0.2-0.5 stop too much on the film's red-sensitive layer, since 0.10.0. Dark reds printed too strong and too orange. The reds are now

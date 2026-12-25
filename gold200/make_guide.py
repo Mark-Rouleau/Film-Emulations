@@ -1,4 +1,4 @@
-"""make_guide.py 1.6 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
+"""make_guide.py 1.7 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
 
 Layout as the Kodachrome guide (kodachrome/src/make_guide.py 1.44+): title, contents, Part 1 "Using it" (quick start,
 the pieces, profiles, which profile, grain, LUTs, installing, tips and limits, FAQ), Part 2 "Background" (Gold 200 in
@@ -6,7 +6,8 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.6 2026-12-23 (Gold 200 1.4: corrected reds; one profile - the warm and bright versions and their texts removed; printing
+Revisions: 1.7 2026-12-25 (Gold 200 1.5: finer grain - table, strength, file size, choices, upgrading; 1.6 kept as old/make_guide_1.6.py).
+           1.6 2026-12-23 (Gold 200 1.4: corrected reds; one profile - the warm and bright versions and their texts removed; printing
            and upgrading from 1.3; 1.5 kept as old/make_guide_1.5.py).
            1.5 2026-12-13 (Gold 200 1.3: a "Recipes" section with the three one-click recipes; quick start step 4 names them;
            1.4 kept as old/make_guide_1.4.py).
@@ -34,7 +35,7 @@ from reportlab.lib.units import inch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B                                          # VERSION, INSPIRED, TM_NOTICE, profile names
 
-GUIDE_VERSION = "1.6"
+GUIDE_VERSION = "1.7"
 OUT_NAME = "Gold200_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE.replace("Kodak, Gold, Endura, Ektacolor and Edge", "Kodak, Gold, Endura, Ektacolor, Edge and VISION3") +
       " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.")
@@ -117,7 +118,7 @@ def story():
       "Kodak's aims. It is built from Kodak's data sheets for the film (E-7022) and the paper (E-7020). Natural color, slightly cyan-leaning blue "
       "skies, soft highlights, deep but not crushed shadows, neutral grays. It is a wide-color profile: colors the print can show beyond sRGB "
       "are kept. It is a Look profile, so it works with any camera Lightroom supports.")
-    P("<b>New in 1.4: calmer reds.</b> Earlier versions learned reds from idealized, computer-made spectra and gave real reds a quarter to "
+    P("<b>Since 1.4: calmer reds.</b> Earlier versions learned reds from idealized, computer-made spectra and gave real reds a quarter to "
       "half a stop too much light on the film's red-sensitive layer. Dark reds came out too strong and slightly orange. The step now uses 649 measured paint "
       "chips. On paint and pigment samples not used in the fit, the error in reds drops by 30-40 %. On test photos up to 12 % of the "
       "picture changes visibly, only in reds. Grays, contrast, skies and greens are as before.")
@@ -129,15 +130,18 @@ def story():
 
     P("Grain presets", H1)
     S.append(tbl([["Preset", "Grain at middle gray", "Use"],
-        ["G200 Grain 35mm", "Amount 36, Size 70, Roughness 50", "Photos meant to look like 35 mm Gold 200"],
-        ["G200 Grain 120", "Amount 25, Size 70, Roughness 50", "Medium format (6x6) - finer, as the bigger negative is enlarged less"],
+        ["G200 Grain 35mm", "Amount 38, Size 25, Roughness 50", "Photos meant to look like 35 mm Gold 200"],
+        ["G200 Grain 120", "Amount 27, Size 25, Roughness 50", "Medium format (6x6) - finer, as the bigger negative is enlarged less"],
         ["G200 Reset", "Amount 0", "Removes the global grain and every other preset's settings (see below for the masks)"]],
         [1.7, 2.2, 3.1]))
-    for t in ["<b>Strength from Kodak's data.</b> Kodak rates Gold 200's grain with its Print Grain Index. At a full-screen view (like a "
-              "10.6 in. print seen from 14 in.), that is about 2.7 times (35 mm) and 1.9 times (120) the grain you would just notice. The "
-              "\"just noticeable\" level was measured in a blind test on Lightroom's own grain. Smaller views show less grain, as smaller prints do.",
-              "<b>Any file size.</b> Lightroom scales grain with the image, so 12 MP and 42 MP files would need only -9 % and +5 % of this "
-              "Amount, below the difference anyone can see in pictures. One preset per format covers every file size.",
+    for t in ["<b>New in 1.5: finer grain.</b> Versions up to 1.4 used Lightroom's grain Size 70, which could look blotchy on smooth areas such "
+              "as skin. The presets now use Size 25, close to what a model of film grain in an enlarged print gives.",
+              "<b>Strength from Kodak's data.</b> Kodak rates Gold 200's grain with its Print Grain Index. For a 4x6 in. print seen from 14 in., "
+              "that is about 1.7 times (35 mm) and 1.3 times (120) the grain you would just notice. The \"just noticeable\" level was measured "
+              "in a blind test on Lightroom's own grain (one viewer). Bigger prints of real film show more grain: raise the Amount for that look.",
+              "<b>Adjust for file size.</b> The presets are set for files of about 24 MP. Lightroom shows the same grain about 37 % stronger on a "
+              "12 MP file and 16 % weaker on a 42 MP file. To match, set the grain preset's Amount slider to about 75 for 12 MP or 120 "
+              "for 42 MP. The recipes have no Amount slider: there, use the Amount of the two grain masks.",
               "<b>Grain follows tone,</b> as on a print from a negative: strongest in the midtones, fading in the highlights and the deepest "
               "shadows. Each preset adds two masks (\"Grain midtones\", \"Grain highlights\") to do this.",
               "<b>Changing grain presets:</b> a preset cannot delete masks, so delete the two \"Grain ...\" masks in the Masking panel "
@@ -217,6 +221,8 @@ def story():
           "%APPDATA%\\Adobe\\CameraRaw\\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings - and restart Lightroom. "
           "(Or use File &gt; Import Develop Profiles and Presets with the zip.)")
     NL(3, "The profile appears in the Profile Browser under <b>Gold 200</b>, the grain presets in the Presets panel under <b>Gold 200</b>.")
+    P("<b>From version 1.4:</b> only the grain changed. Photos you have already edited keep their old grain. To give one the new grain, delete "
+      "its two \"Grain ...\" masks in the Masking panel, then apply the grain preset or recipe again.")
     P("<b>From version 1.3:</b> the profile keeps its internal ID, so photos edited with Gold 200 Lab Print take on the new reds. To keep an old edit "
       "exactly, export it first or stay on 1.3. <b>Keep the files Gold200_EDGE_Warm.xmp, Gold200_EDGE_Bright.xmp and "
       "Gold200_EDGE_Warm_Bright.xmp</b> if you edited photos with them (in step 1, delete the others only). Version 1.3 stays available on the project's releases page.")
@@ -297,8 +303,8 @@ def story():
                                          "explains part of Gold's lighter look in prints."],
         ["Gray balance", "Neutral", "Kodak designs film and paper to print a neutral scale; the digitized curves leave a slight crossover."],
         ["Viewing light", "D50 (5000 K)", "ProPhoto's white; within Kodak's viewing range for EDGE."],
-        ["Grain size", "Size 70", "Kodak gives no grain-clump size; of the sizes tried, the smallest that reaches Gold's grain at every file size within Lightroom's range."],
-        ["Grain reference view", "Full screen", "Like a 10.6 in. print at Kodak's 14 in. viewing distance."],
+        ["Grain size", "Size 25", "Modeled on film grain in an enlarged print, not checked against a real Gold print. Size 70 (to 1.4) looked blotchy on skin."],
+        ["Grain reference view", "4x6 in. print", "A size Kodak gives the index for. Chosen after comparing test presets."],
         ["Film sharpness", "Texture +30, Sharpening 0", "Kodak's MTF gives the negative (+46); the print's softening has no data, so +30 "
                                                         "was chosen in test photos within an estimate of it."],
         ["Film sharpness, 120 AA", "Texture +28, Sharpening 30", "The best fit to the same estimate for 120 on cameras with an anti-aliasing filter; "
@@ -318,7 +324,7 @@ def story():
               "<b>Overexposure and underexposure printed normally</b>: too subtle to be worth a profile (see Questions).",
               "<b>A re-measured Lightroom tone curve</b>: a synthetic raw file showed that Lightroom rolls highlights off further than the "
               "curve these profiles use. Built on it, the profiles looked almost the same, but a white sky turned cyan, so the original curve stays.",
-              "<b>Grain per file size</b>: 12 / 24 / 42 MP presets differed by under 10 %, less than a visible step; one preset per format now."]:
+              "<b>Grain per file size</b>: dropped for simplicity; use the Amount slider instead (see Grain presets)."]:
         BL(t)
 
     P("Sources", H1)

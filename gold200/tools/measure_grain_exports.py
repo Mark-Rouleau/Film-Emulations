@@ -18,6 +18,9 @@ measures as 86.3 -> mask gain 1.42.
 
 Revision history
   1.0  2026-11-28  first version (Gold 200 0.8.0).
+  1.1  2026-12-25  text only: Size 25 results used by Gold 200 1.5, read with this file's eye_weighted_std and plain std from
+                   Mark's exports 24_S25 (Amount 56) and 24_C (test preset): 0.1692 levels per Amount full size, 0.1385 at
+                   Fit, 0.0751 eye-weighted, mask gain 1.23-1.26. 1.0 kept as old/tools/measure_grain_exports_1.0.py.
 """
 import os, sys
 import numpy as np

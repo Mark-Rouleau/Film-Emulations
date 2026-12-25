@@ -52,6 +52,8 @@ Revision history
                      look can adjust the temp or exposure sliders"; with the new reds the bright ones fail the all-hue
                      smoothness check, 10.65 against 10); guide 1.6. Presets: grain descriptions only. Kept 1.3 as
                      old/build_1.3.py.
+  1.5 2026-12-25  finer, less blotchy grain (presets.py 1.12: Size 25, 35 mm Amount 38, 120 Amount 27); recipes carry it;
+                     guide 1.7. Profile, LUTs and the other presets: version stamp only. Kept 1.4 as old/build_1.4.py.
   0.13.0 2026-11-29  profiles and LUTs from model.py 1.8 (0.11.0's color: Status M negative, interlayer off; EDGE table
                      identical to 0.11.0's); new "Gold 200 Lab Print, warm" (2.5 CC printer filtration, model 1.8 warm_cc);
                      Endura profile, LUTs and grain presets dropped (presets.py 1.6). PROFILES entries carry warm_cc;
@@ -82,7 +84,7 @@ import adobe_table as AT
 import model as MD
 import presets as PR
 
-VERSION = "1.4"
+VERSION = "1.5"
 INSPIRED = "Inspired by Kodak Gold 200 film"
 TM_NOTICE = ("Kodak, Gold, Endura, Ektacolor and Edge are trademarks of their respective owners. This independent project is not "
              "affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.")

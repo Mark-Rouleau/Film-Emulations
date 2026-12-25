@@ -1,10 +1,10 @@
-Gold 200 for Lightroom - version 1.4 (December 23, 2026). Inspired by Kodak Gold 200 film.
+Gold 200 for Lightroom - version 1.5 (December 25, 2026). Inspired by Kodak Gold 200 film.
 
 CONTENTS
  Profiles\      (group "Gold 200", 1)
                 Gold 200 Lab Print        Gold 200 negative printed on Kodak EDGE paper (the everyday paper of
                                           most photo labs), from Kodak's data sheets; wide color (ProPhoto table)
-                NEW in 1.4: calmer, more accurate reds (fitted to measured paint chips). Everything else is as in 1.3.
+                Since 1.4: calmer, more accurate reds (fitted to measured paint chips). Unchanged in 1.5.
                 The warm and bright versions are gone: use the Temp and Exposure sliders.
                 (Named "Gold 200 + EDGE" before 0.13.0; photos using it keep the profile.)
  Recipes\       (group "Gold 200 Recipes", 3) one click for profile + grain + sharpness
@@ -36,17 +36,16 @@ CONTENTS
                                           A starting point: move or rotate the radial, change the depth
                                           mask's feathering or widen the radial's feather to suit each photo.
                                           To remove it, delete its "Fill flash" mask in the Masking panel.
-                Grain, for any file size:
+                Grain (NEW in 1.5: finer, Size 25 instead of 70, less blotchy on skin):
                 G200 Grain 35mm           35 mm negative
                 G200 Grain 120            120 negative (finer)
                 G200 Reset                NEW name in 1.2 (was G200 Grain Off, same internal ID): grain,
                                           Texture, Sharpening (40 / 1.0 / 25) and vignette back to
                                           default; masks are deleted by hand
-                (Before 0.13.0 there was one preset per file size, 12 / 24 / 42 MP; they differed by
-                under 10 %, less than a visible step. The new presets are the former 24 MP ones.)
-                Strength from Kodak's Print Grain Index for Gold 200 at a full-screen view, set from a
-                measured visibility threshold (blind test); grain size is a choice. Smaller views show
-                less grain.
+                Set for files of about 24 MP. Set the preset's Amount slider to about 75 for
+                12 MP or 120 for 42 MP, where Lightroom shows it stronger or weaker.
+                Strength from Kodak's Print Grain Index for Gold 200 for a 4x6 in. print, set from a
+                measured visibility threshold (blind test); grain size and view are choices.
                 Grain follows tone like the film's prints (strongest in midtones) through two masks
                 ("Grain midtones / highlights"); to change grain presets, delete those masks in
                 the Masking panel first.
@@ -61,7 +60,9 @@ INSTALL (Lightroom Classic / Camera Raw)
  Copy the Profiles\ and Presets\ files into Camera Raw's Settings folder and restart Lightroom:
    Windows: %APPDATA%\Adobe\CameraRaw\Settings
    macOS:   ~/Library/Application Support/Adobe/CameraRaw/Settings
- UPGRADING FROM 1.3: the reds are corrected. Photos edited with Gold 200 Lab Print take on the new reds (same internal
+ UPGRADING FROM 1.4: only the grain changed. Photos already edited keep their old grain; to update one, delete its
+ two "Grain ..." masks, then apply the grain preset or recipe again.
+ FROM 1.3: the reds are corrected. Photos edited with Gold 200 Lab Print take on the new reds (same internal
  ID). KEEP Gold200_EDGE_Warm.xmp, Gold200_EDGE_Bright.xmp and Gold200_EDGE_Warm_Bright.xmp if you edited photos with them; they are
  no longer included. Release 1.3 stays available.
  Otherwise: quit Lightroom and delete the earlier Gold 200 files from that folder first (Gold200_*.xmp and

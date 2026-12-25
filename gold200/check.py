@@ -75,6 +75,8 @@ Revision history
                      Preset names without "EDGE" (presets.py 1.7), IDs checked against the former EDGE 24 MP presets.
   0.10.0 2026-11-28  model.py 1.5 (local camera -> film fit): floor-check color changed (the old one no longer reaches
                      below the curve); smoothness measured where visible (limit 8) plus the step off black (limit 3).
+  1.5 2026-12-25  grain at Size 25: new Amounts, links and index factors (4x6 print); descriptions give the Amount per file
+                     size; IDs still those of 1.4. 1.4 kept as old/check_1.4.py.
   0.9.1  2026-11-28  interlayer floor (model.py 1.4) and a smoothness check through saturated greens (Mark's green
                      artifacts on Gold 200 + EDGE).
   0.9.0  2026-11-28  model.py 1.3: Status A map files (source, size, stated error) and the interlayer effect (patent
@@ -342,25 +344,24 @@ for p in sorted((REL / "Presets").glob("*.xmp")):
     got[name] = ({k: re.search(rf'crs:{k}="([^"]*)"', t).group(1) for k in PR.GRAIN_KEYS},
                  [float(x) for x in re.findall(r'crs:LocalGrain="([^"]*)"', t)],
                  [tuple(float(v) for v in x.split()) for x in re.findall(r'crs:LumRange="([^"]*)"', t)])
-mid_exp = {"G200 Grain 35mm 24MP": 36, "G200 Grain 35mm 12MP": 32, "G200 Grain 35mm 42MP": 37,     # 0.8.0 (were 76 / 56 / 91)
-           "G200 Grain 120 24MP": 25, "G200 Grain 120 12MP": 22, "G200 Grain 120 42MP": 26}          # 0.8.0 (were 53 / 39 / 63)
-ok(PR.THRESHOLD == 13.1 and PR.LR_LOCAL_GAIN == 1.42 and [k for _, k, _ in PR.TIERS] == [0.909, 1.0, 1.050]
-   and PR.LEVELS_PER_AMOUNT == 0.1224, "grain links as measured at Size 70 (threshold 13.1, mask gain 1.42, tiers x0.909 / x1.050)")
+mid_exp = {"G200 Grain 35mm 24MP": 38, "G200 Grain 120 24MP": 27}                               # 1.5, Size 25 (0.8.0-1.4: 36 / 25 at Size 70)
+ok(PR.THRESHOLD == 21.7 and PR.LR_LOCAL_GAIN == 1.25 and [k for _, k, _ in PR.TIERS] == [0.7328, 1.0, 1.1905]
+   and PR.LEVELS_PER_AMOUNT == 0.1385, "grain links as measured at Size 25 (threshold 21.7, mask gain 1.25, file size x0.7328 / x1.1905)")
 mid_exp = {n.replace("G200 Grain", "G200 EDGE Grain"): v for n, v in mid_exp.items()}   # same level, own masks; 0.13.0: EDGE only
 # 0.13.0 (presets.py 1.7, Mark 2026-11-30): one preset per format - the 24 MP strength, renamed, IDs kept
 mid_exp = {n[:-5].replace("G200 EDGE Grain", "G200 Grain"): v for n, v in mid_exp.items() if n.endswith(" 24MP")}   # names without "EDGE"
 _LEG = lambda n: n.replace("G200 Grain", "G200 EDGE Grain") + " 24MP"          # the former preset each one continues
-ok(PR.SHIPPED_TIER == "24MP" and abs(0.909 - 1) < 0.15 and abs(1.050 - 1) < 0.15,
-   "one grain preset per format: 12 / 42 MP differ from 24 MP by -9 % / +5 %, under the ~15 % just-noticeable difference (Zwick 1977)")
+ok(PR.SHIPPED_TIER == "24MP" and all("about 75 for 12 MP or 120 for 42 MP" in d and "any file size" not in d for d, _ in PR.presets().values())
+   and abs(0.75 / 0.7328 - 1) < 0.05 and abs(1.20 / 1.1905 - 1) < 0.05, "1.5: one grain preset per format, each giving the Amount for 12 and 42 MP files (Size 25 depends on file size)")
 import importlib.util as _ilu
 _sp = _ilu.spec_from_file_location("presets_1_6", ROOT / "old" / "presets_1.6.py"); _P16 = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_P16)
 _old = _P16.presets()
 for n in mid_exp:
     o = _old[_LEG(n)][1]; c = PR.presets()[n][1]
     t = (REL / "Presets" / (n.replace(" ", "_") + ".xmp")).read_text(encoding="utf-8")
-    ok({k: o[k] for k in PR.GRAIN_KEYS} == {k: c[k] for k in PR.GRAIN_KEYS}
+    ok({k: o[k] for k in PR.GRAIN_KEYS if k != "GrainSize"} == {k: c[k] for k in PR.GRAIN_KEYS if k != "GrainSize"} and (o["GrainSize"], c["GrainSize"]) == ("70", "25")
        and f'crs:UUID="{PR._id(_LEG(n))}"' in t and PR._id(_LEG(n) + "m0") in t,
-       f"{n}: same global settings, UUID and mask IDs as the former \"{_LEG(n)}\" (masks refitted in 1.0: two)")
+       f"{n}: UUID and mask IDs of the former \"{_LEG(n)}\", same global settings except Size 25 for 70 (1.5)")
 FIT_LEVELS = {"endura": 0.5, "edge": 0.55}     # EDGE: three positive masks reach 0.52 at best (tools/fit_masks.py 1.1)
 ok(set(got) == set(mid_exp), f"grain presets: {sorted(got)} (and {PR.FILL_NAME}, {', '.join(g[0] for g in PR.GLOBAL_PRESETS)})")
 Lg = np.linspace(0.02, 0.98, 400)
@@ -373,7 +374,7 @@ for n, want_mid in mid_exp.items():
     eff = PR.effective(float(st["GrainAmount"]), full, Lg, paper)
     mid_eff = float(PR.effective(float(st["GrainAmount"]), full, PR.lstar(MD.MID_DISPLAY), paper))
     err = float(np.abs(eff - PR.target(PR.presets()[n][1]["_mid"], Lg, paper)).max())
-    ok(abs(mid_eff - want_mid) <= 1.5 and st["GrainSize"] == "70", f"{n}: effective Amount {mid_eff:.1f} at middle gray (rule {want_mid}), Size {st['GrainSize']}")
+    ok(abs(mid_eff - want_mid) <= 1.5 and st["GrainSize"] == "25", f"{n}: effective Amount {mid_eff:.1f} at middle gray (rule {want_mid}), Size {st['GrainSize']}")
     lv = err * PR.LEVELS_PER_AMOUNT
     ok(lv <= FIT_LEVELS[paper], f"{n}: masks fit the {paper} tone curve within {lv:.2f} 8-bit levels (<= {FIT_LEVELS[paper]}; T-MAX: Mark could not see 1.47)")
     ok(eff.max() <= 100 and len(rng) == len(PR.RANGES_BY_PAPER[paper]) == (2 if paper == "edge" else 3) and all(a < b < c < d for a, b, c, d in rng) and
@@ -487,7 +488,7 @@ ok(float(np.interp(0.9, Le, re_)) > float(np.interp(0.9, *PR.tone_curve())) and 
 Lc, rc = PR.tone_curve()
 ok(0.95 <= float(np.interp(PR.lstar(MD.MID_DISPLAY), Lc, rc)) <= 1.05 and rc.max() < 1.1 and float(np.interp(0.9, Lc, rc)) < 0.6
    and float(np.interp(0.2, Lc, rc)) < 0.5, f"grain tone curve: x{np.interp(0.2, Lc, rc):.2f} at L* 20, 1 at middle gray, peak x{rc.max():.2f}, x{np.interp(0.9, Lc, rc):.2f} at L* 90")
-ok(abs(PR.factor("35mm") - 2.726) < 0.002 and abs(PR.factor("120") - 1.880) < 0.002,
+ok(abs(PR.factor("35mm") - 1.739) < 0.002 and abs(PR.factor("120") - 1.262) < 0.002 and PR.pgi_at("35mm", 4.4) == 44 and PR.pgi_at("120", 2.6) == 33,
    f"PGI factors 35 mm x{PR.factor('35mm'):.3f}, 120 x{PR.factor('120'):.3f} (Kodak E-7022 PGI at the reference view)")
 
 # ---------------------------------------------------------------- 5. version

@@ -22,7 +22,7 @@
    crs:CompatibleVersion="251920384"
    crs:ProcessVersion="15.4"
    crs:GrainAmount="1"
-   crs:GrainSize="70"
+   crs:GrainSize="25"
    crs:GrainFrequency="50"
    crs:Sharpness="0"
    crs:SharpenRadius="+1.0"
@@ -41,7 +41,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Recipe: Gold 200 Lab Print + G200 Grain 35mm + G200 Film Sharpness, in one click - for a 35 mm negative, any camera. Replaces your Grain, Texture and Sharpening Amount, Radius and Detail and adds the two grain masks (the same masks as G200 Grain 35mm). No edge burn or fill flash: add them if wanted. G200 Reset undoes the settings; delete the grain masks in the Masking panel. Version 1.4.</rdf:li>
+     <rdf:li xml:lang="x-default">Recipe: Gold 200 Lab Print + G200 Grain 35mm + G200 Film Sharpness, in one click - for a 35 mm negative, any camera. Replaces your Grain, Texture and Sharpening Amount, Radius and Detail and adds the two grain masks (the same masks as G200 Grain 35mm). No edge burn or fill flash: add them if wanted. G200 Reset undoes the settings; delete the grain masks in the Masking panel. Version 1.5.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:MaskGroupBasedCorrections>
@@ -76,7 +76,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="0.2628"
+       crs:LocalGrain="0.3161"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
@@ -132,7 +132,7 @@
        crs:LocalTemperature="0"
        crs:LocalTint="0"
        crs:LocalTexture="0"
-       crs:LocalGrain="0.0794"
+       crs:LocalGrain="0.0958"
        crs:LocalCurveRefineSaturation="100">
       <crs:CorrectionMasks>
        <rdf:Seq>
