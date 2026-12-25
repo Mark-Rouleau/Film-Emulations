@@ -49,7 +49,7 @@ assert os.environ.get("KC_PROFILES"), "set KC_PROFILES to the folder with the th
 _PD = Path(os.environ["KC_PROFILES"])
 PROF = {"Std": _PD / "1939-1954_KC_Slide.xmp", "Dense": _PD / "1938-1951_KC_Sheet.xmp", "Mid": _PD / "1955-1973_KC_Slide.xmp",
         "K25": _PD / "1974-2010_KC_Slide_K25.xmp", "K64": _PD / "1974-2010_KC_Slide_K64.xmp",   # 1.24
-        "MidP": _PD / "1955-1973_KC_Slide_Dye_Bleach_Print.xmp", "K25P": _PD / "1974-2010_KC_Slide_K25_Dye_Bleach_Print.xmp", "K64P": _PD / "1974-2010_KC_Slide_K64_Dye_Bleach_Print.xmp"}   # 1.34
+        "MidP": _PD / "1967-1973_KC_Slide_Dye_Bleach_Print.xmp", "K25P": _PD / "1974-2010_KC_Slide_K25_Dye_Bleach_Print.xmp", "K64P": _PD / "1974-2010_KC_Slide_K64_Dye_Bleach_Print.xmp"}   # 1.34
 def look_xml(p):
     t = p.read_text(encoding="utf-8"); g = lambda k: re.search(rf'crs:{k}="([^"]*)"', t).group(1)
     name = re.search(r'<crs:Name>.*?x-default">([^<]*)<', t, re.S).group(1); grp = re.search(r'<crs:Group>.*?x-default">([^<]*)<', t, re.S).group(1)
@@ -98,7 +98,7 @@ R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1974-2010 K25 Slide", "K25", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K25 + KC Classic Slide: Kodachrome 25, 1974 to 2010."),
  ("KC 1974-2010 K64 Slide", "K64", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K64 + KC Classic Slide: Kodachrome 64, 1974 to 2010."),
  ("KC 1960s-70s Lab Print", "Mid", dict(SLIDE), PR("KC Type R Print"), False, "1955-1973 KC Slide + KC Type R Print: the lab print made straight from the slide."),
- ("KC 1960s-70s Dye-Bleach Print", "MidP", dict(SLIDE), dict(PRINT), False, "1955-1973 KC Slide Dye-Bleach Print: the slide printed directly on a silver-dye bleach material (sold from 1967). No print preset needed."),   # 1.34
+ ("KC 1960s-70s Dye-Bleach Print", "MidP", dict(SLIDE), dict(PRINT), False, "1967-1973 KC Slide Dye-Bleach Print: the slide printed directly on a silver-dye bleach material (sold from 1967). No print preset needed."),   # 1.34
  ("KC 1970s Dye-Bleach Print K25", "K25P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Slide K25 Dye-Bleach Print: a Kodachrome 25 slide printed directly on a silver-dye bleach material. No print preset needed."),
  ("KC 1970s Dye-Bleach Print K64", "K64P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Slide K64 Dye-Bleach Print: a Kodachrome 64 slide printed directly on a silver-dye bleach material. No print preset needed."),
 ]

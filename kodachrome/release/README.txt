@@ -6,7 +6,7 @@ CONTENTS
             1939-1954 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
-            1955-1973 KC Slide Dye-Bleach Print      that slide printed on a silver-dye bleach material (Display P3)
+            1967-1973 KC Slide Dye-Bleach Print      1955-1973 KC Slide printed on a silver-dye bleach material, sold from 1967 (P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
             1974-2010 KC Slide K25 Dye-Bleach Print  that slide as the same kind of print - wide color (ProPhoto)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
@@ -25,7 +25,7 @@ CHANGED SINCE 2.6
    glossy, contrasty print best known as Cibachrome, later Ilfochrome. From the maker's published curves, sensitivity and
    dyes. Deeper shadows, brighter highlights and stronger colors than the slides, with neutral grays. LUTs included.
    They are finished prints: don't add a print preset. If dark areas block up, open Shadows a little or dodge with a brush mask.
-   The 1955-1973 print turns blue skies toward cyan. Strong reds keep the slide's detail, and dark greens stay natural; those are
+   The 1967-1973 print turns blue skies toward cyan. Strong reds keep the slide's detail, and dark greens stay natural; those are
    printing choices (see the guide). I have not compared them with real prints.
  * NEW recipes: KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25, KC 1970s Dye-Bleach Print K64.
  * RETIRED: KC Gallery Print and its recipes, KC 1970s Gallery Print K25 and K64. The dye-bleach prints take their place.

@@ -1,5 +1,5 @@
 """make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.7 = guide 1.73).
-1.73 (2026-12-25): Release 2.7 - KC Gallery Print and its two recipes retired: their rows, and the paragraph on how the print presets were chosen. 1.72
+1.73 (2026-12-25): Release 2.7 - KC Gallery Print and its two recipes retired: their rows, and the paragraph on how the print presets were chosen. The 1955-1973 slide's print is named 1967-1973: the material went on sale in 1967. 1.72
 kept as make_guide_v1.72.py.
 1.72 (2026-12-24): Release 2.7 - the dye-bleach prints are named after their slide ("1974-2010 KC Slide K25 Dye-Bleach Print"), so Lightroom, which lists
 profiles by name, shows each print next to its slide. Text otherwise unchanged. 1.71 kept as make_guide_v1.71.py.
@@ -171,7 +171,7 @@ S.append(tbl([["Profile", "What it is", "Built from"],
   ["1974-2010 KC Slide K25", "Kodachrome 25 as a scanned 35 mm slide.", "Kodak's published data for the film (spectral sensitivity, curves, dyes); tone as 1955-1973 with Kodak's own deepest shadows; greens, skin, yellows and blues corrected toward the slide archives"],
   ["1974-2010 KC Slide K64", "Kodachrome 64 as a scanned 35 mm slide.", "As K25, with Kodak's Kodachrome 64 data"],
   ["1974-2010 KC Slide K25 / K64 Dye-Bleach Print", "That Kodachrome 25 or 64 slide printed directly on a silver-dye bleach material - the glossy, contrasty print best known as Cibachrome, later Ilfochrome.", "Kodak's film data, printed on the maker's published curves, sensitivity and dyes for the material"],
-  ["1955-1973 KC Slide Dye-Bleach Print", "The 1955-1973 slide printed the same way (the material was sold from 1967).", "The slide profile's colors, taken apart with Kodachrome 64's dyes as a stand-in, on the same material"]],
+  ["1967-1973 KC Slide Dye-Bleach Print", "The 1955-1973 slide printed the same way. The material went on sale in 1967, hence the years; an older slide could be printed later.", "The slide profile's colors, taken apart with Kodachrome 64's dyes as a stand-in, on the same material"]],
   [1.75, 2.55, 2.7]))
 P("<b>1955-1973, K25 and K64 often look almost identical - on purpose.</b> That is what the data shows: slides from 1955-1973 and from "
   "1974-2010, and Kodak's own measurements of Kodachrome 25 and 64, differ only a little. The differences are in foliage, skin, yellows and deep "
@@ -179,7 +179,7 @@ P("<b>1955-1973, K25 and K64 often look almost identical - on purpose.</b> That 
   "choice look bigger. If you know the film, pick it; if not, any of the three is a faithful later Kodachrome.")
 P("<b>The dye-bleach prints</b> have deeper shadows, brighter highlights and stronger colors than the slides, greens included. They are finished "
   "prints, so don't add a print preset. If dark areas block up, do what a printer did: open Shadows a little, or dodge, with a brush mask set to a higher "
-  "Exposure. The 1955-1973 print turns blue skies toward cyan; K25's are the deepest blue, K64's between. Most other pictures look nearly the same on both. I have not been able to compare them with real prints.")
+  "Exposure. The 1967-1973 print turns blue skies toward cyan; K25's are the deepest blue, K64's between. Most other pictures look nearly the same on both. I have not been able to compare them with real prints.")
 P("Presets", H1)
 S.append(tbl([["Preset", "Settings", "Why"],
   ["KC Classic Slide", "Exposure -0.33 (tone is left to the profile, which is measured)", "Kodachrome was usually exposed a little under for density and color (common practice). No added sharpness since Release 2.3 - see Sharpness under Principles."],
@@ -205,7 +205,7 @@ S.append(tbl([["Your slide is from...", "Profile", "Presets", "One-click recipe"
   ["1974-2010, Kodachrome 25", "1974-2010 KC Slide K25", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness K25, Texture +35", "KC 1974-2010 K25 Slide"],
   ["1974-2010, Kodachrome 64", "1974-2010 KC Slide K64", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness K64, Texture +7", "KC 1974-2010 K64 Slide"],
   ["1960s-70s lab print", "1955-1973 KC Slide", "KC Type R Print + KC Grain 35mm", "KC 1960s-70s Lab Print"],
-  ["1960s-70s dye-bleach print (sold from 1967)", "1955-1973 KC Slide Dye-Bleach Print", "KC Grain 35mm", "KC 1960s-70s Dye-Bleach Print"],
+  ["1960s-70s dye-bleach print (sold from 1967)", "1967-1973 KC Slide Dye-Bleach Print", "KC Grain 35mm", "KC 1960s-70s Dye-Bleach Print"],
   ["1970s-2000s dye-bleach print (K25 or K64)", "1974-2010 KC Slide K25 or K64 Dye-Bleach Print", "KC Grain 35mm + KC Film Sharpness K25 / K64, Texture +35 / +7", "KC 1970s Dye-Bleach Print K25 / K64"]],
   [1.75, 1.75, 2.0, 1.5]))
 P("Recipes overwrite the profile and every KC slider (slide, lens, glow, grain and print). Every recipe includes KC Grain 35mm and its "
@@ -370,7 +370,7 @@ for t in ["<b>A second photograph, not an adjustment.</b> The slide is a color f
           "<b>The slide behind the K25 and K64 prints</b> is Kodak's data without the slide profiles' corrections toward archives. Those corrections are colors measured "
           "on scans; a print is exposed by dyes, and the dyes that would make the corrected colors printed skies teal. Greens are the exception: they start from the slide profile's own color, archive correction included (below). "
           "Reds going into the film are fitted to measured paint chips.",
-          "<b>The 1955-1973 print</b> starts from that slide profile. No dye data were published for those films, so Kodachrome 64's dyes stand in; Kodachrome "
+          "<b>The 1967-1973 print</b> starts from that slide profile. No dye data were published for those films, so Kodachrome 64's dyes stand in; Kodachrome "
           "25's gave the same picture. Its skies lean toward cyan (a clear sky goes from hue 246 on the slide to 232, as in the EKTACHROME 64 print; K64's print 238, "
           "K25's 246): the slide's colors come from archives, and there is no film data to print from instead. There is no dye-bleach print of the earlier Kodachromes, because the material was not sold in their time.",
           "<b>Strong reds keep their detail - a printing choice.</b> In a vivid red the print's cyan dye runs out at about middle brightness, so an unmasked print turns "

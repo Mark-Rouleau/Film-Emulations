@@ -22,7 +22,7 @@
      Outside the green band the model's green step changes nothing at all.
      (1k: KC Gallery Print is retired; the READMEs' preset and recipe counts match the files.)
      (1j: in order of name, each print comes right after its slide.)
-     Hue order of the profile tables: 0.15 deg (K25, K64), 2.0 (1955-1973).
+     Hue order of the profile tables: 0.15 deg (K25, K64), 2.0 (1967-1973, the print of 1955-1973 KC Slide).
   1e. (2.1.1) Every table in tables/ reaches black (black node <= 0.001) and white (white node >= 0.99 in every channel;
      the 1956-2010-based tables end at 0.990, the early ones at 1.0). 2.0 and 2.1 shipped K25 with white at 0.9527.
   1g. (2.3) The 1955-1973 darks correction (make_middle_tables 1.3) changes only the darks: against the lift-only table,
@@ -93,7 +93,7 @@ short = {n: e for n, e in ends.items() if e[0] > 1e-3 or e[1] < 0.99}
 print(f"tables reach black and white ({len(ends)}):", "OK" if not short else f"FAILED {short}"); bad += bool(short)
 # 1j (2.7): Lightroom lists profiles by name - each print must come right after the slide it is made from
 _nm = sorted(m["name"] for m in __import__("json").load(open(ROOT / "tables" / "profiles.json", encoding="utf-8")).values())
-_ap = [n for n in _nm if n.endswith(" Dye-Bleach Print") and _nm[_nm.index(n) - 1] != n[:-len(" Dye-Bleach Print")]]
+_ap = [n for n in _nm if n.endswith(" Dye-Bleach Print") and _nm[_nm.index(n) - 1] != n[:-len(" Dye-Bleach Print")].replace("1967-1973", "1955-1973")]   # material sold from 1967
 _ap += ["not three prints"] * (sum(n.endswith(" Dye-Bleach Print") for n in _nm) != 3)
 print("each print listed right after its slide:", "OK" if not _ap else f"FAILED {_ap}"); bad += bool(_ap)
 # 1k (2.7): KC Gallery Print is retired - no file of it in the release, and the guide and README.txt give the number of files that are there
@@ -117,7 +117,7 @@ def _prints():
                 o = L.lin_ok(np.maximum(L._apply_table(np.clip(x, 0, 1), T, s, "channel"), 0)); h = np.degrees(np.unwrap(np.arctan2(o[:, 2], o[:, 1])))[k]; w = max(w, float((np.maximum.accumulate(h) - h).max()))
         return w
     tab = lambda k: (np.load(ROOT / "tables" / meta[k]["profile_table"]).astype(float), sp(meta[k])); lab = lambda t, s: 100 * L.lin_ok(np.maximum(L.TABLE_SPACE[s][1](L.s_dec(t.reshape(-1, 3))), 0))
-    for k, slide in (("1955-1973_KC_Slide_Dye_Bleach_Print", "1955-1973_KC_Slide"), ("1974-2010_KC_Slide_K25_Dye_Bleach_Print", "1974-2010_KC_Slide_K25"), ("1974-2010_KC_Slide_K64_Dye_Bleach_Print", "1974-2010_KC_Slide_K64")):
+    for k, slide in (("1967-1973_KC_Slide_Dye_Bleach_Print", "1955-1973_KC_Slide"), ("1974-2010_KC_Slide_K25_Dye_Bleach_Print", "1974-2010_KC_Slide_K25"), ("1974-2010_KC_Slide_K64_Dye_Bleach_Print", "1974-2010_KC_Slide_K64")):
         T, s = tab(k); S, ss = tab(slide); o = lab(T, s).reshape(33, 33, 33, 3); i = np.arange(33); g = o[i, i, i]
         step = max(np.linalg.norm(np.diff(o, axis=a), axis=-1).max() for a in range(3)); keep, fall = 9.0, 0.0
         for c in ((1, 0, 0), (1, .15, .12), (.85, .1, .12)):
@@ -125,7 +125,7 @@ def _prints():
             a, b = (100 * L.lin_ok(np.maximum(L._apply_table(x, t, q, "channel"), 0))[:, 0] for t, q in ((T, s), (S, ss))); keep = min(keep, (a[-1] - a[16]) / (b[-1] - b[16])); fall = min(fall, float(np.diff(a).min()))
         gp = L.ok_lin(LEAF); ga, gb = (L.lin_ok(np.maximum(L._apply_table(gp, t, q, "channel"), 0)) for t, q in ((T, s), (S, ss))); cl = lambda z: np.hypot(z[:, 1], z[:, 2]) / z[:, 0]
         gr = cl(ga) / cl(gb); gh = (np.degrees(np.arctan2(ga[:, 2], ga[:, 1]) - np.arctan2(gb[:, 2], gb[:, 1])) + 180) % 360 - 180
-        bad_ = [n for n, v in (("leaf greens", not 1.05 <= np.median(gr) <= 1.20 or gr.max() > 1.45 or gh.max() > 17), ("grays", np.hypot(g[:, 1], g[:, 2]).max() > .05 or np.diff(g[:, 0]).min() < 0), ("step", step > 15), ("red detail", keep < .8 or fall < -.05), ("hue order", back(T, s) > (2.0 if k.startswith("1955") else .15))) if v]
+        bad_ = [n for n, v in (("leaf greens", not 1.05 <= np.median(gr) <= 1.20 or gr.max() > 1.45 or gh.max() > 17), ("grays", np.hypot(g[:, 1], g[:, 2]).max() > .05 or np.diff(g[:, 0]).min() < 0), ("step", step > 15), ("red detail", keep < .8 or fall < -.05), ("hue order", back(T, s) > (2.0 if k.startswith("1967") else .15))) if v]
         print(f"  {k}: largest step {step:.1f} (15), detail kept in bright strong reds {100 * keep:.0f} % of the slide's (80), hue backtrack {back(T, s):.2f} deg, leaf greens x{np.median(gr):.2f} (at most {gr.max():.2f}), {gh.max():+.0f} deg" + (f"  FAILED {bad_}" if bad_ else "")); f += bad_
     import dye_bleach_print as KP       # the green step leaves everything outside its band exactly alone
     d = np.random.default_rng(3).random((4000, 3))
@@ -222,12 +222,12 @@ _okinv = lambda o: _LS.ok_lin(o / 100)
 # ceilings to the new measured values (K25 0.30: a light-cyan backtrack near hue 202 remains; mutation test 2026-12-16). The early tables have no generator in the repo (fitted by private research scripts).
 HUE_BACK = {"1938-1951_KC_Sheet": 4.85, "1939-1954_KC_Slide": 3.75, "1955-1973_KC_Slide": 0.05,
             "1974-2010_KC_Slide_K25": 0.90, "1974-2010_KC_Slide_K64": 0.20,
-            "1955-1973_KC_Slide_Dye_Bleach_Print": 2.0, "1974-2010_KC_Slide_K25_Dye_Bleach_Print": 1.65, "1974-2010_KC_Slide_K64_Dye_Bleach_Print": 3.9}
+            "1967-1973_KC_Slide_Dye_Bleach_Print": 2.0, "1974-2010_KC_Slide_K25_Dye_Bleach_Print": 1.65, "1974-2010_KC_Slide_K64_Dye_Bleach_Print": 3.9}
 # 2.7, measured 2026-12-24: the prints' backtracks (1.9 / 1.6 / 3.8 deg, dark browns) are the red-detail step sampled on 33 points of the sRGB LUT
 # tables: at most 1.1 Oklab x100 (visible from 2). The K25 / K64 models have none, nor do their ProPhoto profile tables (check 1i holds those to 0.15).
 _sh = []
 for _n in ("1938-1951_KC_Sheet", "1939-1954_KC_Slide", "1955-1973_KC_Slide", "1974-2010_KC_Slide_K25", "1974-2010_KC_Slide_K64",
-           "1955-1973_KC_Slide_Dye_Bleach_Print", "1974-2010_KC_Slide_K25_Dye_Bleach_Print", "1974-2010_KC_Slide_K64_Dye_Bleach_Print"):
+           "1967-1973_KC_Slide_Dye_Bleach_Print", "1974-2010_KC_Slide_K25_Dye_Bleach_Print", "1974-2010_KC_Slide_K64_Dye_Bleach_Print"):
     _T = np.transpose(np.load(ROOT / "tables" / f"{_n}.npy").astype(float), (2, 1, 0, 3)); _m = lambda x: _tetra(_T, x)
     _g = np.array([_T[i, i, i] for i in range(_T.shape[0])])
     if np.abs(_g - _g[:, 1:2]).max() > 1e-6 or np.diff(_g, axis=0).min() < -1e-9: _sh.append(f"{_n}: grays not neutral / monotonic")

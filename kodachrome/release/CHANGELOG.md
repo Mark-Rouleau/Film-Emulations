@@ -5,7 +5,7 @@ Changes per release, newest first. Each release's README.txt has the install and
 ## 2.7 (December 25, 2026)
 
 ```
- * NEW profiles 1955-1973 KC Slide Dye-Bleach Print, 1974-2010 KC Slide K25 Dye-Bleach Print and
+ * NEW profiles 1967-1973 KC Slide Dye-Bleach Print, 1974-2010 KC Slide K25 Dye-Bleach Print and
    1974-2010 KC Slide K64 Dye-Bleach Print: the slides printed directly on a silver-dye bleach material (src/dye_bleach_print.py 1.1). Material, curves, dyes and contrast are EKTACHROME 64's print
    (ektachrome/src/dye_bleach.py 1.2; Ilford's published data). LUTs in three color spaces. All existing profiles and
    LUTs are unchanged; so are the presets and recipes that stay, apart from the version line.
@@ -30,7 +30,8 @@ Changes per release, newest first. Each release's README.txt has the install and
      other colors are untouched. A printing choice. Tried first and dropped: less strength only; the slide's color alone.
      1.0 of the module never shipped; kept as src/dye_bleach_print_v1.0.py.
    - Each print is named after its slide, so it sits next to it in Lightroom's list, which is in order of name. (Before release they were
-     called 1974-2010 KC Dye-Bleach Print K25 and so on.)
+     called 1974-2010 KC Dye-Bleach Print K25 and so on.) The print of 1955-1973 KC Slide is called 1967-1973: the material went on sale
+     in 1967, so a print of a new slide could not be older. Slides from 1955 on can be printed with it all the same.
    - No print of 1939-1954 or 1938-1951: the material was shown in 1963 and sold to professionals from 1967.
    - Not compared with real prints.
  * NEW recipes KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and K64 (make_recipes 1.35; 1.33 and the
