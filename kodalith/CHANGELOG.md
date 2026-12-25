@@ -1,0 +1,16 @@
+# Kodalith for Lightroom - changelog
+
+## 1.0 (2026-12-25)
+First release.
+- Profiles **Kodalith D-11 Scan** and **Kodalith D-11 Print**: tone from Kodak's D-11 curve for Kodalith Ortho Type 3 (TI1105), color response
+  from a sister Kodak orthochromatic film (EL Camera Film, TI2104). Their tables are identical to the private test profiles 0.1 and 0.2
+  that were tried in Lightroom; only names, descriptions and internal IDs are new.
+- Presets **Kodalith Film Sharpness 35mm**, **Kodalith Film Sharpness 4x5 No-AA** and **Kodalith Reset**, from MTF measurements of Kodalith (RIT,
+  1977). Same settings as in test 0.2.
+- Recipes **Kodalith D-11 Scan 35mm** and **Kodalith D-11 Print 35mm**.
+- .cube LUTs in sRGB, Display P3 and ProPhoto RGB; guide 1.0.
+- Left out, with reasons in the README: grain (no data), a softer development (no curve), fill flash (not tried on a film this steep).
+
+## Tests before 1.0 (2026-12-25, not released)
+- 0.2: sharpness presets; profiles unchanged.
+- 0.1: first private test of the two profiles.

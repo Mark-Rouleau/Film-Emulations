@@ -1,0 +1,18 @@
+# Our own trace of Kodak Polychrome Graphics TI2104 (revised 7-01), KODAK EL Camera Film, spectral sensitivity at density 0.6 above D-min, read from the sheet's image (tools/tracing/trace_sister_ortho.py).
+# Stand-in: a sister orthochromatic film, not Kodalith. TI1105 marks Kodalith's own curve "To be Supplied". The chart starts at 431 nm.
+wavelength_nm,log_sensitivity
+440,-0.85
+450,-0.83
+460,-0.74
+470,-0.68
+480,-0.64
+490,-0.56
+500,-0.47
+510,-0.40
+520,-0.34
+530,-0.29
+540,-0.27
+550,-0.31
+560,-0.63
+570,-1.21
+580,-1.87

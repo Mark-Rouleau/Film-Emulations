@@ -1,0 +1,23 @@
+# Our own trace of Kodak Polychrome Graphics TI1995 (revised 7-01), KODAK Camera 2000 Film, spectral sensitivity at density 0.6 above D-min, read from the sheet's image (tools/tracing/trace_sister_ortho.py).
+# Comparison only: no shipped file uses it.
+wavelength_nm,log_sensitivity
+400,-0.18
+410,-0.18
+420,-0.37
+430,-0.52
+440,-0.45
+450,-0.48
+460,-0.35
+470,-0.38
+480,-0.37
+490,-0.29
+500,-0.40
+510,-0.35
+520,-0.35
+530,-0.29
+540,0.00
+550,0.12
+560,0.22
+570,-0.46
+580,-1.20
+590,-1.91
