@@ -1,4 +1,4 @@
-Kodachrome for Lightroom - Release 2.7 (December 24, 2026). Inspired by Kodak Kodachrome film.
+Kodachrome for Lightroom - Release 2.7 (December 25, 2026). Inspired by Kodak Kodachrome film.
 Everything current in one package.
 
 CONTENTS
@@ -13,9 +13,8 @@ CONTENTS
             1974-2010 KC Slide K64 Dye-Bleach Print  that slide as the same kind of print - wide color (ProPhoto)
  Presets\   "Kodachrome (KC)" (8): KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness K25 and K64,
             KC Projector Fading 20 min, KC Fill Flash, KC Reset All
-            "Kodachrome Prints (KC)" (5): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Edge Burn,
-            KC Reset Print
- Recipes\   "Kodachrome Recipes (KC)" (13): one-click era looks (profile + presets), see the guide's Era recipes section
+            "Kodachrome Prints (KC)" (4): KC Type R Print, KC Internegative Print, KC Edge Burn, KC Reset Print
+ Recipes\   "Kodachrome Recipes (KC)" (11): one-click era looks (profile + presets), see the guide's Era recipes section
  Kodachrome_for_Lightroom_Guide.pdf, LUTs (cube) (sRGB; Display P3 and ProPhoto
  in subfolders - see the guide's section on the LUTs),
  CHANGELOG.md (changes per release)
@@ -29,12 +28,15 @@ CHANGED SINCE 2.6
    The 1955-1973 print turns blue skies toward cyan. Strong reds keep the slide's detail, and dark greens stay natural; those are
    printing choices (see the guide). I have not compared them with real prints.
  * NEW recipes: KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25, KC 1970s Dye-Bleach Print K64.
- * Guide 1.72. Descriptions end "Version 2.7." Every existing profile, LUT, preset and recipe setting unchanged.
+ * RETIRED: KC Gallery Print and its recipes, KC 1970s Gallery Print K25 and K64. The dye-bleach prints take their place.
+ * Guide 1.73. Descriptions end "Version 2.7." Every other profile, LUT, preset and recipe setting unchanged.
 
 UPGRADING FROM 2.6
  1. Import the three *_Dye_Bleach_Print.xmp files from Profiles\ and the three *_Dye-Bleach_Print*.xmp files from Recipes\.
     Everything else you have stays as it is; replace the guide.
- 2. Optional: import every file in Presets\ and Recipes\ again (replace when asked) to update the version line.
+ 2. In the Presets panel, delete KC Gallery Print, KC 1970s Gallery Print K25 and KC 1970s Gallery Print K64 - or keep them if you
+    use them; they still work. Photos already edited with them do not change.
+ 3. Optional: import every file in Presets\ and Recipes\ again (replace when asked) to update the version line.
  FROM 2.5.1: also follow the 2.6 steps below.
 
 ---- Release 2.6 notes ----

@@ -1,4 +1,5 @@
-"""make_recipes.py OUT_DIR - writes the thirteen "Kodachrome Recipes (KC)" presets (Release 2.7 = make_recipes 1.34; 1.33 kept as make_recipes_v1.33.py, 1.32 kept as make_recipes_v1.32.py, 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+"""make_recipes.py OUT_DIR - writes the eleven "Kodachrome Recipes (KC)" presets (Release 2.7 = make_recipes 1.35; 1.34 kept as make_recipes_v1.34.py, 1.33 kept as make_recipes_v1.33.py, 1.32 kept as make_recipes_v1.32.py, 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
+1.35 (2026-12-25): KC 1970s Gallery Print K25 / K64 retired with KC Gallery Print; KC 1970s Dye-Bleach Print K25 / K64 take their place.
 1.34 (2026-12-24): three recipes on the new dye-bleach print profiles (named after their slides) - KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and
 K64: the profile + KC Grain 35mm, and for K25 / K64 the film's KC Film Sharpness with its Texture (as Ektachrome's E64 Dye-Bleach Print 35mm).
 No print preset: the profile is the print. The ten earlier recipes are unchanged.
@@ -97,8 +98,6 @@ R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1974-2010 K25 Slide", "K25", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K25 + KC Classic Slide: Kodachrome 25, 1974 to 2010."),
  ("KC 1974-2010 K64 Slide", "K64", CLASSIC, dict(PRINT), False, "1974-2010 KC Slide K64 + KC Classic Slide: Kodachrome 64, 1974 to 2010."),
  ("KC 1960s-70s Lab Print", "Mid", dict(SLIDE), PR("KC Type R Print"), False, "1955-1973 KC Slide + KC Type R Print: the lab print made straight from the slide."),
- ("KC 1970s Gallery Print K25", "K25", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K25 + KC Gallery Print: an exhibition print from a Kodachrome 25 slide."),
- ("KC 1970s Gallery Print K64", "K64", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K64 + KC Gallery Print: an exhibition print from a Kodachrome 64 slide."),
  ("KC 1960s-70s Dye-Bleach Print", "MidP", dict(SLIDE), dict(PRINT), False, "1955-1973 KC Slide Dye-Bleach Print: the slide printed directly on a silver-dye bleach material (sold from 1967). No print preset needed."),   # 1.34
  ("KC 1970s Dye-Bleach Print K25", "K25P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Slide K25 Dye-Bleach Print: a Kodachrome 25 slide printed directly on a silver-dye bleach material. No print preset needed."),
  ("KC 1970s Dye-Bleach Print K64", "K64P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Slide K64 Dye-Bleach Print: a Kodachrome 64 slide printed directly on a silver-dye bleach material. No print preset needed."),
@@ -115,7 +114,7 @@ ns2 = dict(ns); ns2["P"] = P; ns2["out"] = out; ns2["__file__"] = str(HERE / "ma
 exec("for name, (grp, desc, s) in P.items():" + loop, ns2)
 FS_LI = ns2["film_sharpness_correction"]()   # 1.30
 for name, lx in LOOK.items():
-    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.34", f.read_text(encoding="utf-8"), count=1)
+    f = out / f"{name.replace(' ', '_')}.xmp"; x = re.sub(r"make_presets\.py [0-9.]+", "make_recipes.py 1.35", f.read_text(encoding="utf-8"), count=1)
     x = x.replace("\n  </rdf:Description>\n </rdf:RDF>", lx + "\n  </rdf:Description>\n </rdf:RDF>", 1)
     if name in FS_RECIPES:   # 1.30: the Film sharpness correction after the grain mask's
         end = "\n    </rdf:Seq>\n   </crs:MaskGroupBasedCorrections>"; assert x.count(end) == 1, name

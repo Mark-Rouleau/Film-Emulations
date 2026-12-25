@@ -2,13 +2,13 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
-## 2.7 (December 24, 2026)
+## 2.7 (December 25, 2026)
 
 ```
  * NEW profiles 1955-1973 KC Slide Dye-Bleach Print, 1974-2010 KC Slide K25 Dye-Bleach Print and
    1974-2010 KC Slide K64 Dye-Bleach Print: the slides printed directly on a silver-dye bleach material (src/dye_bleach_print.py 1.1). Material, curves, dyes and contrast are EKTACHROME 64's print
-   (ektachrome/src/dye_bleach.py 1.2; Ilford's published data). LUTs in three color spaces. All existing profiles, LUTs,
-   presets and recipes are unchanged apart from the version line.
+   (ektachrome/src/dye_bleach.py 1.2; Ilford's published data). LUTs in three color spaces. All existing profiles and
+   LUTs are unchanged; so are the presets and recipes that stay, apart from the version line.
    - K25 / K64: Kodak's E-55 data without the slide profiles' archive corrections (colors measured on scans; dyes solved
      from them turned skies teal in print: hue 222, 235 without). Color going into the film as in Ektachrome 1.1: the mean
      of two maps (tools/fit_print_exposure_maps.py 1.0). Errors on colors not used in the fits, before -> after, Oklab
@@ -33,15 +33,20 @@ Changes per release, newest first. Each release's README.txt has the install and
      called 1974-2010 KC Dye-Bleach Print K25 and so on.)
    - No print of 1939-1954 or 1938-1951: the material was shown in 1963 and sold to professionals from 1967.
    - Not compared with real prints.
- * NEW recipes KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and K64 (make_recipes 1.34, 1.33 kept).
- * KC Gallery Print and its recipes stay: a generic exhibition print, a preset for any of the slide profiles.
+ * NEW recipes KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and K64 (make_recipes 1.35; 1.33 and the
+   unreleased 1.34 kept).
+ * RETIRED KC Gallery Print, and the recipes KC 1970s Gallery Print K25 and K64: the dye-bleach print profiles and their recipes take
+   their place. The preset was a generic look, a tone curve fitted to museum photographs of 161 dye transfers and 42 Cibachromes; the
+   profiles model the material from its maker's data. Lost with it: a dye-transfer look, and an exhibition print for the 1939-1954 and
+   1938-1951 profiles. Photos edited with it keep their settings, and copies already installed keep working; KC Reset Print and
+   KC Reset All still clear it. Settings kept in src/make_presets_v1.45.py and make_recipes_v1.34.py.
  * check.py: 1h the print tables reproduce; 1i the prints' finished profiles - neutral grays, largest step (15), detail kept in
    strong reds (80 % of the slide's), leaf greens' strength and hue against the slide, nothing outside the greens moved, hue order; the prints in the shape checks. Their sRGB LUTs step back in hue by up to
    3.8 degrees in dark browns, at most 1.1 Oklab x100 (visible from 2): the red step on 33 points. The profiles do not
    (K25, K64) or by 1.8 degrees, 0.6 (1955-1973).
- * Guide 1.72 (1.69 and the unreleased 1.70 and 1.71 kept): the prints in the tables, quick start, limits, sources and "The dye-bleach prints". It no longer
+ * Guide 1.73 (1.69 and the unreleased 1.70 to 1.72 kept): the prints in the tables, quick start, limits, sources and "The dye-bleach prints". It no longer
    says that no curve or dye data exist for this kind of material; that is true only of the paper's own data sheet.
- * RELEASE "2.7"; make_presets 1.45 (1.44 kept); descriptions end "Version 2.7."
+ * RELEASE "2.7"; make_presets 1.46 (1.44 and the unreleased 1.45 kept); descriptions end "Version 2.7."
 ```
 
 ## 2.6 (December 19, 2026)

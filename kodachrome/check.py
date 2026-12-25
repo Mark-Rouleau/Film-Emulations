@@ -20,6 +20,7 @@
      character, x1.11-1.14 at middle gray, is there), none over 1.45, hue at most 17 deg bluer (measured 16.1 on 1955-1973, 14 and 13 on K25 and K64).
      The first build fails: strength reached 1.57 / 1.99 / 1.97 and hue 19 / 22 / 20 deg.
      Outside the green band the model's green step changes nothing at all.
+     (1k: KC Gallery Print is retired; the READMEs' preset and recipe counts match the files.)
      (1j: in order of name, each print comes right after its slide.)
      Hue order of the profile tables: 0.15 deg (K25, K64), 2.0 (1955-1973).
   1e. (2.1.1) Every table in tables/ reaches black (black node <= 0.001) and white (white node >= 0.99 in every channel;
@@ -95,6 +96,13 @@ _nm = sorted(m["name"] for m in __import__("json").load(open(ROOT / "tables" / "
 _ap = [n for n in _nm if n.endswith(" Dye-Bleach Print") and _nm[_nm.index(n) - 1] != n[:-len(" Dye-Bleach Print")]]
 _ap += ["not three prints"] * (sum(n.endswith(" Dye-Bleach Print") for n in _nm) != 3)
 print("each print listed right after its slide:", "OK" if not _ap else f"FAILED {_ap}"); bad += bool(_ap)
+# 1k (2.7): KC Gallery Print is retired - no file of it in the release, and the guide and README.txt give the number of files that are there
+_gp = [p.name for d in ("Presets", "Recipes") for p in (REL / d).glob("*.xmp") if "Gallery" in p.read_text(encoding="utf-8")]
+_np, _nr = (len(list((REL / d).glob("*.xmp"))) for d in ("Presets", "Recipes")); _rt = (REL / "README.txt").read_text(encoding="utf-8").split("CHANGED SINCE")[0]
+_ct = [int(x) for x in re.findall(r'\(KC\)" \((\d+)\)', _rt)]; _rm = (ROOT / "README.md").read_text(encoding="utf-8")
+if _ct[:2] != [8, _np - 8] or _ct[2:] != [_nr] or f"| {_np} presets" not in _rm or f"| {_nr} one-click" not in _rm: _gp.append(f"counts {_ct} against {_np} presets, {_nr} recipes")
+if f"Print presets ({_np - 8})" not in (ROOT / "src" / "make_guide.py").read_text(encoding="utf-8"): _gp.append("print preset count in the guide")
+print(f"KC Gallery Print retired; {_np} presets and {_nr} recipes, as the READMEs say:", "OK" if not _gp else f"FAILED {_gp}"); bad += bool(_gp)
 # 1i (2.7): the dye-bleach prints on their finished tables
 def _prints():
     import json, lut_spaces as L
