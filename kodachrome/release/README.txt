@@ -6,11 +6,11 @@ CONTENTS
             1939-1954 KC Slide                       35 mm slide, original Kodachrome era
             1938-1951 KC Sheet                       4x5 Kodachrome Professional sheet film
             1955-1973 KC Slide                       Kodachrome (K-11 process), II, X - wide color (Display P3)
+            1955-1973 KC Slide Dye-Bleach Print      that slide printed on a silver-dye bleach material (Display P3)
             1974-2010 KC Slide K25                   Kodachrome 25, from Kodak's data - wide color (Display P3)
+            1974-2010 KC Slide K25 Dye-Bleach Print  that slide as the same kind of print - wide color (ProPhoto)
             1974-2010 KC Slide K64                   Kodachrome 64, from Kodak's data - wide color (Display P3)
-            1955-1973 KC Dye-Bleach Print            that slide printed on a silver-dye bleach material (Display P3)
-            1974-2010 KC Dye-Bleach Print K25        the same print from Kodachrome 25 - wide color (ProPhoto)
-            1974-2010 KC Dye-Bleach Print K64        the same print from Kodachrome 64 - wide color (ProPhoto)
+            1974-2010 KC Slide K64 Dye-Bleach Print  that slide as the same kind of print - wide color (ProPhoto)
  Presets\   "Kodachrome (KC)" (8): KC Classic Slide, KC Old Lens, KC Grain 35mm, KC Film Sharpness K25 and K64,
             KC Projector Fading 20 min, KC Fill Flash, KC Reset All
             "Kodachrome Prints (KC)" (5): KC Gallery Print, KC Type R Print, KC Internegative Print, KC Edge Burn,
@@ -29,10 +29,10 @@ CHANGED SINCE 2.6
    The 1955-1973 print turns blue skies toward cyan. Strong reds keep the slide's detail, and dark greens stay natural; those are
    printing choices (see the guide). I have not compared them with real prints.
  * NEW recipes: KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25, KC 1970s Dye-Bleach Print K64.
- * Guide 1.71. Descriptions end "Version 2.7." Every existing profile, LUT, preset and recipe setting unchanged.
+ * Guide 1.72. Descriptions end "Version 2.7." Every existing profile, LUT, preset and recipe setting unchanged.
 
 UPGRADING FROM 2.6
- 1. Import the three *_KC_Dye_Bleach_Print*.xmp files from Profiles\ and the three *_Dye-Bleach_Print*.xmp files from Recipes\.
+ 1. Import the three *_Dye_Bleach_Print.xmp files from Profiles\ and the three *_Dye-Bleach_Print*.xmp files from Recipes\.
     Everything else you have stays as it is; replace the guide.
  2. Optional: import every file in Presets\ and Recipes\ again (replace when asked) to update the version line.
  FROM 2.5.1: also follow the 2.6 steps below.

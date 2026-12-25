@@ -1,5 +1,5 @@
 """make_recipes.py OUT_DIR - writes the thirteen "Kodachrome Recipes (KC)" presets (Release 2.7 = make_recipes 1.34; 1.33 kept as make_recipes_v1.33.py, 1.32 kept as make_recipes_v1.32.py, 1.31 kept as make_recipes_v1.31.py, 1.30 as make_recipes_v1.30.py, 1.29 kept as make_recipes_v1.29.py, 1.28 as make_recipes_v1.28.py.
-1.34 (2026-12-24): three recipes on the new dye-bleach print profiles - KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and
+1.34 (2026-12-24): three recipes on the new dye-bleach print profiles (named after their slides) - KC 1960s-70s Dye-Bleach Print, KC 1970s Dye-Bleach Print K25 and
 K64: the profile + KC Grain 35mm, and for K25 / K64 the film's KC Film Sharpness with its Texture (as Ektachrome's E64 Dye-Bleach Print 35mm).
 No print preset: the profile is the print. The ten earlier recipes are unchanged.
 1.33 (2026-12-19): FS_TEXTURE K25 +35, K64 +7 (were +8 / -10). Kodak's E-55 MTF in data/kodachrome_e55.json was about 20 %
@@ -48,7 +48,7 @@ assert os.environ.get("KC_PROFILES"), "set KC_PROFILES to the folder with the th
 _PD = Path(os.environ["KC_PROFILES"])
 PROF = {"Std": _PD / "1939-1954_KC_Slide.xmp", "Dense": _PD / "1938-1951_KC_Sheet.xmp", "Mid": _PD / "1955-1973_KC_Slide.xmp",
         "K25": _PD / "1974-2010_KC_Slide_K25.xmp", "K64": _PD / "1974-2010_KC_Slide_K64.xmp",   # 1.24
-        "MidP": _PD / "1955-1973_KC_Dye_Bleach_Print.xmp", "K25P": _PD / "1974-2010_KC_Dye_Bleach_Print_K25.xmp", "K64P": _PD / "1974-2010_KC_Dye_Bleach_Print_K64.xmp"}   # 1.34
+        "MidP": _PD / "1955-1973_KC_Slide_Dye_Bleach_Print.xmp", "K25P": _PD / "1974-2010_KC_Slide_K25_Dye_Bleach_Print.xmp", "K64P": _PD / "1974-2010_KC_Slide_K64_Dye_Bleach_Print.xmp"}   # 1.34
 def look_xml(p):
     t = p.read_text(encoding="utf-8"); g = lambda k: re.search(rf'crs:{k}="([^"]*)"', t).group(1)
     name = re.search(r'<crs:Name>.*?x-default">([^<]*)<', t, re.S).group(1); grp = re.search(r'<crs:Group>.*?x-default">([^<]*)<', t, re.S).group(1)
@@ -99,9 +99,9 @@ R = [  # name, profile, slide layer, print layer, old lens?, description
  ("KC 1960s-70s Lab Print", "Mid", dict(SLIDE), PR("KC Type R Print"), False, "1955-1973 KC Slide + KC Type R Print: the lab print made straight from the slide."),
  ("KC 1970s Gallery Print K25", "K25", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K25 + KC Gallery Print: an exhibition print from a Kodachrome 25 slide."),
  ("KC 1970s Gallery Print K64", "K64", dict(SLIDE), PR("KC Gallery Print"), False, "1974-2010 KC Slide K64 + KC Gallery Print: an exhibition print from a Kodachrome 64 slide."),
- ("KC 1960s-70s Dye-Bleach Print", "MidP", dict(SLIDE), dict(PRINT), False, "1955-1973 KC Dye-Bleach Print: the slide printed directly on a silver-dye bleach material (sold from 1967). No print preset needed."),   # 1.34
- ("KC 1970s Dye-Bleach Print K25", "K25P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Dye-Bleach Print K25: a Kodachrome 25 slide printed directly on a silver-dye bleach material. No print preset needed."),
- ("KC 1970s Dye-Bleach Print K64", "K64P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Dye-Bleach Print K64: a Kodachrome 64 slide printed directly on a silver-dye bleach material. No print preset needed."),
+ ("KC 1960s-70s Dye-Bleach Print", "MidP", dict(SLIDE), dict(PRINT), False, "1955-1973 KC Slide Dye-Bleach Print: the slide printed directly on a silver-dye bleach material (sold from 1967). No print preset needed."),   # 1.34
+ ("KC 1970s Dye-Bleach Print K25", "K25P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Slide K25 Dye-Bleach Print: a Kodachrome 25 slide printed directly on a silver-dye bleach material. No print preset needed."),
+ ("KC 1970s Dye-Bleach Print K64", "K64P", dict(SLIDE), dict(PRINT), False, "1974-2010 KC Slide K64 Dye-Bleach Print: a Kodachrome 64 slide printed directly on a silver-dye bleach material. No print preset needed."),
 ]
 P = {}; LOOK = {}
 for name, prof, sl, pr, old, desc in R:

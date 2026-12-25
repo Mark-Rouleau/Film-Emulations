@@ -1,4 +1,6 @@
-"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.7 = guide 1.71).
+"""make_guide.py - writes Kodachrome_for_Lightroom_Guide.pdf into the current directory (Release 2.7 = guide 1.72).
+1.72 (2026-12-24): Release 2.7 - the dye-bleach prints are named after their slide ("1974-2010 KC Slide K25 Dye-Bleach Print"), so Lightroom, which lists
+profiles by name, shows each print next to its slide. Text otherwise unchanged. 1.71 kept as make_guide_v1.71.py.
 1.71 (2026-12-24): Release 2.7 - greens in the dye-bleach prints (src/dye_bleach_print.py 1.1): the paragraph under the Profiles table and "The
 dye-bleach prints"; the K25 / K64 prints no longer have fuller greens as the price of their slide. 1.70 kept as make_guide_v1.70.py.
 1.70 (2026-12-24): Release 2.7 - the three dye-bleach print profiles (src/dye_bleach_print.py): Profiles table and a paragraph under it, recipe
@@ -166,8 +168,8 @@ S.append(tbl([["Profile", "What it is", "Built from"],
   ["1955-1973 KC Slide", "Kodachrome (K-11 process), Kodachrome II and X as a scanned 35 mm slide.", "Three archives, equal weight: ~200 Creative Commons scans, Indiana University Cushman 1956-61, Library of Congress Margolies 1974-2008; tone from Kodak's K64 datasheet; foliage lightened to the archives' relative lightness; below the midtones colors keep their saturation as Kodak's film data does (Release 2.3)"],
   ["1974-2010 KC Slide K25", "Kodachrome 25 as a scanned 35 mm slide.", "Kodak's published data for the film (spectral sensitivity, curves, dyes); tone as 1955-1973 with Kodak's own deepest shadows; greens, skin, yellows and blues corrected toward the slide archives"],
   ["1974-2010 KC Slide K64", "Kodachrome 64 as a scanned 35 mm slide.", "As K25, with Kodak's Kodachrome 64 data"],
-  ["1974-2010 KC Dye-Bleach Print K25 / K64", "That Kodachrome 25 or 64 slide printed directly on a silver-dye bleach material - the glossy, contrasty print best known as Cibachrome, later Ilfochrome.", "Kodak's film data, printed on the maker's published curves, sensitivity and dyes for the material"],
-  ["1955-1973 KC Dye-Bleach Print", "The 1955-1973 slide printed the same way (the material was sold from 1967).", "The slide profile's colors, taken apart with Kodachrome 64's dyes as a stand-in, on the same material"]],
+  ["1974-2010 KC Slide K25 / K64 Dye-Bleach Print", "That Kodachrome 25 or 64 slide printed directly on a silver-dye bleach material - the glossy, contrasty print best known as Cibachrome, later Ilfochrome.", "Kodak's film data, printed on the maker's published curves, sensitivity and dyes for the material"],
+  ["1955-1973 KC Slide Dye-Bleach Print", "The 1955-1973 slide printed the same way (the material was sold from 1967).", "The slide profile's colors, taken apart with Kodachrome 64's dyes as a stand-in, on the same material"]],
   [1.75, 2.55, 2.7]))
 P("<b>1955-1973, K25 and K64 often look almost identical - on purpose.</b> That is what the data shows: slides from 1955-1973 and from "
   "1974-2010, and Kodak's own measurements of Kodachrome 25 and 64, differ only a little. The differences are in foliage, skin, yellows and deep "
@@ -201,8 +203,8 @@ S.append(tbl([["Your slide is from...", "Profile", "Presets", "One-click recipe"
   ["1974-2010, Kodachrome 25", "1974-2010 KC Slide K25", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness K25, Texture +35", "KC 1974-2010 K25 Slide"],
   ["1974-2010, Kodachrome 64", "1974-2010 KC Slide K64", "KC Classic Slide + KC Grain 35mm + KC Film Sharpness K64, Texture +7", "KC 1974-2010 K64 Slide"],
   ["1960s-70s lab print", "1955-1973 KC Slide", "KC Type R Print + KC Grain 35mm", "KC 1960s-70s Lab Print"],
-  ["1960s-70s dye-bleach print (sold from 1967)", "1955-1973 KC Dye-Bleach Print", "KC Grain 35mm", "KC 1960s-70s Dye-Bleach Print"],
-  ["1970s-2000s dye-bleach print (K25 or K64)", "1974-2010 KC Dye-Bleach Print K25 or K64", "KC Grain 35mm + KC Film Sharpness K25 / K64, Texture +35 / +7", "KC 1970s Dye-Bleach Print K25 / K64"],
+  ["1960s-70s dye-bleach print (sold from 1967)", "1955-1973 KC Slide Dye-Bleach Print", "KC Grain 35mm", "KC 1960s-70s Dye-Bleach Print"],
+  ["1970s-2000s dye-bleach print (K25 or K64)", "1974-2010 KC Slide K25 or K64 Dye-Bleach Print", "KC Grain 35mm + KC Film Sharpness K25 / K64, Texture +35 / +7", "KC 1970s Dye-Bleach Print K25 / K64"],
   ["1970s gallery print (K25 or K64)", "1974-2010 KC Slide K25 or K64", "KC Gallery Print + KC Grain 35mm", "KC 1970s Gallery Print K25 / K64"]],
   [1.75, 1.75, 2.0, 1.5]))
 P("Recipes overwrite the profile and every KC slider (slide, lens, glow, grain and print). Every recipe includes KC Grain 35mm and its "

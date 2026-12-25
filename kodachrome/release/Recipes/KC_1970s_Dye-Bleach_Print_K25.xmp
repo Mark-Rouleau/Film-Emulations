@@ -63,7 +63,7 @@
    </crs:Group>
    <crs:Description>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Recipe: 1974-2010 KC Dye-Bleach Print K25: a Kodachrome 25 slide printed directly on a silver-dye bleach material. No print preset needed. Includes KC Grain 35mm and KC Film Sharpness K25 (with Texture +35: Kodak's sharpness data for this film). Profile: 1974-2010 KC Dye-Bleach Print K25. Version 2.7.</rdf:li>
+     <rdf:li xml:lang="x-default">Recipe: 1974-2010 KC Slide K25 Dye-Bleach Print: a Kodachrome 25 slide printed directly on a silver-dye bleach material. No print preset needed. Includes KC Grain 35mm and KC Film Sharpness K25 (with Texture +35: Kodak's sharpness data for this film). Profile: 1974-2010 KC Slide K25 Dye-Bleach Print. Version 2.7.</rdf:li>
     </rdf:Alt>
    </crs:Description>
    <crs:ToneCurvePV2012>
@@ -190,7 +190,7 @@
    </crs:MaskGroupBasedCorrections>
    <crs:Look>
     <rdf:Description
-     crs:Name="1974-2010 KC Dye-Bleach Print K25"
+     crs:Name="1974-2010 KC Slide K25 Dye-Bleach Print"
      crs:Amount="1"
      crs:UUID="E9163CEACE169F9FAE2DC6AAA1BFC3DC"
      crs:SupportsAmount="true"
