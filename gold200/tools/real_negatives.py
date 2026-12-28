@@ -19,7 +19,7 @@ from scipy.optimize import least_squares
 from scipy.stats import spearmanr
 import colour
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
-import scan_model as SM
+import negative_model as SM
 MD = SM.MD; W = np.arange(380, 731., 5); LG = np.log10(2); OFF = [(i, j) for i in range(3) for j in range(3) if i != j]
 _X = np.linalg.inv(SM._BR) @ SM._PP
 _A = np.array([[0.8189330101, 0.3618667424, -0.1288597137], [0.0329845436, 0.9293118715, 0.0361456387], [0.0482003018, 0.2643662691, 0.6338517070]])

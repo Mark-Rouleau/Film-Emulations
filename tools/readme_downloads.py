@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""readme_downloads.py 1.3 (2026-12-27) - the top-level README's download links point at each film's current release.
+"""readme_downloads.py 1.4 (2026-12-28) - the top-level README's download links point at each film's current release.
 
-  python tools/readme_downloads.py [FILM ...]     (FILM: tmax100, kodachrome, gold200, tc, ektachrome, kodalith, gold200_scan; default all seven)
+  python tools/readme_downloads.py [FILM ...]     (FILM: tmax100, kodachrome, gold200, tc, ektachrome, kodalith; default all six)
   python tools/readme_downloads.py --selftest
 
 Mark (2026-12-16): one-click downloads from the README's film table ("option 1"), in place of an all-films bundle. Each
@@ -19,6 +19,7 @@ nothing else changed. 1.0 kept as tools/old/readme_downloads_1_0.py.
 tools/old/readme_downloads_1_1.py.
 1.3 (2026-12-27): Gold 200 Scan added (gold200_scan/build.py VERSION, tag gold200-scan-v<version>); nothing else changed. 1.2 kept as
 tools/old/readme_downloads_1_2.py.
+1.4 (2026-12-28): Gold 200 Scan removed, it ships with Gold 200 from 2.0; nothing else changed. 1.3 kept as tools/old/readme_downloads_1_3.py.
 """
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
@@ -31,7 +32,6 @@ FILMS = {
     "tc":         ("tc/build.py",                  "VERSION", "tc",         "TC_for_Lightroom"),
     "ektachrome": ("ektachrome/build.py",          "VERSION", "ektachrome", "Ektachrome_for_Lightroom"),
     "kodalith":   ("kodalith/build.py",            "VERSION", "kodalith",   "Kodalith_for_Lightroom"),
-    "gold200_scan": ("gold200_scan/build.py",      "VERSION", "gold200-scan", "Gold200_Scan_for_Lightroom"),
 }
 LINK = re.compile(re.escape(BASE) + r"[^)\s]*")
 

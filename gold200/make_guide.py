@@ -1,4 +1,4 @@
-"""make_guide.py 1.7 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
+"""make_guide.py 2.0 - writes release/Gold200_for_Lightroom_Guide.pdf (Gold 200 guide).
 
 Layout as the Kodachrome guide (kodachrome/src/make_guide.py 1.44+): title, contents, Part 1 "Using it" (quick start,
 the pieces, profiles, which profile, grain, LUTs, installing, tips and limits, FAQ), Part 2 "Background" (Gold 200 in
@@ -6,7 +6,9 @@ brief, how the profiles were made, choices, tried and not added, sources). Numbe
 measurements (README.md, CHANGELOG.md, check.py); build.py VERSION names the version. reportlab's invariant mode makes
 the PDF byte-for-byte reproducible (no creation date), so check.py can rebuild and compare it.
 Usage: python3 make_guide.py [OUT.pdf]          (default release/Gold200_for_Lightroom_Guide.pdf)
-Revisions: 1.7 2026-12-25 (Gold 200 1.5: finer grain - table, strength, file size, choices, upgrading; 1.6 kept as old/make_guide_1.6.py).
+Revisions: 2.0 2026-12-28 (Gold 200 2.0: two profiles, Gold 200 Print and Gold 200 Scan; color patches drawn from the models; how they were
+           made, tips, questions, choices and upgrading rewritten; 1.7 kept as old/make_guide_1.7.py).
+           1.7 2026-12-25 (Gold 200 1.5: finer grain - table, strength, file size, choices, upgrading; 1.6 kept as old/make_guide_1.6.py).
            1.6 2026-12-23 (Gold 200 1.4: corrected reds; one profile - the warm and bright versions and their texts removed; printing
            and upgrading from 1.3; 1.5 kept as old/make_guide_1.5.py).
            1.5 2026-12-13 (Gold 200 1.3: a "Recipes" section with the three one-click recipes; quick start step 4 names them;
@@ -31,17 +33,18 @@ from reportlab.platypus.tableofcontents import TableOfContents
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.lib.units import inch
+from reportlab.graphics.shapes import Drawing, Rect, String
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build as B                                          # VERSION, INSPIRED, TM_NOTICE, profile names
 
-GUIDE_VERSION = "1.7"
+GUIDE_VERSION = "2.0"
 OUT_NAME = "Gold200_for_Lightroom_Guide.pdf"
 TM = (B.TM_NOTICE.replace("Kodak, Gold, Endura, Ektacolor and Edge", "Kodak, Gold, Endura, Ektacolor, Edge and VISION3") +
       " Adobe, Lightroom and Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.")
-LICENSE_LINE = ("Copyright 2026 Mark Rouleau. Profiles, presets, LUTs and this guide: CC BY-NC 4.0 (no resale). Build code: MIT. "
-                "Reds fitted with paint-chip measurements from github.com/OwlMightyCh/film-scan-calibration (CC BY 4.0). "
-                "See LICENSING.md.")
+LICENSE_LINE = ("Copyright 2026 Mark Rouleau. Profiles, presets, recipes, LUTs and this guide: CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). You may use, "
+                "share and adapt them with credit, under the same license. Versions up to 1.5 stay under CC BY-NC 4.0. Build code: MIT. See LICENSING.md.")
 
 ss = getSampleStyleSheet()
 GOLD = colors.HexColor("#8a5a00")
@@ -78,6 +81,20 @@ def BL(t): S.append(Paragraph(typo(t), BUL, bulletText="•"))
 def NL(n, t): S.append(Paragraph(typo(t), NUM, bulletText=f"{n}."))
 
 
+PATCHES = [("Skin", (205, 155, 130)), ("Red", (175, 55, 50)), ("Yellow", (225, 190, 55)), ("Foliage", (90, 120, 60)), ("Cyan", (60, 150, 165)), ("Sky", (110, 155, 210)), ("Gray", (119, 119, 119)), ("Dark gray", (50, 50, 50))]
+def patches():
+    """Typical colors as Lightroom's default shows them and through the shipped models."""
+    to = B.TO_PROPHOTO["sRGB"]; x = np.array([p[1] for p in PATCHES]) / 255; D_, E_ = B.MD.srgb_decode, B.MD.srgb_encode; enc = E_(D_(x) @ to.T)
+    back = lambda y: np.clip(E_(np.clip(D_(y) @ np.linalg.inv(to).T, 0, 1)), 0, 1)
+    rows = [("Adobe Standard", x)] + [(v[0], back(B.make_model(k)(enc))) for k, v in B.PROFILES.items()]
+    d = Drawing(504, 112); x0, w = 100, 49
+    for i, (n, v) in enumerate(rows):
+        y = 78 - i * 32; d.add(String(x0 - 6, y + 11, n, fontName="Helvetica", fontSize=8.5, textAnchor="end"))
+        for j, c in enumerate(v): d.add(Rect(x0 + j * w, y, w - 2, 30, fillColor=colors.Color(*map(float, c)), strokeColor=None))
+    for j, (n, _) in enumerate(PATCHES): d.add(String(x0 + j * w + w / 2 - 1, 3, n, fontName="Helvetica", fontSize=7.5, textAnchor="middle"))
+    return d
+
+
 class Doc(SimpleDocTemplate):
     def afterFlowable(self, f):
         if isinstance(f, Paragraph) and f.style.name == "h1":
@@ -100,32 +117,32 @@ def story():
     P("PART 1 &nbsp;·&nbsp; USING IT", PART)
     P("Quick start", H1)
     NL(1, "Correct the <b>exposure</b> first, with Lightroom's Exposure slider only, so the midtones look right; leave Contrast, Highlights, Shadows, Whites and Blacks at zero - "
-          "the profile supplies the film and print's tone.")
+          "the profile supplies the tone.")
     NL(2, "Then set the <b>white balance</b> so that grays are neutral. The profiles expect a normally exposed, neutrally balanced photo.")
-    NL(3, "Pick <b>Gold 200 Lab Print</b> in the Profile Browser (group <b>Gold 200</b>). "
+    NL(3, "Pick <b>Gold 200 Print</b> or <b>Gold 200 Scan</b> in the Profile Browser (group <b>Gold 200</b>). "
           "Lightroom sets the base rendering underneath it, so there is no need to choose Adobe Standard first.")
     NL(4, "Optionally add <b>one grain preset</b> for your negative size: <b>G200 Grain 35mm</b> or <b>G200 Grain 120</b>, and "
           "<b>G200 Fill Flash</b> where a near subject needs it, <b>G200 Film Sharpness</b> for the film's crispness (for 120 "
           "on a camera with an anti-aliasing filter: <b>G200 Film Sharpness 120 AA</b>) and <b>G200 Edge Burn</b> for a printer's burned edges. "
-          "Or apply the profile, grain and sharpness in one click with a recipe (group <b>Gold 200 Recipes</b>).")
+          "Or apply Gold 200 Print, grain and sharpness in one click with a recipe (group <b>Gold 200 Recipes</b>).")
     NL(5, "Only then make any creative changes; every slider still works with the profile, but the tone sliders reshape the film's curve.")
-    P("<b>How the pieces fit together.</b> The <b>profile</b> is the film and the print: it alone sets Gold 200's color and tone, "
+    P("<b>How the pieces fit together.</b> The <b>profile</b> is the film, printed or scanned: it alone sets Gold 200's color and tone, "
       "and the photo looks right with the profile and nothing else. The <b>grain presets</b> are optional; they set only the grain "
       "sliders and two grain masks. <b>G200 Film Sharpness</b> is optional too; it sets only Texture and Sharpening. <b>G200 Reset</b> undoes every preset's settings (not masks). The <b>LUTs</b> carry the profile to other apps.")
 
-    P("The profile (Profile Browser &gt; Gold 200)", H1)
-    P("<b>Gold 200 Lab Print</b> is Gold 200 color negative printed by a lab on Kodak EDGE paper - the everyday paper of most photo labs - to "
-      "Kodak's aims. It is built from Kodak's data sheets for the film (E-7022) and the paper (E-7020). Natural color, slightly cyan-leaning blue "
-      "skies, soft highlights, deep but not crushed shadows, neutral grays. It is a wide-color profile: colors the print can show beyond sRGB "
-      "are kept. It is a Look profile, so it works with any camera Lightroom supports.")
-    P("<b>Since 1.4: calmer reds.</b> Earlier versions learned reds from idealized, computer-made spectra and gave real reds a quarter to "
-      "half a stop too much light on the film's red-sensitive layer. Dark reds came out too strong and slightly orange. The step now uses 649 measured paint "
-      "chips. On paint and pigment samples not used in the fit, the error in reds drops by 30-40 %. On test photos up to 12 % of the "
-      "picture changes visibly, only in reds. Grays, contrast, skies and greens are as before.")
-    P("<b>Want it warmer or lighter?</b> Use the <b>Temp</b> slider for a lab's warm balance and the <b>Exposure</b> slider for a lighter print. "
-      "The warm and bright versions of 1.3 are gone. The sliders come close, but they are not identical: 1.3's bright profiles hold the brightest "
-      "highlights better than the slider does.")
-    P("<b>Making real prints.</b> The profile has full black, so it works for the screen and for paper: your paper adds its own, lighter black. "
+    P("The profiles (Profile Browser &gt; Gold 200)", H1)
+    S.append(tbl([["Profile", "What it is", "Good for"],
+        ["Gold 200 Print", "The negative printed on Kodak EDGE paper, the everyday paper of most photo labs. More contrast, full color, soft highlights.", "The look of a lab print; photos you want finished in one step"],
+        ["Gold 200 Scan", "The same negative scanned and inverted, without paper. Moderate contrast, strong reds, golden yellows, soft cyans and skies.", "The look of film photos shared online; further editing"]], [1.3, 3.6, 2.1]))
+    P("Both start from the same film model, which was fitted to measurements of real Gold 200 negatives. Both are Look profiles, so they work with any camera "
+      "Lightroom supports. The patches show typical colors:", ParagraphStyle("cap", parent=BODY, spaceBefore=8, keepWithNext=1))
+    S.append(patches())
+    P("<b>New in 2.0.</b> Gold 200 Print replaces Gold 200 Lab Print. It has the same contrast and gray scale, but its film color now comes from real negatives instead of "
+      "data sheets alone. Bright colors are a little stronger, and the darkest greens are much quieter. "
+      "Gold 200 Scan, until now a separate download, is included. In both, sunlit leaves stay green instead of turning gold.")
+    P("<b>Want it warmer, lighter or weaker?</b> Use <b>Temp</b>, <b>Exposure</b> and the profile's <b>Amount</b> slider. For the brighter look of many lab scans, set Gold 200 Scan "
+      "and raise Exposure to about <b>+0.5</b>.")
+    P("<b>Making real prints.</b> The profiles have full black, so they work for the screen and for paper: your paper adds its own, lighter black. "
       "Soft proof and print as usual.", NOTE)
 
     P("Grain presets", H1)
@@ -134,8 +151,8 @@ def story():
         ["G200 Grain 120", "Amount 27, Size 25, Roughness 50", "Medium format (6x6) - finer, as the bigger negative is enlarged less"],
         ["G200 Reset", "Amount 0", "Removes the global grain and every other preset's settings (see below for the masks)"]],
         [1.7, 2.2, 3.1]))
-    for t in ["<b>New in 1.5: finer grain.</b> Versions up to 1.4 used Lightroom's grain Size 70, which could look blotchy on smooth areas such "
-              "as skin. The presets now use Size 25, close to what a model of film grain in an enlarged print gives.",
+    for t in ["<b>For both profiles.</b> The grain was set for the print; on the scan it follows the tones almost as closely.",
+              "<b>Fine grain.</b> The presets use Lightroom's grain Size 25, close to what a model of film grain in an enlarged print gives.",
               "<b>Strength from Kodak's data.</b> Kodak rates Gold 200's grain with its Print Grain Index. For a 4x6 in. print seen from 14 in., "
               "that is about 1.7 times (35 mm) and 1.3 times (120) the grain you would just notice. The \"just noticeable\" level was measured "
               "in a blind test on Lightroom's own grain (one viewer). Bigger prints of real film show more grain: raise the Amount for that look.",
@@ -178,7 +195,7 @@ def story():
         BL(t)
 
     P("Recipes", H1)                                                                       # 1.5 (1.3)
-    P("A recipe applies <b>Gold 200 Lab Print</b>, the grain preset for your negative and the film sharpness preset for your camera "
+    P("A recipe applies <b>Gold 200 Print</b>, the grain preset for your negative and the film sharpness preset for your camera "
       "in one click (group <b>Gold 200 Recipes</b>):")
     for t in ["<b>G200 35mm</b>: G200 Grain 35mm + G200 Film Sharpness - a 35 mm negative, any camera.",
               "<b>G200 120 No-AA</b>: G200 Grain 120 + G200 Film Sharpness - a 120 negative, a camera without an anti-aliasing filter.",
@@ -199,14 +216,14 @@ def story():
         BL(t)
 
     P("Using the LUTs in other apps", H1)
-    P("The folder <b>LUTs (cube)</b> holds the profile as .cube files: <b>sRGB</b> (top of the folder - also right for Rec.709 "
-      "video), <b>Display P3</b> and <b>ProPhoto</b> (subfolders), named Gold200_EDGE. A LUT carries the profile only, not the grain.")
+    P("The folder <b>LUTs (cube)</b> holds both profiles as .cube files: <b>sRGB</b> (top of the folder - also right for Rec.709 "
+      "video), <b>Display P3</b> and <b>ProPhoto</b> (subfolders), named Gold200_Print and Gold200_Scan. A LUT carries the profile only, not the grain.")
     P("<b>Results depend on the app.</b> A LUT changes whatever picture the app hands it, and every raw editor renders a raw file its own way. "
       "The LUTs were built on Lightroom's rendering, so in another app they can look different. For the look as designed, use the Lightroom "
       "profiles; elsewhere, treat the LUTs as a starting point and judge by eye.", NOTE)
     for t in ["<b>A neutral, finished rendering.</b> Apply the LUT to an image that looks like Lightroom's standard rendering of a raw file "
               "(normal contrast and saturation, white balance neutral) - not to log or flat video, not on top of a punchy camera style.",
-              "<b>Lens correction first,</b> where the app does not correct vignetting automatically: the print's contrast deepens dark corners.",
+              "<b>Lens correction first,</b> where the app does not correct vignetting automatically: the contrast deepens dark corners.",
               "<b>The version that matches the document.</b> A .cube cannot say which color space it is in. Use the sRGB set in sRGB documents and "
               "Rec.709 video, the Display P3 set in Display P3 documents and the ProPhoto set (gamma 1.8) in ProPhoto RGB documents. The print's wide colors are "
               "in the Display P3 and ProPhoto versions.",
@@ -215,26 +232,26 @@ def story():
         BL(t)
 
     P("Installing and upgrading", H1)
-    NL(1, "Quit Lightroom. If you installed an earlier version, delete the old Gold 200 files first (Gold200_*.xmp and G200_*.xmp, "
-          "also inside subfolders) - Lightroom can keep old versions when new ones are added.")
-    NL(2, "Copy the files from <b>Profiles</b> and <b>Presets</b> into Camera Raw's Settings folder - Windows: "
+    NL(1, "Quit Lightroom. If you installed an earlier version, delete the old Gold 200 files first (Gold200_Scan.xmp and G200_*.xmp, "
+          "also inside subfolders) - Lightroom can keep old versions when new ones are added. <b>Keep Gold200_EDGE.xmp</b> if you edited photos with Gold 200 Lab Print.")
+    NL(2, "Copy the files from <b>Profiles</b>, <b>Presets</b> and <b>Recipes</b> into Camera Raw's Settings folder - Windows: "
           "%APPDATA%\\Adobe\\CameraRaw\\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings - and restart Lightroom. "
           "(Or use File &gt; Import Develop Profiles and Presets with the zip.)")
-    NL(3, "The profile appears in the Profile Browser under <b>Gold 200</b>, the grain presets in the Presets panel under <b>Gold 200</b>.")
-    P("<b>From version 1.4:</b> only the grain changed. Photos you have already edited keep their old grain. To give one the new grain, delete "
-      "its two \"Grain ...\" masks in the Masking panel, then apply the grain preset or recipe again.")
-    P("<b>From version 1.3:</b> the profile keeps its internal ID, so photos edited with Gold 200 Lab Print take on the new reds. To keep an old edit "
-      "exactly, export it first or stay on 1.3. <b>Keep the files Gold200_EDGE_Warm.xmp, Gold200_EDGE_Bright.xmp and "
-      "Gold200_EDGE_Warm_Bright.xmp</b> if you edited photos with them (in step 1, delete the others only). Version 1.3 stays available on the project's releases page.")
-    P("From version 1.2: G200 Grain Off is now <b>G200 Reset</b> (it also resets Texture, Sharpening and the vignette; same internal ID), "
-      "and the fill-flash mask is named \"Fill flash\". New: G200 Edge Burn and G200 Film Sharpness 120 AA.")
-    P("From version 0.13.0: \"Gold 200 + EDGE\" is now called Gold 200 Lab Print (photos that used it keep it); the Endura print and its "
-      "grain presets are gone, so photos that used \"Gold 200 + Endura\" need another profile; there is one grain preset per film format instead "
-      "of one per file size (the old 24 MP presets, renamed).")
+    NL(3, "The profiles appear in the Profile Browser under <b>Gold 200</b>, the grain presets in the Presets panel under <b>Gold 200</b>.")
+    P("<b>From Gold 200 1.5 or earlier:</b> Gold 200 Print is a new profile with its own ID, so photos edited with Gold 200 Lab Print do not change. Keep Gold200_EDGE.xmp "
+      "installed for them (and the warm and bright files of 1.3, if you used them). To move a photo to the new print, pick Gold 200 Print. Presets and recipes keep their names; the grain is the same as in 1.5. "
+      "A photo from 1.4 or earlier keeps its older, coarser grain until you delete its two \"Grain ...\" masks and apply the grain preset again.")
+    P("<b>From Gold 200 Scan 1.0:</b> the scan keeps its ID, so photos edited with it take on the corrected greens. Only yellow-greens and greens change. "
+      "To keep an old edit exactly, export it first. Older versions stay available on the project's releases page.")
 
     kl0 = len(S)
     P("Tips and known limits", H1)
-    for t in ["<b>Skies lean teal.</b> That is the film: its red-sensitive layer sees little of a blue sky's light. It is Kodak's data, not an error.",
+    for t in ["<b>Leaves vary by camera.</b> Lightroom's standard rendering turns foliage toward yellow, by a different amount for each camera. The profiles take out the average "
+              "of 46 cameras. If leaves look too yellow or too green with yours, adjust the Yellow and Green Hue sliders in the Color Mixer.",
+              "<b>Dark greens in the print.</b> Very dark foliage loses about half its color in Gold 200 Print, as paper does near its black. Gold 200 Scan keeps it.",
+              "<b>Skies.</b> The print turns blue skies toward cyan; the scan keeps their hue and softens them. The strongly cyan skies of many online scans depend on "
+              "overexposure and on how a lab balanced the frame, and are not part of these profiles.",
+              "<b>Every lab's scans differ.</b> Gold 200 Scan is one plain inversion, not a copy of a particular scanner. Its colors stay inside sRGB, as in a lab's files.",
               "<b>Very bright saturated colors</b> (neon signs, monitor-primary greens and blues) can render lighter or shift, as the film's layers "
               "see them; colors more saturated than any real surface are treated as the most saturated real color of the same hue.",
               "<b>Some unusual colors</b> with sharp spectral bands can differ from the real film by a noticeable amount: a camera's three color values "
@@ -247,15 +264,14 @@ def story():
 
     P("Questions", H1)
     for q, a in [("Why don't the greens look neon, like some Gold 200 looks?",
-                  "Kodak's data don't support it. Measured against Lightroom's default rendering, greens of natural surfaces keep their "
-                  "saturation and hue in the print; sunlit foliage looks vivid because it is vivid in the scene. Neon greens in many photos online "
+                  "Kodak's data don't support it. Measured against Lightroom's default rendering, most greens of natural surfaces keep their "
+                  "saturation and hue; sunlit foliage looks vivid because it is vivid in the scene. Neon greens in many photos online "
                   "come from scanning and editing."),
-                 ("Why does it look calmer than the Gold 200 scans I see online?",
-                  "These are prints. Most Gold 200 photos online are lab scans, often of overexposed negatives, and a lab scanner applies its own "
-                  "color and tone settings - usually lighter, softer and warmer than a print. Kodak publishes no data for those settings, so there is no scan profile here."),
-                 ("Is the red correction measured on real Gold 200?",
-                  "The correction itself comes from paint chips and Kodak's film data. As a check, it was compared with photographs of real Gold 200 negatives of "
-                  "color charts: the error in reds went down on all three sets."),
+                 ("Print or scan?",
+                  "Try both. The print is more contrasty and colorful and has the paper's own color shifts. The scan is softer and easier to edit further."),
+                 ("Is this measured on real Gold 200?",
+                  "Partly. How the film's layers act on each other was fitted to measured negatives of color charts, and paint chips set the reds. Contrast, paper and dyes come from "
+                  "Kodak's data sheets. The print was not checked against a real Gold print."),
                  ("Is there an overexposed or underexposed version?",
                   "Tested and left out. A lab corrects the printing for exposure, and Gold's latitude does the rest: a negative 3 stops overexposed "
                   "printed normally differs by about 1 Oklab unit (x100), barely visible side by side and mostly in bright skies; 2 stops under "
@@ -276,24 +292,21 @@ def story():
       "lists the papers it is made to print on, Kodak's EKTACOLOR EDGE among them - the paper this emulation prints on.")
 
     P("How the profiles were made", H1)
-    P("Every step uses Kodak's published data. The profile receives Lightroom's standard rendering of the photo and returns the print.", BODY)
+    P("Each profile receives Lightroom's standard rendering of the photo and returns the print or the scan. Steps 1 to 4 are the same for both.", BODY)
     for n, t in enumerate([
-            "<b>Back to the scene.</b> Lightroom's rendering is taken back to scene light through Lightroom's own measured tone curve "
-            "(Adobe Standard), the way the DNG specification applies a tone curve to color.",
-            "<b>The film's exposure.</b> Each of the film's three layers is exposed according to Kodak's spectral-sensitivity curves. A camera "
-            "gives three numbers, not a spectrum, so each color's film exposure is predicted from real reflectance spectra of similar color "
-            "(skies, leaves, skin, measured red and orange paint chips and other surfaces). Checked on spectra not used in the fit: median print error 0.5-1.4 "
-            "Oklab units (x100) over all colors, below what is visible side by side; reds 1.6-1.7; narrow-band greens and cyans are worse.",
-            "<b>The negative.</b> Densities from Kodak's characteristic curves for Gold 200 (Status M). 18 % gray sits at Kodak's reference "
-            "exposure, which gives a gray-card density inside Kodak's normal range; the curves give an ISO speed of 195 (box speed 200), a check "
-            "on the digitizing.",
-            "<b>The printer.</b> The paper's exposure in each color falls with the negative's density; the printer's color and density settings "
-            "are solved so 18 % gray prints neutral at middle gray, as a lab sets up its printer.",
-            "<b>The print.</b> Print densities from EDGE paper's characteristic curves (Status A, converted to dye amounts the way a "
-            "densitometer reads them, per ANSI/ISO 5-3), colors from EDGE's dye spectra under D50 light.",
-            "<b>Display.</b> The paper's black becomes display black and the print of Lightroom's white becomes display white. Grays are kept "
-            "neutral."], 1):
+            "<b>Back to the scene.</b> Lightroom's rendering is taken back to scene light through Lightroom's own measured tone curve (Adobe Standard).",
+            "<b>Greens straightened.</b> Adobe Standard turns leaves toward yellow. The average turn over 46 cameras, up to 5.5 degrees of hue, is taken out. Film adds its own shift toward yellow, "
+            "and with both, sunlit leaves turned gold.",
+            "<b>The film's exposure.</b> Each of the film's three layers is exposed according to Kodak's spectral-sensitivity curves. A camera gives three numbers, not a spectrum, so this is predicted from "
+            "real reflectance spectra of similar color and from Adobe Standard's color for the 46 cameras. Reds were also fitted to 649 measured paint chips.",
+            "<b>The film's color.</b> While film develops, each layer affects the others. Kodak doesn't publish by how much, so six numbers were fitted to measurements of real Gold 200 negatives of color charts. "
+            "Nothing pulls the result toward accurate color.",
+            "<b>The print.</b> The negative is printed with 18 % gray neutral at middle gray, as a lab sets up its printer, on EDGE paper: Kodak's curves (Status A, converted to dye amounts per ANSI/ISO 5-3) "
+            "and dye spectra under D50 light. The paper's dark gray black is stretched to display black by brightness alone. Lab Print stretched each color channel by itself, which made dark colors too strong.",
+            "<b>The scan.</b> The negative is inverted through its own grays with one constant contrast, with black at the clear film base, and shown in the sRGB primaries."], 1):
         NL(n, t)
+    P("<b>Checked against real negatives.</b> On three sets of charts from two rolls, the median difference between the film model and the real negatives, read as a scan, is 1.6, 1.7 and 2.4, where 2 is about a visible step. "
+      "Without the six numbers it is 2.5 to 2.8. Fitted with each set left out in turn, the results are nearly the same (1.6, 1.8, 2.4).")
     P("Kodak's curves were read straight from the vector paths of the PDF data sheets, not traced by hand. Every shipped file is rebuilt and "
       "checked automatically: neutral grays, smooth color gradients (no steps or jumps through any hue), and LUTs matching the profiles.")
 
@@ -301,6 +314,10 @@ def story():
     S.append(tbl([["Choice", "What was chosen", "Why"],
         ["Paper", "Kodak EKTACOLOR EDGE", "The everyday lab paper; one of the papers Kodak lists for Gold 200. Its softer, longer tone scale also "
                                          "explains part of Gold's lighter look in prints."],
+        ["Print black", "Stretched by brightness", "A display's black is deeper. This keeps dark colors in proportion."],
+        ["Scan black", "Set at the clear film base", "Gives full black. A test with the film base left gray looked artificial."],
+        ["Scan colors", "sRGB primaries", "Lab scan files are normally sRGB."],
+        ["Middle gray", "As in Lightroom", "So Exposure works as with other profiles."],
         ["Gray balance", "Neutral", "Kodak designs film and paper to print a neutral scale; the digitized curves leave a slight crossover."],
         ["Viewing light", "D50 (5000 K)", "ProPhoto's white; within Kodak's viewing range for EDGE."],
         ["Grain size", "Size 25", "Modeled on film grain in an enlarged print, not checked against a real Gold print. Size 70 (to 1.4) looked blotchy on skin."],
@@ -315,23 +332,21 @@ def story():
     P("Tried and not added", H1)
     for t in ["<b>Endura Premier paper</b> (0.1.0-0.12.0): Kodak's premium paper, with a harder, denser print. Dropped in 0.13.0 in favor of "
               "the everyday lab paper, which suits a consumer film.",
-              "<b>Interlayer effects</b> (0.9.0-0.10.0): color negative film develops each layer more strongly when only its own color is exposed. "
-              "Added at a patent's minimum strength, it made the print more saturated than every reference, because this model's negative "
-              "already has ideal dyes. Off; it can be set from measurements if a chart shot on Gold 200 becomes available.",
+              "<b>Layer effects from a patent</b> (0.9.0-0.10.0): too saturated, and dropped. The real negatives now supply the numbers.",
               "<b>A spectral negative</b> (0.12.0): stand-in dye spectra from Kodak's VISION3 250D. Against Gold 200 scans the earlier color fit "
               "better (0.12.0 rendered light skin about 17 degrees rosier and blue skies about 12 degrees more cyan), so 0.13.0 returned to it.",
-              "<b>A one-stop lighter print</b>: highlights crowded against the paper's white and looked clipped. A 2/3-stop version shipped until 1.3; the Exposure slider comes close.",
-              "<b>Overexposure and underexposure printed normally</b>: too subtle to be worth a profile (see Questions).",
               "<b>A re-measured Lightroom tone curve</b>: a synthetic raw file showed that Lightroom rolls highlights off further than the "
               "curve these profiles use. Built on it, the profiles looked almost the same, but a white sky turned cyan, so the original curve stays.",
-              "<b>Grain per file size</b>: dropped for simplicity; use the Amount slider instead (see Grain presets)."]:
+              ]:
         BL(t)
 
     P("Sources", H1)
+    P("Film measurements: Paulo Cunha Martins - Alchemy Color, Athanor 2027, github.com/alchemy-color/athanor, CC BY-SA 4.0 (changes: six numbers fitted to them). Paint chips: Munsell reflectances from "
+      "github.com/OwlMightyCh/film-scan-calibration, CC BY 4.0 (changes: reds fitted to them). Camera sensitivities: Academy Software Foundation, rawtoaces-data.", SMALL)
     P("Kodak publications E-7022 (Kodak Gold 200 / Professional Gold 200 film), E-7020 (EKTACOLOR EDGE paper), E-4070 (Endura Premier paper, "
       "earlier versions), E-58 (print grain index), 0087/00 (KODAK FARBWELT Film, Germany, 2000: Gold 200's MTF); ANSI/ISO 5-3-1995 (Status A densitometry); Kodak patents US 4,830,954 (interlayer effects) and US 5,629,769 (grain steps); "
       "Zwick, SMPTE Journal 86(6), 1977 (visible grain differences); the Academy RAW-to-ACES reflectance set via the open-source colour-science "
-      "package (testing only); Munsell chip reflectances from github.com/OwlMightyCh/film-scan-calibration (CC BY 4.0); Adobe's DNG specification. Full revision history: CHANGELOG.md.", SMALL)
+      "package (testing only); Adobe's DNG specification. Full revision history: CHANGELOG.md.", SMALL)
     P(TM, SMALL)
     P(LICENSE_LINE, SMALL)
     return S

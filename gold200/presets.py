@@ -125,6 +125,8 @@ Revision history
                      were Size 25), so file size matters again: 12 MP files show the preset about 37 % stronger, 42 MP
                      about 16 % weaker. One preset per format stays (Mark's rule); the description gives the preset Amount
                      to use instead (75 / 120). Masks, UUIDs and mask IDs unchanged. Kept as old/presets_1.11.py.
+  1.13 2026-12-28  (Gold 200 2.0) grain descriptions name Gold 200 Print and Gold 200 Scan. Settings, masks and IDs unchanged: the new
+                   print has Lab Print's gray scale. Kept as old/presets_1.12.py.
 """
 import hashlib, math, os, sys
 import numpy as np
@@ -256,7 +258,7 @@ def presets():
                 mid = THRESHOLD * f * k
                 base, local = design(mid, paper)
                 assert round(mid) <= 100, (fmt, tier, mid)
-                use = "" if paper == "endura" else " For Gold 200 Lab Print."
+                use = "" if paper == "endura" else " Made for Gold 200 Print; also works with Gold 200 Scan."
                 desc = (f"Gold 200 grain, {label} negative (Amount {mid:.0f} at middle gray, Size {SIZE}), set for files of about 24 MP.{use} Lightroom shows it "
                         "stronger on small files and weaker on large ones: set this preset's Amount slider to about 75 for 12 MP or 120 for 42 MP. Strength from "
                         f"Kodak's Print Grain Index for Gold 200 (E-7022) for a 4x6 in. "

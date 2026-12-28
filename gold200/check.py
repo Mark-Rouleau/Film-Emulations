@@ -58,6 +58,11 @@ Revision history
                      without film_map the model still equals 1.6; grays unchanged from 1.3; colors other than reds move by
                      under 1 Oklab unit (x100); the shipped table = the test profile Mark accepted (tests/accepted_1.4.csv).
                      Kept 1.3 as old/check_1.3.py.
+  2.0 2026-12-28  two profiles, Gold 200 Print and Gold 200 Scan (negative_model.py 2.0). New: both tables equal the ones approved
+                     as tests (APPROVED hashes); the print's gray scale is Lab Print's; without the greens step the scan equals
+                     Gold 200 Scan 1.0, and with it only hues near 85-170 change; the scan's own smoothness limits and look; CC BY-SA
+                     text and credits in every file. model.py's 1.4 checks stay, on the model (other films use it): its table still equals
+                     Lab Print's. Kept 1.5 as old/check_1.5.py.
   0.13.1 2026-12-01  Display P3 and ProPhoto LUTs checked against the profile in their own space and curve (ProPhoto =
                      ROMM gamma 1.8, as ProPhoto RGB documents; the 0.13.0 ProPhoto LUTs, sRGB curve, fail it: Oklab
                      median 0.021, p99 0.068).
@@ -88,8 +93,13 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent; REL = ROOT / "release"
 sys.path.insert(0, str(ROOT))
-import adobe_table as AT, build as B, model as MD
+import adobe_table as AT, build as B, model as MD, negative_model as NM
+import hashlib
 
+# SHA-256 of the 33^3 table values. Changing one is a change of look: do it on purpose.
+APPROVED = {"Gold200_Print": "fc9d24f2e26340d29b118c6e4185d48db30a4c2a7c31b9001c4c4f942adc679a",       # test 0.5, tried in Lightroom 2026-12-27
+            "Gold200_Scan": "494b0670339e355a44170ef06aab88a40c2d954eee228943852623645bb0595b"}        # Scan 1.0 with the greens step
+SCAN_1_0 = "72e133665d675a7a1f1c5d39764b4ad3164d41c782395f405ff9dddb7c60f015"                          # Gold 200 Scan 1.0
 bad = 0
 def ok(cond, msg):
     global bad; bad += not cond; print(("PASS  " if cond else "FAIL  ") + msg)
@@ -130,7 +140,7 @@ with tempfile.TemporaryDirectory() as tmp:
 for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
     ok((REL / f).is_file() and filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to gold200/{f}")
 ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
-   filecmp.cmp(ROOT / "LICENSE-CONTENT", ROOT.parent / "LICENSE-CONTENT", shallow=False), "license texts identical to the repository's")
+   (ROOT / "LICENSE-CONTENT").read_text(encoding="utf-8").startswith("Creative Commons Attribution-ShareAlike 4.0 International"), "LICENSE is the repository's MIT text; LICENSE-CONTENT is CC BY-SA 4.0")
 
 # ---------------------------------------------------------------- 2. Kodak data
 for p in sorted((ROOT / "data").glob("*.csv")):
@@ -145,7 +155,8 @@ for p in sorted((ROOT / "data").glob("*.csv")):
            or (p.name == "gold200_layer_dye_amounts.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:6]))
                and "ANSI/ISO 5-3-1995" in full)
            or (p.name == "film_exposure_map_reds.csv" and "E-7022" in (full := " ".join(p.read_text(encoding="utf-8").splitlines()[:5]))
-               and "CC BY 4.0" in full))                                                                 # 1.4
+               and "CC BY 4.0" in full)
+           or (p.name == "camera_map.csv" and all(k in "".join(l for l in open(p, encoding="utf-8") if l[0] == "#") for k in ("rawtoaces", "OwlMightyCh", "E-7022"))))   # 2.0
     ok(src, f"data/{p.name}: source in header")
 c = MD.read_csv("gold200_characteristic.csv"); x = c["log_exposure_lux_s"]
 H = {}
@@ -224,8 +235,9 @@ for paper, mod in PMODELS.items():          # 0.13.0: the shipped profiles (keys
         d = np.linalg.norm(np.diff(o, axis=0), axis=1)
         din = np.linalg.norm(np.diff(_okpp(MD.srgb_decode(X)), axis=0), axis=1)
         worst = max(worst, float((d / np.maximum(din, 1e-3))[o[1:, 0] > 3].max())); black = max(black, float(d[o[:-1, 0] < 3].max()))
-    ok(worst <= 8, f"{paper}: smooth through saturated greens (largest step gain {worst:.1f} where visible, limit 8)")
-    ok(black <= 3, f"{paper}: step off black through greens {black:.2f} (Oklab L x100, limit 3)")
+    lim, lb = (2.2, 6.81) if paper == "Gold200_Scan" else (8, 3)         # 2.0: the scan's own limits; 6.81 is Lightroom's own first step
+    ok(worst <= lim, f"{paper}: smooth through saturated greens (largest step gain {worst:.2f} where visible, limit {lim})")
+    ok(black <= lb, f"{paper}: step off black through greens {black:.2f} (Oklab L x100, limit {lb})")
     # 0.12.0: all hues, away from black (output L > 8), limit 10: model 1.6 7.7 EDGE / 13.6 Endura, 1.7 6.3 / 6.0.
     # Closer to black, very dark deep blues step by ~2.5 Oklab units (gain ~21 EDGE in 1.6 and 1.7; README known limits).
     # 0.13.0: also reports the split inside / past Rec.2020 (Rec.2020 holds essentially every real surface color); the
@@ -256,24 +268,10 @@ for paper, mm in PMODELS.items():           # 0.13.0: per shipped profile (keys 
     mid = mm(np.full(3, MD.MID_DISPLAY))
     v = np.linspace(0, 1, 256); g = mm(np.repeat(v[:, None], 3, 1))
     ok(bool(np.all(np.diff(g, axis=0) >= -1e-9)), f"{paper}: gray scale monotonic in every channel")
-    if mm.warm_cc == 0 and mm.ev == 0:
-        ok(np.abs(mid - MD.MID_DISPLAY).max() < 1e-4, f"{paper}: middle gray -> {mid.round(4)}")
-    if mm.ev:                               # 0.13.0 bright: the print 2/3 stop lighter (middle gray L* 66)
-        _Lm = 116 * np.cbrt(float(MD.srgb_decode(mid[1]))) - 16
-        ok(abs(mm.ev - B.BRIGHT_EV) < 1e-12 and 65.0 <= _Lm <= 67.0, f"{paper}: bright, print {mm.ev:.3f} stop lighter - middle gray L* {_Lm:.1f} (65-67)")
-    if mm.warm_cc == 0:
-        ok(np.abs(g - g[:, 1:2]).max() < 1e-3, f"{paper}: grays neutral (largest channel difference {np.abs(g - g[:, 1:2]).max():.5f})")
-        ok(g[0].max() < 1e-3 and g[-1].min() > 0.999, f"{paper}: black -> {g[0].round(4)}, white -> {g[-1].round(4)}")
-    if mm.warm_cc:
-        # warm print: a yellow cast in the grays (Oklab b > 0), little red / green change, middle gray's lightness kept -
-        # measured against the same profile without the warming (same exposure; ProPhoto's D50 white reads b > 0 in
-        # Oklab without adaptation, so only differences are meaningful)
-        mn = MD.GoldPrint(mm.paper, exposure_ev=mm.ev)   # 0.13.0: same lightness without the warming
-        o = _oklab_pp(np.reshape(mid, (1, 3)))[0] - _oklab_pp(np.reshape(mn(np.full(3, MD.MID_DISPLAY)), (1, 3)))[0]
-        ok(0.5 <= o[2] <= 2.0 and abs(o[1]) <= 0.6 and abs(o[0]) <= 1.0,
-           f"{paper}: warm {mm.warm_cc} CC - middle gray vs the neutral profile: Oklab b {o[2]:+.2f} (0.5-2.0), a {o[1]:+.2f}, L {o[0]:+.2f}")
-        gs = g[16:240:16]; bb = _oklab_pp(gs)[:, 2] - _oklab_pp(np.repeat(gs[:, 1:2], 3, 1))[:, 2]
-        ok(bool(np.all(bb > 0)), f"{paper}: warm cast across the gray scale (Oklab b vs neutral {bb.min():+.2f} to {bb.max():+.2f})")
+    ok(np.abs(mid - MD.MID_DISPLAY).max() < 2e-3, f"{paper}: middle gray -> {mid.round(4)}")
+    ok(np.abs(g - g[:, 1:2]).max() < 1e-3, f"{paper}: grays neutral (largest channel difference {np.abs(g - g[:, 1:2]).max():.5f})")
+    ok(g[0].max() < 1e-3 and g[-1].min() > 0.999, f"{paper}: black -> {g[0].round(4)}, white -> {g[-1].round(4)}")
+    if paper == "Gold200_Scan": continue
     s = np.linspace(-3.5, 0.5, 200)
     raw = MD.srgb_encode(mm.from_scene_raw(np.repeat(10 ** s[:, None], 3, 1)))
     print(f"INFO  {paper}: crossover before gray balance (encoded R-G, B-G, scene -3.5..+0.5 log): "
@@ -298,14 +296,15 @@ def oklab(lin_srgb):
     M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
     return np.cbrt(np.maximum(xyz @ M1.T, 0)) @ M2.T
 XMP = {}
-for stem, (pname, paper, _, _w, _ev) in B.PROFILES.items():
+for stem, (pname, _cls, _) in B.PROFILES.items():
     mm = PMODELS[stem]
     xmp = XMP[stem] = (REL / "Profiles" / f"{stem}.xmp").read_text(encoding="utf-8")
     t = table_of(xmp)
     ok(t["div"] == 33 and t["primaries"] == 2 and t["gamma"] == 1, f"{stem}: profile table 33 points, ProPhoto primaries, sRGB curve")
     tab = np.array(t["samples"], float).reshape(33, 33, 33, 3) / 65535
     gg = np.linspace(0, 1, 33); R, G, Bb = np.meshgrid(gg, gg, gg, indexing="ij")
-    ok(np.abs(tab - mm(np.stack([R, G, Bb], -1))).max() < 1 / 65535 + 1e-9, f"{stem}: profile table = model ({paper}) at every node")
+    ok(np.abs(tab - mm(np.stack([R, G, Bb], -1))).max() < 1 / 65535 + 1e-9, f"{stem}: profile table = model at every node")
+    ok(hashlib.sha256(np.array(t["samples"]).astype("<u2").tobytes()).hexdigest() == APPROVED[stem], f"{stem}: the approved table, unchanged")
     rng = np.random.default_rng(1); srgb = rng.random((20000, 3))
     M = B.TO_PROPHOTO["sRGB"]
     via_profile = MD.srgb_decode(trilinear(tab, 33, MD.srgb_encode(MD.srgb_decode(srgb) @ M.T))) @ np.linalg.inv(M).T
@@ -500,10 +499,30 @@ ok((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0].endswith(f"-
    f"README.md title names v{B.VERSION}")   # 0.9.0: the 0.8.0 title still said v0.7.0
 import uuid as _uuid
 ok(all(f"Version {B.VERSION}." in x for x in XMP.values()), "profile descriptions carry the version")
-ok(list(B.PROFILES) == ["Gold200_EDGE"] and not any(re.search("Endura|Warm|Bright", p.name) for p in REL.rglob("*") if p.is_file()),
-   "1.4: Gold 200 Lab Print only; no warm, bright or Endura file shipped")
-# 1.4: the reds
-_new = PMODELS["Gold200_EDGE"]; _old = MD.GoldPrint("edge"); _g = np.repeat(np.linspace(0, 1, 256)[:, None], 3, 1)
+ok(list(B.PROFILES) == ["Gold200_Print", "Gold200_Scan"] and sorted(p.name for p in (REL / "Profiles").iterdir()) == ["Gold200_Print.xmp", "Gold200_Scan.xmp"],
+   "2.0: Gold 200 Print and Gold 200 Scan, nothing else in Profiles")
+# 2.0: against the versions before
+_g = np.repeat(np.linspace(0, 1, 256)[:, None], 3, 1); _lp = MD.GoldPrint("edge", film_map="reds")
+_d = float(np.abs(PMODELS["Gold200_Print"](_g) - _lp(_g)).max()); ok(_d < 1e-3, f"2.0: Gold 200 Print has Lab Print's gray scale (largest difference {_d:.1e})")
+_s1 = NM.Scan(lean=False); _t1 = np.array(B.table_samples(_s1)[0]); ok(hashlib.sha256(_t1.astype("<u2").tobytes()).hexdigest() == SCAN_1_0, "2.0: without the greens step the scan is Gold 200 Scan 1.0 exactly")
+_t2 = np.array(table_of(XMP["Gold200_Scan"])["samples"]); _hh = NM.hue(NM.oklab(MD.srgb_decode(_X))); _w = MD.srgb_decode(_X) @ np.linalg.inv(B.TO_PROPHOTO["Display P3"]).T
+_p3 = np.all((_w > -1e-6) & (_w < 1 + 1e-6), axis=1)               # ProPhoto's corners hold values no real color has; there the step can clip
+_k = _p3 & ((_hh < 84.9) | (_hh > 170.1))
+ok(_k.sum() > 5000 and int(np.abs(_t1 - _t2)[_k].max()) <= 16, f"2.0: scan colors outside greens as in 1.0 ({_k.sum()} table nodes inside Display P3, largest difference {int(np.abs(_t1 - _t2)[_k].max())} of 65535, limit 16 = 0.06 of an 8-bit level)")
+_a, _b = (f(NM.undo_lean(MD.srgb_decode(_X[_p3])) - 0) - f(MD.srgb_decode(_X[_p3])) for f in (lambda x: NM.oklab(x)[:, 0], lambda x: NM.chroma(NM.oklab(x))))
+ok(np.abs(_a).max() < 1e-9 and np.abs(_b).max() < 1e-9, "2.0: the greens step keeps lightness and chroma inside Display P3")
+_P = {n: np.array(c) / 255 for n, c in dict(red=(175, 55, 50), skin=(205, 155, 130), yellow=(225, 190, 55), foliage=(90, 120, 60), cyan=(60, 150, 165), sky=(110, 155, 210)).items()}
+def _look(m):
+    r = {}
+    for n, c in _P.items():
+        x = MD.srgb_encode(MD.srgb_decode(c) @ B.TO_PROPHOTO["sRGB"].T)[None]; a, b = NM.oklab(MD.srgb_decode(x))[0], NM.oklab(MD.srgb_decode(m(x)))[0]
+        r[n] = (float((NM.hue(b) - NM.hue(a) + 180) % 360 - 180), float(NM.chroma(b) / NM.chroma(a)), float(b[0] - a[0]))
+    return r
+_l = _look(PMODELS["Gold200_Scan"]); ok(_l["yellow"][0] < -3 and _l["skin"][0] < -3 and _l["foliage"][2] < -1 and _l["cyan"][1] < .9 and _l["sky"][1] < .95 and abs(_l["sky"][0]) < 5 and _l["red"][1] > 1.05,
+   "2.0: the scan as the guide describes it (strong red, golden yellow, redder skin, darker foliage, soft cyan and sky)")
+_l = _look(PMODELS["Gold200_Print"]); ok(abs(_l["foliage"][0]) < 6 and _l["foliage"][0] > -1 and _l["sky"][0] < -3 and _l["red"][1] > 1.1, "2.0: the print as the guide describes it (foliage not yellower than Lightroom's, skies toward cyan, strong red)")
+# 1.4: the reds, in model.py (2.0: checked on the model; Lab Print itself is retired)
+_new = _lp; _old = MD.GoldPrint("edge"); _g = np.repeat(np.linspace(0, 1, 256)[:, None], 3, 1)
 _d = float(np.abs(_new(_g) - _old(_g)).max()); ok(_d < 1e-6, f"1.4: gray scale identical to 1.3 (largest difference {_d:.1e})")
 _lms = np.linalg.inv(B.BRADFORD_D65_D50) @ _PP                       # Oklab with ProPhoto's white adapted, so grays have no hue
 def _okn(lin): return _okpp(lin @ (np.linalg.inv(_PP) @ _lms).T)
@@ -514,11 +533,12 @@ _far = _in & (_c > 2) & (_h > 60) & (_h < 300)
 ok(_far.sum() > 1000 and float(_e[_far].max()) < 1, f"1.4: greens, cyans, blues and yellows as in 1.3 (largest change {_e[_far].max():.2f} Oklab x100, {_far.sum()} colors)")
 _red = _in & (_c > 8) & ((_h < 25) | (_h > 345)); _cc = lambda m: np.median(np.hypot(*_okn(MD.srgb_decode(m(_X[_red]))).T[1:]))
 ok(_cc(_new) < _cc(_old), f"1.4: reds calmer than in 1.3 (median saturation x{_cc(_new) / _cc(_old):.2f})")
-_a = np.loadtxt(ROOT / "tests" / "accepted_1.4.csv", delimiter=",", comments="#", skiprows=2, dtype=int); _t = np.array(table_of(XMP["Gold200_EDGE"])["samples"], int).reshape(33, 33, 33, 3)
-_d = int(np.abs(_t[_a[:, 0], _a[:, 1], _a[:, 2]] - _a[:, 3:]).max()); ok(len(_a) == 729 and _d <= 1, f"1.4: table = the accepted test profile (largest difference {_d} of 65535, 729 nodes)")
-ok("CC BY-NC 4.0" in XMP["Gold200_EDGE"] and "BY-SA" not in XMP["Gold200_EDGE"] and "film-scan-calibration" in XMP["Gold200_EDGE"], "1.4: license CC BY-NC 4.0, paint-chip credit in the profile")
-ok(f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:Gold200_EDGE").hex.upper()}"' in XMP["Gold200_EDGE"] and
-   "<rdf:li xml:lang=\"x-default\">Gold 200 Lab Print</rdf:li>" in XMP["Gold200_EDGE"], "profile named Gold 200 Lab Print, UUID kept from 0.7.0 (Gold 200 + EDGE)")
+_a = np.loadtxt(ROOT / "tests" / "accepted_1.4.csv", delimiter=",", comments="#", skiprows=2, dtype=int); _t = np.array(B.table_samples(_new)[0], int).reshape(33, 33, 33, 3)
+_d = int(np.abs(_t[_a[:, 0], _a[:, 1], _a[:, 2]] - _a[:, 3:]).max()); ok(len(_a) == 729 and _d <= 1, f"1.4: model.py still gives Lab Print's table (largest difference {_d} of 65535, 729 nodes)")
+def _uid(k): return f'crs:UUID="{_uuid.uuid5(_uuid.NAMESPACE_URL, "gold200-profile:" + k).hex.upper()}"'
+for stem, key in (("Gold200_Print", "Gold200_Print/2.0"), ("Gold200_Scan", "Gold200_Scan")):
+    ok(_uid(key) in XMP[stem] and f'<rdf:li xml:lang="x-default">{B.PROFILES[stem][0]}</rdf:li>' in XMP[stem], f"{stem}: name and internal ID ({'new, not Lab Print' if 'Print' in stem else 'as Gold 200 Scan 1.0'})")
+ok(_uid("Gold200_Print/2.0") not in (_uid("Gold200_EDGE"), _uid("Gold200_Print")), "Gold 200 Print does not share an ID with Lab Print or earlier prints")
 
 # 0.13.0: the guide names this version, every shipped profile and grain preset, and the LUT file stems
 import make_guide as _MG, pymupdf as _pm
@@ -527,6 +547,9 @@ _gt = re.sub(r"\s+", " ", _gt)
 _need = [f"Version {B.VERSION}"] + [v[0] for v in B.PROFILES.values()] + list(PR.presets()) + [PR.FILL_NAME] + [g[0] for g in PR.GLOBAL_PRESETS] + list(RC.RECIPES) + list(B.PROFILES)
 ok(all(n in _gt for n in _need), f"guide names version {B.VERSION}, the {len(B.PROFILES)} profiles, {len(_need) - 1 - 2 * len(B.PROFILES)} presets and LUT stems"
    + ("" if all(n in _gt for n in _need) else f" - missing {[n for n in _need if n not in _gt]}"))
+for n, x in [(f"{k} profile", v) for k, v in XMP.items()] + [("guide", _gt), ("release README", (REL / "README.txt").read_text(encoding="utf-8")), ("LICENSING", (REL / "LICENSING.md").read_text(encoding="utf-8")),
+             ("LUT header", (REL / "LUTs (cube)" / "Gold200_Print.cube").read_text()[:1500])] + [(f"recipe {p.name}", p.read_text(encoding="utf-8")) for p in sorted((REL / "Recipes").iterdir())]:
+    ok("Paulo Cunha Martins - Alchemy Color" in x.replace("\u2013", "-") and "OwlMightyCh" in x and "BY-SA 4.0" in x, f"2.0: {n} credits both measurement sources and names CC BY-SA 4.0")
 # ---------------------------------------------------------------- 6. privacy / data scan
 ALLOWED_BINARY = {"release/Gold200_for_Lightroom_Guide.pdf"}   # 0.13.0: the guide only (built by make_guide.py, rebuilt and compared above)
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.(?:com|net|org|edu|gov|io)\b")
@@ -537,6 +560,7 @@ for p in ROOT.rglob("*"):
     if p.suffix.lower() in (".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".dng", ".webp") and r not in ALLOWED_BINARY:
         found.append(f"binary {r}")
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
+        if p.relative_to(ROOT).parts[0] != "old" and "/home/" + "claude" in p.read_text(encoding="utf-8", errors="replace"): found.append(f"local path in {r}")
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace")))]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 

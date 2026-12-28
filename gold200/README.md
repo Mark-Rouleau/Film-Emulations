@@ -1,118 +1,56 @@
-# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v1.5
+# Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v2.0
 
-Version 1.5 (December 25, 2026; 0.13.0 of November 30 was the first release, 0.13.1 corrected the ProPhoto LUTs, 1.0 added a fill-flash preset, 1.1 a film-sharpness preset, 1.2 normalizes the preset names across the films and adds an edge burn, a 120 sharpness setting for cameras with an anti-aliasing filter and a full reset, 1.3 adds three one-click recipes, 1.4 corrects the reds and drops the warm and bright versions, 1.5 makes the grain finer): the film printed on EDGE paper, its LUTs, grain presets, fill-flash, film-sharpness, edge-burn and reset presets, three recipes, and a guide (Gold200_for_Lightroom_Guide.pdf,
-make_guide.py). (0.1.0-0.12.0 were test builds and also had a
-print on Endura Premier paper; see the CHANGELOG.)
+- Version 2.0 (December 28, 2026)
+- License: **CC BY-SA 4.0**, unlike the other films here (see [LICENSING.md](LICENSING.md)). Versions up to 1.5 stay under CC BY-NC 4.0.
+
+## What you get
+- **Gold 200 Print**: the negative printed on Kodak EDGE paper, the everyday paper of most photo labs. Replaces Gold 200 Lab Print (0.7.0-1.5).
+- **Gold 200 Scan**: the same negative scanned and inverted, without paper. Until now a release of its own (1.0).
+- Seven presets (grain for 35 mm and 120, film sharpness, fill flash, edge burn, reset) and three one-click recipes on Gold 200 Print.
+- .cube LUTs of both profiles in sRGB, Display P3 and ProPhoto RGB, and a guide.
 
 ## Where the files are
-- release/ holds the shipped files: Profiles/Gold200_EDGE.xmp, Presets/ (grain, fill flash, film sharpness), Gold200_for_Lightroom_Guide.pdf, LUTs (cube)/
-  (sRGB; Display P3 and ProPhoto in subfolders), README.txt, CHANGELOG.md and the license files.
-- Build: `python3 build.py` (writes release/, the guide included: make_guide.py, reproducible byte for byte). Check: `python3 check.py` (must end "ALL CHECKS OK").
+- release/ holds the shipped files.
+- Build: `python3 build.py` (writes release/, the guide included, reproducible byte for byte). Check: `python3 check.py` (must end "ALL CHECKS OK").
+- negative_model.py: the film, the scan and the print. model.py: Kodak's film and paper data, the paper print and Lightroom's tone curve. Other films use model.py too,
+  so 2.0 leaves it unchanged.
 - data/: the Kodak curves as CSV traces, read from the vector paths of Kodak's own data sheets by
   `tools/digitize_datasheets.py E7022.pdf E4070.pdf E7020.pdf` (the PDFs are Kodak's and are not in the repository);
-  Gold 200's MTF (data/farbwelt200_mtf.csv) by `tools/digitize_farbwelt.py` from Kodak publication 0087/00 (1.1).
+  Gold 200's MTF (data/farbwelt200_mtf.csv) by `tools/digitize_farbwelt.py` from Kodak publication 0087/00; data/camera_map.csv by tools/fit_camera_map.py.
+- old/: earlier versions. old/README_1.5.md explains the print built from data sheets alone; old/gold200_scan_1.0/ holds the scan's first release.
 
 ## How it was made
-Gold 200 is a color negative film, so the look people remember is a print, not the negative. The profiles model the
-whole chain a lab ran: the photo's light exposes the film's three layers (Kodak's spectral sensitivities), develops
-into negative densities (Kodak's characteristic curves), and is printed through a printer balanced so 18 % gray prints
-neutral, onto Kodak EDGE paper (its own curves and dye spectra), viewed under D50 light. The curves were read directly
-from the vector paths in Kodak's data-sheet PDFs (E-7022 for the film, E-7020 for the paper), not traced by hand, and
-checked against figures Kodak states separately: the traced film curves give an ISO speed of 195 against the box speed
-of 200, and a gray-card density inside Kodak's normal range. Lightroom's starting rendering is undone first, and the
-step from a photo's color to the film's exposure was chosen by its error on test colors never used to fit it.
+The film steps are the same for both profiles.
+1. **Scene light.** Lightroom's default tone is undone with the measured Adobe Standard curve, as the DNG specification applies a tone curve to color.
+2. **Greens straightened (new in 2.0).** Adobe Standard turns leaves toward yellow, by a different amount for each camera. The weighted median turn of 46 cameras is taken out: up to 5.5 degrees of
+   hue, only between Oklab hues 85 and 170, eased in and out (tools/fit_camera_map.py; glossy Munsell chips and modeled leaves). The film adds its own shift toward yellow, and with both, sunlit leaves
+   turned gold.
+3. **Layer exposures.** The geometric mean of two camera-to-film maps: one from Kodak's sensitivities and reflectance spectra, reds fitted to 649 Munsell chips (model.py, film_map "reds"), and one fitted
+   on Adobe Standard's color for the 46 cameras (data/camera_map.csv).
+4. **How the layers act on each other.** Kodak publishes nothing on it. Six numbers were fitted to real Gold 200 negatives of color charts (Athanor 2027), read as Kodak EDGE paper sees them. The effect is
+   capped near the range seen on the charts. Nothing pulls the result toward accurate color.
 
-Where Kodak publishes nothing, the model leaves it out and says so: no interlayer effect, no scanner look, no halation.
-Gold 200's sharpness comes from the one MTF curve Kodak published for it, in a German edition of 2000 (1.1). Two such additions were tried (an interlayer strength from a
-patent, dyes borrowed from a sister film) and reverted when they made colors worse against every reference. Kodak gives Gold's grain only as a Print Grain Index,
-so the grain strength is anchored on a blind visibility test and scaled by Kodak's index for 35 mm and 120 negatives,
-varying with tone as the print does. check.py rebuilds every shipped file and fails on grays that are not neutral or
-not steadily increasing, and on abrupt color steps. The numbered steps below give the details.
+**Gold 200 Print:** Kodak's characteristic curves (E-7022, Status M) with 18 % gray at Kodak's reference exposure; the printer balanced so 18 % gray prints neutral at middle gray; EDGE paper's curves (E-7020,
+Status A, turned into dye amounts per ANSI/ISO 5-3-1995) and dye spectra under D50. Grays are neutral on the same gray scale as Lab Print. The paper's black is stretched to display black on brightness only.
+Lab Print stretched each channel by itself, which also strengthened dark colors.
 
-## What it is
-A camera-independent Look profile: Gold 200 color negative film, printed optically on EDGE paper ("Gold 200 Lab Print"). (Named "Gold 200 + EDGE" in 0.7.0-0.12.0; renamed in 0.13.0 - Mark: most people don't know
-what EDGE is. The internal ID is kept, so photos using it keep their profile.) Every step comes from Kodak's data sheets -
-E-7022 (Gold 200, revised 06-23) and E-7020 (EKTACOLOR EDGE, revised 12-17); the model can also print on Endura
-Premier (E-4070, revised 3-13), which is no longer shipped:
+**Gold 200 Scan:** each layer is read back through its own grays, and the three are shown as the sRGB primaries. Contrast is Kodak's film curve inverted with one constant contrast; black at the clear film
+base; middle gray kept.
 
-1. Lightroom's rendering is taken back to scene values through the measured Adobe Standard grayscale curve (the
-   same measurement the T-MAX profiles use), inverting the way the DNG specification applies a tone curve to color.
-2. Each film layer's exposure comes from Kodak's spectral-sensitivity curves, predicted from the photo's color by a
-   local fit (0.10.0): for each chromaticity, a linear fit to the reflectance spectra of similar color (synthetic
-   spectra, saturated colors and physically shaped leaves, skies and reds; neutrals expose all three layers alike).
-   Colors beyond any reflectance in the data (Lightroom can render greens more saturated than any surface) are moved
-   toward white onto the edge of the data. Checked against the film's true exposure on spectra not used in the fit -
-   open natural reflectances (the Academy RAW-to-ACES 190 set), a ColorChecker 24, leaves, skies, saturated reds,
-   greens and cyans: print color error median 0.6-1.5 and p90 1.5-4.6 (Oklab x100) except narrow-band greens and
-   cyans (2.5 / 6.1), which camera RGB cannot fully pin down (tools/compare_film_maps.py). The 2nd-order polynomial of
-   0.6.0-0.9.1 was worse on every set (greens and cyans 4.5 / 9.3) and gave saturated greens up to 0.25-0.42 of their
-   exposure on the red-sensitive layer where the film's data give 0.04-0.10, so bright greens printed yellow; the
-   fit's two settings (radius 0.07, natural spectra weighted 7) were chosen on these test sets. The 3x3 matrix of
-   0.1.0-0.5.1 gave p90 up to 8.6 and darkened saturated reds.
-   Reds (1.4): the synthetic reds in that fit were idealized (a sharp step in the spectrum), and so were the reds it was tested on. Real red
-   pigments reflect more blue and green light. Measured on them, the red-sensitive layer got too much exposure (median +0.23 stop on the
-   Academy set, +0.30 on matt Munsell chips), so dark reds printed too strong and too orange. The reds are now fitted to 649 measured warm Munsell chips
-   (tools/fit_red_map.py, data/film_exposure_map_reds.csv), in a smooth window that ends before the oranges; every other
-   color keeps the earlier fit. Median print error on sets not used in the fit, reds / oranges / all: Academy 2.46 / 1.41 /
-   1.36 -> 1.72 / 1.43 / 1.34, matt Munsell chips 2.71 / 1.58 / 0.93 -> 1.64 / 1.58 / 0.84; leaves and skies unchanged. The window was picked
-   on these same sets, from five. As an independent check, against real Gold 200 negatives of color charts the red error fell on all three sets
-   (3.70 -> 3.51, 2.53 -> 2.29, 2.85 -> 2.52). The measurements are by Paulo Cunha Martins - Alchemy Color
-   (Athanor 2027, CC BY-SA 4.0) and were not used to fit or choose anything here.
-   Interlayer effect: off (0.11.0, and again from 0.13.0). In color negative film each layer develops more strongly
-   when only its own color is exposed than under neutral light (patent US 4,830,954 defines it as that rise in
-   single-color gradation; Kodak's patents measure 1.3-2.2x for films made for optical printing). Part of that effect
-   exists to correct the film's own impure dyes. This model's negative has pure dyes (Kodak publishes Gold's dye
-   densities only as a neutral total), so adding the effect double-counted: 0.9.0-0.10.0 used the patent's minimum
-   (15 / 25 / 10 %, red- / green- / blue-sensitive) and came out more saturated than every reference Mark compared.
-   The step stays in the code at zero, so a measured Gold 200 value can be set if chart data become available.
-3. Negative densities from Kodak's characteristic curves (Status M), held non-decreasing: Kodak draws the blue curve
-   dipping 0.03 in the toe, which would make the deepest shadows print with a reversed blue response that the gray
-   balance cannot map (0.7.0). 18% gray sits at Kodak's Log H Ref (-1.14),
-   which gives a red density of 0.92, inside Kodak's normal gray-card range 0.85-1.05. The digitized curves give an
-   ISO 5800 speed of 195 (box speed 200), a check on the digitizing.
-4. Printing: each paper layer's exposure falls with the negative's density in its channel; the printer's color
-   and density settings are solved so 18% gray prints neutral at display middle gray.
-5. Print densities from the paper's characteristic curves (Status A); print colors from the paper's dye spectra
-   (Kodak's). Kodak's Status A densities are turned into dye amounts the way a densitometer reads them (0.9.0): the
-   Status A spectral products of ANSI/ISO 5-3-1995 (Table 3) applied to the print's spectral reflectance, through a
-   small fitted map per paper (data/<paper>_statusA_map.csv, tools/statusa_map.py; within 0.0013 density of the exact
-   solution; the standard's table is not included). Before 0.9.0 the dyes were read at their peak wavelengths, which
-   made prints read up to 0.43 lower in Status A than Kodak's curves; equal Status A densities now print neutral
-   (Oklab chroma x100 0.3, was 1.1).
-6. Paper black -> display black, the print of Lightroom's white -> display white (as the T-MAX profiles do).
+Checked with tools/real_negatives.py. Median difference between the film model (steps 3 and 4) and the real negatives, read as a scan, in Oklab x100, where 2 is about a visible step:
 
-The profile tables use ProPhoto primaries: the paper dyes make colors past sRGB and Display P3 (mostly cyans, greens
-and blues), and the table keeps them. LUTs come in sRGB, Display P3 (33 points) and ProPhoto (65 points), as for
-Kodachrome; a .cube has no color-space tag, so use the one that matches your document.
+| Charts | Without step 4 | As shipped | Fitted with this set left out |
+|---|---|---|---|
+| HR-1, LED light | 2.54 | 1.74 | 1.78 |
+| ColorChecker SG, LED light | 2.63 | 1.63 | 1.62 |
+| ColorChecker SG, sunlight, another roll | 2.82 | 2.41 | 2.43 |
 
-0.12.0 tried a spectral negative instead of steps 3-4 (stand-in dyes from Kodak's VISION3 250D brochure, shifted to fit
-Gold's neutral; the paper exposed through the negative's spectrum; a green-layer interlayer of 42 %). Mark compared it
-with 0.11.0 and with other test builds on EDGE against online Gold 200 scans and chose 0.11.0's color ("own model v.11
-is mostly right"; "I find thin evidence for the neon greens"), so 0.13.0 prints as 0.11.0 did: model.py 1.8 gives
-0.11.0's EDGE table exactly (check.py compares model 1.8 with model 1.6 at every table node). The spectral negative
-stays in the code (model.NEGATIVE = "spectral", tools/standin_dyes.py and its data files) but is not used.
-
-## The paper: EDGE
-EDGE (Kodak E-7020) is the paper of many photo labs and one of the four papers Kodak's Gold 200 sheet lists. Against
-Endura Premier its dyes are practically the same (peaks 445 / 550 / 650 nm, same widths); its tone curve is softer and
-longer-scaled: mid-scale contrast (Status A, R / G / B) 3.15 / 2.90 / 2.90 against Endura's 3.55 / 3.57 / 3.75, top
-densities 2.27 / 2.36 / 2.15 against 2.76 / 2.52 / 2.44. Kodak calls EDGE's tone scale "wide"; its curves agree. EDGE's
-black on paper is lighter than Endura's (Oklab L 0.22 against 0.18); the profiles map the paper's black to display
-black, so that difference is not in the profiles. The Endura profile was dropped in 0.13.0 (Mark, 2026-11-29: "not
-sure people shooting Gold 200 are going for the fancy paper").
-
-In the profiles (display value in -> out, green channel; middle gray fixed):
+These are measured at -1 to +2 stops, before the contrast curve and without a camera's own color errors. Displayed values (in -> out, grays):
 
 | In | 0.1 | 0.2 | 0.3 | 0.466 | 0.7 | 0.9 |
 |---|---|---|---|---|---|---|
-| Gold 200 Lab Print | 0.032 | 0.129 | 0.247 | 0.466 | 0.756 | 0.951 |
-
-## Warm and bright versions (0.13.0-1.3, dropped in 1.4)
-Until 1.3 there were also a warm print (2.5 CC less yellow printer filtration) and bright prints (2/3 stop lighter). Mark, 2026-12-22: "I would
-drop the bright and warm profiles-- anyone who wants that look can adjust the temp or exposure sliders." The sliders come close; they
-are not identical, because the lighter print eased into the paper's white where the Exposure slider clips. With the corrected reds the two bright versions
-would also miss the all-hue smoothness limit (10.65 and 10.66 against 10; 9.94 and 9.96 before). The model still has both options (model.py warm_cc,
-exposure_ev), old/build_1.3.py has their settings, and release 1.3 stays available with them.
+| Gold 200 Print | 0.032 | 0.129 | 0.247 | 0.466 | 0.756 | 0.951 |
+| Gold 200 Scan | 0.052 | 0.175 | 0.285 | 0.466 | 0.696 | 0.901 |
 
 ## Grain presets
 "G200 Grain 35mm" (Amount 38 at middle gray) and "G200 Grain 120" (Amount 27), and "G200 Reset" (1.2; was "G200 Grain Off")
@@ -191,7 +129,7 @@ G200 Film Sharpness sets Texture +30 and Sharpening 0 / 1.0 / 25 (Lightroom's ra
 
 ## Recipes (1.3)
 Three one-click recipes (group "Gold 200 Recipes", release/Recipes, written by recipes.py from the shipped files):
-G200 35mm (Lab Print + G200 Grain 35mm + G200 Film Sharpness, any camera), G200 120 No-AA (+ G200 Grain 120 + G200 Film
+G200 35mm (Gold 200 Print + G200 Grain 35mm + G200 Film Sharpness, any camera), G200 120 No-AA (+ G200 Grain 120 + G200 Film
 Sharpness) and G200 120 AA (+ G200 Grain 120 + G200 Film Sharpness 120 AA). Each embeds the profile as Lightroom stores
 it and keeps the grain preset's masks and IDs; check.py checks every recipe against its parts. No edge burn or fill
 flash (taste, per photo); no Amount slider. Mark,
@@ -218,50 +156,33 @@ names, IDs, these values, the radial and the description replaced; check.py chec
 lines differ.
 
 ## Choices (where the data do not decide)
-- Paper: EDGE (Mark, 2026-11-27 added it; 2026-11-29 kept it alone). The EDGE traces are from E-7020 revised 12-17;
-  Kodak's site also has a 04-19 revision of the same paper. Endura Premier (Mark, 2026-11-26) was shipped 0.1.0-0.12.0.
-- No "+1 stop" print (tried in 0.13.0): a print made one stop lighter squeezes the highlights against the paper's
-  white and looks clipped (Mark); Lightroom's Exposure slider clips at about +2.9 stops over middle gray before the
-  profile, while film on EDGE keeps separating tones to about +4, so neither gives film's overexposed rolloff.
-- No scan profile: lab scanners apply their own color and tone processing, for which no measurements are published.
-- Grays are kept neutral: the digitized typical curves leave a small crossover (film blue gamma
-  0.59 vs red 0.54, amplified by the paper), which would tint deep shadows yellow. Kodak designs film and paper to print
-  a neutral scale; check.py reports the crossover's size.
-- Where Kodak's sensitivity curves sit on the chart's floor they are read as one log unit below it.
-- Viewing light: 5003 K (D50, ProPhoto's white), the same as the T-MAX profiles.
+- Paper: EDGE, one of the papers Kodak's Gold 200 sheet lists.
+- Print black: the paper's dark gray black becomes display black, by brightness only.
+- Scan: black at the clear film base (with the base left gray, the lifted blacks looked artificial); the sRGB primaries, as in a lab's scan files; near black, the film color fades out and the curve is eased,
+  never darker than 0.45 x Lightroom's value, for smooth steps.
+- Grays are kept neutral. The digitized typical curves leave a small crossover, which check.py reports.
+- Viewing light: 5003 K (D50, ProPhoto's white).
 
 ## Known limits
-- The film's red layer is the hardest to predict from camera RGB: its sensitivity peaks at 655 nm and falls
-  steeply. Typical error about 0.15 stop on that layer; a few unusual spectra (sharp absorption bands) reach a print
-  error of about 15 (Oklab x100) whatever the method, since camera RGB cannot tell them apart.
-- Skies lean teal/cyan: this is the film's data (its red layer sees little of a blue sky's light), not an error.
-- Colors past every reflectance in the data (monitor-primary greens and cyans, some of Lightroom's most saturated
-  grass greens) are traced back as the most saturated real color of the same hue. Narrow-band yellow-green near
-  570 nm still gives the red-sensitive layer too much exposure (0.37 of the total; the film's data 0.13).
-- Very saturated inputs (monitor-primary blues and greens) can render lighter or shift, as the film's layers see
-  them. Against Lightroom's default rendering: ColorChecker saturation x1.03 (median); greens of natural reflectances
-  x1.00 with no hue change (the print adds no green boost: sunlit greens stay vivid because they are vivid in the
-  scene). Bright colors already compress toward the paper's white when overexposed (x0.97 at +1 stop, x0.77 at +2).
-- Overexposure printed normally (the lab correcting the printer) is not offered: at +3 stops it changes the print by
-  about 1 Oklab unit (Mark: "very subtle -- only noticeable in bright blue skies"); Kodak's latitude hides it.
-- Very dark deep blues just above black step by about 2.5 Oklab units (barely visible; check.py tests smoothness
-  away from black: 7.7 against a limit of 10).
-- The look is that of a print from a lab that prints to Kodak's aims. Many photos of Gold seen online are scans, not prints: a scan skips the paper's curve and the lab scanner
-  applies its own color and tone settings, so scans are usually lighter and softer than the print.
+- One profile cannot follow each camera's own rendering of foliage. With some cameras leaves stay a little too yellow or too green; Lightroom's Yellow and Green Hue sliders correct it.
+- Very dark greens lose about half their color in the print. Paper does this near its black; the model with the paper's real black gives nearly the same.
+- The print was not checked against a real Gold print, only its film stage against real negatives.
+- The dyes of Gold 200 are not published; stand-in dyes are used to read the negatives.
+- The sunlit roll fits less well than the two sets shot under LED light.
+- The scan is one plain inversion, not a particular scanner. Lab scanners change color and contrast per frame. The cyan skies of many online scans are not modeled.
+- The film's red layer is the hardest to predict from camera RGB. A few unusual spectra (sharp absorption bands) can differ clearly from the film whatever the method.
+- Overexposure printed normally is not offered: at +3 stops it changes the print by about 1 Oklab unit (x100).
 
 ## Install
-Lightroom Classic: copy release/Profiles/*.xmp and the files in release/Presets/ into Camera Raw's Settings
+Lightroom Classic: copy the files in release/Profiles, release/Presets and release/Recipes into Camera Raw's Settings
 folder (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
-restart Lightroom, or use File > Import Develop Profiles and Presets on a zip of them. The profile is "Gold 200 Lab Print" in the profile
-group "Gold 200"; the grain presets are in the preset group "Gold 200". The guide (Gold200_for_Lightroom_Guide.pdf)
-covers using them. Upgrading: quit Lightroom and delete the earlier Gold 200 files (Gold200_*.xmp, G200_*.xmp, including in
-subfolders) from that folder first - Lightroom can keep the old versions on import (seen with 0.4.0 -> 0.5.0: the
-old six-mask presets stayed). Keep 1.3's warm and bright profile files if photos use them. Photos that used "Gold 200 + Endura" need another profile chosen. A grain preset should
-add exactly two masks.
+restart Lightroom, or use File > Import Develop Profiles and Presets on the zip. When upgrading, first quit Lightroom and delete the earlier
+G200_*.xmp files and Gold200_Scan.xmp there (also in subfolders): Lightroom can keep old versions on import. Keep Gold200_EDGE.xmp if photos use Gold 200 Lab Print.
+A grain preset should add exactly two masks.
 
 ## License
-Code MIT (LICENSE); profile, presets and LUTs CC BY-NC 4.0 (LICENSE-CONTENT); data traces are facts from Kodak's data sheets,
-offered with credit; the reds use Munsell chip measurements from github.com/OwlMightyCh/film-scan-calibration (CC BY 4.0). See LICENSING.md.
+Code MIT (LICENSE); profiles, presets, recipes, LUTs and guide CC BY-SA 4.0 (LICENSE-CONTENT). Film measurements by Paulo Cunha Martins - Alchemy Color (Athanor 2027),
+https://github.com/alchemy-color/athanor, CC BY-SA 4.0; Munsell chip measurements from github.com/OwlMightyCh/film-scan-calibration (CC BY 4.0). See [LICENSING.md](LICENSING.md).
 Inspired by Kodak Gold 200 film. Kodak, Gold, Endura, Ektacolor, Edge and VISION3 are trademarks of their respective owners. This independent
 project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris. Adobe, Lightroom and
 Camera Raw are trademarks of Adobe; the profiles are independent and not made or endorsed by Adobe.

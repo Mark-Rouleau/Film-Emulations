@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""recipes.py 1.1 (2026-12-23, Gold 200 1.4; 1.0 2026-12-13) - one-click recipes: profile + grain + film sharpness.
+"""recipes.py 1.2 (2026-12-28, Gold 200 2.0; 1.1 2026-12-23, 1.0 2026-12-13) - one-click recipes: profile + grain + film sharpness.
 
 Mark, 2026-12-13: recipes "as a one-click convenience" (T-MAX and Gold 200; TC has nothing to bundle). Three recipes,
 group "Gold 200 Recipes", one per negative format and camera type where the presets differ:
-  G200 35mm       Gold 200 Lab Print + G200 Grain 35mm + G200 Film Sharpness (any camera)
-  G200 120 No-AA  Gold 200 Lab Print + G200 Grain 120  + G200 Film Sharpness (camera without an anti-aliasing filter)
-  G200 120 AA     Gold 200 Lab Print + G200 Grain 120  + G200 Film Sharpness 120 AA (camera with one)
+  G200 35mm       Gold 200 Print + G200 Grain 35mm + G200 Film Sharpness (any camera)
+  G200 120 No-AA  Gold 200 Print + G200 Grain 120  + G200 Film Sharpness (camera without an anti-aliasing filter)
+  G200 120 AA     Gold 200 Print + G200 Grain 120  + G200 Film Sharpness 120 AA (camera with one)
 Naming (project note claude/preset-normalization.md): the camera type is spelled out where it changes the recipe.
 
 Each recipe is built from the shipped files (release/Presets, release/Profiles), so it always equals its parts - the
@@ -14,7 +14,8 @@ same correction and mask IDs, so applying the grain preset on top uses the same 
 do not stack, still to be confirmed in Lightroom for grain masks), the film sharpness settings (Texture, Sharpening
 Amount / Radius / Detail), and the profile embedded as a Look the way Lightroom saves one (UUID, name, group, settings and
 table unchanged). 1.1: the description no longer mentions the warm and bright
-prints (dropped in 1.4); 1.0 kept as old/recipes_1.0.py. No edge burn or fill flash (taste, per photo). No Amount slider (it would scale profile, grain and sharpening
+prints (dropped in 1.4); 1.0 kept as old/recipes_1.0.py. 1.2: the profile is Gold 200 Print (was Gold 200 Lab Print);
+names, IDs and presets unchanged; 1.1 kept as old/recipes_1.1.py. No edge burn or fill flash (taste, per photo). No Amount slider (it would scale profile, grain and sharpening
 together). verify() checks every recipe against its parts.
 """
 import hashlib, os, re
@@ -24,8 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REL = os.path.join(HERE, "release")
 OUT = os.path.join(REL, "Recipes")
 GROUP = "Gold 200 Recipes"
-LABEL = "gold200 recipes.py 1.0"
-PROFILE = "Gold200_EDGE.xmp"
+LABEL = "gold200 recipes.py 1.2"
+PROFILE = "Gold200_Print.xmp"
 # name -> (grain preset, sharpness preset, words for the description)
 RECIPES = {"G200 35mm": ("G200_Grain_35mm.xmp", "G200_Film_Sharpness.xmp", "a 35 mm negative, any camera"),
            "G200 120 No-AA": ("G200_Grain_120.xmp", "G200_Film_Sharpness.xmp", "a 120 negative and a camera without an anti-aliasing filter"),
