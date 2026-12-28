@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""fit_camera_map.py 1.1 (2026-12-28; 1.0 2026-12-27) - fits data/camera_map.csv: Lightroom's color -> exposure of Gold 200's three layers;
-1.1 also measures negative_model.LEAN, Adobe Standard's average hue lean in greens.
+"""fit_camera_map.py 1.2 (2026-12-28; 1.0 2026-12-27) - fits data/camera_map.csv: Lightroom's color -> exposure of Gold 200's three layers;
+1.1 also measures negative_model.LEAN, Adobe Standard's average hue lean in greens; 1.2 measures it in daylight of 5000-7500 K together
+(1.1: 5000 K only), because the lean grows in cloudy light. Needs colour-science for the daylight spectra. The map itself is unchanged.
 
   python3 fit_camera_map.py PROFILES.zip RAWTOACES_DATA FILM_SCAN_CALIBRATION      (compares the result with data/camera_map.csv)
 PROFILES.zip: Adobe Standard .dcp files, named "<camera> Adobe Standard.dcp" (Adobe's, not included). RAWTOACES_DATA: a clone of
@@ -46,10 +47,13 @@ def tab(x,dims,data):
     p=v*(1-s); q=v*(1-s*f); t=v*(1-s*(1-f))
     return np.stack([np.choose(k,[v,q,p,p,t,v]),np.choose(k,[t,v,v,q,p,p]),np.choose(k,[p,p,t,v,v,q])],1)
 P2=np.linalg.inv(M.PROPHOTO_TO_XYZ).T; CCT={17:2856,21:6504,23:5003,20:5503}
+def daylight(T):
+    if T==5003: return M.ILLUM
+    import colour; s=colour.sd_CIE_illuminant_D_series(colour.temperature.CCT_to_xy_CIE_D(T*1.4388/1.438)); return np.interp(WL,s.wavelengths,s.values)
 class Cam:
-    def __init__(s,k,f):
-        P=s.P=dcp_read.read(os.path.join(D,f)); cw,cs=spec(ssf[k]); C=np.stack([np.interp(WL,cw,cs[:,i]) for i in range(3)])*M.ILLUM; s.C=C/C.sum(1,keepdims=True)
-        t1,t2=(CCT[int(P[f"CalibrationIlluminant{i}"][0])] for i in (1,2)); a=np.clip((1/5003-1/t2)/(1/t1-1/t2),0,1)
+    def __init__(s,k,f,T=5003):
+        P=s.P=dcp_read.read(os.path.join(D,f)); cw,cs=spec(ssf[k]); C=np.stack([np.interp(WL,cw,cs[:,i]) for i in range(3)])*daylight(T); s.C=C/C.sum(1,keepdims=True)
+        t1,t2=(CCT[int(P[f"CalibrationIlluminant{i}"][0])] for i in (1,2)); a=np.clip((1/T-1/t2)/(1/t1-1/t2),0,1)
         s.FM=a*P["ForwardMatrix1"].reshape(3,3)+(1-a)*P["ForwardMatrix2"].reshape(3,3)
         s.HS=a*np.asarray(P["ProfileHueSatMapData1"])+(1-a)*np.asarray(P["ProfileHueSatMapData2"]) if "ProfileHueSatMapData1" in P else None
     def __call__(s,refl,ev=1.0):
@@ -84,10 +88,10 @@ x=np.c_[G,1-G.sum(1)]; up=(H(lab(np.maximum(x,0)))-20)%360; up=np.where(up>180,u
 w=np.where(up>=0,SM.smooth((30-up)/25),SM.smooth((75+up)/40)).reshape(97,97,1)
 T=old["T"]*old["corr"]*(1-w)+new["T"]*new["corr"]*w; corr=(1/3)/M.bilinear(ax,T,np.full((1,2),1/3))[0]
 _,T0,c0,h0=SM.camera_map(); d=np.abs(T-T0).max(); print("largest difference from data/camera_map.csv: %.1e (corr %.1e)"%(d,np.abs(corr-c0).max())); bad=d>1e-4
-# 1.1: the hue lean. Glossy Munsell chips of hue 75-175 (weight 1) and 400 modeled leaves (0.7); true hue minus Adobe Standard's, weighted
-# median over all cameras in a 6-degree window around each hue
+# 1.2: the hue lean, white balance correct in each light. Glossy Munsell chips of hue 75-175 (weight 1) and 400 modeled leaves (0.7); true hue minus Adobe Standard's, weighted
+# median over all cameras and lights in a 6-degree window around each hue
 leaf=M.natural_spectra(1)[:400]; h=H(lab(M.spectra_to_prophoto(MG))); q=MG[(h>75)&(h<175)]; tr=np.vstack([q,leaf]); tw=np.r_[np.ones(len(q)),np.full(400,.7)]
-t=lab(M.spectra_to_prophoto(tr)); ok=np.hypot(t[:,1],t[:,2])>4; a=[H(lab(np.maximum(c(tr*.9)/.9,0)))[ok] for c in K.values()]
+t=lab(M.spectra_to_prophoto(tr)); ok=np.hypot(t[:,1],t[:,2])>4; a=[H(lab(np.maximum(Cam(k,f,T)(tr*.9)/.9,0)))[ok] for T in (5003,5500,6000,6500,7500) for k,f in cams.items()]
 hs=np.concatenate(a); ds=np.concatenate([(H(t)[ok]-x+180)%360-180 for x in a]); ws=np.tile(tw[ok],len(a)); i=np.argsort(ds); out=[]
 for h0 in SM.LEAN_HUES: c=np.cumsum((ws*np.exp(-.5*((hs-h0)/6)**2))[i]); out.append(ds[i][np.searchsorted(c,c[-1]/2)])
 d=np.abs(np.array(out)-SM.LEAN).max(); print("lean:",np.round(out,1).tolist(),"largest difference from negative_model.LEAN %.2f degrees"%d); sys.exit(int(bad or d>.051))

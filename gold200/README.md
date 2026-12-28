@@ -22,8 +22,8 @@
 ## How it was made
 The film steps are the same for both profiles.
 1. **Scene light.** Lightroom's default tone is undone with the measured Adobe Standard curve, as the DNG specification applies a tone curve to color.
-2. **Greens straightened (new in 2.0).** Adobe Standard turns leaves toward yellow, by a different amount for each camera. The weighted median turn of 46 cameras is taken out: up to 5.5 degrees of
-   hue, only between Oklab hues 85 and 170, eased in and out (tools/fit_camera_map.py; glossy Munsell chips and modeled leaves). The film adds its own shift toward yellow, and with both, sunlit leaves
+2. **Greens straightened (new in 2.0).** Adobe Standard turns leaves toward yellow, by a different amount for each camera. The weighted median turn of 46 cameras in daylight of
+   5000 to 7500 K is taken out (it grows in cloudy light): up to 6.1 degrees of hue, only between Oklab hues 85 and 170, eased in and out (tools/fit_camera_map.py; glossy Munsell chips and modeled leaves). The film adds its own shift toward yellow, and with both, sunlit leaves
    turned gold.
 3. **Layer exposures.** The geometric mean of two camera-to-film maps: one from Kodak's sensitivities and reflectance spectra, reds fitted to 649 Munsell chips (model.py, film_map "reds"), and one fitted
    on Adobe Standard's color for the 46 cameras (data/camera_map.csv).

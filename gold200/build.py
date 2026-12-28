@@ -50,7 +50,7 @@ Revision history
                      old/build_1.3.py.
   1.5 2026-12-25  finer, less blotchy grain (presets.py 1.12: Size 25, 35 mm Amount 38, 120 Amount 27); recipes carry it;
                      guide 1.7. Profile, LUTs and the other presets: version stamp only. Kept 1.4 as old/build_1.4.py.
-  2.0 2026-12-28  two profiles from one film model fitted to real Gold 200 negatives (negative_model.py 2.0): "Gold 200 Print" (new name and
+  2.0 2026-12-28  two profiles from one film model fitted to real Gold 200 negatives (negative_model.py 2.1): "Gold 200 Print" (new name and
                      ID, replaces Gold 200 Lab Print) and "Gold 200 Scan" (was a release of its own, 1.0; same ID, greens corrected).
                      Recipes use the new print. License CC BY-SA 4.0. Presets: version and descriptions only. Kept 1.5 as
                      old/build_1.5.py and the scan's scripts in old/gold200_scan_1.0/.

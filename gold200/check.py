@@ -58,7 +58,7 @@ Revision history
                      without film_map the model still equals 1.6; grays unchanged from 1.3; colors other than reds move by
                      under 1 Oklab unit (x100); the shipped table = the test profile Mark accepted (tests/accepted_1.4.csv).
                      Kept 1.3 as old/check_1.3.py.
-  2.0 2026-12-28  two profiles, Gold 200 Print and Gold 200 Scan (negative_model.py 2.0). New: both tables equal the ones approved
+  2.0 2026-12-28  two profiles, Gold 200 Print and Gold 200 Scan (negative_model.py 2.1). New: both tables equal the ones approved
                      as tests (APPROVED hashes); the print's gray scale is Lab Print's; without the greens step the scan equals
                      Gold 200 Scan 1.0, and with it only hues near 85-170 change; the scan's own smoothness limits and look; CC BY-SA
                      text and credits in every file. model.py's 1.4 checks stay, on the model (other films use it): its table still equals
@@ -97,8 +97,8 @@ import adobe_table as AT, build as B, model as MD, negative_model as NM
 import hashlib
 
 # SHA-256 of the 33^3 table values. Changing one is a change of look: do it on purpose.
-APPROVED = {"Gold200_Print": "fc9d24f2e26340d29b118c6e4185d48db30a4c2a7c31b9001c4c4f942adc679a",       # test 0.5, tried in Lightroom 2026-12-27
-            "Gold200_Scan": "494b0670339e355a44170ef06aab88a40c2d954eee228943852623645bb0595b"}        # Scan 1.0 with the greens step
+APPROVED = {"Gold200_Print": "e47798e7077f7b611f68b35e01fcedc195683d63acb5c653ad3c0ab0bed7bde8",       # test 0.5 with the greens step measured in 5000-7500 K light (negative_model.py 2.1)
+            "Gold200_Scan": "07d25414efc4d8895741c70d524cff73be482e7c983a1f9932d8b089b6861b29"}        # Scan 1.0 with the same greens step
 SCAN_1_0 = "72e133665d675a7a1f1c5d39764b4ad3164d41c782395f405ff9dddb7c60f015"                          # Gold 200 Scan 1.0
 bad = 0
 def ok(cond, msg):

@@ -1,11 +1,11 @@
-"""negative_model.py 2.0 (2026-12-28) - Gold 200 from measured negatives: Lightroom rendering in, scan or print out. Replaces
+"""negative_model.py 2.1 (2026-12-28) - Gold 200 from measured negatives: Lightroom rendering in, scan or print out. Replaces
 gold200_scan/scan_model.py 1.0 (kept in old/gold200_scan_1.0/). Kodak's film and paper data and Lightroom's tone curve come from model.py,
 which is unchanged (other films use it too).
 
 The negative (class Negative), the same for the scan and the print; scene colors are linear ProPhoto, 18 % gray = 0.18
   1. Lightroom's tone is undone (model.display_to_scene).
-  2. NEW in 2.0: Adobe Standard's average hue lean in yellow-greens and greens is taken out (LEAN: median of 46 cameras, up to 5.5 degrees;
-     tools/fit_camera_map.py). Without it sunlit leaves could turn gold. One profile cannot follow each camera; this is the average.
+  2. NEW in 2.0: Adobe Standard's average hue lean in yellow-greens and greens is taken out (LEAN: median of 46 cameras in daylight
+     of 5000-7500 K, up to 6.1 degrees; tools/fit_camera_map.py). Without it sunlit leaves could turn gold. One profile cannot follow each camera; this is the average.
   3. Exposure of the film's three layers: the geometric mean of model.py's camera -> film map (film_map "reds") and a second map fitted on
      Adobe Standard's color for the same cameras (data/camera_map.csv).
   4. The layers' effect on each other: six numbers fitted to real Gold 200 negatives (LAYER), limited to the range seen on the charts
@@ -19,6 +19,9 @@ The print (class Print)
   5. model.py's print on Kodak EKTACOLOR EDGE paper (E-7020), with the gray scale of the former Gold 200 Lab Print.
   6. The paper's gray black is stretched to full black on BRIGHTNESS only, one factor for all three channels (a choice). Lab Print stretched
      each channel by itself, which also strengthens dark colors.
+
+2.1 against 2.0 (a test build, never released): LEAN measured in 5000-7500 K light instead of 5000 K only (up to 5.5 degrees), because Adobe
+Standard's lean grows in cloudy light. Greens turn about 1 degree further from yellow; nothing else changes.
 
 Layer effect fitted to measurements by Paulo Cunha Martins - Alchemy Color (Athanor 2027), CC BY-SA 4.0. This file: MIT.
 """
@@ -48,7 +51,7 @@ def oklab(lin): return np.cbrt(np.maximum(np.asarray(lin, float) @ _TO, 0)) @ _M
 hue = lambda q: np.degrees(np.arctan2(q[..., 2], q[..., 1])) % 360
 chroma = lambda q: np.hypot(q[..., 1], q[..., 2])
 LEAN_HUES = np.arange(85, 171, 5.)       # Oklab hue as Adobe Standard shows it -> degrees to turn it back, eased in and out over 15 degrees
-LEAN = np.array([.7, 2.0, 3.2, 4.1, 5.0, 5.5, 5.0, 3.7, 2.6, 2.1, 1.8, 1.6, 1.3, 1.1, .6, -.3, -1.1, -1.9])
+LEAN = np.array([1.3, 2.4, 3.5, 4.5, 5.5, 6.1, 5.7, 4.5, 3.5, 3.0, 2.8, 2.5, 2.3, 2.2, 1.9, 1.1, .2, -.6])
 _v = np.linspace(0, 1, 4001); _l = MD.display_to_scene_log(_v)
 
 def span(x, f):

@@ -295,7 +295,7 @@ def story():
     P("Each profile receives Lightroom's standard rendering of the photo and returns the print or the scan. Steps 1 to 4 are the same for both.", BODY)
     for n, t in enumerate([
             "<b>Back to the scene.</b> Lightroom's rendering is taken back to scene light through Lightroom's own measured tone curve (Adobe Standard).",
-            "<b>Greens straightened.</b> Adobe Standard turns leaves toward yellow. The average turn over 46 cameras, up to 5.5 degrees of hue, is taken out. Film adds its own shift toward yellow, "
+            "<b>Greens straightened.</b> Adobe Standard turns leaves toward yellow. The average turn over 46 cameras in sunny and cloudy light, up to 6.1 degrees of hue, is taken out. Film adds its own shift toward yellow, "
             "and with both, sunlit leaves turned gold.",
             "<b>The film's exposure.</b> Each of the film's three layers is exposed according to Kodak's spectral-sensitivity curves. A camera gives three numbers, not a spectrum, so this is predicted from "
             "real reflectance spectra of similar color and from Adobe Standard's color for the 46 cameras. Reds were also fitted to 649 measured paint chips.",
