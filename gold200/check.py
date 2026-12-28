@@ -58,8 +58,9 @@ Revision history
                      without film_map the model still equals 1.6; grays unchanged from 1.3; colors other than reds move by
                      under 1 Oklab unit (x100); the shipped table = the test profile Mark accepted (tests/accepted_1.4.csv).
                      Kept 1.3 as old/check_1.3.py.
-  2.0 2026-12-28  two profiles, Gold 200 Print and Gold 200 Scan (negative_model.py 2.1). New: both tables equal the ones approved
-                     as tests (APPROVED hashes); the print's gray scale is Lab Print's; without the greens step the scan equals
+  2.0 2026-12-28  two profiles, Gold 200 Print and Gold 200 Scan (negative_model.py 2.2). New: both tables equal the ones approved
+                     as tests (APPROVED hashes); the print's gray scale is Lab Print's; its greens have the scan's color at the
+                     print's lightness and nothing else moves; without the greens step the scan equals
                      Gold 200 Scan 1.0, and with it only hues near 85-170 change; the scan's own smoothness limits and look; CC BY-SA
                      text and credits in every file. model.py's 1.4 checks stay, on the model (other films use it): its table still equals
                      Lab Print's. Kept 1.5 as old/check_1.5.py.
@@ -97,8 +98,9 @@ import adobe_table as AT, build as B, model as MD, negative_model as NM
 import hashlib
 
 # SHA-256 of the 33^3 table values. Changing one is a change of look: do it on purpose.
-APPROVED = {"Gold200_Print": "e47798e7077f7b611f68b35e01fcedc195683d63acb5c653ad3c0ab0bed7bde8",       # test 0.5 with the greens step measured in 5000-7500 K light (negative_model.py 2.1)
+APPROVED = {"Gold200_Print": "e1b3fe03ffbcd07035004bfae4d674fbcabd8fcc280a970737522f8a3fc91952",       # print test 0.7: greens in the scan's color (negative_model.py 2.2)
             "Gold200_Scan": "07d25414efc4d8895741c70d524cff73be482e7c983a1f9932d8b089b6861b29"}        # Scan 1.0 with the same greens step
+PRINT_PLAIN = "e47798e7077f7b611f68b35e01fcedc195683d63acb5c653ad3c0ab0bed7bde8"                       # the print without step 7 (print test 0.5, greens lean measured in 5000-7500 K)
 SCAN_1_0 = "72e133665d675a7a1f1c5d39764b4ad3164d41c782395f405ff9dddb7c60f015"                          # Gold 200 Scan 1.0
 bad = 0
 def ok(cond, msg):
@@ -520,6 +522,15 @@ def _look(m):
     return r
 _l = _look(PMODELS["Gold200_Scan"]); ok(_l["yellow"][0] < -3 and _l["skin"][0] < -3 and _l["foliage"][2] < -1 and _l["cyan"][1] < .9 and _l["sky"][1] < .95 and abs(_l["sky"][0]) < 5 and _l["red"][1] > 1.05,
    "2.0: the scan as the guide describes it (strong red, golden yellow, redder skin, darker foliage, soft cyan and sky)")
+_p0 = NM.Print(greens=False); _t3 = np.array(B.table_samples(_p0)[0]); _t4 = np.array(table_of(XMP["Gold200_Print"])["samples"])
+ok(hashlib.sha256(_t3.astype("<u2").tobytes()).hexdigest() == PRINT_PLAIN, "2.0: without step 7 the print is the one built from the paper model alone")
+_sc = NM.oklab(MD.srgb_decode(PMODELS["Gold200_Scan"](_X))); _hs = NM.hue(_sc); _o = (_hs < NM.GREEN[0]) | (_hs > NM.GREEN[3]) | (NM.chroma(_sc) < 1e-3)
+ok(_o.sum() > 10000 and int(np.abs(_t3 - _t4)[_o].max()) <= 1, f"2.0: step 7 changes greens only ({_o.sum()} other table nodes, largest difference {int(np.abs(_t3 - _t4)[_o].max())} of 65535)")
+_q0, _q1 = (NM.oklab(MD.srgb_decode(m(_X[_p3]))) for m in (_p0, PMODELS["Gold200_Print"])); _d = float(np.abs(_q0[:, 0] - _q1[:, 0]).max())
+ok(_d < .5, f"2.0: step 7 keeps the print's lightness inside Display P3 (largest change {_d:.2f}, Oklab x100)")
+for _n, _c in (("sunlit leaf", (150, 180, 80)), ("shaded leaf", (40, 55, 30))):
+    _x = MD.srgb_encode(MD.srgb_decode(np.array(_c) / 255) @ B.TO_PROPHOTO["sRGB"].T)[None]; _a, _b = (NM.oklab(MD.srgb_decode(PMODELS[k](_x)))[0] for k in ("Gold200_Print", "Gold200_Scan"))
+    _r = float(NM.chroma(_a) / _a[0] / (NM.chroma(_b) / _b[0])); ok(abs(_r - 1) < .02 and abs(float(NM.hue(_a) - NM.hue(_b))) < 1, f"2.0: a {_n} has the scan's hue and strength in the print (strength for its lightness x{_r:.2f})")
 _l = _look(PMODELS["Gold200_Print"]); ok(abs(_l["foliage"][0]) < 6 and _l["foliage"][0] > -1 and _l["sky"][0] < -3 and _l["red"][1] > 1.1, "2.0: the print as the guide describes it (foliage not yellower than Lightroom's, skies toward cyan, strong red)")
 # 1.4: the reds, in model.py (2.0: checked on the model; Lab Print itself is retired)
 _new = _lp; _old = MD.GoldPrint("edge"); _g = np.repeat(np.linspace(0, 1, 256)[:, None], 3, 1)

@@ -4,15 +4,17 @@
 - **Two profiles from one film model.** Gold 200 Print and Gold 200 Scan now share the film steps that were fitted to measurements of real Gold 200 negatives
   (Paulo Cunha Martins - Alchemy Color, Athanor 2027, CC BY-SA 4.0). Gold 200 Scan 1.0 was a release of its own in gold200_scan/; that folder is gone.
 - **Gold 200 Print replaces Gold 200 Lab Print.** New name and internal ID, so photos edited with Lab Print do not change. Same paper, contrast and gray scale. Different:
-  the film color, and paper black stretched to display black by brightness instead of per channel, which had made dark colors too strong. Bright colors are a little stronger,
-  the darkest greens much quieter. Lab Print is retired; release 1.5 stays available.
+  the film color, and paper black stretched to display black by brightness instead of per channel, which had made dark colors too strong. Reds, skin and yellows are a little stronger,
+  sunlit greens a little quieter. Lab Print is retired; release 1.5 stays available.
 - **Sunlit leaves stay green, in both profiles.** Adobe Standard turns foliage toward yellow; the average of 46 cameras in sunny and cloudy daylight
   (5000-7500 K), up to 6.1 degrees of hue, is now taken out before the film steps.
+- **The print's greens have the scan's color** (hue and strength), at the print's own lightness. The film without paper was checked on real negatives; the paper model was never
+  checked on a real print. On its own it made shaded leaves nearly gray and sunlit leaves about 23 % stronger than the scan. This is a choice (Mark, after comparing three tests).
 - **Gold 200 Scan keeps its internal ID**, so photos edited with 1.0 take on the corrected greens. Grays, contrast, reds, skies and all other hues are as in 1.0.
 - Recipes use Gold 200 Print. Presets: settings, masks and IDs unchanged; the grain descriptions name the new profiles.
 - LUTs are named Gold200_Print and Gold200_Scan (were Gold200_EDGE and Gold200_Scan).
 - **License: CC BY-SA 4.0** (1.5 and earlier: CC BY-NC 4.0), because of the measurements above.
-- negative_model.py 2.1 (from gold200_scan/scan_model.py 1.0), build.py, check.py, presets.py 1.13, recipes.py 1.2, guide 2.0, tools/fit_camera_map.py 1.2, tools/real_negatives.py moved here.
+- negative_model.py 2.2 (from gold200_scan/scan_model.py 1.0), build.py, check.py, presets.py 1.13, recipes.py 1.2, guide 2.0, tools/fit_camera_map.py 1.2, tools/real_negatives.py moved here.
   model.py and its data are unchanged. Earlier versions are in old/.
 
 ## 1.5 - 2026-12-25

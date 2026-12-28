@@ -59,7 +59,7 @@ C = ParagraphStyle("c", parent=BODY, fontSize=8.5, leading=10.5, spaceAfter=0)
 CB = ParagraphStyle("cb", parent=C, fontName="Helvetica-Bold")
 NOTE = ParagraphStyle("note", parent=BODY, backColor=colors.HexColor("#fbf3e1"), borderColor=GOLD, borderWidth=0.6, borderPadding=5,
                       spaceBefore=8, spaceAfter=10)
-SMALL = ParagraphStyle("small", parent=C, textColor=colors.gray, spaceBefore=4)
+SMALL = ParagraphStyle("small", parent=C, textColor=colors.gray, spaceBefore=2)
 
 
 def typo(t):
@@ -138,7 +138,7 @@ def story():
       "Lightroom supports. The patches show typical colors:", ParagraphStyle("cap", parent=BODY, spaceBefore=8, keepWithNext=1))
     S.append(patches())
     P("<b>New in 2.0.</b> Gold 200 Print replaces Gold 200 Lab Print. It has the same contrast and gray scale, but its film color now comes from real negatives instead of "
-      "data sheets alone. Bright colors are a little stronger, and the darkest greens are much quieter. "
+      "data sheets alone. Reds, skin and yellows are a little stronger, and sunlit greens are a little quieter. "
       "Gold 200 Scan, until now a separate download, is included. In both, sunlit leaves stay green instead of turning gold.")
     P("<b>Want it warmer, lighter or weaker?</b> Use <b>Temp</b>, <b>Exposure</b> and the profile's <b>Amount</b> slider. For the brighter look of many lab scans, set Gold 200 Scan "
       "and raise Exposure to about <b>+0.5</b>.")
@@ -248,7 +248,7 @@ def story():
     P("Tips and known limits", H1)
     for t in ["<b>Leaves vary by camera.</b> Lightroom's standard rendering turns foliage toward yellow, by a different amount for each camera. The profiles take out the average "
               "of 46 cameras. If leaves look too yellow or too green with yours, adjust the Yellow and Green Hue sliders in the Color Mixer.",
-              "<b>Dark greens in the print.</b> Very dark foliage loses about half its color in Gold 200 Print, as paper does near its black. Gold 200 Scan keeps it.",
+              "<b>Greens in the print</b> have the same color as in Gold 200 Scan, with the print's contrast. Kodak's paper data alone would make shaded leaves nearly gray.",
               "<b>Skies.</b> The print turns blue skies toward cyan; the scan keeps their hue and softens them. The strongly cyan skies of many online scans depend on "
               "overexposure and on how a lab balanced the frame, and are not part of these profiles.",
               "<b>Every lab's scans differ.</b> Gold 200 Scan is one plain inversion, not a copy of a particular scanner. Its colors stay inside sRGB, as in a lab's files.",
@@ -302,7 +302,8 @@ def story():
             "<b>The film's color.</b> While film develops, each layer affects the others. Kodak doesn't publish by how much, so six numbers were fitted to measurements of real Gold 200 negatives of color charts. "
             "Nothing pulls the result toward accurate color.",
             "<b>The print.</b> The negative is printed with 18 % gray neutral at middle gray, as a lab sets up its printer, on EDGE paper: Kodak's curves (Status A, converted to dye amounts per ANSI/ISO 5-3) "
-            "and dye spectra under D50 light. The paper's dark gray black is stretched to display black by brightness alone. Lab Print stretched each color channel by itself, which made dark colors too strong.",
+            "and dye spectra under D50 light. The paper's dark gray black is stretched to display black by brightness alone. Lab Print stretched each color channel by itself, which made dark colors too strong. "
+            "Greens then take the scan's hue and strength.",
             "<b>The scan.</b> The negative is inverted through its own grays with one constant contrast, with black at the clear film base, and shown in the sRGB primaries."], 1):
         NL(n, t)
     P("<b>Checked against real negatives.</b> On three sets of charts from two rolls, the median difference between the film model and the real negatives, read as a scan, is 1.6, 1.7 and 2.4, where 2 is about a visible step. "
@@ -315,7 +316,8 @@ def story():
         ["Paper", "Kodak EKTACOLOR EDGE", "The everyday lab paper; one of the papers Kodak lists for Gold 200. Its softer, longer tone scale also "
                                          "explains part of Gold's lighter look in prints."],
         ["Print black", "Stretched by brightness", "A display's black is deeper. This keeps dark colors in proportion."],
-        ["Scan black", "Set at the clear film base", "Gives full black. A test with the film base left gray looked artificial."],
+        ["Print greens", "The scan's color", "Checked on real negatives; the paper model never on a print."],
+        ["Scan black", "Set at the clear film base", "Gives full black. With the film base left gray, it looked artificial."],
         ["Scan colors", "sRGB primaries", "Lab scan files are normally sRGB."],
         ["Middle gray", "As in Lightroom", "So Exposure works as with other profiles."],
         ["Gray balance", "Neutral", "Kodak designs film and paper to print a neutral scale; the digitized curves leave a slight crossover."],
@@ -326,7 +328,7 @@ def story():
                                                         "was chosen in test photos within an estimate of it."],
         ["Film sharpness, 120 AA", "Texture +28, Sharpening 30", "The best fit to the same estimate for 120 on cameras with an anti-aliasing filter; "
                                                                  "added because it differs as much as T-MAX's two camera settings."],
-        ["Edge burn", "Post-Crop Vignette -15", "A printing technique and a matter of taste, not film data; the same setting as T-MAX 100's."]],
+        ["Edge burn", "Post-Crop Vignette -15", "A printing technique, not film data; the same setting as T-MAX 100's."]],
         [1.3, 1.6, 4.1]))
 
     P("Tried and not added", H1)

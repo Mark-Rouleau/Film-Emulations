@@ -1,4 +1,4 @@
-"""negative_model.py 2.1 (2026-12-28) - Gold 200 from measured negatives: Lightroom rendering in, scan or print out. Replaces
+"""negative_model.py 2.2 (2026-12-28) - Gold 200 from measured negatives: Lightroom rendering in, scan or print out. Replaces
 gold200_scan/scan_model.py 1.0 (kept in old/gold200_scan_1.0/). Kodak's film and paper data and Lightroom's tone curve come from model.py,
 which is unchanged (other films use it too).
 
@@ -19,9 +19,13 @@ The print (class Print)
   5. model.py's print on Kodak EKTACOLOR EDGE paper (E-7020), with the gray scale of the former Gold 200 Lab Print.
   6. The paper's gray black is stretched to full black on BRIGHTNESS only, one factor for all three channels (a choice). Lab Print stretched
      each channel by itself, which also strengthens dark colors.
+  7. GREENS take the scan's hue and strength at the print's own lightness (a choice): the film without paper was checked on real negatives,
+     the paper model never on a real print. On its own it makes shaded leaves nearly gray and sunlit leaves about 23 % stronger than the scan.
 
 2.1 against 2.0 (a test build, never released): LEAN measured in 5000-7500 K light instead of 5000 K only (up to 5.5 degrees), because Adobe
 Standard's lean grows in cloudy light. Greens turn about 1 degree further from yellow; nothing else changes.
+
+2.2 against 2.1 (a test build, never released): step 7 of the print. The scan is unchanged.
 
 Layer effect fitted to measurements by Paulo Cunha Martins - Alchemy Color (Athanor 2027), CC BY-SA 4.0. This file: MIT.
 """
@@ -38,6 +42,8 @@ LAYER = np.array([[0, .129, .323], [-.064, 0, -.164], [-.044, .271, 0]])      # 
 LIMIT = np.array([[.14634, .06426, .08297], [.16056, .05351, .05888]])         # largest shift down / up per layer, log exposure
 FADE = (.002, .0125)                                                           # scene light: film color off below, full above
 EASE, EASE_END = .45, (.25, .40)                                               # display input where the easing ends
+GREEN = (88, 108, 160, 185)                                                    # step 7: hue of the scan's color where it starts, is full, starts to end, ends
+GREEN_L = (6, 20)                                                              # and the print's Oklab lightness (x100): off below, full above
 MID = 119 / 255                                                                # Lightroom's middle gray, kept
 _PP = np.array([[0.7976749, 0.1351917, 0.0313534], [0.2880402, 0.7118741, 0.0000857], [0, 0, 0.8252100]])
 _BR = np.array([[1.0478112, .0228866, -.0501270], [.0295424, .9904844, -.0170491], [-.0092345, .0150436, .7521316]])
@@ -125,7 +131,8 @@ class Scan(Negative):
         return np.clip(span(E(np.clip(tone(o), 0, 1)), lambda q: np.interp(q, self.gv, self.gy)), 0, 1)
 
 class Print(MD.GoldPrint):
-    def __init__(self, lean=True):
+    def __init__(self, lean=True, greens=True):
+        self.scan = Scan(lean=lean) if greens else None
         self.neg = Negative(lean=False); self.full = False; super().__init__("edge", film_map="reds")      # grays: solved as model.py does
         g = np.repeat(np.logspace(-4.5, 1.2, 900)[:, None], 3, 1); self.gray_out = super().from_scene(g) @ _PP[1]        # Lab Print's gray scale
         raw = self._paper(g); self.gray_raw = raw / self.white; self.gray_y = raw @ _PP[1] / (self.white @ _PP[1]); self.neg.lean = lean; self.full = True
@@ -141,3 +148,12 @@ class Print(MD.GoldPrint):
         r = self._paper(scene) / self.white; o = np.empty_like(r)
         for c in range(3): i = rising(self.gray_raw[:, c]); o[..., c] = np.interp(r[..., c], self.gray_raw[i, c], self.gray_y[i])       # grays neutral
         y = o @ _PP[1]; i = rising(self.gray_y); return o * (np.interp(y, self.gray_y[i], self.gray_out[i]) / np.maximum(y, 1e-9))[..., None]
+
+    def __call__(self, enc):
+        p = super().__call__(enc)
+        if self.scan is None: return p
+        a, b = oklab(D(p)), oklab(D(self.scan(enc))); h, L = hue(b), a[..., 0]; g = GREEN
+        w = smooth((h - g[0]) / (g[1] - g[0])) * smooth((g[3] - h) / (g[3] - g[2])) * smooth((L - GREEN_L[0]) / (GREEN_L[1] - GREEN_L[0]))
+        r = np.minimum(L / np.maximum(b[..., 0], 1e-6), 1.3)                  # strength in proportion to lightness
+        o = np.stack([L] + [a[..., i] * (1 - w) + b[..., i] * r * w for i in (1, 2)], -1)
+        return np.where((w > 0)[..., None], E(np.clip(((o / 100) @ _FROM1) ** 3 @ _FROM2, 0, 1)), p)

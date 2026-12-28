@@ -33,6 +33,8 @@ The film steps are the same for both profiles.
 **Gold 200 Print:** Kodak's characteristic curves (E-7022, Status M) with 18 % gray at Kodak's reference exposure; the printer balanced so 18 % gray prints neutral at middle gray; EDGE paper's curves (E-7020,
 Status A, turned into dye amounts per ANSI/ISO 5-3-1995) and dye spectra under D50. Grays are neutral on the same gray scale as Lab Print. The paper's black is stretched to display black on brightness only.
 Lab Print stretched each channel by itself, which also strengthened dark colors.
+Last, greens take the hue and strength of Gold 200 Scan at the print's own lightness: full at Oklab hues 108 to 160 of the scan's color, gone at 88 and 185, faded out near black. The film without paper was checked on
+real negatives; the paper model was never checked on a real print. On its own it makes shaded leaves nearly gray (a quarter to a half of Lightroom's color) and sunlit leaves about 23 % stronger than the scan.
 
 **Gold 200 Scan:** each layer is read back through its own grays, and the three are shown as the sRGB primaries. Contrast is Kodak's film curve inverted with one constant contrast; black at the clear film
 base; middle gray kept.
@@ -165,7 +167,7 @@ lines differ.
 
 ## Known limits
 - One profile cannot follow each camera's own rendering of foliage. With some cameras leaves stay a little too yellow or too green; Lightroom's Yellow and Green Hue sliders correct it.
-- Very dark greens lose about half their color in the print. Paper does this near its black; the model with the paper's real black gives nearly the same.
+- The print's greens depart from the paper model on purpose (see above). Kodak's paper data alone would give quieter dark greens and stronger bright ones.
 - The print was not checked against a real Gold print, only its film stage against real negatives.
 - The dyes of Gold 200 are not published; stand-in dyes are used to read the negatives.
 - The sunlit roll fits less well than the two sets shot under LED light.

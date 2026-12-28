@@ -50,7 +50,7 @@ Revision history
                      old/build_1.3.py.
   1.5 2026-12-25  finer, less blotchy grain (presets.py 1.12: Size 25, 35 mm Amount 38, 120 Amount 27); recipes carry it;
                      guide 1.7. Profile, LUTs and the other presets: version stamp only. Kept 1.4 as old/build_1.4.py.
-  2.0 2026-12-28  two profiles from one film model fitted to real Gold 200 negatives (negative_model.py 2.1): "Gold 200 Print" (new name and
+  2.0 2026-12-28  two profiles from one film model fitted to real Gold 200 negatives (negative_model.py 2.2): "Gold 200 Print" (new name and
                      ID, replaces Gold 200 Lab Print) and "Gold 200 Scan" (was a release of its own, 1.0; same ID, greens corrected).
                      Recipes use the new print. License CC BY-SA 4.0. Presets: version and descriptions only. Kept 1.5 as
                      old/build_1.5.py and the scan's scripts in old/gold200_scan_1.0/.
@@ -98,7 +98,7 @@ UUID_KEYS = {"Gold200_Print": "Gold200_Print/2.0", "Gold200_Scan": "Gold200_Scan
 PROFILES = {   # file stem: (display name, model class, description)
     "Gold200_Print": ("Gold 200 Print", NM.Print,
                       "The negative printed on Kodak EKTACOLOR EDGE paper, the everyday paper of most photo labs. Film color from measurements of real "
-                      "Gold 200 negatives; contrast and dye colors from Kodak's data sheets (E-7022 film, E-7020 paper). Grays neutral throughout. "
+                      "Gold 200 negatives; contrast and dye colors from Kodak's data sheets (E-7022 film, E-7020 paper); greens in the color of Gold 200 Scan. Grays neutral throughout. "
                       "Wide color (ProPhoto table): print colors past sRGB are kept."),
     "Gold200_Scan": ("Gold 200 Scan", NM.Scan,
                      "The negative scanned and inverted, without paper. Color from measurements of real Gold 200 negatives: strong reds, golden yellows, "
