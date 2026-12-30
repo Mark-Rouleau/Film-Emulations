@@ -17,6 +17,10 @@ reds go black. "Kodalith D-11 Scan" is that negative scanned; "Kodalith D-11 Pri
   Sharpness 35mm.
 - .cube LUTs of both profiles in sRGB, Display P3 and ProPhoto RGB.
 
+## Install
+For a first install, use **File > Import Develop Profiles and Presets** in Lightroom Classic (Develop module), or **File > Import Profiles & Presets**
+in Lightroom, and choose the downloaded zip. [All steps](../README.md#installing).
+
 ## How to use it
 1. White-balance so grays are neutral, then pick a profile.
 2. Set **Exposure** by eye. It is the main control: with a film this steep it decides what goes black and what goes white. On the

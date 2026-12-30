@@ -12,9 +12,11 @@ Contents
   LUTs (cube)/                       the profiles as .cube LUTs: sRGB, Display P3, ProPhoto
   Kodalith_for_Lightroom_Guide.pdf   how to use it, and how it was made
 
-Install (Lightroom Classic)
-  Profiles: Develop > Profile Browser (the four-squares icon) > + > Import Profiles > choose the files in Profiles/.
-  Presets and recipes: Develop > Presets panel > + > Import Presets > choose the files in Presets/ and Recipes/.
+Install
+  Lightroom Classic (Develop module): File > Import Develop Profiles and Presets
+  Lightroom (desktop):                File > Import Profiles & Presets
+  Choose the zip you downloaded and click Import. If it is already unzipped, choose the .xmp files in
+  Profiles/, Presets/ and Recipes/ instead (one folder at a time).
   Upgrading later: delete the old Kodalith files from Lightroom first (Lightroom keeps old versions on import).
 
 Use

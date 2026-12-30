@@ -28,13 +28,16 @@ CONTENTS
  Gold200_for_Lightroom_Guide.pdf   the guide: how to use everything, and how it was made
  CHANGELOG.md, LICENSE, LICENSE-CONTENT, LICENSING.md
 
-INSTALL (Lightroom Classic / Camera Raw)
- Upgrading: quit Lightroom and delete the earlier G200_*.xmp files and Gold200_Scan.xmp from the folder below
- first (also inside subfolders). Lightroom can keep old versions when you import.
- KEEP Gold200_EDGE.xmp if you edited photos with Gold 200 Lab Print. Those photos do not change.
- Copy the files in Profiles\, Presets\ and Recipes\ into Camera Raw's Settings folder and restart Lightroom:
+INSTALL
+ Lightroom Classic (Develop module): File > Import Develop Profiles and Presets
+ Lightroom (desktop):                File > Import Profiles & Presets
+ Choose the zip you downloaded and click Import. If it is already unzipped, choose the .xmp files in
+ Profiles\, Presets\ and Recipes\ instead (one folder at a time).
+ Upgrading: quit Lightroom and delete the earlier G200_*.xmp files and Gold200_Scan.xmp from Camera Raw's
+ Settings folder first (also inside subfolders). Lightroom can keep old versions when you import.
    Windows: %APPDATA%\Adobe\CameraRaw\Settings
    macOS:   ~/Library/Application Support/Adobe/CameraRaw/Settings
+ KEEP Gold200_EDGE.xmp if you edited photos with Gold 200 Lab Print. Those photos do not change.
  Photos edited with Gold 200 Scan 1.0 take on the corrected greens (same internal ID).
  To change grain presets on a photo, delete its two "Grain ..." masks in the Masking panel first.
 

@@ -22,12 +22,10 @@ slides look, built from measurements of real slides rather than from memory of h
 
 ## Install
 
-For a first install in Lightroom Classic:
+For a first install, use **File > Import Develop Profiles and Presets** in Lightroom Classic (Develop module), or **File > Import Profiles & Presets**
+in Lightroom, and choose the downloaded zip. [All steps](../README.md#installing).
 
-1. Download and unzip the [current release](https://github.com/Mark-Rouleau/Film-Emulations#film-emulations) (the Download link in the table).
-2. Profiles: Develop > Profile Browser (the four-squares icon) > **+** > Import Profiles > choose all files in `Profiles/`.
-3. Presets and recipes: Develop > Presets panel > **+** > Import Presets > choose all files in `Presets/`, then the same for `Recipes/`.
-4. Pick a profile in the Profile Browser, group "Kodachrome", or click a recipe in "Kodachrome Recipes (KC)".
+Then pick a profile in the Profile Browser, group "Kodachrome", or click a recipe in "Kodachrome Recipes (KC)".
 
 The LUTs are for other software; Lightroom does not import them. If you have an earlier release, follow the upgrade steps in
 [`release/README.txt`](release/README.txt) instead.

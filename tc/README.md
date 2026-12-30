@@ -21,6 +21,11 @@ Version 2.3 (December 19, 2026; TC Film Sharpness refitted): two Look profiles, 
 - old/: the 1.0 and 1.1 versions of build.py, check.py and make_guide.py (records; not run).
 - tools/: digitize.py and clean_traces.py, which read the dye curves from the museum's scans (not included).
 
+## Install
+For a first install, use **File > Import Develop Profiles and Presets** in Lightroom Classic (Develop module), or **File > Import Profiles & Presets**
+in Lightroom, and choose the downloaded zip. [All steps](../README.md#installing).
+If you have an earlier version, read the upgrade notes in [`release/README.txt`](release/README.txt) first.
+
 ## How it was made
 Three-strip Technicolor was a camera and a printing process rather than a film you could buy: a beam-splitter camera
 exposed three black-and-white negatives through color filters, and the print was made by transferring yellow, magenta

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Repository only (2026-12-30, no release)
+- README.md and release/README.txt: one set of install steps for every film, the File menu's import in Lightroom Classic and in Lightroom. The
+  published zip is unchanged; the new README.txt goes out with the next release, and the guide's install text follows then.
 - README.md shows a before / after picture (../samples/). No shipped file changed.
 - check.py (the earlier one kept as old/check_2.0.py): the guide no longer fails the check when another machine packs it into different bytes. If the
   bytes differ, the new shared tools/same_guide.py 1.0 must find the same pages, text and pixels. Everything else is compared as before.

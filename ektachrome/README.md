@@ -20,6 +20,11 @@ Print" is that slide printed directly on a silver-dye bleach material, from the 
   always equal their parts; same masks as the presets, so applying a preset on top adds no second mask.
 - .cube LUTs of the three profiles in sRGB, Display P3 and ProPhoto RGB.
 
+## Install
+For a first install, use **File > Import Develop Profiles and Presets** in Lightroom Classic (Develop module), or **File > Import Profiles & Presets**
+in Lightroom, and choose the downloaded zip. [All steps](../README.md#installing).
+If you have an earlier version, read the upgrade notes in [`release/README.txt`](release/README.txt) first.
+
 ## How to use it
 1. Set exposure with Lightroom's Exposure slider only; leave Contrast, Highlights, Shadows, Whites and Blacks at 0 (the
    profile supplies the tone).

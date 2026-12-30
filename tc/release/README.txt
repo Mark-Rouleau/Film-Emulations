@@ -36,11 +36,13 @@ CONTENTS
                 Built on Lightroom's rendering; other apps can give different results.
  CHANGELOG.md, LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets and LUTs CC BY-NC 4.0)
 
-INSTALL (Lightroom Classic / Camera Raw)
- Copy the Profiles\, Presets\ and Recipes\ files into Camera Raw's Settings folder and restart Lightroom:
-   Windows: %APPDATA%\Adobe\CameraRaw\Settings
-   macOS:   ~/Library/Application Support/Adobe/CameraRaw/Settings
- UPGRADING: quit Lightroom and delete the earlier TC files from that folder first (TC*.xmp) - but keep
+INSTALL
+ Lightroom Classic (Develop module): File > Import Develop Profiles and Presets
+ Lightroom (desktop):                File > Import Profiles & Presets
+ Choose the zip you downloaded and click Import. If it is already unzipped, choose the .xmp files in
+ Profiles\, Presets\ and Recipes\ instead (one folder at a time).
+ UPGRADING: quit Lightroom and delete the earlier TC files (TC*.xmp) from Camera Raw's Settings folder first
+ (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) - but keep
  TC_Standard.xmp if photos edited with TC-Standard should keep their look (it is retired in 2.0). TC-Print keeps
  TC-Dense's ID, so photos edited with TC-Dense use TC-Print after the upgrade (slightly denser midtones).
 

@@ -180,10 +180,12 @@ lines differ.
 - Overexposure printed normally is not offered: at +3 stops it changes the print by about 1 Oklab unit (x100).
 
 ## Install
-Lightroom Classic: copy the files in release/Profiles, release/Presets and release/Recipes into Camera Raw's Settings
-folder (Windows: %APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings) and
-restart Lightroom, or use File > Import Develop Profiles and Presets on the zip. When upgrading, first quit Lightroom and delete the earlier
-G200_*.xmp files and Gold200_Scan.xmp there (also in subfolders): Lightroom can keep old versions on import. Keep Gold200_EDGE.xmp if photos use Gold 200 Lab Print.
+For a first install, use **File > Import Develop Profiles and Presets** in Lightroom Classic (Develop module), or **File > Import Profiles & Presets**
+in Lightroom, and choose the downloaded zip. [All steps](../README.md#installing).
+
+When upgrading, first quit Lightroom and delete the earlier G200_*.xmp files and Gold200_Scan.xmp from Camera Raw's Settings folder (Windows:
+%APPDATA%\Adobe\CameraRaw\Settings; macOS: ~/Library/Application Support/Adobe/CameraRaw/Settings; also in subfolders): Lightroom can keep old
+versions on import. Keep Gold200_EDGE.xmp if photos use Gold 200 Lab Print.
 A grain preset should add exactly two masks.
 
 ## License

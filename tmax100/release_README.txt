@@ -15,7 +15,10 @@ CONTENTS
  LICENSE, LICENSE-CONTENT, LICENSING.md  (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
 INSTALL
- Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... and select this zip.
+ Lightroom Classic (Develop module): File > Import Develop Profiles and Presets
+ Lightroom (desktop):                File > Import Profiles & Presets
+ Choose the zip you downloaded and click Import. If it is already unzipped, choose the .xmp files in
+ profiles\, presets\ and recipes\ instead (one folder at a time).
  Quick start (the guide has the details): set exposure with the Exposure slider only (leave Contrast, Highlights,
  Shadows, Whites and Blacks at zero - the profile supplies the tone), set white balance so grays are neutral, pick a
  profile, then add the optional presets.

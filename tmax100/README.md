@@ -11,8 +11,10 @@
   Package: python3 package.py -> dist/ (install zip and source zip).
 
 ## Install
-Lightroom Classic, Develop module: File > Import Develop Profiles and Presets... > select
-TMax100_for_Lightroom_1.3.zip. That installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
+For a first install, use **File > Import Develop Profiles and Presets** in Lightroom Classic (Develop module), or **File > Import Profiles & Presets**
+in Lightroom, and choose the downloaded zip. [All steps](../README.md#installing).
+
+The zip installs the 15 profiles (groups "TMax 100 Normal", "Pushed", "Soft"), the two
 grain presets (35mm, 120), the two film sharpness presets (for cameras with and without an anti-aliasing filter, 1.2),
 the edge burn, fill flash (1.0) and reset presets (all in the preset group "TMax 100"), and 12 one-click recipes
 (group "TMax 100 Recipes", 1.3).

@@ -71,20 +71,36 @@ LUTs matching their profiles), so a change cannot slip in unnoticed.
 
 ## Installing
 
-Download a film's zip from the **Download** link in the table above (all releases, with their notes: [Releases](https://github.com/Mark-Rouleau/Film-Emulations/releases)), unzip it and follow the install steps linked below.
-The same files are in each film's folder:
+The steps are the same for every film:
+
+1. Download the film's zip from the **Download** link in the table above. You don't need to unzip it.
+2. Open the import window:
+   - **Lightroom Classic:** in the Develop module, **File > Import Develop Profiles and Presets**
+   - **Lightroom (desktop):** **File > Import Profiles & Presets**
+3. Choose the zip and click Import. If your browser already unzipped it, choose the .xmp files in the
+   `Profiles`, `Presets` and `Recipes` folders instead (one folder at a time).
+4. Pick a profile in the Profile Browser, or click a recipe in the Presets panel.
+
+**Already have an earlier version?** Read the film's upgrade notes first (links below): some old files have to be deleted, because Lightroom can keep them.
+
+**Phone and tablet:** Adobe says that profiles and presets imported into Lightroom on a computer
+[sync to Lightroom mobile](https://helpx.adobe.com/lightroom/desktop/kb/faq-install-presets-profiles.html). The films are built and tested in Lightroom Classic.
+
+The LUTs are for other software; Lightroom does not import them.
+
+All releases, with their notes: [Releases](https://github.com/Mark-Rouleau/Film-Emulations/releases). The same files are in each film's folder:
 
 - **T-MAX 100:** the shipped files are in `tmax100/profiles/`, `tmax100/presets/` and `tmax100/cubes/`; the guide is
-  `tmax100/guide/TMax100_for_Lightroom_Guide.pdf`. Install steps: [`tmax100/README.md`](tmax100/README.md).
-- **Kodachrome:** everything is in [`kodachrome/release/`](kodachrome/release/); install steps in
-  [`kodachrome/README.md`](kodachrome/README.md#install), upgrade steps in [`kodachrome/release/README.txt`](kodachrome/release/README.txt).
-- **Gold 200:** everything is in [`gold200/release/`](gold200/release/); install steps in
+  `tmax100/guide/TMax100_for_Lightroom_Guide.pdf`. Upgrade notes: [`tmax100/README.md`](tmax100/README.md).
+- **Kodachrome:** everything is in [`kodachrome/release/`](kodachrome/release/); upgrade notes in
+  [`kodachrome/release/README.txt`](kodachrome/release/README.txt).
+- **Gold 200:** everything is in [`gold200/release/`](gold200/release/); upgrade notes in
   [`gold200/release/README.txt`](gold200/release/README.txt).
-- **Technicolor (TC):** everything is in [`tc/release/`](tc/release/); install steps in
+- **Technicolor (TC):** everything is in [`tc/release/`](tc/release/); upgrade notes in
   [`tc/release/README.txt`](tc/release/README.txt).
-- **EKTACHROME 64:** everything is in [`ektachrome/release/`](ektachrome/release/); install steps in
+- **EKTACHROME 64:** everything is in [`ektachrome/release/`](ektachrome/release/); upgrade notes in
   [`ektachrome/release/README.txt`](ektachrome/release/README.txt).
-- **Kodalith Ortho:** everything is in [`kodalith/release/`](kodalith/release/); install steps in
+- **Kodalith Ortho:** everything is in [`kodalith/release/`](kodalith/release/); upgrade notes in
   [`kodalith/release/README.txt`](kodalith/release/README.txt).
 
 ## Repository layout

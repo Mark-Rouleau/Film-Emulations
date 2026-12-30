@@ -16,9 +16,11 @@ Contents
   Presets/E64_Fill_Flash.xmp     fill flash
   LUTs (cube)/                   the profiles as .cube LUTs: sRGB, Display P3, ProPhoto
 
-Install (Lightroom Classic)
-  Profiles: Develop > Profile Browser (the four-squares icon) > + > Import Profiles > choose the files in Profiles/.
-  Presets: Develop > Presets panel > + > Import Presets > choose the files in Presets/.
+Install
+  Lightroom Classic (Develop module): File > Import Develop Profiles and Presets
+  Lightroom (desktop):                File > Import Profiles & Presets
+  Choose the zip you downloaded and click Import. If it is already unzipped, choose the .xmp files in
+  Profiles/, Presets/ and Recipes/ instead (one folder at a time).
   Upgrading: delete the old E64_*.xmp files from Lightroom first (Lightroom keeps old versions on import).
   Version 1.1 corrects the reds of E64 Slide under the same name: photos edited with 1.0 change a little in reds.
   Keep 1.0's E64_Slide.xmp instead if they should not.
