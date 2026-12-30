@@ -1,5 +1,9 @@
 # Kodachrome for Lightroom
 
+![The same photo with Adobe Standard and with 1974-2010 KC Slide K64](../samples/kodachrome.jpg)
+
+*Left: Adobe Standard. Right: the profile "1974-2010 KC Slide K64", nothing else changed. Photo: [dqpcoxeas](https://discuss.pixls.us/t/colourful-umbrellas/56533), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+
 *Inspired by Kodak Kodachrome film.* Kodak and Kodachrome are trademarks of their respective owners; this independent
 project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.
 

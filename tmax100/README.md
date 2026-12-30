@@ -1,5 +1,9 @@
 # B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.3
 
+![The same photo with Adobe Standard and with TMax100 D76 Normal](../samples/tmax100.jpg)
+
+*Left: Adobe Standard. Right: the profile "TMax100 D76 Normal", nothing else changed. Photo: [dqpcoxeas](https://discuss.pixls.us/t/colourful-umbrellas/56533), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's
   source. Build: python3 build.py; python3 grain.py; python3 acutance.py; python3 extras.py; python3 cube.py;

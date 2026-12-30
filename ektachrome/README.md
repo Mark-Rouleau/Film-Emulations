@@ -1,5 +1,9 @@
 # Slide profile inspired by Kodak EKTACHROME 64 (Lightroom / Camera Raw) - v1.2
 
+![The same photo with Adobe Standard and with E64 Slide](../samples/ektachrome.jpg)
+
+*Left: Adobe Standard. Right: the profile "E64 Slide", nothing else changed. Photo: [dqpcoxeas](https://discuss.pixls.us/t/colourful-umbrellas/56533), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+
 Three Lightroom profiles. "E64 Slide" renders a photo the way a fresh, unfaded KODAK EKTACHROME 64 slide of the first
 E-6 generation (1977) would have: built from Kodak's own published data for the film, not from memory of how it looked. "E64 Dye-Bleach
 Print" is that slide printed directly on a silver-dye bleach material, from the maker's published data. "E64 Magazine Print" is the slide as a magazine printed it.

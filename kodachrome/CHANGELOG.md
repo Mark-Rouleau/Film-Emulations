@@ -5,6 +5,7 @@ Changes per release, newest first. Each release's README.txt has the install and
 ## Repository only (December 30, 2026, after 2.7, no release)
 
 ```
+ * README.md shows a before / after picture (../samples/).
  * README.md and release/README.txt: steps for a first install. Until now they had upgrade steps only. The published 2.7 zip is
    unchanged; release/README.txt's new INSTALL section goes out with the next release. Nothing else in release/ changed.
  * src/make_print_tables.py 1.1 (1.0 kept): the check of the dye-bleach print tables failed on some processors. Rounding in the 16th digit

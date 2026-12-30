@@ -1,6 +1,7 @@
 # Changelog
 
 ## Repository only (2026-12-30, no release)
+- README.md shows a before / after picture (../samples/). No shipped file changed.
 - test_repo.py 1.4 (1.3 kept as old/test_repo_1_3.py): the guide and its three figures no longer fail when another machine packs them
   into different bytes. If the bytes differ, the new ../tools/same_guide.py 1.0 must find the same pages, text and drawing, and the
   same pictures within 5 pixels (0.4 mm). Its self-test finds 16 of 16 deliberate changes. The two-builds check is unchanged.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Repository only (2026-12-30, no release)
+- README.md shows a before / after picture (../samples/). No shipped file changed.
 - check.py (the earlier one kept as old/check_2_3.py): the guide no longer fails the check when another machine packs it into different bytes. If the
   bytes differ, the new shared tools/same_guide.py 1.0 must find the same pages, text and pixels. Everything else is compared as before.
 - The packages the scripts need are listed in the new top-level requirements.txt, and GitHub runs every film's checks on each push. No profile,
