@@ -27,7 +27,8 @@ def load_table(path):
     binary = AT.decode(enc)
     import hashlib
     check(hashlib.md5(binary).hexdigest().upper() == fid, f"{os.path.basename(path)}: fingerprint matches payload")
-    check(AT.encode(binary) == enc, f"{os.path.basename(path)}: encoder round-trips exactly")
+    # 2026-12-30: the text encoding must match exactly; the compressed bytes depend on the machine's zlib, so what they unpack to is compared
+    check(AT.b85_encode(AT.b85_decode(enc)) == enc and AT.decode(AT.encode(binary)) == binary, f"{os.path.basename(path)}: encoder round-trips exactly")
     p = AT.parse(binary)
     d = p["div"]
     lut = np.array(p["samples"], float).reshape(d, d, d, 3) / 65535.0

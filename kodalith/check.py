@@ -23,13 +23,18 @@ def table_of(t):
 # The tables tried in Lightroom as private tests 0.1 and 0.2 (MD5 of the encoded table). Changing one is a change of look: do it on purpose.
 APPROVED = {"Kodalith_D-11_Scan": "4A0744CC0EB54E69D310845E5FFBEB8B", "Kodalith_D-11_Print": "4DC53B708209EE40DECFAB3F88DB3846"}
 
+def _open(b):
+    """An .xmp's text with its profile tables taken out, and those tables unpacked (their compressed bytes depend on the machine's zlib)."""
+    t = b.decode("utf-8"); un = lambda v: AT.decode(v.replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))
+    return TABLE_RE.sub(r"T\1", t), [un(v) for _, v in TABLE_RE.findall(t)]
+
 # 1. rebuild
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, "-I", str(ROOT / "build.py"), tmp], check=True, capture_output=True); TT = Path(tmp)
     a, c = (sorted(str(p.relative_to(d)) for p in d.rglob("*") if p.is_file()) for d in (REL, TT))
     ok(a == c and len(a) == 19, f"release/: the expected {len(a)} files, none extra")
     sys.path.append(str(ROOT.parent / "tools")); import same_guide as _SG   # 2026-12-30: the guide may differ in bytes if pages, text and pixels are the same
-    diff = [n for n in a if n not in c or (_SG.pdf_diff if n.endswith(".pdf") else lambda x, y: x != y)((REL / n).read_bytes(), (TT / n).read_bytes())]
+    diff = [n for n in a if n not in c or (_SG.pdf_diff if n.endswith(".pdf") else (lambda x, y: _open(x) != _open(y)) if n.endswith(".xmp") else lambda x, y: x != y)((REL / n).read_bytes(), (TT / n).read_bytes())]
     ok(not diff, f"release/: every file the same as a fresh build {diff or ''}")
 for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"): ok(filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to kodalith/{f}")
 ok(all(filecmp.cmp(ROOT / f, REPO / f, shallow=False) for f in ("LICENSE", "LICENSE-CONTENT")), "license texts identical to the repository's")
