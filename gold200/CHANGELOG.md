@@ -1,5 +1,11 @@
 # Changelog
 
+## Repository only (2026-12-30, no release)
+- check.py (the earlier one kept as old/check_2.0.py): the guide no longer fails the check when another machine packs it into different bytes. If the
+  bytes differ, the new shared tools/same_guide.py 1.0 must find the same pages, text and pixels. Everything else is compared as before.
+- The packages the scripts need are listed in the new top-level requirements.txt, and GitHub runs every film's checks on each push. No profile,
+  preset, recipe, LUT or guide changed.
+
 ## 2.0 - 2026-12-28
 - **Two profiles from one film model.** Gold 200 Print and Gold 200 Scan now share the film steps that were fitted to measurements of real Gold 200 negatives
   (Paulo Cunha Martins - Alchemy Color, Athanor 2027, CC BY-SA 4.0). Gold 200 Scan 1.0 was a release of its own in gold200_scan/; that folder is gone.

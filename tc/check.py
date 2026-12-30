@@ -90,7 +90,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 ok(hx == hy and vx.shape == vy.shape and float(np.abs(vx - vy).max()) <= 2e-6, f"{sub}/{n}: identical (values within 2e-6)")
     import make_guide as MG
     g = REL / MG.OUT_NAME
-    ok(g.exists() and g.read_bytes() == (TT / MG.OUT_NAME).read_bytes(), f"{MG.OUT_NAME}: identical to a fresh build")
+    sys.path.append(str(ROOT.parent / "tools")); import same_guide as _SG   # 2026-12-30: same bytes, or same pages, text and pixels
+    _d = _SG.pdf_diff(g.read_bytes(), (TT / MG.OUT_NAME).read_bytes()) if g.exists() else "missing"; ok(not _d, f"{MG.OUT_NAME}: the same as a fresh build {_d}")
 for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
     ok((REL / f).is_file() and filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to tc/{f}")
 ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
@@ -322,7 +323,7 @@ for p in ROOT.rglob("*"):
     if p.suffix in (".py", ".md", ".txt", ".csv", ".cube", ".xmp"):
         txt = TABLE_RE.sub("", p.read_text(encoding="utf-8", errors="replace"))
         found += [f"e-mail address in {r}" for _ in EMAIL.findall(txt)]
-        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py", "old/check_2_2a.py", "old/check_2_2.py")]
+        found += [f"development-only reference in {r}" for _ in DEV_ONLY.findall(txt) if r not in ("check.py", "old/check_1_0.py", "old/check_1_1.py", "old/check_2_0.py", "old/check_2_1.py", "old/check_2_2a.py", "old/check_2_2.py", "old/check_2_3.py")]
 ok(not found, f"privacy / data scan: {found or 'clean'}")
 
 # name sweep (2026-12-16): no third-party product names - ../tools/name_sweep.py (SHA-256 fingerprints only)

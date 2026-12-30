@@ -1,5 +1,11 @@
 # Ektachrome for Lightroom - changelog
 
+## Repository only (2026-12-30, no release)
+- check.py (the earlier one kept as old/check_1_2.py): the guide no longer fails the check when another machine packs it into different bytes. If the
+  bytes differ, the new shared tools/same_guide.py 1.0 must find the same pages, text and pixels. Everything else is compared as before.
+- The packages the scripts need are listed in the new top-level requirements.txt, and GitHub runs every film's checks on each push. No profile,
+  preset, recipe, LUT or guide changed.
+
 ## 1.2 (2026-12-24)
 - **E64 Dye-Bleach Print: strong reds keep the slide's detail** (src/dye_bleach.py 1.1). In 1.1 a vivid red lost its detail in the
   brighter half of its range: the print's cyan dye runs out at about middle brightness, and every brighter red printed as the same

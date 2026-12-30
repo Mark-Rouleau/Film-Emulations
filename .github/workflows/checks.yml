@@ -1,0 +1,53 @@
+# Runs every film's own checks on each push and pull request (2026-12-30). Read-only: it changes nothing in the repository.
+name: checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {film: tmax100, scripts: "test_profiles.py test_grain.py test_cubes.py test_repo.py package.py"}
+          - {film: kodachrome, scripts: check.py}
+          - {film: gold200, scripts: check.py}
+          - {film: tc, scripts: check.py}
+          - {film: ektachrome, scripts: check.py}
+          - {film: kodalith, scripts: check.py}
+    name: ${{ matrix.film }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu
+      - run: pip install -r requirements.txt
+      - name: Run the checks
+        working-directory: ${{ matrix.film }}
+        run: |
+          failed=0
+          for s in ${{ matrix.scripts }}; do echo "== $s"; python "$s" || failed=1; done
+          exit $failed
+  shared:
+    name: names and download links
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 200   # name_sweep.py also reads the last 200 commit messages
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python tools/name_sweep.py
+      - run: python tools/readme_downloads.py
+      - run: python tools/readme_downloads.py --selftest
+      - run: python tools/same_guide.py --selftest

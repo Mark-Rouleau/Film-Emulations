@@ -75,7 +75,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 ok(hx == hy and vx.shape == vy.shape and float(np.abs(vx - vy).max()) <= 2e-6, f"{sub}/{n}: identical (values within 2e-6)")
     ok((REL / "README.txt").read_bytes() == (TT / "README.txt").read_bytes(), "release/README.txt identical to a fresh build")
     _G = "Ektachrome_for_Lightroom_Guide.pdf"
-    ok((REL / _G).is_file() and (REL / _G).read_bytes() == (TT / _G).read_bytes(), f"release/{_G} identical to a fresh build (byte for byte)")
+    sys.path.append(str(ROOT.parent / "tools")); import same_guide as _SG   # 2026-12-30: same bytes, or same pages, text and pixels
+    _d = _SG.pdf_diff((REL / _G).read_bytes(), (TT / _G).read_bytes()) if (REL / _G).is_file() else "missing"; ok(not _d, f"release/{_G} the same as a fresh build {_d}")
 for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
     ok((REL / f).is_file() and filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to ektachrome/{f}")
 ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and
@@ -283,7 +284,7 @@ V = B.VERSION; stamp = f"Version {V}."
 for p in list((REL / "Profiles").glob("*.xmp")) + list((REL / "Presets").glob("*.xmp")) + list((REL / "Recipes").glob("*.xmp")):
     ok(stamp in p.read_text(encoding="utf-8"), f"{p.name}: description ends '{stamp}'")
 ok(re.search(rf"\bv{re.escape(V)}\b", (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[0]) is not None, f"README.md title names v{V}")
-ok((ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ")[1].startswith(V), f"CHANGELOG.md's newest entry is {V}")
+ok([s for s in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ")[1:] if not s.startswith("Repository only")][0].startswith(V), f"CHANGELOG.md's newest release entry is {V}")
 ok((REL / "README.txt").read_text(encoding="utf-8").startswith(f"Ektachrome for Lightroom {V}"), f"release/README.txt names {V}")
 
 _spec = importlib.util.spec_from_file_location("ektachrome_recipes", ROOT / "recipes.py"); RC = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(RC)

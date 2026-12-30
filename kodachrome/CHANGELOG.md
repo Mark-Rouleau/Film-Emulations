@@ -2,6 +2,15 @@
 
 Changes per release, newest first. Each release's README.txt has the install and upgrade steps.
 
+## Repository only (December 30, 2026, after 2.7, no release)
+
+```
+ * README.md and release/README.txt: steps for a first install. Until now they had upgrade steps only. The published 2.7 zip is
+   unchanged; release/README.txt's new INSTALL section goes out with the next release. Nothing else in release/ changed.
+ * The packages build.py and check.py need are listed in the new ../requirements.txt, and GitHub runs every film's checks on each
+   push (../.github/workflows/checks.yml).
+```
+
 ## 2.7 (December 25, 2026)
 
 ```

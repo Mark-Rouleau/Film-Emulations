@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository only (2026-12-30, no release)
+- test_repo.py 1.4 (1.3 kept as old/test_repo_1_3.py): the guide and its three figures no longer fail when another machine packs them
+  into different bytes. If the bytes differ, the new ../tools/same_guide.py 1.0 must find the same pages, text and drawing, and the
+  same pictures within 5 pixels (0.4 mm). Its self-test finds 16 of 16 deliberate changes. The two-builds check is unchanged.
+- The packages the scripts need are listed in the new ../requirements.txt, and GitHub runs every film's checks on each push
+  (../.github/workflows/checks.yml). No shipped file changed.
+
 ## Repository only (2026-12-16, no release)
 - Housekeeping from a cross-film review (Gold 200 and TC already had these). Profiles, presets, recipes and cubes
   unchanged; the guide's text is unchanged.

@@ -12,12 +12,14 @@ repository "MIT" from the code license file; that label covers the code only. De
 
 | Film | Folder | Current release | What you get |
 |---|---|---|---|
-| Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.3 (December 13, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tmax100-v1.3/TMax100_for_Lightroom_1.3.zip) | 15 profiles (Normal, Pushed (+2 stops), Soft; each with no filter or a yellow, red, green or blue filter), grain presets for 35 mm and 120 negatives, film sharpness for cameras with and without an anti-aliasing filter, edge burn, fill flash and reset presets, 12 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide |
-| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.7 (December 25, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/kodachrome-v2.7/Kodachrome_for_Lightroom_2.7.zip) | 8 profiles: 5 slides (1939-1954, 1938-1951 sheet film, 1955-1973, Kodachrome 25 and 64 from Kodak's data) and 3 dye-bleach prints made from them (1955-1973, K25, K64), 12 presets (grain, fill flash, film sharpness for K25 and K64, print looks with an edge burn, resets), 11 era recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 14-page guide |
-| Inspired by Kodak Gold 200 (color negative) | [`gold200/`](gold200/) | 2.0 (December 28, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/gold200-v2.0/Gold200_for_Lightroom_2.0.zip) | 2 profiles: "Gold 200 Print" (on Kodak EDGE paper, wide color) and "Gold 200 Scan" (scanned and inverted, without paper), with film color fitted to measurements of real Gold 200 negatives, grain presets for 35 mm and 120, film sharpness (plus a 120 setting for cameras with an anti-aliasing filter), fill flash, edge burn and reset presets, 3 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 7-page guide. License: CC BY-SA 4.0 |
-| Inspired by Kodak EKTACHROME 64 (color slide, 1977) | [`ektachrome/`](ektachrome/) | 1.2 (December 24, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/ektachrome-v1.2/Ektachrome_for_Lightroom_1.2.zip) | 3 profiles (wide color): "E64 Slide" from Kodak's 1977 data, "E64 Dye-Bleach Print", that slide printed on a silver-dye bleach material, and "E64 Magazine Print", that slide on a magazine page (offset on coated paper, from published printing data), with the film's slight cool cast and dark blues checked against identified slides, film sharpness and grain from Kodak's data, fill flash, 3 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 5-page guide |
-| Inspired by Kodak Kodalith Ortho (high-contrast B&W) | [`kodalith/`](kodalith/) | 1.0 (December 25, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/kodalith-v1.0/Kodalith_for_Lightroom_1.0.zip) | 2 profiles: "Kodalith D-11 Scan" (deep blacks, clean whites, some gray) and "Kodalith D-11 Print" (nearly pure black and white), tone from Kodak's data, color response from a sister Kodak film, film sharpness for 35 mm and 4x5 from measurements of Kodalith, reset, 2 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 3-page guide |
-| Technicolor (TC): modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955) | [`tc/`](tc/) | 2.3 (December 19, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tc-v2.3/TC_for_Lightroom_2.3.zip) | 2 profiles "TC-Print" and "TC-Theater" (wide color), built on Technicolor's own 1938-39 dye curves, film sharpness (from Technicolor's 1949 definition readings), grain and fill-flash presets, 2 one-click recipes, .cube LUTs in sRGB, Display P3 and ProPhoto, 6-page guide |
+| Inspired by Kodak T-MAX 100 (B&W) | [`tmax100/`](tmax100/) | 1.3 (December 13, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tmax100-v1.3/TMax100_for_Lightroom_1.3.zip) | 15 profiles: Normal, Pushed (+2 stops) and Soft, each with no filter or a yellow, red, green or blue one. 7 presets, 12 recipes, 7-page guide |
+| Inspired by Kodak Kodachrome (color slide) | [`kodachrome/`](kodachrome/) | 2.7 (December 25, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/kodachrome-v2.7/Kodachrome_for_Lightroom_2.7.zip) | 8 profiles: 5 slides (1938 to 2010, with Kodachrome 25 and 64) and 3 dye-bleach prints (1967-1973, K25, K64). 12 presets, 11 recipes, 14-page guide |
+| Inspired by Kodak Gold 200 (color negative) | [`gold200/`](gold200/) | 2.0 (December 28, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/gold200-v2.0/Gold200_for_Lightroom_2.0.zip) | 2 profiles: Gold 200 Print and Gold 200 Scan. 7 presets, 3 recipes, 7-page guide. License: CC BY-SA 4.0 |
+| Inspired by Kodak EKTACHROME 64 (color slide, 1977) | [`ektachrome/`](ektachrome/) | 1.2 (December 24, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/ektachrome-v1.2/Ektachrome_for_Lightroom_1.2.zip) | 3 profiles: E64 Slide, E64 Dye-Bleach Print and E64 Magazine Print. 3 presets, 3 recipes, 5-page guide |
+| Inspired by Kodak Kodalith Ortho (high-contrast B&W) | [`kodalith/`](kodalith/) | 1.0 (December 25, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/kodalith-v1.0/Kodalith_for_Lightroom_1.0.zip) | 2 profiles: Kodalith D-11 Scan (some gray) and Kodalith D-11 Print (nearly pure black and white). 3 presets, 2 recipes, 3-page guide |
+| Technicolor (TC): modeled on the three-strip Technicolor dye-transfer process (No. IV, 1932-1955) | [`tc/`](tc/) | 2.3 (December 19, 2026)<br>[Download (zip)](https://github.com/Mark-Rouleau/Film-Emulations/releases/download/tc-v2.3/TC_for_Lightroom_2.3.zip) | 2 profiles: TC-Print and TC-Theater. 3 presets, 2 recipes, 6-page guide |
+
+Every film also has .cube LUTs in sRGB, Display P3 and ProPhoto. Recipes are one-click looks: a profile plus its presets. Each film's folder has the full list.
 
 Preset names follow one pattern in every film (December 13, 2026): prefix (KC, G200, TMax100, TC, E64, Kodalith), role (Fill Flash,
 Grain, Film Sharpness, Edge Burn, Reset), then the negative format (35mm, 120, 4x5) or camera type (No-AA, AA) where a
@@ -65,7 +67,7 @@ The same files are in each film's folder:
 - **T-MAX 100:** the shipped files are in `tmax100/profiles/`, `tmax100/presets/` and `tmax100/cubes/`; the guide is
   `tmax100/guide/TMax100_for_Lightroom_Guide.pdf`. Install steps: [`tmax100/README.md`](tmax100/README.md).
 - **Kodachrome:** everything is in [`kodachrome/release/`](kodachrome/release/); install steps in
-  [`kodachrome/release/README.txt`](kodachrome/release/README.txt).
+  [`kodachrome/README.md`](kodachrome/README.md#install), upgrade steps in [`kodachrome/release/README.txt`](kodachrome/release/README.txt).
 - **Gold 200:** everything is in [`gold200/release/`](gold200/release/); install steps in
   [`gold200/release/README.txt`](gold200/release/README.txt).
 - **Technicolor (TC):** everything is in [`tc/release/`](tc/release/); install steps in
@@ -86,7 +88,9 @@ ektachrome/   EKTACHROME 64: slide model on Kodak's 1977 data traces, check.py, 
 kodalith/     Kodalith Ortho: film model on Kodak's data traces (uses tmax100's paper and table code), check.py, release/ (shipped files)
 tools/        shared development tools: visibility.py (would a candidate profile look different? used before any test is sent),
               name_sweep.py (no third-party product names; holds only SHA-256 fingerprints; every film's check runs it)
+              same_guide.py (is a rebuilt guide the same guide, on any machine? pages, text and pixels)
               readme_downloads.py (the download links in the table above name each film's current release; every film's check runs it)
+requirements.txt  the Python packages the build and check scripts need, at the versions they were tested with
 LICENSE       MIT - all build and test code
 LICENSE-CONTENT  CC BY-NC 4.0 - profiles, presets, recipes, LUTs, tables, guides (gold200/ has its own, CC BY-SA 4.0)
 LICENSING.md  which license covers what, and the trademark notice
@@ -94,6 +98,8 @@ LICENSING.md  which license covers what, and the trademark notice
 
 Each film keeps its own version number and CHANGELOG.md. Before a change is committed, the film's own checks must
 pass: `tmax100/test_profiles.py`, `test_grain.py`, `test_cubes.py`, `test_repo.py`; `kodachrome/check.py`, `gold200/check.py`, `tc/check.py`, `ektachrome/check.py` and `kodalith/check.py` (each must end "ALL CHECKS OK").
+They need Python 3.13 and the packages in [`requirements.txt`](requirements.txt); T-MAX's guide also needs the DejaVu fonts. GitHub runs
+all of them on every push ([`.github/workflows/checks.yml`](.github/workflows/checks.yml)).
 
 ## License
 

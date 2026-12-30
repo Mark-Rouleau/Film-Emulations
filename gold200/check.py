@@ -138,7 +138,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 ok(hx == hy and vx.shape == vy.shape and float(np.abs(vx - vy).max()) <= 2e-6, f"{sub}/{n}: identical (values within 2e-6)")
     import make_guide as MG                 # 0.13.0: the guide is rebuilt byte for byte (reportlab invariant mode)
     g = REL / MG.OUT_NAME
-    ok(g.exists() and g.read_bytes() == (T / MG.OUT_NAME).read_bytes(), f"{MG.OUT_NAME}: identical to a fresh build")
+    sys.path.append(str(ROOT.parent / "tools")); import same_guide as _SG   # 2026-12-30: same bytes, or same pages, text and pixels
+    _d = _SG.pdf_diff(g.read_bytes(), (T / MG.OUT_NAME).read_bytes()) if g.exists() else "missing"; ok(not _d, f"{MG.OUT_NAME}: the same as a fresh build {_d}")
 for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"):
     ok((REL / f).is_file() and filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to gold200/{f}")
 ok(filecmp.cmp(ROOT / "LICENSE", ROOT.parent / "LICENSE", shallow=False) and

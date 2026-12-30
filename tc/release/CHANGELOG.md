@@ -1,5 +1,11 @@
 # Changelog
 
+## Repository only (2026-12-30, no release)
+- check.py (the earlier one kept as old/check_2_3.py): the guide no longer fails the check when another machine packs it into different bytes. If the
+  bytes differ, the new shared tools/same_guide.py 1.0 must find the same pages, text and pixels. Everything else is compared as before.
+- The packages the scripts need are listed in the new top-level requirements.txt, and GitHub runs every film's checks on each push. No profile,
+  preset, recipe, LUT or guide changed.
+
 ## Repository only (2026-12-20, no release)
 - Wording (Mark, 2026-12-20: use "Technicolor" more prominently - "repository only change for now"): the top-level
   README's film table row, "How it was made" and install bullets and folder layout line now say "Technicolor (TC)";

@@ -16,7 +16,19 @@ slides look, built from measurements of real slides rather than from memory of h
 | `release/LUTs (cube)/` | the same eight looks as .cube LUTs for other software: sRGB / Rec.709 (top level), `Display P3/` and `ProPhoto/` - use the one that matches the document; results vary by host app, see the guide's section on the LUTs |
 | `release/Kodachrome_for_Lightroom_Guide.pdf` | 14-page guide: Part 1 how to use the profiles, presets, recipes and LUTs; Part 2 what the data show |
 
-Install steps are in [`release/README.txt`](release/README.txt). KC Old Lens, KC Reset All and the recipes need
+## Install
+
+For a first install in Lightroom Classic:
+
+1. Download and unzip the [current release](https://github.com/Mark-Rouleau/Film-Emulations#film-emulations) (the Download link in the table).
+2. Profiles: Develop > Profile Browser (the four-squares icon) > **+** > Import Profiles > choose all files in `Profiles/`.
+3. Presets and recipes: Develop > Presets panel > **+** > Import Presets > choose all files in `Presets/`, then the same for `Recipes/`.
+4. Pick a profile in the Profile Browser, group "Kodachrome", or click a recipe in "Kodachrome Recipes (KC)".
+
+The LUTs are for other software; Lightroom does not import them. If you have an earlier release, follow the upgrade steps in
+[`release/README.txt`](release/README.txt) instead.
+
+KC Old Lens, KC Reset All and the recipes need
 Lightroom Classic 16 (they use the Glow panel); KC Fill Flash needs a recent Lightroom with Depth Range masking (made in
 Lightroom Classic 16); the profiles and the other presets work in earlier versions.
 
@@ -134,7 +146,7 @@ check.py   rebuilds and compares with release/ (tables value for value), plus li
 ## Building and checking
 
 ```
-pip install numpy scipy pypdf reportlab
+pip install -r ../requirements.txt
 python check.py          # builds into build/ and compares with release/ - must end with "ALL CHECKS OK"
 ```
 

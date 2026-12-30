@@ -1,5 +1,11 @@
 # Kodalith for Lightroom - changelog
 
+## Repository only (2026-12-30, no release)
+- check.py (the earlier one kept as old/check_1_0.py): the guide no longer fails the check when another machine packs it into different bytes. If the
+  bytes differ, the new shared tools/same_guide.py 1.0 must find the same pages, text and pixels. Everything else is compared as before.
+- The packages the scripts need are listed in the new top-level requirements.txt, and GitHub runs every film's checks on each push. No profile,
+  preset, recipe, LUT or guide changed.
+
 ## 1.0 (2026-12-25)
 First release.
 - Profiles **Kodalith D-11 Scan** and **Kodalith D-11 Print**: tone from Kodak's D-11 curve for Kodalith Ortho Type 3 (TI1105), color response

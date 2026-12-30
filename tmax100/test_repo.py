@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""test_repo.py 1.3 (2026-12-16; 1.1: check 3; 1.2: check 4; 1.3: check 5) - repository checks for T-MAX 100 that Gold 200 and TC already have.
+"""test_repo.py 1.4 (2026-12-30; 1.1: check 3; 1.2: check 4; 1.3: check 5; 1.4: check 1 compares the guide by content) - repository checks for T-MAX 100 that Gold 200 and TC already have.
 
   1. The guide rebuilds byte for byte: guide/make_guide.py (reportlab invariant mode since 1.16.1) run twice gives the
      same PDF, identical to the committed guide/TMax100_for_Lightroom_Guide.pdf, and the same three figures as
      guide/fig/*.png. The committed files are restored afterwards, so a failing run leaves the tree as it was.
+     (1.4) Another machine can pack the same guide into different bytes and place chart lettering a few pixels apart. If the
+     bytes differ, ../tools/same_guide.py must find the same pages, text and pictures. 1.3 kept in old/.
   2. Privacy / data scan: no e-mail addresses in text files; binary files only those listed in BINARIES (the guide,
      its own figures, and Mark's own Lightroom measurement exports and generated test targets under grain/); no
      previews/ folder (third-party comparison renders were dropped in 0.17.0).
@@ -13,12 +15,16 @@
      (tmax100-v<VERSION>/TMax100_for_Lightroom_<VERSION>.zip) and no other - ../tools/readme_downloads.py.
 Non-zero exit on any failure.
 """
-import os, re, subprocess, sys
+import os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 fail = []
 def ok(cond, msg):
     print(("PASS  " if cond else "FAIL  ") + msg)
     if not cond: fail.append(msg)
+
+sys.path.append(os.path.join(HERE, "..", "tools"))
+try: import same_guide as SG          # not in the source zip: bytes only there
+except ImportError: SG = None
 
 # 1. guide
 GUIDE = "guide/TMax100_for_Lightroom_Guide.pdf"
@@ -31,7 +37,12 @@ try:
         runs.append({p: open(p, "rb").read() for p in keep})
     ok(runs[0] == runs[1], "guide: two builds are byte-identical (reproducible)")
     for p in keep:
-        ok(runs[1][p] == keep[p], f"{p}: identical to a fresh build")
+        same, how = runs[1][p] == keep[p], "identical to a fresh build"
+        if not same and SG:
+            new = os.path.join(tempfile.mkdtemp(), "x.png"); open(new, "wb").write(runs[1][p]); old = new[:-5] + "y.png"; open(old, "wb").write(keep[p])
+            why = SG.pdf_diff(keep[p], runs[1][p]) if p == GUIDE else SG.image_diff(old, new)
+            same, how = not why, f"differs from a fresh build: {why}" if why else "the same as a fresh build (bytes differ)"
+        ok(same, f"{p}: {how}")
 finally:
     for p, b in keep.items():
         open(p, "wb").write(b)

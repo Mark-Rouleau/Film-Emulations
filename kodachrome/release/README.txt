@@ -20,6 +20,15 @@ CONTENTS
  CHANGELOG.md (changes per release)
  LICENSE, LICENSE-CONTENT, LICENSING.md (code MIT; profiles, presets, recipes, LUTs, guide CC BY-NC 4.0)
 
+INSTALL (first time; Lightroom Classic)
+ 1. Unzip the download.
+ 2. Profiles: Develop > Profile Browser (the four-squares icon) > + > Import Profiles > choose all files in Profiles\.
+ 3. Presets and recipes: Develop > Presets panel > + > Import Presets > choose all files in Presets\, then the same for Recipes\.
+ 4. Pick a profile in the Profile Browser, group "Kodachrome", or click a recipe in "Kodachrome Recipes (KC)".
+ KC Old Lens, KC Reset All and the recipes need Lightroom Classic 16; KC Fill Flash needs Depth Range masking.
+ LUTs (cube)\ is for other software; Lightroom does not import it.
+ Have an earlier release? Follow the UPGRADING steps below instead.
+
 CHANGED SINCE 2.6
  * NEW: three dye-bleach print profiles - the 1955-1973, K25 and K64 slides printed directly on a silver-dye bleach material, the
    glossy, contrasty print best known as Cibachrome, later Ilfochrome. From the maker's published curves, sensitivity and

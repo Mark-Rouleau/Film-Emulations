@@ -28,8 +28,9 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, "-I", str(ROOT / "build.py"), tmp], check=True, capture_output=True); TT = Path(tmp)
     a, c = (sorted(str(p.relative_to(d)) for p in d.rglob("*") if p.is_file()) for d in (REL, TT))
     ok(a == c and len(a) == 19, f"release/: the expected {len(a)} files, none extra")
-    diff = [n for n in a if n not in c or (REL / n).read_bytes() != (TT / n).read_bytes()]
-    ok(not diff, f"release/: every file identical to a fresh build {diff or ''}")
+    sys.path.append(str(ROOT.parent / "tools")); import same_guide as _SG   # 2026-12-30: the guide may differ in bytes if pages, text and pixels are the same
+    diff = [n for n in a if n not in c or (_SG.pdf_diff if n.endswith(".pdf") else lambda x, y: x != y)((REL / n).read_bytes(), (TT / n).read_bytes())]
+    ok(not diff, f"release/: every file the same as a fresh build {diff or ''}")
 for f in ("LICENSE", "LICENSE-CONTENT", "LICENSING.md", "CHANGELOG.md"): ok(filecmp.cmp(REL / f, ROOT / f, shallow=False), f"release/{f} identical to kodalith/{f}")
 ok(all(filecmp.cmp(ROOT / f, REPO / f, shallow=False) for f in ("LICENSE", "LICENSE-CONTENT")), "license texts identical to the repository's")
 
@@ -82,7 +83,7 @@ for n, (stem, sh) in PR.RECIPES.items():
 xs = list(REL.rglob("*.xmp")); ids = [re.search(r'crs:UUID="([^"]*)"', rd(p)).group(1) for p in xs]; ok(len(set(ids)) == len(ids) == 7, "seven different internal IDs")
 
 # 5. version, guide, names, privacy
-V = B.VERSION; ok(all(f"Version {V}." in rd(p) for p in xs), f"every .xmp says Version {V}."); ok(f"- v{V}\n" in rd(ROOT / "README.md") and rd(REL / "README.txt").startswith(f"Kodalith for Lightroom {V}\n") and re.search(r"^## (\S+)", rd(ROOT / "CHANGELOG.md"), re.M).group(1) == V, f"README, release README and CHANGELOG say {V}")
+V = B.VERSION; ok(all(f"Version {V}." in rd(p) for p in xs), f"every .xmp says Version {V}."); ok(f"- v{V}\n" in rd(ROOT / "README.md") and rd(REL / "README.txt").startswith(f"Kodalith for Lightroom {V}\n") and re.search(r"^## (\d\S*)", rd(ROOT / "CHANGELOG.md"), re.M).group(1) == V, f"README, release README and CHANGELOG say {V}")
 from pypdf import PdfReader
 gt = " ".join(" ".join(pg.extract_text() for pg in PdfReader(str(REL / "Kodalith_for_Lightroom_Guide.pdf")).pages).split())
 need = [f"Version {V}", *(v[0] for v in B.PROFILES.values()), *PR.PRESETS, *PR.RECIPES, *(f"{s}.cube" for s in B.PROFILES), "_DisplayP3", "_ProPhoto", "4.4", "EL Camera Film", "D-76", "0.04 stop"]
