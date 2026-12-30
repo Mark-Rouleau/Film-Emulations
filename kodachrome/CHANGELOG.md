@@ -7,6 +7,9 @@ Changes per release, newest first. Each release's README.txt has the install and
 ```
  * README.md and release/README.txt: steps for a first install. Until now they had upgrade steps only. The published 2.7 zip is
    unchanged; release/README.txt's new INSTALL section goes out with the next release. Nothing else in release/ changed.
+ * src/make_print_tables.py 1.1 (1.0 kept): the check of the dye-bleach print tables failed on some processors. Rounding in the 16th digit
+   moves up to 20 of 35,937 nodes at the edge of Display P3 by at most 0.03 of an 8-bit level. Such nodes may now differ by up to 0.05 of a
+   level; every other node must still match within 1e-6. The tables are unchanged.
  * The packages build.py and check.py need are listed in the new ../requirements.txt, and GitHub runs every film's checks on each
    push (../.github/workflows/checks.yml).
 ```
