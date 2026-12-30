@@ -1,8 +1,8 @@
 # TC - Technicolor three-strip dye-transfer profiles (Lightroom / Camera Raw) - v2.3
 
-![Two classic cars in Havana with Adobe Standard and with TC-Print](../samples/tc.jpg)
+![Two classic cars in Havana with TC-Print; small below, with Adobe Standard](../samples/tc.jpg)
 
-*Top: Adobe Standard. Bottom: the profile "TC-Print", nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+*Large: the profile "TC-Print". Small: the same photo with Adobe Standard; nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
 
 Profiles that emulate the look of a Technicolor print - the three-strip dye-transfer process of the 1930s-50s - for
 Lightroom and Camera Raw. "TC" is the short name the profiles and presets carry in Lightroom.

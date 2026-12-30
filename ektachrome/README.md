@@ -1,8 +1,8 @@
 # Slide profile inspired by Kodak EKTACHROME 64 (Lightroom / Camera Raw) - v1.2
 
-![Two classic cars in Havana with Adobe Standard and with E64 Slide](../samples/ektachrome.jpg)
+![Two classic cars in Havana with E64 Slide; small below, with Adobe Standard](../samples/ektachrome.jpg)
 
-*Top: Adobe Standard. Bottom: the profile "E64 Slide", nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+*Large: the profile "E64 Slide". Small: the same photo with Adobe Standard; nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
 
 Three Lightroom profiles. "E64 Slide" renders a photo the way a fresh, unfaded KODAK EKTACHROME 64 slide of the first
 E-6 generation (1977) would have: built from Kodak's own published data for the film, not from memory of how it looked. "E64 Dye-Bleach

@@ -4,7 +4,7 @@ Camera profiles, presets and LUTs for Adobe Lightroom Classic / Camera Raw (and 
 emulate classic films. Each film is built from published film data and measurements, not from memory of how the film
 "should" look, and each folder carries the code that rebuilds its files and the checks that guard against regressions.
 
-![Two classic cars in Havana, first with Lightroom's Adobe Standard profile, then with six film profiles: Kodachrome 1939-1954, Gold 200, EKTACHROME 64, Technicolor, T-MAX 100 and Kodalith](samples/all_films_cars.jpg)
+![Two classic cars in Havana, with six film profiles: Kodachrome 1939-1954, Gold 200, EKTACHROME 64, Technicolor, T-MAX 100 and Kodalith; small below them, with Lightroom's Adobe Standard profile](samples/all_films_cars.jpg)
 
 *One photo, seven Lightroom exports with the same exposure and white balance (Daylight). Only the profile changes; no presets are used.
 Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and exported with these profiles ([details](samples/README.md)).*
@@ -30,7 +30,7 @@ Preset names follow one pattern in every film (December 13, 2026): prefix (KC, G
 Grain, Film Sharpness, Edge Burn, Reset), then the negative format (35mm, 120, 4x5) or camera type (No-AA, AA) where a
 preset depends on it, e.g. "G200 Grain 120", "TMax100 Film Sharpness No-AA". Preset files are named after their presets.
 
-![Tulips against a blue sky, first with Adobe Standard, then with Kodachrome 1939-1954, Gold 200, EKTACHROME 64, Technicolor, T-MAX 100 with red filter and Kodalith](samples/all_films_tulips.jpg)
+![Tulips against a blue sky, with Kodachrome 1939-1954, Gold 200, EKTACHROME 64, Technicolor, T-MAX 100 with red filter and Kodalith; small below them, with Adobe Standard](samples/all_films_tulips.jpg)
 
 *The films on blue sky and green leaves. Same method as above; T-MAX 100 is shown with its red filter profile, which darkens the sky.
 Photo: [Mattes](https://discuss.pixls.us/t/flowers-in-sunshine/48637), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and exported with these profiles ([details](samples/README.md)).*

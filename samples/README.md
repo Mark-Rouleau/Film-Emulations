@@ -26,6 +26,6 @@ gray outline.
 | T-MAX 100 | TMax100 D76 Normal | TMax100 D76 Normal Red |
 | Kodalith | Kodalith D-11 Scan | Kodalith D-11 Scan |
 
-The first picture is always Adobe Standard, Lightroom's usual starting point. The pictures are sRGB, so colors that a profile keeps beyond sRGB do not show here.
+The small picture is always Adobe Standard, Lightroom's usual starting point. The pictures are sRGB, so colors that a profile keeps beyond sRGB do not show here.
 
-**Revisions:** 2026-12-30, first pictures (umbrellas, make_samples.py 1.0). 2026-12-30, two new photos and larger pictures (2.0), because the color films looked too alike in the first ones.
+**Revisions:** 2026-12-30, first pictures (umbrellas, make_samples.py 1.0). 2026-12-30, two new photos and larger pictures (2.0), because the color films looked too alike in the first ones. 2026-12-30, the films first and largest, Adobe Standard small below them (2.1); photos and crops unchanged.

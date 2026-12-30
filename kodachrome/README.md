@@ -1,8 +1,8 @@
 # Kodachrome for Lightroom
 
-![Two classic cars in Havana with Adobe Standard and with 1939-1954 KC Slide](../samples/kodachrome.jpg)
+![Two classic cars in Havana with 1939-1954 KC Slide; small below, with Adobe Standard](../samples/kodachrome.jpg)
 
-*Top: Adobe Standard. Bottom: the profile "1939-1954 KC Slide", nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+*Large: the profile "1939-1954 KC Slide". Small: the same photo with Adobe Standard; nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
 
 *Inspired by Kodak Kodachrome film.* Kodak and Kodachrome are trademarks of their respective owners; this independent
 project is not affiliated with, sponsored or endorsed by Eastman Kodak Company or Kodak Alaris.

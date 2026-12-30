@@ -1,8 +1,8 @@
 # Black-and-white profiles inspired by Kodak Kodalith Ortho film (Lightroom / Camera Raw) - v1.0
 
-![Two classic cars in Havana with Adobe Standard and with Kodalith D-11 Scan](../samples/kodalith.jpg)
+![Two classic cars in Havana with Kodalith D-11 Scan; small below, with Adobe Standard](../samples/kodalith.jpg)
 
-*Top: Adobe Standard. Bottom: the profile "Kodalith D-11 Scan", nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+*Large: the profile "Kodalith D-11 Scan". Small: the same photo with Adobe Standard; nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
 
 Two high-contrast black-and-white profiles. Kodalith Ortho was a graphic-arts film, made to turn artwork into pure black and
 white. Developed in KODAK D-11 instead of its own developer it stays very hard but keeps some gray, and because it is blind to red,

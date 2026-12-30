@@ -1,8 +1,8 @@
 # B&W film profiles inspired by Kodak T-MAX 100 (Lightroom / Camera Raw) - v1.3
 
-![Two classic cars in Havana with Adobe Standard and with TMax100 D76 Normal](../samples/tmax100.jpg)
+![Two classic cars in Havana with TMax100 D76 Normal; small below, with Adobe Standard](../samples/tmax100.jpg)
 
-*Top: Adobe Standard. Bottom: the profile "TMax100 D76 Normal", nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+*Large: the profile "TMax100 D76 Normal". Small: the same photo with Adobe Standard; nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
 
 ## Where the files are (repository)
 - profiles/, presets/, cubes/ and guide/TMax100_for_Lightroom_Guide.pdf are the shipped files, built from this folder's

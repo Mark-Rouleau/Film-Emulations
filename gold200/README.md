@@ -1,8 +1,8 @@
 # Color negative profiles inspired by Kodak Gold 200 (Lightroom / Camera Raw) - v2.0
 
-![Two classic cars in Havana with Adobe Standard and with Gold 200 Print](../samples/gold200.jpg)
+![Two classic cars in Havana with Gold 200 Print; small below, with Adobe Standard](../samples/gold200.jpg)
 
-*Top: Adobe Standard. Bottom: the profile "Gold 200 Print", nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
+*Large: the profile "Gold 200 Print". Small: the same photo with Adobe Standard; nothing else changed. Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped ([details](../samples/README.md)).*
 
 - Version 2.0 (December 28, 2026)
 - License: **CC BY-SA 4.0**, unlike the other films here (see [LICENSING.md](LICENSING.md)). Versions up to 1.5 stay under CC BY-NC 4.0.
