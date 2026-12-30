@@ -4,10 +4,10 @@ Camera profiles, presets and LUTs for Adobe Lightroom Classic / Camera Raw (and 
 emulate classic films. Each film is built from published film data and measurements, not from memory of how the film
 "should" look, and each folder carries the code that rebuilds its files and the checks that guard against regressions.
 
-![The same photo with Lightroom's Adobe Standard profile and with six film profiles: Kodachrome 64, Gold 200, EKTACHROME 64, Technicolor, T-MAX 100 and Kodalith](samples/all_films.jpg)
+![Two classic cars in Havana, first with Lightroom's Adobe Standard profile, then with six film profiles: Kodachrome 1939-1954, Gold 200, EKTACHROME 64, Technicolor, T-MAX 100 and Kodalith](samples/all_films_cars.jpg)
 
 *One photo, seven Lightroom exports with the same exposure and white balance (Daylight). Only the profile changes; no presets are used.
-Photo: [dqpcoxeas](https://discuss.pixls.us/t/colourful-umbrellas/56533), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and exported with these profiles ([details](samples/README.md)).*
+Photo: [Franklin Aguilar Matos](https://discuss.pixls.us/t/cars-and-colors-in-havana-to-play-with/39870), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and exported with these profiles ([details](samples/README.md)).*
 
 **License:** free to use, not to sell. Profiles, presets, recipes, LUTs and guides are CC BY-NC 4.0
 ([LICENSE-CONTENT](LICENSE-CONTENT)); the build and test code is MIT ([LICENSE](LICENSE)). One exception: Gold 200
@@ -29,6 +29,11 @@ Every film also has .cube LUTs in sRGB, Display P3 and ProPhoto. Recipes are one
 Preset names follow one pattern in every film (December 13, 2026): prefix (KC, G200, TMax100, TC, E64, Kodalith), role (Fill Flash,
 Grain, Film Sharpness, Edge Burn, Reset), then the negative format (35mm, 120, 4x5) or camera type (No-AA, AA) where a
 preset depends on it, e.g. "G200 Grain 120", "TMax100 Film Sharpness No-AA". Preset files are named after their presets.
+
+![Tulips against a blue sky, first with Adobe Standard, then with Kodachrome 1939-1954, Gold 200, EKTACHROME 64, Technicolor, T-MAX 100 with red filter and Kodalith](samples/all_films_tulips.jpg)
+
+*The films on blue sky and green leaves. Same method as above; T-MAX 100 is shown with its red filter profile, which darkens the sky.
+Photo: [Mattes](https://discuss.pixls.us/t/flowers-in-sunshine/48637), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped and exported with these profiles ([details](samples/README.md)).*
 
 ## How the films were made
 
@@ -91,7 +96,7 @@ gold200/      Gold 200: film model fitted to real negatives, print and scan, Kod
 tc/           Technicolor (TC): three-strip camera + dye-transfer print model, 1938-39 dye data, check.py, release/ (shipped files)
 ektachrome/   EKTACHROME 64: slide model on Kodak's 1977 data traces, check.py, release/ (shipped files)
 kodalith/     Kodalith Ortho: film model on Kodak's data traces (uses tmax100's paper and table code), check.py, release/ (shipped files)
-samples/      before / after pictures for these pages (photo by dqpcoxeas, CC BY-SA 4.0)
+samples/      before / after pictures for these pages (photos by Franklin Aguilar Matos and Mattes, CC BY-SA 4.0)
 tools/        shared development tools: visibility.py (would a candidate profile look different? used before any test is sent),
               name_sweep.py (no third-party product names; holds only SHA-256 fingerprints; every film's check runs it)
               same_guide.py (is a rebuilt guide the same guide, on any machine? pages, text and pixels)
@@ -114,7 +119,7 @@ Copyright 2026 Mark Rouleau. Build and test code: MIT ([LICENSE](LICENSE)). Prof
 and guides: Creative Commons Attribution-NonCommercial 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)) - free to use, share
 and adapt with credit, not to sell. Editing your own photos with them, including photos you sell, is fine.
 Gold 200 is the exception from version 2.0: CC BY-SA 4.0, which allows any use with credit under the same license.
-The pictures in [samples/](samples/) use a photo by dqpcoxeas and are CC BY-SA 4.0. See [LICENSING.md](LICENSING.md).
+The pictures in [samples/](samples/) use photos by Franklin Aguilar Matos and Mattes and are CC BY-SA 4.0. See [LICENSING.md](LICENSING.md).
 
 ## Trademarks
 
